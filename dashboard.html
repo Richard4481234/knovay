@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#e7ecef;--card:#fff;--line:#d3dade;--ink:#1b2430;--muted:#5c6672;--faint:#8a92a0;
-    --geo:#1f6fb2;--phys:#6c46d6;--calc:#0e9c74;--uil:#8a6500;--total:#1b2430;}
+    --geo:#1f6fb2;--phys:#6c46d6;--calc:#0e9c74;--uil:#8a6500;--games:#a63d3d;--total:#1b2430;}
   *{box-sizing:border-box}html,body{margin:0}
   body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;
     min-height:100vh;padding:40px 20px 60px}
@@ -20,7 +20,7 @@
   .dot{width:8px;height:8px;border-radius:50%;background:var(--calc);display:inline-block;
     box-shadow:0 0 0 0 rgba(14,156,116,.5);animation:pulse 2s infinite}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(14,156,116,.45)}70%{box-shadow:0 0 0 8px rgba(14,156,116,0)}100%{box-shadow:0 0 0 0 rgba(14,156,116,0)}}
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
   @media(max-width:860px){.grid{grid-template-columns:1fr 1fr}}
   @media(max-width:480px){.grid{grid-template-columns:1fr}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;
@@ -63,6 +63,10 @@
       <div class="name">UIL Practice</div><div class="num" id="uil">…</div><div class="lbl">UIL contests · users</div>
       <div class="go">uil.knovay.com →</div>
     </a>
+    <a class="card" style="--c:var(--games)" href="https://knovay.com/games/" target="_blank" rel="noopener">
+      <div class="name">Math Games</div><div class="num" id="games">…</div><div class="lbl">math games · users</div>
+      <div class="go">knovay.com/games →</div>
+    </a>
   </div>
 
   <div class="total">
@@ -88,11 +92,11 @@
   const geoDb  = getFirestore(initializeApp(GEO,  "dashGeo"));
   const physDb = getFirestore(initializeApp(PHYS, "dashPhys"));
 
-  const latest = { geo:null, phys:null, calc:null, uil:null };
+  const latest = { geo:null, phys:null, calc:null, uil:null, games:null };
   const fmt = n => Number(n).toLocaleString();
   function paintTotal(){
-    if (latest.geo===null && latest.phys===null && latest.calc===null && latest.uil===null) return;
-    document.getElementById('total').textContent = fmt((latest.geo||0)+(latest.phys||0)+(latest.calc||0)+(latest.uil||0));
+    if (latest.geo===null && latest.phys===null && latest.calc===null && latest.uil===null && latest.games===null) return;
+    document.getElementById('total').textContent = fmt((latest.geo||0)+(latest.phys||0)+(latest.calc||0)+(latest.uil||0)+(latest.games||0));
   }
   function stamp(){ document.getElementById('foot').textContent = 'Last updated ' + new Date().toLocaleTimeString() + ' · live'; }
   function live(db, field, elId, key){
@@ -105,6 +109,7 @@
   live(physDb, "visits",        "phys", "phys");
   live(geoDb,  "calculoVisits", "calc", "calc");
   live(geoDb,  "uilVisits",     "uil",  "uil");
+  live(geoDb,  "gamesVisits",   "games", "games");
 </script>
 </body>
 </html>

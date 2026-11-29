@@ -1,0 +1,157 @@
+/* Math Games (knovay.com/games/) — Knovay lab switcher pill + "Report an issue" button.
+   Same pattern as the other Knovay labs (adapted from UIL Practice's uil-labs.js): a small floating
+   "Labs" pill (bottom-right) linking Knovay home and every lab, and the floating report button whose
+   message goes straight to Firestore through window.knovayFeedback (set up in games-firebase.js).
+   Both stay hidden while a Number dash run is going (body.kg-busy) so nothing covers the game. */
+(function(){
+  "use strict";
+  if (window.__gamesLabs) return; window.__gamesLabs = true;
+
+  var LINKS = [
+    { href:"https://knovay.com/",          name:"Knovay home", ic:"⌂", col:"#3b5bd9", tint:"rgba(142,162,255,.16)" },
+    { href:"https://geoproof.knovay.com/", name:"GeoProof",    ic:"△", col:"#1f74b5", tint:"rgba(127,178,236,.16)" },
+    { href:"https://physica.knovay.com/",  name:"Physica",     ic:"⚛", col:"#6c46d6", tint:"rgba(195,163,255,.16)" },
+    { href:"https://calculo.knovay.com/",  name:"Calculo",     ic:"∫", col:"#0e9c74", tint:"rgba(14,156,116,.16)" },
+    { href:"https://uil.knovay.com/",      name:"UIL Practice", ic:"✎", col:"#a63d3d", tint:"rgba(247,198,0,.28)" },
+    { href:"https://knovay.com/games/",    name:"Math Games",  ic:"⚄", col:"#a63d3d", tint:"rgba(233,138,138,.22)" }
+  ];
+  var CURRENT = "Math Games", SITE = "Math Games", ACCENT = "#2a2d33";
+
+  function ready(fn){ if (document.body) fn(); else document.addEventListener("DOMContentLoaded", fn); }
+
+  function css(){
+    if (document.getElementById("uxsw-style")) return;
+    var s = document.createElement("style"); s.id = "uxsw-style";
+    s.textContent =
+      "#uxsw{position:fixed;right:18px;bottom:18px;z-index:2147483000;font-family:'Public Sans',system-ui,sans-serif}"
+    + "#uxsw *{box-sizing:border-box}"
+    + "#uxsw .uxsw-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);color:#1b2430;"
+      + "border:1px solid rgba(40,58,84,.28);border-radius:999px;padding:9px 14px;font:600 13px 'Public Sans',system-ui,sans-serif;"
+      + "cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 26px -10px rgba(0,0,0,.6)}"
+    + "#uxsw .uxsw-btn:hover{border-color:#a63d3d}"
+    + "#uxsw .uxsw-btn svg{display:block}"
+    + "#uxsw .uxsw-chev{font-size:10px;color:#59626f;transition:transform .15s}"
+    + "#uxsw.open .uxsw-chev{transform:rotate(180deg)}"
+    + "#uxsw .uxsw-menu{position:absolute;right:0;bottom:calc(100% + 10px);min-width:200px;background:#fff;"
+      + "border:1px solid rgba(40,58,84,.2);border-radius:13px;box-shadow:0 20px 50px -14px rgba(0,0,0,.7);padding:6px;display:none}"
+    + "#uxsw.open .uxsw-menu{display:block}"
+    + "#uxsw .uxsw-lab{font-size:12px;font-weight:600;color:#6b7280;padding:7px 10px 4px}"
+    + "#uxsw .uxsw-menu a{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;text-decoration:none;color:#1b2430;font-size:14px;font-weight:500}"
+    + "#uxsw .uxsw-menu a:hover{background:rgba(40,58,84,.12)}"
+    + "#uxsw .uxsw-ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px;flex:none;line-height:1}"
+    + "#uxsw .uxsw-cur{font-weight:700}"
+    + "#uxsw .uxsw-tick{margin-left:auto;color:#a63d3d;font-size:13px}"
+    + "#uxsw .uxsw-div{height:1px;background:rgba(40,58,84,.14);margin:5px 6px}"
+    + "#uxsw .uxsw-menu a:focus-visible,#uxsw .uxsw-btn:focus-visible,#kv-report-btn:focus-visible{outline:3px solid #f4c430;outline-offset:2px}"
+    + "@media(max-width:520px){#uxsw .uxsw-txt{display:none}}"
+    /* report button, stacked above the Labs pill */
+    + "#kv-report-btn{position:fixed;right:18px;bottom:66px;z-index:2147482900;display:inline-flex;align-items:center;gap:7px;background:#f4c430;color:#141518;"
+      + "border:1px solid #141518;border-radius:999px;padding:10px 15px;font:600 13px/1 'Public Sans',system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px -6px rgba(0,0,0,.45)}"
+    + "#kv-report-btn:hover{filter:brightness(1.06)}"
+    + "#kv-report-btn svg{display:block}"
+    + "@media(max-width:560px){#kv-report-btn .kv-rlabel{display:none}#kv-report-btn{padding:11px}}"
+    + "#kv-report-ov{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(20,21,24,.45);padding:18px}"
+    + "#kv-report-ov.on{display:flex}"
+    + "#kv-report-card{width:100%;max-width:440px;background:#fff;color:#1a1a1a;border-radius:16px;padding:22px 22px 18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.55);"
+      + "box-sizing:border-box;font-family:'Public Sans',system-ui,sans-serif}"
+    + "#kv-report-card h3{margin:0 0 4px;font-size:18px;font-weight:700}"
+    + "#kv-report-card .kv-sub{margin:0 0 15px;font-size:13.5px;color:#5d6068;line-height:1.5}"
+    + "#kv-report-card .kv-where{margin:-6px 0 14px;font-size:13px;color:#141518;background:#fff3c4;border:1px solid #e9d98a;border-radius:8px;padding:7px 10px}"
+    + "#kv-report-card label{display:block;font-size:13px;font-weight:600;color:#374151;margin:0 0 5px}"
+    + "#kv-report-card textarea,#kv-report-card input{width:100%;box-sizing:border-box;border:1px solid #c9ccd3;border-radius:10px;padding:10px 12px;font:400 15px/1.5 inherit;color:#1a1a1a;background:#fff}"
+    + "#kv-report-card textarea{min-height:110px;resize:vertical}"
+    + "#kv-report-card textarea:focus,#kv-report-card input:focus{outline:none;border-color:#141518;box-shadow:0 0 0 3px rgba(244,196,48,.45)}"
+    + "#kv-report-card .kv-row{margin:0 0 13px}"
+    + "#kv-report-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:4px}"
+    + ".kv-btn{border-radius:999px;padding:10px 16px;font:600 14px/1 inherit;cursor:pointer;border:1px solid transparent}"
+    + ".kv-cancel{background:#fff;border-color:#c9ccd3;color:#4b5563}"
+    + ".kv-cancel:hover{border-color:#9aa0aa;color:#1a1a1a}"
+    + ".kv-send{background:" + ACCENT + ";color:#fff}"
+    + ".kv-send:disabled{opacity:.45;cursor:default}"
+    + "#kv-report-actions .kv-status{flex:1;text-align:left;font-size:12.5px;color:#c0392b;line-height:1.35}"
+    + ".kv-ok{width:46px;height:46px;border-radius:50%;background:#e7f7ee;color:#1e7a3c;display:grid;place-items:center;font-size:24px;font-weight:800;margin:2px 0 12px}"
+    /* nothing floats over a Number dash run */
+    + "body.kg-busy #uxsw,body.kg-busy #kv-report-btn{display:none!important}";
+    document.head.appendChild(s);
+  }
+
+  function buildSwitcher(){
+    if (document.getElementById("uxsw")) return;
+    var wrap = document.createElement("div"); wrap.id = "uxsw";
+    var rows = LINKS.map(function(l){
+      var cur = l.name === CURRENT;
+      return '<a role="menuitem" href="' + l.href + '"' + (cur ? ' class="uxsw-cur" aria-current="page"' : '') + '>'
+        + '<span class="uxsw-ic" style="background:' + l.tint + ';color:' + l.col + '">' + l.ic + '</span>'
+        + l.name + (cur ? '<span class="uxsw-tick">✓</span>' : '') + '</a>';
+    }).join("");
+    wrap.innerHTML =
+      '<button type="button" class="uxsw-btn" aria-haspopup="true" aria-expanded="false" aria-label="Switch Knovay labs">'
+      + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="1.6"/>'
+      + '<path d="M7 16 L15.5 7.5 L17.5 9.5 L9 18 L6.5 18.5 Z" fill="#f4c430" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>'
+      + '<span class="uxsw-txt">Labs</span><span class="uxsw-chev">▴</span></button>'
+      + '<div class="uxsw-menu" role="menu"><div class="uxsw-lab">Knovay labs</div>' + rows
+      + '<div class="uxsw-div"></div><a role="menuitem" href="https://knovay.com/dashboard.html"><span class="uxsw-ic" style="background:rgba(40,58,84,.1);color:#1b2430">▦</span>Visit stats</a></div>';
+    document.body.appendChild(wrap);
+    var btn = wrap.querySelector(".uxsw-btn");
+    function setOpen(on){ wrap.classList.toggle("open", on); btn.setAttribute("aria-expanded", on ? "true" : "false"); }
+    btn.addEventListener("click", function(e){ e.stopPropagation(); setOpen(!wrap.classList.contains("open")); });
+    document.addEventListener("click", function(e){ if (!wrap.contains(e.target)) setOpen(false); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && wrap.classList.contains("open")){ setOpen(false); btn.focus(); } });
+  }
+
+  /* ---- Report an issue (same flow as knovay.com; adds which problem was on screen) ---- */
+  function where(){
+    /* Which game is on screen: page titles look like "Gomoku | Knovay Math Games". */
+    var parts = (document.title || "").split(" | ");
+    return parts.length > 1 ? parts.slice(0, -1).join(", ") : "";
+  }
+  function buildButton(){
+    if (document.getElementById("kv-report-btn")) return;
+    var b = document.createElement("button"); b.id = "kv-report-btn"; b.type = "button"; b.setAttribute("aria-label", "Report an issue");
+    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="1" fill="currentColor"/></svg><span class="kv-rlabel">Report an issue</span>';
+    b.addEventListener("click", openModal); document.body.appendChild(b);
+  }
+  var lastFocus = null;
+  function openModal(){
+    lastFocus = document.activeElement;
+    var old = document.getElementById("kv-report-ov"); if (old && old.parentNode) old.parentNode.removeChild(old);
+    var w = where();
+    var ov = document.createElement("div"); ov.id = "kv-report-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-labelledby", "kv-h");
+    ov.innerHTML = '<div id="kv-report-card"><h3 id="kv-h">Report an issue</h3><p class="kv-sub">Spotted a wrong answer, a puzzle that won\u2019t work, or a bug? Tell us. It goes straight to the Knovay team. <a href="https://knovay.com/privacy.html" target="_blank" rel="noopener">Privacy</a></p>'
+      + (w ? '<p class="kv-where">About: ' + w.replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }) + '</p>' : '')
+      + '<div class="kv-row"><label for="kv-msg">Your comment</label><textarea id="kv-msg" placeholder="Describe the issue…"></textarea></div>'
+      + '<div class="kv-row"><label for="kv-email">Your email (optional)</label><input id="kv-email" type="email" placeholder="so we can reply"></div>'
+      + '<div id="kv-report-actions"><span class="kv-status" aria-live="polite"></span><button class="kv-btn kv-cancel" type="button">Cancel</button><button class="kv-btn kv-send" type="button" disabled>Send report</button></div></div>';
+    document.body.appendChild(ov); ov.classList.add("on");
+    var msg = ov.querySelector("#kv-msg"), email = ov.querySelector("#kv-email"), send = ov.querySelector(".kv-send");
+    msg.addEventListener("input", function(){ send.disabled = msg.value.trim().length === 0; });
+    ov.querySelector(".kv-cancel").addEventListener("click", closeModal);
+    send.addEventListener("click", function(){ submit(msg.value, email.value, w); });
+    ov.addEventListener("click", function(e){ if (e.target === ov) closeModal(); });
+    ov.addEventListener("keydown", function(e){ e.stopPropagation(); if (e.key === "Escape") closeModal(); });
+    setTimeout(function(){ try { msg.focus(); } catch (e) {} }, 30);
+  }
+  function closeModal(){
+    var ov = document.getElementById("kv-report-ov"); if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    try { if (lastFocus) lastFocus.focus(); } catch (e) {}
+  }
+  function submit(comment, replyEmail, w){
+    comment = (comment || "").trim(); if (!comment) return; replyEmail = (replyEmail || "").trim();
+    var ov = document.getElementById("kv-report-ov"); if (!ov) return;
+    var send = ov.querySelector(".kv-send"), status = ov.querySelector(".kv-status");
+    status.textContent = ""; send.disabled = true; send.textContent = "Sending…";
+    var payload = { message: comment, email: replyEmail, site: SITE, page: location.href + (w ? " | " + w : ""), ua: navigator.userAgent };
+    function fail(){ send.disabled = false; send.textContent = "Send report"; status.textContent = "Couldn't send just now. Please try again."; }
+    try {
+      if (typeof window.knovayFeedback === "function") window.knovayFeedback(payload).then(thanks, fail);
+      else fail();
+    } catch (e) { fail(); }
+  }
+  function thanks(){
+    var card = document.getElementById("kv-report-card"); if (!card) return;
+    card.innerHTML = '<div class="kv-ok" aria-hidden="true">&#10003;</div><h3 id="kv-h">Thanks for the report!</h3><p class="kv-sub">It went straight to the Knovay team. We appreciate you taking the time.</p><div id="kv-report-actions"><button class="kv-btn kv-send kv-done" type="button">Close</button></div>';
+    var d = card.querySelector(".kv-done"); d.addEventListener("click", closeModal); d.focus();
+  }
+
+  ready(function(){ css(); buildButton(); buildSwitcher(); });
+})();

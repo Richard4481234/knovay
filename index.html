@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knovay — Interactive learning in math &amp; science</title>
-<meta name="description" content="Knovay is a small independent studio building interactive tools for math and science — home of GeoProof (geometry explorers), Physica (an interactive physics lab), Calculo (interactive calculus) and UIL Practice (practice for ten UIL academic contests, from Number Sense to Current Issues and Events).">
+<meta name="description" content="Knovay is a small independent studio building interactive tools for math and science — home of GeoProof (geometry explorers), Physica (an interactive physics lab), Calculo (interactive calculus), UIL Practice (practice for ten UIL academic contests, from Number Sense to Current Issues and Events) and Math Games (37 free math puzzles, strategy games and speed drills).">
 <meta name="theme-color" content="#2f4a7a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Knovay">
 <meta property="og:title" content="Knovay — Interactive learning in math &amp; science">
-<meta property="og:description" content="Home of GeoProof, Physica, Calculo and UIL Practice — interactive tools that let you play with the ideas behind math and science.">
+<meta property="og:description" content="Home of GeoProof, Physica, Calculo, UIL Practice and Math Games — interactive tools that let you play with the ideas behind math and science.">
 <meta property="og:url" content="https://knovay.com/">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzJmNGE3YSIvPjxwYXRoIGQ9Ik05IDIzIEwxNiA4IEwyMyAyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMi4zIiBmaWxsPSIjZmZmIi8+PC9zdmc+">
 <script type="application/ld+json">
@@ -19,7 +19,7 @@
   "name":"Knovay",
   "url":"https://knovay.com/",
   "description":"An independent educational studio building free, interactive tools for learning math and science.",
-  "brand":["GeoProof","Physica","Calculo","UIL Practice"]
+  "brand":["GeoProof","Physica","Calculo","UIL Practice","Math Games"]
 }
 </script>
 <style>
@@ -41,7 +41,7 @@
   ul.cat li{margin:8px 0}
   ul.cat a{text-decoration:none; font-weight:bold}
   ul.cat a:hover{text-decoration:underline}
-  ul.cat a.geo{color:#1f6fb2} ul.cat a.phys{color:#6c46d6} ul.cat a.calc{color:#0e9c74} ul.cat a.uil{color:#8a6500}
+  ul.cat a.geo{color:#1f6fb2} ul.cat a.phys{color:#6c46d6} ul.cat a.calc{color:#0e9c74} ul.cat a.uil{color:#8a6500} ul.cat a.games{color:#a63d3d}
   ul.cat .d{color:#555; font-size:14.5px}
   /* two big buttons under the intro */
   .go{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0 4px}
@@ -53,6 +53,7 @@
   .go a:focus-visible{outline:3px solid #2f4a7a; outline-offset:2px}
   .go .sim{background:#6c46d6} .go .sim:hover{background:#5a37c0}
   .go .uil{background:#8a6500} .go .uil:hover{background:#765600}
+  .go .games{background:#a63d3d; grid-column:1/-1} .go .games:hover{background:#8e3333}
   .about h3{font-size:17px; color:#122235; margin:22px 0 4px}
   .about p{margin:6px 0; font-size:15px}
   a{color:#1155cc}
@@ -105,13 +106,14 @@
       <a href="https://physica.knovay.com/">Physica</a> ·
       <a href="https://calculo.knovay.com/">Calculo</a> ·
       <a href="https://uil.knovay.com/">UIL Practice</a> ·
+      <a href="https://knovay.com/games/">Math Games</a> ·
       <a href="dashboard.html">Stats</a> ·
       <a href="#feedback">Feedback</a>
     </div>
   </header>
 
   <p class="intro">Knovay is a small independent studio making interactive tools for learning math and science — the
-     kind where you don't just read a concept, you drag it, tune it, and watch it hold true. Four free labs, one
+     kind where you don't just read a concept, you drag it, tune it, and watch it hold true. Five free labs, one
      home. Nothing to install, and no account needed.</p>
 
   <div class="go">
@@ -119,6 +121,8 @@
       <span>Physica: 67 experiments, from projectiles, pendulums and orbits to circuits, light and heat.</span></a>
     <a class="uil" href="https://uil.knovay.com/"><b>UIL Practice</b>
       <span>18,360 questions from past UIL math, science, computer science, accounting, spelling and vocabulary, literary criticism, social studies, and current issues and events tests, with timed mock tests.</span></a>
+    <a class="games" href="https://knovay.com/games/"><b>Math Games</b>
+      <span>37 games to play: Make 24, Sudoku, Number dash, Four in a row, Mancala and more, plus a new daily challenge every day.</span></a>
   </div>
 
   <h2>The labs</h2>
@@ -137,6 +141,10 @@
       Number Sense, Calculator Applications, Mathematics, Science, Computer Science, Accounting, Spelling
       and Vocabulary, Literary Criticism, Social Studies, and Current Issues and Events tests,
       graded by UIL's own rules, with timed mock tests.</span></li>
+    <li><a class="games" href="https://knovay.com/games/">Math Games</a>
+      <span class="d">— 37 math games: number puzzles like Make 24, Sudoku and Calcudoku, logic puzzles, strategy
+      games against the computer or a friend, number-sense and speed-math games like Number dash, and a daily
+      challenge. Every game can show the math behind it.</span></li>
   </ul>
 
   <h2>What makes it different</h2>
@@ -210,7 +218,8 @@
     <a href="https://geoproof.knovay.com/">GeoProof</a> &nbsp;·&nbsp;
     <a href="https://physica.knovay.com/">Physica</a> &nbsp;·&nbsp;
     <a href="https://calculo.knovay.com/">Calculo</a> &nbsp;·&nbsp;
-    <a href="https://uil.knovay.com/">UIL Practice</a> &nbsp;·&nbsp; &copy; 2026 Knovay
+    <a href="https://uil.knovay.com/">UIL Practice</a> &nbsp;·&nbsp;
+    <a href="https://knovay.com/games/">Math Games</a> &nbsp;·&nbsp; &copy; 2026 Knovay
   </div>
 
 </div>
