@@ -22,68 +22,177 @@
   "brand":["GeoProof","Physica","Calculo","UIL Practice","Math Games"]
 }
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body{ background:#e7ecef; color:#222; margin:0;
-    font-family:Arial, Helvetica, "Liberation Sans", sans-serif; font-size:16px; line-height:1.55; }
-  .page{max-width:860px; margin:0 auto; background:#fff; border:1px solid #c9d2d7;
-    border-top:5px solid #2f4a7a; padding:26px 40px 46px; }
-  @media(max-width:640px){.page{padding:20px 18px 36px}}
-  header{text-align:center; border-bottom:1px solid #d9e0e4; padding-bottom:16px; margin-bottom:6px}
-  header h1{font-family:Georgia,"Times New Roman",serif; font-size:37px; margin:4px 0 2px; color:#122235; letter-spacing:.3px}
-  header .tag{color:#2f4a7a; font-size:17px; font-style:italic}
-  .topnav{text-align:center; margin:13px 0 2px; font-size:14px}
-  .topnav a{color:#1155cc; margin:0 7px; text-decoration:none}
-  .topnav a:hover{text-decoration:underline}
-  .intro{font-size:15.5px; color:#333; margin:18px 0 6px}
-  h2{font-size:15px; text-transform:uppercase; letter-spacing:.06em; color:#1b3a52; background:#eef2f6;
-    border-left:5px solid #2f4a7a; padding:6px 10px; margin:28px 0 10px}
-  ul.cat{margin:0 0 4px; padding-left:26px}
-  ul.cat li{margin:8px 0}
-  ul.cat a{text-decoration:none; font-weight:bold}
-  ul.cat a:hover{text-decoration:underline}
-  ul.cat a.geo{color:#1f6fb2} ul.cat a.phys{color:#6c46d6} ul.cat a.calc{color:#0e9c74} ul.cat a.uil{color:#8a6500} ul.cat a.games{color:#a63d3d}
-  ul.cat .d{color:#555; font-size:14.5px}
-  /* two big buttons under the intro */
-  .go{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0 4px}
-  @media(max-width:560px){.go{grid-template-columns:1fr}}
-  .go a{display:block; text-decoration:none; color:#fff; border-radius:6px; padding:14px 18px 15px}
-  .go a b{display:block; font-size:19px; line-height:1.25}
-  .go a span{display:block; font-size:14px; line-height:1.45; margin-top:4px; color:#fff; opacity:.92}
-  .go a:hover b{text-decoration:underline; text-underline-offset:3px}
-  .go a:focus-visible{outline:3px solid #2f4a7a; outline-offset:2px}
-  .go .sim{background:#6c46d6} .go .sim:hover{background:#5a37c0}
-  .go .uil{background:#8a6500} .go .uil:hover{background:#765600}
-  .go .games{background:#a63d3d; grid-column:1/-1} .go .games:hover{background:#8e3333}
-  .about h3{font-size:17px; color:#122235; margin:22px 0 4px}
-  .about p{margin:6px 0; font-size:15px}
-  a{color:#1155cc}
-  .foot{margin-top:34px; border-top:1px solid #d9e0e4; padding-top:14px; color:#667; font-size:13px; text-align:center; line-height:1.7}
-  .foot a{color:#1155cc}
-  .note{color:#777; font-size:13px}
-  /* --- feedback survey (plain) --- */
-  .kvs{max-width:560px; margin:4px 0 0}
-  .kvs .q{font-weight:bold; color:#122235; margin:16px 0 8px; font-size:15.5px}
-  .kvs-rate{display:flex; gap:8px; flex-wrap:wrap}
-  .kvs-rate button{width:46px; height:44px; border:1px solid #c3ccd2; background:#fff; border-radius:6px;
-    font-size:17px; font-weight:bold; color:#55606e; cursor:pointer; font-family:inherit}
-  .kvs-rate button:hover{border-color:#2f4a7a}
-  .kvs-rate button.on{background:#2f4a7a; border-color:#2f4a7a; color:#fff}
-  .kvs-scale{display:flex; justify-content:space-between; max-width:270px; font-size:12.5px; color:#777; margin:7px 2px 18px}
-  .kvs label{display:block; font-size:13.5px; color:#444; margin:0 0 6px}
-  .kvs textarea,.kvs input{width:100%; box-sizing:border-box; border:1px solid #c3ccd2; border-radius:6px;
-    padding:10px 12px; font:400 15px/1.5 inherit; color:#222; background:#fff}
-  .kvs textarea{min-height:100px; resize:vertical}
-  .kvs textarea:focus,.kvs input:focus{outline:none; border-color:#2f4a7a}
-  .kvs .row{margin:0 0 15px}
-  .kvs-submit{background:#2f4a7a; color:#fff; font-weight:bold; font-size:15px; padding:11px 22px; border:0;
-    border-radius:6px; cursor:pointer; font-family:inherit}
-  .kvs-submit:hover{background:#243a5f}
+  /* Knovay home: an institutional navy-and-gold scheme, one standard typeface (Source Sans 3), each lab in its own color. */
+  :root{
+    --navy-900:#0B1F3A; --navy-800:#12305A; --navy-700:#1B3F72; --blue:#1F5FAE;
+    --gold:#F2B632; --gold-dark:#DFA11B;
+    --text:#1C2430; --text-2:#4A5565; --text-3:#6B7584; --line:#D9DEE5; --gray-50:#F3F5F8; --white:#FFFFFF;
+    --geo:#1F6FB2; --phys:#6C46D6; --calc:#0E8A67; --uil:#8A6500; --games:#A63D3D;
+    --font:"Source Sans 3", "Source Sans Pro", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{margin:0; background:var(--white); color:var(--text); font:17px/1.6 var(--font); -webkit-font-smoothing:antialiased}
+  a{color:var(--blue)}
+  a:hover{color:var(--navy-800)}
+  a:focus-visible, button:focus-visible, .vtx:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  h1, h2, h3{color:var(--navy-900); line-height:1.2; margin:0}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px}
+  @media(max-width:640px){ .wrap{padding:0 18px} }
+  .skip{position:absolute; left:-9999px; top:8px; background:var(--white); padding:8px 12px; z-index:10}
+  .skip:focus{left:12px}
+
+  /* ---- utility bar + header ---- */
+  .util{background:var(--navy-900); color:#C7D2E3; font-size:14px}
+  .util .wrap{display:flex; justify-content:space-between; align-items:center; gap:8px 24px; min-height:38px; flex-wrap:wrap}
+  .util ul{display:flex; gap:22px; list-style:none; margin:0; padding:0}
+  .util a{color:#E6ECF5; text-decoration:none}
+  .util a:hover{color:#fff; text-decoration:underline}
+  @media(max-width:700px){ .util .msg{display:none} .util .wrap{justify-content:flex-end} }
+  .head{background:var(--white); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5}
+  .head .wrap{display:flex; align-items:center; justify-content:space-between; gap:12px 32px; min-height:76px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--navy-900)}
+  .brand svg{width:40px; height:40px; flex:none}
+  .brand b{display:block; font-size:27px; font-weight:800; letter-spacing:-.01em; line-height:1}
+  .brand small{display:block; font-size:13.5px; color:var(--text-3); font-weight:600; margin-top:3px}
+  .menu{display:flex; align-items:center; gap:4px 26px; flex-wrap:wrap; font-weight:600; font-size:16px}
+  .menu a{color:var(--text); text-decoration:none; padding:8px 0; border-bottom:3px solid transparent}
+  .menu a:hover{color:var(--navy-800); border-bottom-color:var(--gold)}
+  .menu .cta-sm{background:var(--navy-800); color:#fff; padding:9px 16px; border-radius:6px; border:0}
+  .menu .cta-sm:hover{background:var(--navy-700); color:#fff}
+  @media(max-width:980px){
+    .head{position:static}
+    .head .wrap{padding-top:12px; padding-bottom:10px}
+    .menu{width:100%; gap:2px 20px; font-size:15.5px}
+    .menu .cta-sm{margin-left:auto}
+  }
+
+  /* ---- hero ---- */
+  .hero{background-color:var(--navy-800); color:#fff; padding:72px 0 80px;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px); background-size:32px 32px}
+  .hero .wrap{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.95fr); gap:56px; align-items:center}
+  @media(max-width:960px){ .hero{padding:48px 0 56px} .hero .wrap{grid-template-columns:minmax(0,1fr); gap:36px} }
+  .hero h1{color:#fff; font-size:clamp(36px,4.6vw,54px); font-weight:800; letter-spacing:-.015em; line-height:1.1; margin:0 0 20px}
+  .hero .lede{margin:0 0 30px; font-size:19px; line-height:1.6; color:#D6DFEC; max-width:34em}
+  .btns{display:flex; flex-wrap:wrap; gap:12px 14px}
+  .btn{display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:0 24px; border-radius:6px; font-weight:700; font-size:17px; text-decoration:none}
+  .btn-gold{background:var(--gold); color:var(--navy-900)}
+  .btn-gold:hover{background:var(--gold-dark); color:var(--navy-900)}
+  .btn-line{border:2px solid rgba(255,255,255,.85); color:#fff}
+  .btn-line:hover{background:#fff; color:var(--navy-900)}
+  .facts{display:flex; flex-wrap:wrap; gap:8px 28px; margin:34px 0 0; padding:0; list-style:none; color:#C7D2E3; font-size:15.5px; font-weight:600}
+  .facts li{display:flex; align-items:center; gap:8px}
+  .facts svg{width:18px; height:18px; color:var(--gold); flex:none}
+
+  .demo{margin:0; background:var(--white); color:var(--text); border-radius:10px; padding:20px 22px 22px; box-shadow:0 18px 40px -18px rgba(0,0,0,.55)}
+  .demo h2{font-size:19px; font-weight:700; margin:0 0 2px}
+  .demo .hint{margin:0 0 12px; color:var(--text-3); font-size:15px}
+  .demo svg{display:block; width:100%; height:auto; touch-action:none; user-select:none; -webkit-user-select:none; border:1px solid var(--line); border-radius:6px;
+    background-color:#FAFBFD; background-image:linear-gradient(#EDF0F5 1px,transparent 1px),linear-gradient(90deg,#EDF0F5 1px,transparent 1px); background-size:24px 24px}
+  .demo .side{fill:rgba(18,48,90,.06); stroke:var(--navy-900); stroke-width:2.5; stroke-linejoin:round}
+  .demo .arc{stroke-width:2}
+  .demo .vtx{fill:var(--gold); stroke:var(--navy-900); stroke-width:2.5; cursor:grab}
+  .demo .vtx.drag{cursor:grabbing; fill:var(--navy-900)}
+  .demo .vtx:focus{outline:none}
+  .demo .vtx:focus-visible{stroke:var(--blue); stroke-width:5}
+  .demo .lbl{font:700 16px var(--font); fill:var(--text-2); text-anchor:middle; pointer-events:none}
+  .sum{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin:14px 0 4px; font-size:24px; font-weight:700; color:var(--navy-900); font-variant-numeric:tabular-nums}
+  .sum i{display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:6px; vertical-align:middle}
+  .sum .op{color:var(--text-3); font-weight:600}
+  .demo .more{margin:6px 0 0; font-size:15px; color:var(--text-2)}
+  .demo .more a{font-weight:700}
+
+  /* ---- sections ---- */
+  .sec{padding:76px 0}
+  .sec.gray{background:var(--gray-50); border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+  .sec-head{max-width:46em; margin:0 0 36px}
+  .sec-head h2{font-size:clamp(28px,3.2vw,36px); font-weight:800; letter-spacing:-.01em; margin:0 0 10px}
+  .sec-head p{margin:0; color:var(--text-2); font-size:18px}
+  @media(max-width:640px){ .sec{padding:52px 0} }
+
+  /* ---- labs ---- */
+  .labs{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:24px}
+  .lab{grid-column:span 2; display:flex; flex-direction:column; background:var(--white); border:1px solid var(--line); border-radius:10px; overflow:hidden; text-decoration:none; color:var(--text);
+    box-shadow:0 1px 2px rgba(16,24,40,.06); transition:box-shadow .15s, transform .15s}
+  .lab.wide{grid-column:span 3}
+  .lab:hover{box-shadow:0 14px 30px -14px rgba(16,24,40,.35); transform:translateY(-2px); color:var(--text)}
+  @media (prefers-reduced-motion: reduce){ .lab, .lab:hover{transition:none; transform:none} }
+  @media(max-width:960px){ .labs{grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px} .lab, .lab.wide{grid-column:span 1} .lab:last-child{grid-column:1/-1} }
+  @media(max-width:600px){ .labs{grid-template-columns:minmax(0,1fr)} .lab:last-child{grid-column:auto} }
+  .lab .art{position:relative; height:148px; display:flex; align-items:center; justify-content:center; background-color:var(--c);
+    background-image:linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px); background-size:22px 22px}
+  .lab .art svg{width:112px; height:96px; color:#fff}
+  .lab .body{display:flex; flex-direction:column; flex:1; padding:22px 24px 24px}
+  .lab h3{font-size:24px; font-weight:800; margin:0}
+  .lab .meta{margin:4px 0 12px; color:var(--c-text); font-weight:700; font-size:15.5px}
+  .lab p{margin:0; color:var(--text-2); font-size:16.5px; line-height:1.55}
+  .lab .open{margin-top:auto; padding-top:20px; font-weight:700; color:var(--c-text); font-size:16px}
+  .lab:hover .open{text-decoration:underline; text-underline-offset:4px}
+  .lab.geo{--c:var(--geo); --c-text:#1A5D96} .lab.phys{--c:var(--phys); --c-text:#5634B8} .lab.calc{--c:var(--calc); --c-text:#0A6E52}
+  .lab.uil{--c:var(--uil); --c-text:#735400} .lab.games{--c:var(--games); --c-text:#932F2F}
+
+  /* ---- features ---- */
+  .features{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px}
+  @media(max-width:860px){ .features{grid-template-columns:minmax(0,1fr)} }
+  .feature{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:28px 26px}
+  .feature .icon{display:flex; align-items:center; justify-content:center; width:52px; height:52px; border-radius:50%; background:var(--navy-800); color:var(--gold); margin-bottom:16px}
+  .feature .icon svg{width:26px; height:26px}
+  .feature h3{font-size:21px; font-weight:700; margin:0 0 8px}
+  .feature p{margin:0; color:var(--text-2)}
+
+  /* ---- audiences ---- */
+  .aud{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px}
+  @media(max-width:860px){ .aud{grid-template-columns:minmax(0,1fr)} }
+  .aud > div{border-left:5px solid var(--gold); background:var(--gray-50); padding:24px 28px; border-radius:0 10px 10px 0}
+  .aud h3{font-size:22px; font-weight:700; margin:0 0 8px}
+  .aud p{margin:0; color:var(--text-2)}
+  .made{margin:28px 0 0; color:var(--text-2); font-size:16px; max-width:60em}
+  .made b{color:var(--text)}
+
+  /* ---- feedback ---- */
+  .fb .wrap{display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:32px 64px; align-items:start}
+  @media(max-width:900px){ .fb .wrap{grid-template-columns:minmax(0,1fr)} }
+  .fb .sec-head{margin:0}
+  .kvs{background:var(--white); border:1px solid var(--line); border-radius:10px; padding:28px; box-shadow:0 1px 2px rgba(16,24,40,.06)}
+  .kvs .q{font-weight:700; color:var(--navy-900); margin:0 0 12px; font-size:17px}
+  .kvs-rate{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px}
+  .kvs-rate button{height:50px; border:1.5px solid #C3CBD6; background:var(--white); border-radius:6px; font:700 19px var(--font); color:var(--text-2); cursor:pointer}
+  .kvs-rate button:hover{border-color:var(--navy-800); color:var(--navy-800)}
+  .kvs-rate button.on{background:var(--navy-800); border-color:var(--navy-800); color:#fff}
+  .kvs-scale{display:flex; justify-content:space-between; font-size:14px; color:var(--text-3); margin:8px 2px 22px}
+  .kvs label{display:block; font-size:15.5px; font-weight:700; color:var(--text); margin:0 0 6px}
+  .kvs label .note{font-weight:400; color:var(--text-3)}
+  .kvs textarea, .kvs input{width:100%; border:1.5px solid #C3CBD6; border-radius:6px; padding:12px 14px; font:400 16.5px/1.5 var(--font); color:var(--text); background:var(--white)}
+  .kvs textarea{min-height:120px; resize:vertical}
+  .kvs textarea:focus, .kvs input:focus{outline:none; border-color:var(--navy-800); box-shadow:0 0 0 3px rgba(242,182,50,.45)}
+  .kvs .row{margin:0 0 18px}
+  .kvs-submit{background:var(--navy-800); color:#fff; font:700 17px var(--font); min-height:50px; padding:0 28px; border:0; border-radius:6px; cursor:pointer}
+  .kvs-submit:hover{background:var(--navy-700)}
   .kvs-submit:disabled{opacity:.6; cursor:default}
-  .kvs-note{margin-top:12px; font-size:14px; padding:9px 12px; border-radius:5px; display:none}
-  .kvs-note.ok{display:block; background:#eaf6ef; border:1px solid #bfe0cc; color:#1c6b43}
-  .kvs-note.err{display:block; background:#fdecea; border:1px solid #f3c4bd; color:#a8341a}
-  .kvs-thanks{display:none; padding:12px 0 2px; font-size:15px; color:#444}
-  .kvs-thanks b{color:#122235; font-size:16.5px}
+  .kvs-note{margin-top:12px; font-size:15px; padding:10px 12px; border-radius:6px; display:none}
+  .kvs-note.ok{display:block; background:#EAF6EF; border:1px solid #BFE0CC; color:#1C6B43}
+  .kvs-note.err{display:block; background:#FDECEA; border:1px solid #F3C4BD; color:#A8341A}
+  .kvs-thanks{display:none; font-size:17px; color:var(--text-2)}
+  .kvs-thanks b{color:var(--navy-900); font-size:22px}
+  .note{color:var(--text-3); font-size:14px}
+
+  /* ---- footer ---- */
+  .foot{background:var(--navy-900); color:#C7D2E3; font-size:15.5px}
+  .foot .cols{display:grid; grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr)); gap:32px 48px; padding:56px 0 40px}
+  @media(max-width:800px){ .foot .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .foot .about{grid-column:1/-1} }
+  .foot .about b{display:flex; align-items:center; gap:10px; color:#fff; font-size:22px; font-weight:800}
+  .foot .about b svg{width:30px; height:30px}
+  .foot .about p{margin:12px 0 0; max-width:30em}
+  .foot h4{margin:0 0 14px; color:#fff; font-size:16px; font-weight:700}
+  .foot ul{list-style:none; margin:0; padding:0; display:grid; gap:9px}
+  .foot a{color:#E6ECF5; text-decoration:none}
+  .foot a:hover{color:#fff; text-decoration:underline}
+  .foot .legal{border-top:1px solid #24395C; padding:18px 0 26px; font-size:14px; color:#9FB0C8}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6718569046102109"
      crossorigin="anonymous"></script>
@@ -96,133 +205,334 @@
 </style>
 </head>
 <body>
-<div class="page">
+<a class="skip" href="#labs">Skip to the labs</a>
 
-  <header>
-    <h1>Knovay</h1>
-    <div class="tag">Interactive learning in math &amp; science</div>
-    <div class="topnav">
-      <a href="https://geoproof.knovay.com/">GeoProof</a> ·
-      <a href="https://physica.knovay.com/">Physica</a> ·
-      <a href="https://calculo.knovay.com/">Calculo</a> ·
-      <a href="https://uil.knovay.com/">UIL Practice</a> ·
-      <a href="https://knovay.com/games/">Math Games</a> ·
-      <a href="dashboard.html">Stats</a> ·
-      <a href="#feedback">Feedback</a>
-    </div>
-  </header>
-
-  <p class="intro">Knovay is a small independent studio making interactive tools for learning math and science — the
-     kind where you don't just read a concept, you drag it, tune it, and watch it hold true. Five free labs, one
-     home. Nothing to install, and no account needed.</p>
-
-  <div class="go">
-    <a class="sim" href="https://physica.knovay.com/"><b>Physics simulations</b>
-      <span>Physica: 67 experiments, from projectiles, pendulums and orbits to circuits, light and heat.</span></a>
-    <a class="uil" href="https://uil.knovay.com/"><b>UIL Practice</b>
-      <span>18,940 questions from past UIL math, science, computer science, accounting, spelling and vocabulary, literary criticism, social studies, current issues and events, and copy editing tests, with timed mock tests.</span></a>
-    <a class="games" href="https://knovay.com/games/"><b>Math Games</b>
-      <span>37 games to play: Make 24, Sudoku, Number dash, Four in a row, Mancala and more, plus a new daily challenge every day.</span></a>
+<div class="util">
+  <div class="wrap">
+    <span class="msg">Free interactive labs for math and science</span>
+    <ul>
+      <li><a href="dashboard.html">Visit stats</a></li>
+      <li><a href="#feedback">Feedback</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+    </ul>
   </div>
-
-  <h2>The labs</h2>
-  <ul class="cat">
-    <li><a class="geo" href="https://geoproof.knovay.com/">GeoProof</a>
-      <span class="d">— 73 interactive geometry explorers. Drag a figure and watch each classic theorem hold, live,
-      verified to machine precision.</span></li>
-    <li><a class="phys" href="https://physica.knovay.com/">Physica</a>
-      <span class="d">— 67 physics experiments across six fields. Launch one, tune the numbers, and watch the laws
-      of nature play out in real time.</span></li>
-    <li><a class="calc" href="https://calculo.knovay.com/">Calculo</a>
-      <span class="d">— 23 calculus labs. Slide a point along a curve, or add rectangles under a graph, and see the
-      idea of change move.</span></li>
-    <li><a class="uil" href="https://uil.knovay.com/">UIL Practice</a>
-      <span class="d">— practice for eleven UIL High School academic contests: 18,940 questions from 317 past
-      Number Sense, Calculator Applications, Mathematics, Science, Computer Science, Accounting, Spelling
-      and Vocabulary, Literary Criticism, Social Studies, Current Issues and Events, and Copy Editing tests,
-      graded by UIL's own rules, with timed mock tests.</span></li>
-    <li><a class="games" href="https://knovay.com/games/">Math Games</a>
-      <span class="d">— 37 math games: number puzzles like Make 24, Sudoku and Calcudoku, logic puzzles, strategy
-      games against the computer or a friend, number-sense and speed-math games like Number dash, and a daily
-      challenge. Every game can show the math behind it.</span></li>
-  </ul>
-
-  <h2>What makes it different</h2>
-  <ul class="cat">
-    <li><b>Hands-on, not passive.</b> <span class="d">Every concept is something you manipulate — move a point,
-      change a value — and the result updates live. Understanding comes from doing.</span></li>
-    <li><b>Rigorous by design.</b> <span class="d">Geometry is verified to machine precision, and every physics
-      simulation runs on the real governing equations — not a canned animation.</span></li>
-    <li><b>Open to everyone.</b> <span class="d">Free in the browser, on any device, with no installs and no sign-up
-      required.</span></li>
-  </ul>
-
-  <div class="about">
-    <h3>For students</h3>
-    <p>Build real intuition by experimenting instead of memorising — drag the figure until a proof finally clicks,
-       then check yourself with the built-in quizzes.</p>
-
-    <h3>For teachers</h3>
-    <p>Project a live demonstration in any lesson, or hand students a lab to explore before class. One set of tools
-       covers a wide stretch of the math &amp; science syllabus, with nothing to set up.</p>
-
-    <h3>How it's made</h3>
-    <p>Every explorer is a single, hand-built web page — plain JavaScript and the canvas element, no plugins and no
-       accounts. Assembled with the help of AI, and checked by a human.</p>
-  </div>
-
-  <div class="kv-ad">
-    <!-- Knovay sidebar -->
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-6718569046102109"
-         data-ad-slot="7780655075"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-  </div>
-
-  <h2 id="feedback">Your feedback</h2>
-  <div class="kvs">
-    <p class="intro" style="margin-top:10px">Has Knovay helped with your studies? Tell me how it's going — your
-       rating and notes go straight to the person who builds these labs, and they genuinely shape what gets built next.</p>
-    <form id="kvs-form" autocomplete="on">
-      <div class="q">How much has Knovay helped your studies?</div>
-      <div class="kvs-rate" id="kvs-rate" role="radiogroup" aria-label="Helpfulness rating">
-        <button type="button" data-v="1" role="radio" aria-checked="false" aria-label="1 out of 5">1</button>
-        <button type="button" data-v="2" role="radio" aria-checked="false" aria-label="2 out of 5">2</button>
-        <button type="button" data-v="3" role="radio" aria-checked="false" aria-label="3 out of 5">3</button>
-        <button type="button" data-v="4" role="radio" aria-checked="false" aria-label="4 out of 5">4</button>
-        <button type="button" data-v="5" role="radio" aria-checked="false" aria-label="5 out of 5">5</button>
-      </div>
-      <div class="kvs-scale"><span>Not much</span><span>A huge amount</span></div>
-      <div class="row">
-        <label for="kvs-msg">Anything you'd like to tell me? <span class="note">(what helped, what to improve)</span></label>
-        <textarea id="kvs-msg" placeholder="Your thoughts…"></textarea>
-      </div>
-      <div class="row">
-        <label for="kvs-email">Email <span class="note">(optional — only if you'd like a reply; see our <a href="privacy.html">privacy policy</a>)</span></label>
-        <input id="kvs-email" type="email" autocomplete="email" placeholder="you@example.com">
-      </div>
-      <button class="kvs-submit" id="kvs-submit" type="submit">Send feedback</button>
-      <div class="kvs-note" id="kvs-note"></div>
-    </form>
-    <div class="kvs-thanks" id="kvs-thanks"><b>Thank you!</b><br>Your feedback has been sent — I read every one.</div>
-  </div>
-
-  <div class="foot">
-    An independent educational studio &nbsp;·&nbsp;
-    <a href="dashboard.html">Visit stats</a> &nbsp;·&nbsp;
-    <a href="#" onclick="var b=document.getElementById('kv-report-btn'); if(b) b.click(); return false;">Report an issue</a> &nbsp;·&nbsp;
-    <a href="privacy.html">Privacy</a><br>
-    <a href="https://geoproof.knovay.com/">GeoProof</a> &nbsp;·&nbsp;
-    <a href="https://physica.knovay.com/">Physica</a> &nbsp;·&nbsp;
-    <a href="https://calculo.knovay.com/">Calculo</a> &nbsp;·&nbsp;
-    <a href="https://uil.knovay.com/">UIL Practice</a> &nbsp;·&nbsp;
-    <a href="https://knovay.com/games/">Math Games</a> &nbsp;·&nbsp; &copy; 2026 Knovay
-  </div>
-
 </div>
+
+<header class="head">
+  <div class="wrap">
+    <a class="brand" href="https://knovay.com/" aria-label="Knovay home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#12305A"/><path d="M9 23 L16 8 L23 23" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="16" r="2.3" fill="#F2B632"/></svg>
+      <span><b>Knovay</b><small>Interactive learning in math &amp; science</small></span>
+    </a>
+    <nav class="menu" aria-label="Labs">
+      <a href="https://geoproof.knovay.com/">GeoProof</a>
+      <a href="https://physica.knovay.com/">Physica</a>
+      <a href="https://calculo.knovay.com/">Calculo</a>
+      <a href="https://uil.knovay.com/">UIL Practice</a>
+      <a href="https://knovay.com/games/">Math Games</a>
+      <a class="cta-sm" href="https://knovay.com/games/#/daily">Today's challenge</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div>
+        <h1 id="hero-h">Interactive learning in math and science</h1>
+        <p class="lede">Knovay builds free labs where you don't just read a concept: you drag it, tune it, and watch it hold true. Five labs, one home, and nothing to install.</p>
+        <div class="btns">
+          <a class="btn btn-gold" href="#labs">Explore the labs</a>
+          <a class="btn btn-line" href="https://uil.knovay.com/">UIL contest practice</a>
+        </div>
+        <ul class="facts">
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 L8 14.5 L16 5.5"/></svg>Free for everyone</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 L8 14.5 L16 5.5"/></svg>No account needed</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 L8 14.5 L16 5.5"/></svg>Works on any device</li>
+        </ul>
+      </div>
+
+      <figure class="demo">
+        <h2>Try it: the angles of a triangle</h2>
+        <p class="hint">Drag any corner. However you bend it, the three angles add up to 180°.</p>
+        <svg id="tri" viewBox="0 0 480 300" role="group" aria-label="A triangle you can reshape by dragging its corners">
+          <polygon class="side" points="96,246 392,232 214,62"/>
+          <path class="arc" d="" fill="rgba(31,111,178,.28)" stroke="#1F6FB2"/>
+          <path class="arc" d="" fill="rgba(14,138,103,.28)" stroke="#0E8A67"/>
+          <path class="arc" d="" fill="rgba(166,61,61,.26)" stroke="#A63D3D"/>
+          <text class="lbl">A</text><text class="lbl">B</text><text class="lbl">C</text>
+          <circle class="vtx" r="11" tabindex="0" role="button" aria-label="Corner A"/>
+          <circle class="vtx" r="11" tabindex="0" role="button" aria-label="Corner B"/>
+          <circle class="vtx" r="11" tabindex="0" role="button" aria-label="Corner C"/>
+        </svg>
+        <p class="sum" id="sum" aria-live="polite" aria-atomic="true">
+          <span><i style="background:#1F6FB2"></i><b>60°</b></span><span class="op">+</span>
+          <span><i style="background:#0E8A67"></i><b>60°</b></span><span class="op">+</span>
+          <span><i style="background:#A63D3D"></i><b>60°</b></span><span class="op">=</span>
+          <span>180°</span>
+        </p>
+        <p class="more">See the proof in <a href="https://geoproof.knovay.com/TriangleAngleSum-Visual.html">GeoProof</a>.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec" id="labs" aria-labelledby="labs-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="labs-h">Our labs</h2>
+        <p>Five free labs covering geometry, physics, calculus, UIL academic contests and math games. Each one runs in your browser.</p>
+      </div>
+      <div class="labs">
+        <a class="lab geo" href="https://geoproof.knovay.com/">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 112 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="56" cy="50" r="38" stroke-dasharray="5 6" stroke-width="2.2" opacity=".75"/><path d="M24 70 L92 66 L60 13 Z"/><path d="M36 69.3 A12 12 0 0 0 30 59.6"/><path d="M80.4 66.7 A12 12 0 0 1 84 54.6" opacity=".9"/><g fill="currentColor" stroke="none"><circle cx="24" cy="70" r="4.5"/><circle cx="92" cy="66" r="4.5"/><circle cx="60" cy="13" r="4.5"/></g></svg></div>
+          <div class="body">
+            <h3>GeoProof</h3>
+            <div class="meta">73 geometry explorers</div>
+            <p>Drag a figure and watch each classic theorem hold, live, verified to machine precision.</p>
+            <span class="open">Open GeoProof</span>
+          </div>
+        </a>
+        <a class="lab phys" href="https://physica.knovay.com/">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 112 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 H62"/><path d="M42 10 L66 62"/><circle cx="66" cy="62" r="10" fill="currentColor" stroke="none"/><path d="M42 10 L42 70" stroke-dasharray="4 6" stroke-width="2" opacity=".7"/><path d="M28 70 A40 40 0 0 0 82 54" stroke-dasharray="4 6" stroke-width="2" opacity=".7"/><path d="M8 88 H104" stroke-width="2.4"/></svg></div>
+          <div class="body">
+            <h3>Physica</h3>
+            <div class="meta">67 physics experiments</div>
+            <p>Launch an experiment, tune the numbers, and watch the laws of nature play out in real time, across six fields of physics.</p>
+            <span class="open">Open Physica</span>
+          </div>
+        </a>
+        <a class="lab calc" href="https://calculo.knovay.com/">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 112 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 84 H104 M16 88 V8"/><g stroke-width="2" opacity=".85"><path d="M26 84 V66 H38 V84"/><path d="M38 84 V44 H50 V84"/><path d="M50 84 V27 H62 V84"/><path d="M62 84 V22 H74 V84"/><path d="M74 84 V33 H86 V84"/></g><path d="M20 76 C34 70 40 30 60 22 S88 30 100 46"/></svg></div>
+          <div class="body">
+            <h3>Calculo</h3>
+            <div class="meta">23 calculus labs</div>
+            <p>Slide a point along a curve, or add rectangles under a graph, and see the idea of change move.</p>
+            <span class="open">Open Calculo</span>
+          </div>
+        </a>
+        <a class="lab uil wide" href="https://uil.knovay.com/">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 112 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="20" y="8" width="56" height="80" rx="4"/><g stroke-width="2.4"><circle cx="33" cy="26" r="5"/><circle cx="33" cy="44" r="5" fill="currentColor"/><circle cx="33" cy="62" r="5"/><path d="M45 26 H64 M45 44 H64 M45 62 H64"/></g><path d="M66 74 L94 46 L101 53 L73 81 L63 84 Z" fill="#F7C600" stroke="currentColor" stroke-width="2.4"/></svg></div>
+          <div class="body">
+            <h3>UIL Practice</h3>
+            <div class="meta">18,940 questions from 317 past tests</div>
+            <p>Practice for eleven UIL High School academic contests, from Number Sense and Calculator Applications to Current Issues and Events and Copy Editing, graded by UIL's own rules, with timed mock tests.</p>
+            <span class="open">Open UIL Practice</span>
+          </div>
+        </a>
+        <a class="lab games wide" href="https://knovay.com/games/">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 112 96" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="10" y="22" width="46" height="46" rx="9"/><g fill="currentColor" stroke="none"><circle cx="22" cy="34" r="4"/><circle cx="44" cy="34" r="4"/><circle cx="33" cy="45" r="4"/><circle cx="22" cy="56" r="4"/><circle cx="44" cy="56" r="4"/></g><g stroke-width="2.4"><rect x="64" y="14" width="18" height="18" rx="3"/><rect x="86" y="14" width="18" height="18" rx="3"/><rect x="64" y="36" width="18" height="18" rx="3"/><rect x="86" y="36" width="18" height="18" rx="3" fill="currentColor"/><rect x="64" y="58" width="40" height="20" rx="3"/></g><text x="84" y="73" fill="currentColor" stroke="none" font-family="Source Sans 3, Arial, sans-serif" font-weight="800" font-size="15" text-anchor="middle">= 24</text></svg></div>
+          <div class="body">
+            <h3>Math Games</h3>
+            <div class="meta">37 math games</div>
+            <p>Make 24, Sudoku, Calcudoku, Number dash, Four in a row and more, with the math behind every game and a new daily challenge.</p>
+            <span class="open">Open Math Games</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec gray" id="why" aria-labelledby="why-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="why-h">What makes Knovay different</h2>
+        <p>Every lab is built around one idea: you understand math and science best by working with it yourself.</p>
+      </div>
+      <div class="features">
+        <div class="feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3 L5 17 L9 13.5 L11.8 20 L14.4 18.8 L11.7 12.5 L17 12.5 Z"/></svg></div>
+          <h3>Hands-on, not passive</h3>
+          <p>Every concept is something you manipulate: move a point, change a value, and the result updates live. Understanding comes from doing.</p>
+        </div>
+        <div class="feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1.5 V5 M12 19 V22.5 M1.5 12 H5 M19 12 H22.5"/></svg></div>
+          <h3>Rigorous by design</h3>
+          <p>Geometry is verified to machine precision, and every physics simulation runs on the real governing equations, not a canned animation.</p>
+        </div>
+        <div class="feature">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="14" height="10" rx="1.5"/><path d="M6 18 H13"/><rect x="15" y="9" width="6.5" height="11" rx="1.5"/></svg></div>
+          <h3>Open to everyone</h3>
+          <p>Free in the browser, on any device, with no installs and no sign-up required.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="who-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="who-h">Who Knovay is for</h2>
+      </div>
+      <div class="aud">
+        <div>
+          <h3>Students</h3>
+          <p>Build real intuition by experimenting instead of memorising. Drag the figure until a proof finally clicks, then check yourself with the built-in quizzes.</p>
+        </div>
+        <div>
+          <h3>Teachers</h3>
+          <p>Project a live demonstration in any lesson, or hand students a lab to explore before class. One set of tools covers a wide stretch of the math and science syllabus, with nothing to set up.</p>
+        </div>
+      </div>
+      <p class="made"><b>How it's made.</b> Every explorer is a single, hand-built web page: plain JavaScript and the canvas element, no plugins and no accounts. Assembled with the help of AI, and checked by a human.</p>
+
+      <div class="kv-ad">
+        <!-- Knovay sidebar -->
+        <ins class="adsbygoogle"
+             style="display:block"
+             data-ad-client="ca-pub-6718569046102109"
+             data-ad-slot="7780655075"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec gray fb" id="feedback" aria-labelledby="fb-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="fb-h">Share your feedback</h2>
+        <p>Has Knovay helped with your studies? Your rating and notes go straight to the person who builds these labs, and they shape what gets built next.</p>
+      </div>
+      <div class="kvs">
+        <form id="kvs-form" autocomplete="on">
+          <div class="q">How much has Knovay helped your studies?</div>
+          <div class="kvs-rate" id="kvs-rate" role="radiogroup" aria-label="Helpfulness rating">
+            <button type="button" data-v="1" role="radio" aria-checked="false" aria-label="1 out of 5">1</button>
+            <button type="button" data-v="2" role="radio" aria-checked="false" aria-label="2 out of 5">2</button>
+            <button type="button" data-v="3" role="radio" aria-checked="false" aria-label="3 out of 5">3</button>
+            <button type="button" data-v="4" role="radio" aria-checked="false" aria-label="4 out of 5">4</button>
+            <button type="button" data-v="5" role="radio" aria-checked="false" aria-label="5 out of 5">5</button>
+          </div>
+          <div class="kvs-scale"><span>Not much</span><span>A huge amount</span></div>
+          <div class="row">
+            <label for="kvs-msg">Anything you'd like to tell me? <span class="note">(what helped, what to improve)</span></label>
+            <textarea id="kvs-msg" placeholder="Your thoughts…"></textarea>
+          </div>
+          <div class="row">
+            <label for="kvs-email">Email <span class="note">(optional, only if you'd like a reply; see our <a href="privacy.html">privacy policy</a>)</span></label>
+            <input id="kvs-email" type="email" autocomplete="email" placeholder="you@example.com">
+          </div>
+          <button class="kvs-submit" id="kvs-submit" type="submit">Send feedback</button>
+          <div class="kvs-note" id="kvs-note"></div>
+        </form>
+        <div class="kvs-thanks" id="kvs-thanks"><b>Thank you!</b><br>Your feedback has been sent. I read every one.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div class="about">
+        <b><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1B3F72"/><path d="M9 23 L16 8 L23 23" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16" cy="16" r="2.3" fill="#F2B632"/></svg>Knovay</b>
+        <p>An independent educational studio building free, interactive tools for learning math and science.</p>
+      </div>
+      <div>
+        <h4>Labs</h4>
+        <ul>
+          <li><a href="https://geoproof.knovay.com/">GeoProof</a></li>
+          <li><a href="https://physica.knovay.com/">Physica</a></li>
+          <li><a href="https://calculo.knovay.com/">Calculo</a></li>
+          <li><a href="https://uil.knovay.com/">UIL Practice</a></li>
+          <li><a href="https://knovay.com/games/">Math Games</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>More</h4>
+        <ul>
+          <li><a href="dashboard.html">Visit stats</a></li>
+          <li><a href="#feedback">Feedback</a></li>
+          <li><a href="#" onclick="var b=document.getElementById('kv-report-btn'); if(b) b.click(); return false;">Report an issue</a></li>
+          <li><a href="privacy.html">Privacy policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">&copy; 2026 Knovay. All labs are free to use.</div>
+  </div>
+</footer>
+
+<script>
+/* The hero triangle: drag (or arrow-key) any corner; the three angles always total 180°. */
+(function(){
+  var svg = document.getElementById('tri'); if (!svg) return;
+  var W = 480, H = 300, PAD = 18;
+  var P = [{x:96,y:246},{x:392,y:232},{x:214,y:62}];
+  var poly = svg.querySelector('.side'), arcs = svg.querySelectorAll('.arc'), labels = svg.querySelectorAll('.lbl'), vtx = svg.querySelectorAll('.vtx');
+  var out = document.querySelectorAll('#sum b'), NAMES = ['A','B','C'];
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var touched = false;
+  function dist(a, b){ return Math.hypot(a.x - b.x, a.y - b.y); }
+  function angle(i){
+    var a = P[i], b = P[(i+1)%3], c = P[(i+2)%3];
+    var ux = b.x - a.x, uy = b.y - a.y, vx = c.x - a.x, vy = c.y - a.y;
+    var d = (ux*vx + uy*vy) / (Math.hypot(ux,uy) * Math.hypot(vx,vy));
+    return Math.acos(Math.max(-1, Math.min(1, d)));
+  }
+  function arcPath(i, r){
+    var a = P[i], b = P[(i+1)%3], c = P[(i+2)%3];
+    var t1 = Math.atan2(b.y - a.y, b.x - a.x), t2 = Math.atan2(c.y - a.y, c.x - a.x), d = t2 - t1;
+    while (d <= -Math.PI) d += 2*Math.PI; while (d > Math.PI) d -= 2*Math.PI;
+    var x1 = a.x + r*Math.cos(t1), y1 = a.y + r*Math.sin(t1), x2 = a.x + r*Math.cos(t1 + d), y2 = a.y + r*Math.sin(t1 + d);
+    return 'M' + a.x + ' ' + a.y + 'L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'A' + r + ' ' + r + ' 0 0 ' + (d > 0 ? 1 : 0) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + 'Z';
+  }
+  // Whole degrees that still total exactly 180 (largest remainders get the leftover degrees).
+  function wholeDegrees(rads){
+    var deg = rads.map(function(r){ return r * 180 / Math.PI; }), fl = deg.map(Math.floor);
+    var left = 180 - fl[0] - fl[1] - fl[2];
+    deg.map(function(d, i){ return [d - fl[i], i]; }).sort(function(p, q){ return q[0] - p[0]; }).slice(0, left).forEach(function(p){ fl[p[1]]++; });
+    return fl;
+  }
+  function area(Q){ return Math.abs((Q[1].x-Q[0].x)*(Q[2].y-Q[0].y) - (Q[2].x-Q[0].x)*(Q[1].y-Q[0].y)) / 2; }
+  function render(){
+    poly.setAttribute('points', P.map(function(p){ return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' '));
+    var degs = wholeDegrees([0,1,2].map(angle));
+    var gx = (P[0].x + P[1].x + P[2].x) / 3, gy = (P[0].y + P[1].y + P[2].y) / 3;
+    for (var i = 0; i < 3; i++){
+      var r = Math.min(36, 0.32 * Math.min(dist(P[i], P[(i+1)%3]), dist(P[i], P[(i+2)%3])));
+      arcs[i].setAttribute('d', arcPath(i, r));
+      vtx[i].setAttribute('cx', P[i].x); vtx[i].setAttribute('cy', P[i].y);
+      var dx = P[i].x - gx, dy = P[i].y - gy, L = Math.hypot(dx, dy) || 1;
+      labels[i].setAttribute('x', (P[i].x + dx / L * 26).toFixed(1)); labels[i].setAttribute('y', (P[i].y + dy / L * 26 + 6).toFixed(1));
+      labels[i].textContent = NAMES[i];
+      out[i].textContent = degs[i] + '°';
+      vtx[i].setAttribute('aria-label', 'Corner ' + NAMES[i] + ', angle ' + degs[i] + ' degrees. Drag it, or use the arrow keys.');
+    }
+  }
+  function moveTo(i, x, y){
+    var q = P.map(function(p){ return {x:p.x, y:p.y}; });
+    q[i] = {x: Math.max(PAD, Math.min(W - PAD, x)), y: Math.max(PAD, Math.min(H - PAD, y))};
+    if (area(q) < 900) return;              // keep it a real triangle
+    P = q; render();
+  }
+  function toSvg(e){ var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+  var dragging = -1;
+  Array.prototype.forEach.call(vtx, function(c, i){
+    c.addEventListener('pointerdown', function(e){ touched = true; dragging = i; c.classList.add('drag'); c.setPointerCapture(e.pointerId); e.preventDefault(); });
+    c.addEventListener('pointermove', function(e){ if (dragging !== i) return; var p = toSvg(e); moveTo(i, p.x, p.y); });
+    c.addEventListener('pointerup', function(){ dragging = -1; c.classList.remove('drag'); });
+    c.addEventListener('pointercancel', function(){ dragging = -1; c.classList.remove('drag'); });
+    c.addEventListener('keydown', function(e){
+      var step = e.shiftKey ? 18 : 6, d = {ArrowLeft:[-step,0], ArrowRight:[step,0], ArrowUp:[0,-step], ArrowDown:[0,step]}[e.key];
+      if (!d) return; e.preventDefault(); touched = true; moveTo(i, P[i].x + d[0], P[i].y + d[1]);
+    });
+  });
+  render();
+  // One quiet hint that the figure moves: corner C drifts and settles, unless motion is reduced or someone grabs it first.
+  if (!reduce){
+    var start = null, base = {x:P[2].x, y:P[2].y};
+    setTimeout(function(){ requestAnimationFrame(function step(t){
+      if (touched) return;
+      if (start === null) start = t;
+      var k = Math.min(1, (t - start) / 2200), s = Math.sin(k * Math.PI);
+      P[2] = {x: base.x + 70 * Math.sin(k * Math.PI * 2) * s, y: base.y + 26 * s};
+      render();
+      if (k < 1) requestAnimationFrame(step);
+    }); }, 700);
+  }
+})();
+</script>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
