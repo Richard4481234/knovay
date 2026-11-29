@@ -172,7 +172,7 @@
         <textarea id="kvs-msg" placeholder="Your thoughts…"></textarea>
       </div>
       <div class="row">
-        <label for="kvs-email">Email <span class="note">(optional — only if you'd like a reply)</span></label>
+        <label for="kvs-email">Email <span class="note">(optional — only if you'd like a reply; see our <a href="privacy.html">privacy policy</a>)</span></label>
         <input id="kvs-email" type="email" autocomplete="email" placeholder="you@example.com">
       </div>
       <button class="kvs-submit" id="kvs-submit" type="submit">Send feedback</button>
@@ -184,7 +184,8 @@
   <div class="foot">
     An independent educational studio &nbsp;·&nbsp;
     <a href="dashboard.html">Visit stats</a> &nbsp;·&nbsp;
-    <a href="#" onclick="var b=document.getElementById('kv-report-btn'); if(b) b.click(); return false;">Report an issue</a><br>
+    <a href="#" onclick="var b=document.getElementById('kv-report-btn'); if(b) b.click(); return false;">Report an issue</a> &nbsp;·&nbsp;
+    <a href="privacy.html">Privacy</a><br>
     <a href="https://geoproof.knovay.com/">GeoProof</a> &nbsp;·&nbsp;
     <a href="https://physica.knovay.com/">Physica</a> &nbsp;·&nbsp;
     <a href="https://calculo.knovay.com/">Calculo</a> &nbsp;·&nbsp;
@@ -317,7 +318,7 @@
   function buildModal(){
     var ex=document.getElementById("kv-report-ov"); if(ex) return ex;
     var ov=document.createElement("div"); ov.id="kv-report-ov"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Report an issue");
-    ov.innerHTML='<div id="kv-report-card"><h3>Report an issue</h3><p class="kv-sub">Spotted a bug, a wrong answer, or something confusing? Tell us — it goes straight to the Knovay team.</p><div class="kv-row"><label for="kv-msg">Your comment</label><textarea id="kv-msg" placeholder="Describe the issue…"></textarea></div><div class="kv-row"><label for="kv-email">Your email (optional)</label><input id="kv-email" type="email" placeholder="so we can reply"></div><div id="kv-report-actions"><span class="kv-status" aria-live="polite"></span><button class="kv-btn kv-cancel" type="button">Cancel</button><button class="kv-btn kv-send" type="button" disabled>Send report</button></div></div>';
+    ov.innerHTML='<div id="kv-report-card"><h3>Report an issue</h3><p class="kv-sub">Spotted a bug, a wrong answer, or something confusing? Tell us — it goes straight to the Knovay team. <a href="https://knovay.com/privacy.html" target="_blank" rel="noopener">Privacy</a></p><div class="kv-row"><label for="kv-msg">Your comment</label><textarea id="kv-msg" placeholder="Describe the issue…"></textarea></div><div class="kv-row"><label for="kv-email">Your email (optional)</label><input id="kv-email" type="email" placeholder="so we can reply"></div><div id="kv-report-actions"><span class="kv-status" aria-live="polite"></span><button class="kv-btn kv-cancel" type="button">Cancel</button><button class="kv-btn kv-send" type="button" disabled>Send report</button></div></div>';
     document.body.appendChild(ov);
     var msg=ov.querySelector("#kv-msg"), email=ov.querySelector("#kv-email"), send=ov.querySelector(".kv-send"), cancel=ov.querySelector(".kv-cancel");
     msg.addEventListener("input",function(){ send.disabled=msg.value.trim().length===0; });
