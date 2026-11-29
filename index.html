@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knovay — Interactive learning in math &amp; science</title>
-<meta name="description" content="Knovay is a small independent studio building interactive tools for math and science — home of GeoProof (geometry explorers), Physica (an interactive physics lab), Calculo (interactive calculus) and UIL Practice (practice for the UIL math and science contests).">
+<meta name="description" content="Knovay is a small independent studio building interactive tools for math and science — home of GeoProof (geometry explorers), Physica (an interactive physics lab), Mechanica (physics simulations), Calculo (interactive calculus) and UIL Practice (practice for the UIL math and science contests).">
 <meta name="theme-color" content="#2f4a7a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Knovay">
 <meta property="og:title" content="Knovay — Interactive learning in math &amp; science">
-<meta property="og:description" content="Home of GeoProof, Physica and Calculo — interactive tools that let you play with the ideas behind math and science.">
+<meta property="og:description" content="Home of GeoProof, Physica, Mechanica, Calculo and UIL Practice — interactive tools that let you play with the ideas behind math and science.">
 <meta property="og:url" content="https://knovay.com/">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzJmNGE3YSIvPjxwYXRoIGQ9Ik05IDIzIEwxNiA4IEwyMyAyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMi4zIiBmaWxsPSIjZmZmIi8+PC9zdmc+">
 <script type="application/ld+json">
@@ -19,7 +19,7 @@
   "name":"Knovay",
   "url":"https://knovay.com/",
   "description":"An independent educational studio building free, interactive tools for learning math and science.",
-  "brand":["GeoProof","Physica","Calculo","UIL Practice"]
+  "brand":["GeoProof","Physica","Mechanica","Calculo","UIL Practice"]
 }
 </script>
 <style>
@@ -41,8 +41,18 @@
   ul.cat li{margin:8px 0}
   ul.cat a{text-decoration:none; font-weight:bold}
   ul.cat a:hover{text-decoration:underline}
-  ul.cat a.geo{color:#1f6fb2} ul.cat a.phys{color:#6c46d6} ul.cat a.calc{color:#0e9c74} ul.cat a.uil{color:#8a6500}
+  ul.cat a.geo{color:#1f6fb2} ul.cat a.phys{color:#6c46d6} ul.cat a.calc{color:#0e9c74} ul.cat a.uil{color:#8a6500} ul.cat a.mech{color:#a8402a}
   ul.cat .d{color:#555; font-size:14.5px}
+  /* two big buttons under the intro */
+  .go{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0 4px}
+  @media(max-width:560px){.go{grid-template-columns:1fr}}
+  .go a{display:block; text-decoration:none; color:#fff; border-radius:6px; padding:14px 18px 15px}
+  .go a b{display:block; font-size:19px; line-height:1.25}
+  .go a span{display:block; font-size:14px; line-height:1.45; margin-top:4px; color:#fff; opacity:.92}
+  .go a:hover b{text-decoration:underline; text-underline-offset:3px}
+  .go a:focus-visible{outline:3px solid #2f4a7a; outline-offset:2px}
+  .go .sim{background:#a8402a} .go .sim:hover{background:#933722}
+  .go .uil{background:#8a6500} .go .uil:hover{background:#765600}
   .about h3{font-size:17px; color:#122235; margin:22px 0 4px}
   .about p{margin:6px 0; font-size:15px}
   a{color:#1155cc}
@@ -84,6 +94,7 @@
     <div class="topnav">
       <a href="https://geoproof.knovay.com/">GeoProof</a> ·
       <a href="https://physica.knovay.com/">Physica</a> ·
+      <a href="https://richard4481234.github.io/physics-simulator/">Mechanica</a> ·
       <a href="https://calculo.knovay.com/">Calculo</a> ·
       <a href="https://uil.knovay.com/">UIL Practice</a> ·
       <a href="dashboard.html">Stats</a> ·
@@ -92,8 +103,15 @@
   </header>
 
   <p class="intro">Knovay is a small independent studio making interactive tools for learning math and science — the
-     kind where you don't just read a concept, you drag it, tune it, and watch it hold true. Four free labs, one
+     kind where you don't just read a concept, you drag it, tune it, and watch it hold true. Five free labs, one
      home. Nothing to install, and no account needed.</p>
+
+  <div class="go">
+    <a class="sim" href="https://richard4481234.github.io/physics-simulator/"><b>Physics simulations</b>
+      <span>Mechanica: launch projectiles, swing pendulums, collide objects and fly orbits.</span></a>
+    <a class="uil" href="https://uil.knovay.com/"><b>UIL Practice</b>
+      <span>8,100 questions from past UIL math and science tests, with timed mock tests.</span></a>
+  </div>
 
   <h2>The labs</h2>
   <ul class="cat">
@@ -103,6 +121,9 @@
     <li><a class="phys" href="https://physica.knovay.com/">Physica</a>
       <span class="d">— 67 physics experiments across six fields. Launch one, tune the numbers, and watch the laws
       of nature play out in real time.</span></li>
+    <li><a class="mech" href="https://richard4481234.github.io/physics-simulator/">Mechanica</a>
+      <span class="d">— physics simulations for classical mechanics: projectile motion, pendulums, orbits and
+      collisions, plus Kepler's three laws. Tune the numbers and watch the motion follow the equations.</span></li>
     <li><a class="calc" href="https://calculo.knovay.com/">Calculo</a>
       <span class="d">— 23 calculus labs. Slide a point along a curve, or add rectangles under a graph, and see the
       idea of change move.</span></li>
@@ -170,6 +191,7 @@
     <a href="#" onclick="var b=document.getElementById('kv-report-btn'); if(b) b.click(); return false;">Report an issue</a><br>
     <a href="https://geoproof.knovay.com/">GeoProof</a> &nbsp;·&nbsp;
     <a href="https://physica.knovay.com/">Physica</a> &nbsp;·&nbsp;
+    <a href="https://richard4481234.github.io/physics-simulator/">Mechanica</a> &nbsp;·&nbsp;
     <a href="https://calculo.knovay.com/">Calculo</a> &nbsp;·&nbsp;
     <a href="https://uil.knovay.com/">UIL Practice</a> &nbsp;·&nbsp; &copy; 2026 Knovay
   </div>
