@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>/*kv-look*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],z=+v[1],h=document.documentElement;if(t==="light"||t==="dark")h.setAttribute("data-theme",t);if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox | Knovay</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12305A">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMjMwNUEiLz48ZWxsaXBzZSBjeD0iMzIiIGN5PSIzMiIgcng9IjIzIiByeT0iOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDMyIDMyKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwb2x5Z29uIHBvaW50cz0iMzIsMTkgMzQuNTUsMjkuNDUgNDUsMzIgMzQuNTUsMzQuNTUgMzIsNDUgMjkuNDUsMzQuNTUgMTksMzIgMjkuNDUsMjkuNDUiIGZpbGw9IiNGMkI2MzIiLz48L3N2Zz4=">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Knovay inbox: issue reports and feedback, for the owner only (Firestore rules let only that account read them). */
+  :root{
+    color-scheme:light dark;
+    --navy-900:#0B1F3A; --navy-800:#12305A; --navy-700:#1B3F72; --gold:#F2B632; --gold-dark:#DFA11B;
+    --bg:light-dark(#FFFFFF,#0E1624); --sub:light-dark(#F3F5F8,#152033); --text:light-dark(#1C2430,#E6ECF5); --text-2:light-dark(#4A5565,#B6C2D2);
+    --text-3:light-dark(#6B7584,#8E9BAD); --line:light-dark(#D9DEE5,#2A3850); --head:light-dark(#0B1F3A,#F1F5FB); --link:light-dark(#1F5FAE,#8DB8F2);
+    --pick:light-dark(#12305A,#F2B632); --danger:light-dark(#B42318,#FF8A80); --ok:light-dark(#127A3E,#6FD39A);
+    --geo:#1F6FB2; --phys:#6C46D6; --calc:#0E8A67; --uil:#B88700; --games:#A63D3D;
+    --font:"Source Sans 3","Source Sans Pro","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  :root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+  a{color:var(--link)}
+  a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,.opt:has(input:focus-visible),.seg label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+  h1,h2,h3{color:var(--head);line-height:1.2;margin:0}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+  @media(max-width:640px){.wrap{padding:0 18px}}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* utility bar and header, as on the home page */
+  .util{background:var(--navy-900);color:#C7D2E3;font-size:14px}
+  .util .wrap{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;min-height:38px;flex-wrap:wrap}
+  .util ul{display:flex;gap:22px;list-style:none;margin:0;padding:0}
+  .util a{color:#E6ECF5;text-decoration:none}.util a:hover{color:#fff;text-decoration:underline}
+  .util a[aria-current]{color:#fff;font-weight:700}
+  @media(max-width:700px){.util .msg{display:none}.util .wrap{justify-content:flex-end}}
+  .head{background:var(--bg);border-bottom:1px solid var(--line)}
+  .head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 32px;min-height:76px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--head)}
+  .brand svg{width:40px;height:40px;flex:none}
+  .brand b{display:block;font-size:27px;font-weight:800;letter-spacing:-.01em;line-height:1}
+  .brand small{display:block;font-size:13.5px;color:var(--text-3);font-weight:600;margin-top:3px}
+  .menu{display:flex;align-items:center;gap:4px 26px;flex-wrap:wrap;font-weight:600;font-size:16px}
+  .menu a{color:var(--text);text-decoration:none;padding:8px 0;border-bottom:3px solid transparent}
+  .menu a:hover{border-bottom-color:var(--gold)}
+  @media(max-width:980px){.menu{width:100%;gap:2px 20px;font-size:15.5px}}
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 18px;border-radius:6px;border:2px solid var(--line);background:var(--bg);color:var(--text);font:600 16px var(--font);cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:var(--text-3)}
+  .btn.pri{background:var(--navy-800);border-color:var(--navy-800);color:#fff}
+  :root:not([data-theme=light]) .btn.pri{background:light-dark(var(--navy-800),var(--gold));border-color:light-dark(var(--navy-800),var(--gold));color:light-dark(#fff,#0B1F3A)}
+  .btn.pri:hover{filter:brightness(1.12)}
+  .btn.danger{border-color:var(--danger);color:var(--danger)}
+  .btn.danger.solid{background:var(--danger);color:var(--bg)}
+  .btn.lnk{border-color:transparent;background:none;padding-inline:6px;text-decoration:underline;text-underline-offset:3px;color:var(--link)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .say{min-height:1.4em;margin:10px 0 0;font-size:15px}
+  .say.err{color:var(--danger)}.say.ok{color:var(--ok)}
+
+  /* inbox: a title band, then a filter rail and the messages, newest first */
+  .band{background-color:var(--navy-800);color:#fff;padding:34px 0 36px;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:32px 32px}
+  .band .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 28px}
+  .band h1{color:#fff;font-size:clamp(32px,4vw,44px);font-weight:800;letter-spacing:-.015em;margin:0 0 8px}
+  .band p{margin:0;max-width:60ch;color:#D6E0EE;font-size:17px}
+  .band .me{font-size:15px;color:#C7D2E3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+  .band .me b{color:#fff}
+  .band .btn.lnk{color:#fff;min-height:36px;padding:4px 6px}
+  .gate{padding:40px 0 80px;max-width:640px}
+  .gate h2{font-size:26px;font-weight:800;margin-bottom:8px}
+  .gate p{color:var(--text-2);margin:0 0 18px}
+  .gbtn svg{width:18px;height:18px}
+  .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px;padding-top:28px;padding-bottom:80px}
+  @media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr);gap:18px}}
+  .rail{position:sticky;top:16px;align-self:start;display:grid;gap:22px}
+  @media(max-width:860px){.rail{position:static}}
+  .rail>div{min-width:0}
+  .rail h2{font-size:13.5px;font-weight:700;color:var(--text-3);margin:0 0 6px;letter-spacing:.02em}
+  .pick{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+  .pick button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:8px 12px;border:0;border-left:3px solid transparent;border-radius:0 6px 6px 0;background:none;color:var(--text-2);font:600 16px var(--font);cursor:pointer;text-align:left}
+  .pick button:hover{background:var(--sub);color:var(--head)}
+  .pick button[aria-pressed=true]{background:var(--sub);color:var(--head);border-left-color:var(--gold)}
+  .pick .n{font-size:14px;color:var(--text-3);font-variant-numeric:tabular-nums}
+  .pick .n.new{min-width:24px;padding:1px 7px;border-radius:999px;background:var(--gold);color:#0B1F3A;font-weight:800;text-align:center}
+  @media(max-width:860px){.pick{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin:0 -18px;padding:2px 18px}.pick li{flex:none}.pick button{width:auto;border:2px solid var(--line);border-radius:999px;min-height:38px;padding:6px 14px}.pick button[aria-pressed=true]{border-color:var(--pick)}}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-bottom:12px;border-bottom:2px solid var(--head)}
+  .bar h2{font-size:24px;font-weight:800}
+  .bar .say{margin:0}
+  .msgs{list-style:none;margin:0;padding:0}
+  .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;padding:18px 0 18px 16px;border-bottom:1px solid var(--line);border-left:4px solid transparent}
+  .item.new{border-left-color:var(--gold)}
+  .item.done{opacity:.72}
+  .item .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+  .item .site{font-weight:800;color:var(--head)}
+  .item .kind{font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--sub);color:var(--text-2)}
+  .item .when{font-size:14px;color:var(--text-3)}
+  .item .stars{color:var(--gold);letter-spacing:1px;font-size:15px}
+  .item .stars i{color:var(--line);font-style:normal}
+  .item .body{grid-column:1;margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:80ch;color:var(--text)}
+  .item .body.empty{color:var(--text-3);font-style:italic}
+  .item .from{grid-column:1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14.5px;color:var(--text-2)}
+  .item .from a{overflow-wrap:anywhere}
+  .item details{grid-column:1;font-size:13.5px;color:var(--text-3)}
+  .item details summary{cursor:pointer;width:max-content}
+  .item details p{margin:4px 0 0;overflow-wrap:anywhere}
+  .item .acts{grid-column:2;grid-row:1/span 4;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+  .item .acts .btn{min-height:38px;padding:6px 14px;font-size:15px}
+  .item .sure{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border:2px solid var(--danger);border-radius:8px}
+  .item .sure p{margin:0;flex:1 1 240px}
+  @media(max-width:640px){.item{grid-template-columns:minmax(0,1fr);padding-left:12px}.item .acts{grid-column:1;grid-row:auto;flex-direction:row;flex-wrap:wrap}}
+  .empty-list{padding:30px 0;color:var(--text-3)}
+  .more{margin-top:16px}
+  .waiting{color:var(--text-3);font-size:15px}
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14.5px;color:var(--text-3)}
+  footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="util">
+  <div class="wrap">
+    <span class="msg">Free interactive labs for math and science</span>
+    <ul>
+      <li><a href="https://knovay.com/dashboard.html">Visit stats</a></li>
+      <li><a href="https://knovay.com/#feedback">Feedback</a></li>
+      <li><a href="https://knovay.com/privacy.html">Privacy</a></li>
+      <li><a href="https://knovay.com/settings/" style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false" style="display:block"><path fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round" d="M10.23 4.61 L10.43 1.52 L13.57 1.52 L13.77 4.61 L15.97 5.52 L18.31 3.48 L20.52 5.69 L18.48 8.03 L19.39 10.23 L22.48 10.43 L22.48 13.57 L19.39 13.77 L18.48 15.97 L20.52 18.31 L18.31 20.52 L15.97 18.48 L13.77 19.39 L13.57 22.48 L10.43 22.48 L10.23 19.39 L8.03 18.48 L5.69 20.52 L3.48 18.31 L5.52 15.97 L4.61 13.77 L1.52 13.57 L1.52 10.43 L4.61 10.23 L5.52 8.03 L3.48 5.69 L5.69 3.48 L8.03 5.52 Z M15.7 12 A3.7 3.7 0 1 0 8.3 12 A3.7 3.7 0 1 0 15.7 12 Z"/></svg>Settings</a></li>
+    </ul>
+  </div>
+</div>
+<header class="head">
+  <div class="wrap">
+    <a class="brand" href="https://knovay.com/" aria-label="Knovay home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#12305A"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#fff" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632"/></svg>
+      <span><b>Knovay</b><small>Interactive learning in math &amp; science</small></span>
+    </a>
+    <nav class="menu" aria-label="Labs">
+      <a href="https://geoproof.knovay.com/">GeoProof</a>
+      <a href="https://physica.knovay.com/">Physica</a>
+      <a href="https://calculo.knovay.com/">Calculo</a>
+      <a href="https://uil.knovay.com/">UIL Practice</a>
+      <a href="https://knovay.com/games/">Math Games</a>
+    </nav>
+  </div>
+</header>
+
+<div class="band"><div class="wrap">
+  <div>
+    <h1>Inbox</h1>
+    <p>Issue reports from every lab’s “Report an issue” button and the feedback form on the home page.</p>
+  </div>
+  <div class="me" id="me"></div>
+</div></div>
+
+<div class="wrap" id="app"><p class="waiting gate">Checking your sign-in…</p></div>
+
+<footer><div class="wrap">
+  <a href="https://knovay.com/">Knovay home</a> &nbsp;·&nbsp; <a href="https://knovay.com/settings/">Settings</a> &nbsp;·&nbsp; <a href="https://knovay.com/privacy.html">Privacy policy</a>
+</div></footer>
+
+<script type="module" src="inbox.js"></script>
+</body>
+</html>

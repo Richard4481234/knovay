@@ -17,6 +17,7 @@ const CFG = {
   messagingSenderId: "504119803431",
   appId: "1:504119803431:web:87f82a578f16367801d802"
 };
+const INBOX_OWNER = "lirichard448@gmail.com";   // the one account that can open knovay.com/inbox/ (the Firestore rules decide)
 const UIL_NAMES = { "ns-practice-v1": "Number Sense", "ca-practice-v1": "Calculator Applications", "ma-practice-v1": "Mathematics", "sc-practice-v1": "Science",
   "cs-practice-v1": "Computer Science", "acct-practice-v1": "Accounting", "sv-practice-v1": "Spelling & Vocabulary", "lc-practice-v1": "Literary Criticism",
   "ss-practice-v1": "Social Studies", "cie-practice-v1": "Current Issues & Events", "ce-practice-v1": "Copy Editing" };
@@ -125,7 +126,7 @@ function draw() {
   box.innerHTML = `<div class="who"><span class="av" aria-hidden="true">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(initial)}</span>
       <span><b>${esc(user.email || name)}</b><span>Signed in on this page</span></span></div>
     <h3 style="margin-top:0">In your account</h3><dl class="holds">${list}</dl>
-    <div class="row"><button type="button" class="btn" id="a-dl">Download account data</button><button type="button" class="btn" id="a-out">Sign out</button></div>
+    <div class="row"><button type="button" class="btn" id="a-dl">Download account data</button><button type="button" class="btn" id="a-out">Sign out</button>${(user.email || "").toLowerCase() === INBOX_OWNER ? '<a class="btn pri" href="../inbox/">Open the inbox</a>' : ""}</div>
     <p class="say" role="status" id="a-say"></p>
     <div class="danger-zone">${view === "delete" ? deletePanel() : `<h3>Delete your account</h3><p class="note" style="margin:0 0 12px">Removes your sign-in and everything saved in it, for every lab that uses it.</p>
       <button type="button" class="btn danger" id="a-del">Delete account…</button>`}</div>`;
