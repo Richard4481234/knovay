@@ -8,7 +8,7 @@
   if (window.__gamesLabs) return; window.__gamesLabs = true;
 
   var LINKS = [
-    { href:"https://knovay.com/",          name:"Knovay home", ic:"⌂", col:"#3b5bd9", tint:"rgba(142,162,255,.16)" },
+    { href:"https://knovay.com/",          name:"Knovay home", ic:"<svg viewBox='0 0 64 64' width='24' height='24' aria-hidden='true' style='display:block'><rect width='64' height='64' rx='14' fill='#12305A'/><ellipse cx='32' cy='32' rx='23' ry='9' transform='rotate(-25 32 32)' fill='none' stroke='#fff' stroke-width='2.6'/><polygon points='32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45' fill='#F2B632' stroke='#12305A' stroke-width='2' stroke-linejoin='round'/><circle cx='51.95' cy='27.66' r='3.8' fill='#fff' stroke='#12305A' stroke-width='1.6'/></svg>", col:"#12305a", tint:"transparent" },
     { href:"https://geoproof.knovay.com/", name:"GeoProof",    ic:"△", col:"#1f74b5", tint:"rgba(127,178,236,.16)" },
     { href:"https://physica.knovay.com/",  name:"Physica",     ic:"⚛", col:"#6c46d6", tint:"rgba(195,163,255,.16)" },
     { href:"https://calculo.knovay.com/",  name:"Calculo",     ic:"∫", col:"#0e9c74", tint:"rgba(14,156,116,.16)" },
