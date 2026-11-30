@@ -90,7 +90,7 @@
       + '<path d="M7 16 L15.5 7.5 L17.5 9.5 L9 18 L6.5 18.5 Z" fill="#f4c430" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>'
       + '<span class="uxsw-txt">Labs</span><span class="uxsw-chev">▴</span></button>'
       + '<div class="uxsw-menu" role="menu"><div class="uxsw-lab">Knovay labs</div>' + rows
-      + '<div class="uxsw-div"></div><a role="menuitem" href="https://knovay.com/dashboard.html"><span class="uxsw-ic" style="background:rgba(40,58,84,.1);color:#1b2430">▦</span>Visit stats</a></div>';
+      + '<div class="uxsw-div"></div><a role="menuitem" href="https://knovay.com/dashboard.html"><span class="uxsw-ic" style="background:rgba(40,58,84,.1);color:#1b2430">▦</span>Visit stats</a><a role="menuitem" href="https://knovay.com/settings/"><span class="uxsw-ic" style="background:rgba(40,58,84,.1);color:#1b2430">⚙︎</span>Settings</a></div>';
     document.body.appendChild(wrap);
     var btn = wrap.querySelector(".uxsw-btn");
     function setOpen(on){ wrap.classList.toggle("open", on); btn.setAttribute("aria-expanded", on ? "true" : "false"); }

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>/*kv-look*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],z=+v[1],h=document.documentElement;if(t==="light"||t==="dark")h.setAttribute("data-theme",t);if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings | Knovay</title>
+<meta name="description" content="Knovay settings: light or dark and text size for every Knovay site, your Knovay account, the progress each lab saved in this browser, and UIL Practice options.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://knovay.com/settings/">
+<meta name="theme-color" content="#12305A">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMjMwNUEiLz48ZWxsaXBzZSBjeD0iMzIiIGN5PSIzMiIgcng9IjIzIiByeT0iOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDMyIDMyKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwb2x5Z29uIHBvaW50cz0iMzIsMTkgMzQuNTUsMjkuNDUgNDUsMzIgMzQuNTUsMzQuNTUgMzIsNDUgMjkuNDUsMzQuNTUgMTksMzIgMjkuNDUsMjkuNDUiIGZpbGw9IiNGMkI2MzIiLz48L3N2Zz4=">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Knovay settings: the home page's navy-and-gold and Source Sans 3, with a dark version so the page shows the look it sets. */
+  :root{
+    color-scheme:light dark;
+    --navy-900:#0B1F3A; --navy-800:#12305A; --navy-700:#1B3F72; --gold:#F2B632; --gold-dark:#DFA11B;
+    --bg:light-dark(#FFFFFF,#0E1624); --sub:light-dark(#F3F5F8,#152033); --text:light-dark(#1C2430,#E6ECF5); --text-2:light-dark(#4A5565,#B6C2D2);
+    --text-3:light-dark(#6B7584,#8E9BAD); --line:light-dark(#D9DEE5,#2A3850); --head:light-dark(#0B1F3A,#F1F5FB); --link:light-dark(#1F5FAE,#8DB8F2);
+    --pick:light-dark(#12305A,#F2B632); --danger:light-dark(#B42318,#FF8A80); --ok:light-dark(#127A3E,#6FD39A);
+    --geo:#1F6FB2; --phys:#6C46D6; --calc:#0E8A67; --uil:#B88700; --games:#A63D3D;
+    --font:"Source Sans 3","Source Sans Pro","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  :root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+  a{color:var(--link)}
+  a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,.opt:has(input:focus-visible),.seg label:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+  h1,h2,h3{color:var(--head);line-height:1.2;margin:0}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+  @media(max-width:640px){.wrap{padding:0 18px}}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* utility bar and header, as on the home page */
+  .util{background:var(--navy-900);color:#C7D2E3;font-size:14px}
+  .util .wrap{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;min-height:38px;flex-wrap:wrap}
+  .util ul{display:flex;gap:22px;list-style:none;margin:0;padding:0}
+  .util a{color:#E6ECF5;text-decoration:none}.util a:hover{color:#fff;text-decoration:underline}
+  .util a[aria-current]{color:#fff;font-weight:700}
+  @media(max-width:700px){.util .msg{display:none}.util .wrap{justify-content:flex-end}}
+  .head{background:var(--bg);border-bottom:1px solid var(--line)}
+  .head .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px 32px;min-height:76px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--head)}
+  .brand svg{width:40px;height:40px;flex:none}
+  .brand b{display:block;font-size:27px;font-weight:800;letter-spacing:-.01em;line-height:1}
+  .brand small{display:block;font-size:13.5px;color:var(--text-3);font-weight:600;margin-top:3px}
+  .menu{display:flex;align-items:center;gap:4px 26px;flex-wrap:wrap;font-weight:600;font-size:16px}
+  .menu a{color:var(--text);text-decoration:none;padding:8px 0;border-bottom:3px solid transparent}
+  .menu a:hover{border-bottom-color:var(--gold)}
+  @media(max-width:980px){.menu{width:100%;gap:2px 20px;font-size:15.5px}}
+
+  /* title band */
+  .band{background-color:var(--navy-800);color:#fff;padding:40px 0 44px;
+    background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:32px 32px}
+  .band h1{color:#fff;font-size:clamp(34px,4.2vw,48px);font-weight:800;letter-spacing:-.015em;margin:0 0 10px}
+  .band p{margin:0;max-width:62ch;color:#D6E0EE;font-size:18px}
+
+  /* sections with a side index */
+  .layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px;padding-top:36px;padding-bottom:80px}
+  .toc{position:sticky;top:18px;align-self:start}
+  .toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+  .toc a{display:block;padding:7px 0 7px 16px;margin-left:-2px;border-left:2px solid transparent;color:var(--text-2);text-decoration:none;font-weight:600}
+  .toc a:hover{color:var(--head)}
+  .toc a.on{color:var(--head);border-left-color:var(--gold)}
+  @media(max-width:860px){
+    .layout{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:0}
+    .toc{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -32px;padding:0 32px}
+    .toc ol{display:flex;gap:22px;border:0;overflow-x:auto;scrollbar-width:none}
+    .toc a{padding:12px 0 10px;margin:0;border-left:0;border-bottom:3px solid transparent;white-space:nowrap}
+    .toc a.on{border-bottom-color:var(--gold)}
+  }
+  @media(max-width:640px){.toc{margin:0 -18px;padding:0 18px}}
+  .sec{padding:34px 0 38px;border-top:1px solid var(--line);scroll-margin-top:60px}
+  .sec:first-child{border-top:0;padding-top:4px}
+  .sec>h2{font-size:30px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+  .lead{margin:0 0 22px;color:var(--text-2);max-width:64ch}
+  .note{margin:10px 0 0;font-size:15px;color:var(--text-3);max-width:68ch}
+  h3{font-size:19px;font-weight:700;margin:28px 0 10px}
+  fieldset{border:0;margin:0;padding:0;min-width:0}
+  legend{font-weight:700;font-size:17px;color:var(--head);padding:0;margin-bottom:10px}
+  .saved{display:inline-block;margin-left:10px;font-size:14px;font-weight:600;color:var(--ok);opacity:0;transition:opacity .2s}
+  .saved.on{opacity:1}
+  @media(prefers-reduced-motion:reduce){.saved{transition:none}}
+
+  /* look: three colour cards with a small page drawn in each scheme */
+  .themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:720px}
+  @media(max-width:560px){.themes{grid-template-columns:minmax(0,1fr)}}
+  .opt{position:relative;display:grid;gap:10px;border:2px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:var(--bg)}
+  .opt:hover{border-color:var(--text-3)}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt:has(input:checked){border-color:var(--pick);box-shadow:inset 0 0 0 1px var(--pick)}
+  .opt b{font-size:16.5px;color:var(--head)}
+  .opt span{font-size:14px;color:var(--text-3);line-height:1.35}
+  .opt .tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--pick);color:var(--bg);display:none;place-items:center;font-size:13px;font-weight:800}
+  .opt:has(input:checked) .tick{display:grid}
+  .mini{height:74px;border-radius:6px;overflow:hidden;border:1px solid var(--line);display:flex}
+  .mini i{flex:1;display:grid;grid-template-rows:14px 1fr;font-style:normal}
+  .mini i::before{content:"";background:#12305A}
+  .mini i::after{content:"";margin:9px 10px;background:linear-gradient(currentColor 0 0) 0 0/70% 5px no-repeat,linear-gradient(currentColor 0 0) 0 13px/88% 5px no-repeat,linear-gradient(currentColor 0 0) 0 26px/52% 5px no-repeat,linear-gradient(#F2B632 0 0) 0 40px/32% 8px no-repeat;opacity:.9}
+  .mini .l{background:#fff;color:#C9D1DC}.mini .d{background:#141B28;color:#3A4659}
+  .seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+  .seg label{position:relative;display:grid;place-items:center;gap:2px;min-width:112px;min-height:64px;padding:8px 16px;cursor:pointer;border-left:2px solid var(--line);text-align:center}
+  .seg label:first-child{border-left:0}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label:has(input:checked){background:var(--pick);color:var(--bg)}
+  .seg label:has(input:checked) small{color:var(--bg)}
+  .seg .aa{font-weight:700;line-height:1}
+  .seg small{font-size:13px;color:var(--text-3);font-weight:600}
+  @media(max-width:480px){.seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%}.seg label{min-width:0;padding:8px 6px}}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 18px;border-radius:6px;border:2px solid var(--line);background:var(--bg);color:var(--text);font:600 16px var(--font);cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:var(--text-3)}
+  .btn.pri{background:var(--navy-800);border-color:var(--navy-800);color:#fff}
+  :root:not([data-theme=light]) .btn.pri{background:light-dark(var(--navy-800),var(--gold));border-color:light-dark(var(--navy-800),var(--gold));color:light-dark(#fff,#0B1F3A)}
+  .btn.pri:hover{filter:brightness(1.12)}
+  .btn.danger{border-color:var(--danger);color:var(--danger)}
+  .btn.danger.solid{background:var(--danger);color:var(--bg)}
+  .btn.lnk{border-color:transparent;background:none;padding-inline:6px;text-decoration:underline;text-underline-offset:3px;color:var(--link)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .say{min-height:1.4em;margin:10px 0 0;font-size:15px}
+  .say.err{color:var(--danger)}.say.ok{color:var(--ok)}
+
+  /* account */
+  .who{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .av{width:48px;height:48px;border-radius:50%;background:var(--navy-800);color:#fff;display:grid;place-items:center;font-weight:800;font-size:21px;flex:none;overflow:hidden}
+  .av img{width:100%;height:100%;object-fit:cover}
+  .who b{display:block;color:var(--head);font-size:18px;word-break:break-all}
+  .who span{font-size:14.5px;color:var(--text-3)}
+  .holds{margin:0 0 20px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 22px;max-width:640px}
+  .holds dt{font-weight:700;color:var(--head)}
+  .holds dd{margin:0;color:var(--text-2)}
+  .form{display:grid;gap:12px;max-width:420px;margin-top:16px}
+  .form label{display:grid;gap:4px;font-weight:600;font-size:15px;color:var(--text-2)}
+  .form input{font:16px var(--font);color:var(--text);background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:10px 12px;min-height:46px}
+  .form input:focus{border-color:var(--pick);outline:none}
+  .gbtn{gap:10px}
+  .gbtn svg{width:18px;height:18px}
+  .danger-zone{margin-top:30px;border:2px solid var(--line);border-radius:10px;padding:18px 20px;max-width:680px}
+  .danger-zone h3{margin:0 0 6px;font-size:18px}
+  .danger-zone ul{margin:8px 0 14px;padding-left:22px;color:var(--text-2);font-size:15.5px}
+
+  /* my data: one row per lab, its colour down the left edge */
+  .labs{display:grid;gap:12px;margin-top:18px}
+  .lab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:14px 18px;background:var(--bg)}
+  .lab h3{margin:0;font-size:19px}
+  .lab h3 a{color:inherit;text-decoration:none}.lab h3 a:hover{text-decoration:underline}
+  .lab p{margin:2px 0 0;font-size:15px;color:var(--text-2)}
+  .lab .meta{color:var(--text-3);font-size:14px}
+  .lab .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .lab .confirm{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+  .lab .confirm p{color:var(--text);margin:0 0 10px}
+  @media(max-width:640px){.lab{grid-template-columns:minmax(0,1fr)}.lab .acts{justify-content:flex-start}}
+
+  /* practice options */
+  .opts{display:grid;gap:4px;max-width:680px}
+  .line{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .line:last-child{border-bottom:0}
+  .line .t{flex:1 1 200px}
+  .line .t b{display:block;color:var(--head);font-weight:700}
+  .line .t span{display:block;font-size:14.5px;color:var(--text-3)}
+  .line select{font:16px var(--font);color:var(--text);background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px;max-width:100%}
+  .sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:background .15s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+  .sw:checked{background:var(--pick)}
+  .sw:checked::after{transform:translateX(22px);background:light-dark(#fff,#0E1624)}
+  @media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+  .seg.small label{min-height:46px;min-width:96px}
+
+  .waiting{color:var(--text-3);font-size:15px}
+  footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14.5px;color:var(--text-3)}
+  footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="util">
+  <div class="wrap">
+    <span class="msg">Free interactive labs for math and science</span>
+    <ul>
+      <li><a href="https://knovay.com/dashboard.html">Visit stats</a></li>
+      <li><a href="https://knovay.com/#feedback">Feedback</a></li>
+      <li><a href="https://knovay.com/privacy.html">Privacy</a></li>
+      <li><a href="https://knovay.com/settings/" aria-current="page">Settings</a></li>
+    </ul>
+  </div>
+</div>
+<header class="head">
+  <div class="wrap">
+    <a class="brand" href="https://knovay.com/" aria-label="Knovay home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#12305A"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#fff" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632"/></svg>
+      <span><b>Knovay</b><small>Interactive learning in math &amp; science</small></span>
+    </a>
+    <nav class="menu" aria-label="Labs">
+      <a href="https://geoproof.knovay.com/">GeoProof</a>
+      <a href="https://physica.knovay.com/">Physica</a>
+      <a href="https://calculo.knovay.com/">Calculo</a>
+      <a href="https://uil.knovay.com/">UIL Practice</a>
+      <a href="https://knovay.com/games/">Math Games</a>
+    </nav>
+  </div>
+</header>
+
+<div class="band"><div class="wrap">
+  <h1>Settings</h1>
+  <p>How Knovay looks, your account, what each lab saved in this browser, and your UIL Practice options. Changes save as you make them.</p>
+</div></div>
+
+<div class="wrap layout">
+  <nav class="toc" aria-label="Settings sections">
+    <ol>
+      <li><a href="#look">Look</a></li>
+      <li><a href="#account">Account</a></li>
+      <li><a href="#data">My data</a></li>
+      <li><a href="#practice">Practice options</a></li>
+    </ol>
+  </nav>
+  <main>
+    <section class="sec" id="look" aria-labelledby="look-h">
+      <h2 id="look-h">Look</h2>
+      <p class="lead">Saved for every Knovay site in this browser.<span class="saved" id="look-saved" role="status">Saved</span></p>
+      <fieldset>
+        <legend>Colors</legend>
+        <div class="themes">
+          <label class="opt"><input type="radio" name="theme" value="device"><span class="tick" aria-hidden="true">✓</span>
+            <span class="mini" aria-hidden="true"><i class="l"></i><i class="d"></i></span><b>Match this device</b><span>Light or dark, following your device’s setting</span></label>
+          <label class="opt"><input type="radio" name="theme" value="light"><span class="tick" aria-hidden="true">✓</span>
+            <span class="mini" aria-hidden="true"><i class="l"></i></span><b>Light</b><span>Dark text on white</span></label>
+          <label class="opt"><input type="radio" name="theme" value="dark"><span class="tick" aria-hidden="true">✓</span>
+            <span class="mini" aria-hidden="true"><i class="d"></i></span><b>Dark</b><span>Light text on dark gray, easier at night</span></label>
+        </div>
+      </fieldset>
+      <p class="note">Dark works on UIL Practice, GeoProof and this page. Physica, Calculo, Math Games and the Knovay home page are light only for now. GeoProof’s own Dark/Light button changes this setting too.</p>
+      <fieldset style="margin-top:28px">
+        <legend>Text size</legend>
+        <div class="seg" id="sizes">
+          <label><input type="radio" name="size" value="100"><span class="aa" style="font-size:17px">Aa</span><small>Standard</small></label>
+          <label><input type="radio" name="size" value="112"><span class="aa" style="font-size:21px">Aa</span><small>Larger</small></label>
+          <label><input type="radio" name="size" value="125"><span class="aa" style="font-size:25px">Aa</span><small>Largest</small></label>
+        </div>
+      </fieldset>
+      <p class="note">Applies on UIL Practice and Knovay’s own pages. GeoProof, Physica, Calculo and Math Games keep their size so their drawings stay accurate; your browser’s zoom works there.</p>
+    </section>
+
+    <section class="sec" id="account" aria-labelledby="account-h">
+      <h2 id="account-h">Account</h2>
+      <p class="lead">One optional Knovay account keeps your GeoProof favorites and quiz scores, your Calculo favorites, and your UIL Practice progress and teams, so they follow you to other devices.</p>
+      <div id="acct"><p class="waiting">Checking your sign-in…</p></div>
+      <p class="note">Each lab keeps its own sign-in, so signing in or out here doesn’t change them. Physica has separate accounts: sign in from any <a href="https://physica.knovay.com/">Physica</a> page.</p>
+    </section>
+
+    <section class="sec" id="data" aria-labelledby="data-h">
+      <h2 id="data-h">My data</h2>
+      <p class="lead">What each lab has saved in this browser. It stays on this device unless you’re signed in to that lab.</p>
+      <div class="row"><button type="button" class="btn pri" id="dl-all">Download everything</button><span class="waiting" id="dl-all-note"></span></div>
+      <div class="labs" id="labs"></div>
+    </section>
+
+    <section class="sec" id="practice" aria-labelledby="practice-h">
+      <h2 id="practice-h">Practice options</h2>
+      <p class="lead">For <a href="https://uil.knovay.com/">UIL Practice</a> in this browser.<span class="saved" id="prac-saved" role="status">Saved</span></p>
+      <div id="prac"><p class="waiting">Loading your UIL Practice options…</p></div>
+    </section>
+  </main>
+</div>
+
+<footer><div class="wrap">
+  <a href="https://knovay.com/">Knovay home</a> &nbsp;·&nbsp; <a href="https://knovay.com/privacy.html">Privacy policy</a> &nbsp;·&nbsp; &copy; 2026 Knovay
+</div></footer>
+
+<script src="settings.js"></script>
+<script type="module" src="account.js"></script>
+</body>
+</html>
