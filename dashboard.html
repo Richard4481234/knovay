@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>/*kv-look*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],z=+v[1];if(z>100&&z<=150)document.documentElement.style.zoom=z/100;}catch(e){}})();</script>
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Knovay — Users Dashboard</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMjMwNUEiLz48ZWxsaXBzZSBjeD0iMzIiIGN5PSIzMiIgcng9IjIzIiByeT0iOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDMyIDMyKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwb2x5Z29uIHBvaW50cz0iMzIsMTkgMzQuNTUsMjkuNDUgNDUsMzIgMzQuNTUsMzQuNTUgMzIsNDUgMjkuNDUsMzQuNTUgMTksMzIgMjkuNDUsMjkuNDUiIGZpbGw9IiNGMkI2MzIiIHN0cm9rZT0iIzEyMzA1QSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNTEuOTUiIGN5PSIyNy42NiIgcj0iMy44IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMxMjMwNUEiIHN0cm9rZS13aWR0aD0iMS42Ii8+PC9zdmc+">
@@ -38,6 +38,11 @@
   .total .t-num{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:54px;line-height:1;color:var(--ink)}
   .foot{margin-top:22px;color:var(--faint);font-size:12.5px;font-family:'JetBrains Mono',monospace}
   .err{color:#b03a1a}
+</style>
+<style id="kv-dark">
+:where(html[data-dark]){color-scheme:dark}
+:where(html[data-dark]) body{--bg:#10151c;--card:#171e28;--line:#2a3442;--ink:#e6ebf2;--muted:#a6b0bd;--faint:#7f8a99;--total:#e6ebf2;--geo:#6fb0ea;--phys:#a58cf0;--calc:#3fcf9f;--uil:#d9ad3c;--games:#e27c7c}
+:where(html[data-dark]) .err{color:#e6957f}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6718569046102109"
      crossorigin="anonymous"></script>

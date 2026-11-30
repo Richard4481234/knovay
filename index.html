@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>/*kv-look*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],z=+v[1];if(z>100&&z<=150)document.documentElement.style.zoom=z/100;}catch(e){}})();</script>
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knovay — Interactive learning in math &amp; science</title>
 <meta name="description" content="Knovay is a small independent studio building interactive tools for math and science — home of GeoProof (geometry explorers), Physica (an interactive physics lab), Calculo (interactive calculus), UIL Practice (practice for eleven UIL academic contests, from Number Sense to Copy Editing) and Math Games (37 free math puzzles, strategy games and speed drills).">
@@ -203,6 +203,35 @@
   .kv-ad:has(ins[data-ad-status="filled"])::before{content:"Advertisement"; display:block; font:12px Arial,Helvetica,sans-serif; color:#888; letter-spacing:.04em; margin:0 0 6px}
   .kv-ad ins.adsbygoogle[data-ad-status="unfilled"]{display:none !important}
   .kv-ad:has(ins[data-ad-status="filled"]){padding-bottom:44px}
+</style>
+<style id="kv-dark">
+:where(html[data-dark]){color-scheme:dark}
+:where(html[data-dark]) body{--white:#0E1624;--gray-50:#152033;--text:#E6ECF5;--text-2:#B6C2D2;--text-3:#8E9BAD;--line:#2A3850;--blue:#8DB8F2}
+:where(html[data-dark]) a:hover:not(:where(.demo, .demo *)){color:#C9D6EA}
+:where(html[data-dark]) h1:not(:where(.demo, .demo *)), :where(html[data-dark]) h2:not(:where(.demo, .demo *)), :where(html[data-dark]) h3:not(:where(.demo, .demo *)){color:#F1F5FB}
+:where(html[data-dark]) .brand:not(:where(.demo, .demo *)){color:#F1F5FB}
+:where(html[data-dark]) .menu a:hover:not(:where(.demo, .demo *)){color:#C9D6EA}
+:where(html[data-dark]) .menu .cta-sm:not(:where(.demo, .demo *)){background:#24508F}
+:where(html[data-dark]) .menu .cta-sm:hover:not(:where(.demo, .demo *)){background:#2E62AD}
+:where(html[data-dark]) .sum:not(:where(.demo, .demo *)){color:#F1F5FB}
+:where(html[data-dark]) .feature .icon:not(:where(.demo, .demo *)){background:#24508F}
+:where(html[data-dark]) .kvs .q:not(:where(.demo, .demo *)){color:#F1F5FB}
+:where(html[data-dark]) .kvs-rate button:not(:where(.demo, .demo *)){border:1.5px solid #3e444b}
+:where(html[data-dark]) .kvs-rate button:hover:not(:where(.demo, .demo *)){border-color:#8DB8F2;color:#C9D6EA}
+:where(html[data-dark]) .kvs-rate button.on:not(:where(.demo, .demo *)){background:#24508F;border-color:#8DB8F2}
+:where(html[data-dark]) .kvs textarea:not(:where(.demo, .demo *)), :where(html[data-dark]) .kvs input:not(:where(.demo, .demo *)){border:1.5px solid #3e444b}
+:where(html[data-dark]) .kvs textarea:focus:not(:where(.demo, .demo *)), :where(html[data-dark]) .kvs input:focus:not(:where(.demo, .demo *)){border-color:#8DB8F2}
+:where(html[data-dark]) .kvs-submit:not(:where(.demo, .demo *)){background:#24508F}
+:where(html[data-dark]) .kvs-submit:hover:not(:where(.demo, .demo *)){background:#2E62AD}
+:where(html[data-dark]) .kvs-note.ok:not(:where(.demo, .demo *)){background:#18261e;border:1px solid #374f40;color:#8adbb2}
+:where(html[data-dark]) .kvs-note.err:not(:where(.demo, .demo *)){background:#2a1210;border:1px solid #542e29;color:#e59380}
+:where(html[data-dark]) .kvs-thanks b:not(:where(.demo, .demo *)){color:#F1F5FB}
+:where(html[data-dark]) .kv-ad:has(ins[data-ad-status="filled"]):not(:where(.demo, .demo *))::before{color:#909090}
+:where(html[data-dark]) :where(.demo){color-scheme:light;--white:#FFFFFF;--gray-50:#F3F5F8;--text:#1C2430;--text-2:#4A5565;--text-3:#6B7584;--line:#D9DEE5;--blue:#1F5FAE;color:var(--text)}
+:where(html[data-dark]) .lab.geo{--c-text:#8CC4F0} :where(html[data-dark]) .lab.phys{--c-text:#B9A3F5} :where(html[data-dark]) .lab.calc{--c-text:#6FD3B0}
+:where(html[data-dark]) .lab.uil{--c-text:#E8C266} :where(html[data-dark]) .lab.games{--c-text:#F29C9C}
+:where(html[data-dark]) .head{border-bottom-color:#2A3850}
+:where(html[data-dark]) .lab:hover{box-shadow:0 14px 30px -14px rgba(0,0,0,.8)}
 </style>
 </head>
 <body>

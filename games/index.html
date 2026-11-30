@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knovay Math Games</title>
 <meta name="description" content="37 free math games from Knovay: Make 24, Sudoku, Calcudoku, Number dash, Four in a row, Mancala and more. Number puzzles, logic, number sense, speed math, strategy and chance, with a daily challenge. No account needed.">
@@ -2179,6 +2180,220 @@ kbd {
 .rn-keys .act { padding: 14px 10px; font-size: 18px; }
 .rn-controls { display: grid; gap: 10px; }
 
+</style>
+<style id="kv-dark">
+:where(html[data-dark]){color-scheme:dark}
+:where(html[data-dark]) body{--paper:#13171c;--grid:#1c2128;--graphite:#E4E7EB;--graphite-soft:#A9B0B9;--pencil-soft:#3A3214;--ink-soft:#1A2233;--ink-rule:#2A3A55;--eraser-soft:#2E1A1A;--card:#1A1F26;--dash:#3A443C}
+:where(html[data-dark]) :focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .tile:hover:not(:where(.play, .play *)){background:#322b0e}
+:where(html[data-dark]) .tile.hint:not(:where(.play, .play *)){outline:3px dashed #8FB0F0}
+:where(html[data-dark]) .tile.wrong:not(:where(.play, .play *)){border-color:#E98A8A;color:#F0A0A0}
+:where(html[data-dark]) .op.hint:not(:where(.play, .play *)){outline:3px dashed #8FB0F0}
+:where(html[data-dark]) .msg.warn:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .msg.tip:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .sheet h2:not(:where(.play, .play *)){border-bottom:1px solid #8FB0F0}
+:where(html[data-dark]) .work li:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .work li.reveal:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .mtable td.ink:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .scoreline .you .pts:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .scoreline .them .pts:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .mb-base:not(:where(.play, .play *)){stroke:#3e4348}
+:where(html[data-dark]) .mb-bar:not(:where(.play, .play *)){fill:#516aa3}
+:where(html[data-dark]) .mb-col.hi .mb-bar:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .shelf-stat:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .ill .t.ink:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .eq-ok rect:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .unlit:not(:where(.play, .play *)){fill:#c1c3c8}
+:where(html[data-dark]) .ill .t.red:not(:where(.play, .play *)){fill:#F0A0A0}
+:where(html[data-dark]) .ill .sh-b:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .box-b:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .ln-b:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ill .ln-r:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .ill .pk-b:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .die1:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .ill .hand:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ill .tgt-s:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .true-s:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .ill .st-coal:not(:where(.play, .play *)){fill:#c9cbcf}
+:where(html[data-dark]) .finder-search input:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .shelf h2:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .ill .trail:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ill .np-dot circle:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .xbox:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .arc:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ill .qcard:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ill .tz-big:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .mn-flag:not(:where(.play, .play *)){fill:#F0A0A0}
+:where(html[data-dark]) .ill .bull:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .ring:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ill .xmark:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .ill .range:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .hand2:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ill .fr-bd:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .fr-b:not(:where(.play, .play *)){fill:#86a0df;stroke:#303d5c}
+:where(html[data-dark]) .ill .ch-s:not(:where(.play, .play *)){fill:#d1ab94}
+:where(html[data-dark]) .ill .mc-h:not(:where(.play, .play *)){fill:#d1b494}
+:where(html[data-dark]) .ill .sb-bx:not(:where(.play, .play *)){fill:#b2c7bb}
+:where(html[data-dark]) .ill .co-h:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ill .arc2:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ill .door2:not(:where(.play, .play *)){fill:#8FB0F0;stroke:#8FB0F0}
+:where(html[data-dark]) .dc-chips i.open:not(:where(.play, .play *)), :where(html[data-dark]) .dc-share-line i.open:not(:where(.play, .play *)){border:2px dashed #595d60}
+:where(html[data-dark]) .missed.dc-key:not(:where(.play, .play *)), :where(html[data-dark]) .dc-chips i.missed:not(:where(.play, .play *)), :where(html[data-dark]) .dc-share-line i.missed:not(:where(.play, .play *)){background:#313437}
+:where(html[data-dark]) .dc-item.solved .dc-status:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .dc-item.helped .dc-status:not(:where(.play, .play *)){color:#f7d76e}
+:where(html[data-dark]) .dc-item.missed .dc-status:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .dc-copy-msg:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .nr-target.hidden:not(:where(.play, .play *)){color:#9fa2a6}
+:where(html[data-dark]) .cd-cell:not(:where(.play, .play *)){border-right:1px solid #40454a;border-bottom:1px solid #40454a;color:#8FB0F0}
+:where(html[data-dark]) .cd-cell.peer:not(:where(.play, .play *)){background:#1b2018}
+:where(html[data-dark]) .cd-cell.bad .cd-val:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .cd-cell:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .cd-cell.cage-bad .cd-label:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .eq-box:not(:where(.play, .play *)){border:2px solid #40454a}
+:where(html[data-dark]) .eq-row.active .eq-box:not(:where(.play, .play *)){border-color:#595d60}
+:where(html[data-dark]) .eq-box.ok:not(:where(.play, .play *)){border-color:#8FB0F0}
+:where(html[data-dark]) .eq-box.no:not(:where(.play, .play *)){background:#272b29;border-color:#383c3a}
+:where(html[data-dark]) .eq-key.no:not(:where(.play, .play *)){background:#272b29;border-color:#595d60}
+:where(html[data-dark]) .eq-chip.no:not(:where(.play, .play *)){background:#272b29}
+:where(html[data-dark]) .eq-bar-fill:not(:where(.play, .play *)){background:#4d5053}
+:where(html[data-dark]) .hn-peg:hover:not(:disabled):not(:where(.play, .play *)){background:#1b1f18}
+:where(html[data-dark]) .hn-peg:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .hn-disk.c2:not(:where(.play, .play *)){background:#27334f}
+:where(html[data-dark]) .lo-cell:not(:where(.play, .play *)){border:2px solid #c8c9cd}
+:where(html[data-dark]) .lo-cell:hover:not(:disabled):not(:where(.play, .play *)){border-color:#a0a3a6}
+:where(html[data-dark]) .lo-cell.on:not(:where(.play, .play *)){border-color:#746327}
+:where(html[data-dark]) .lo-cell.hint:not(:where(.play, .play *)){outline:3px dashed #334161}
+:where(html[data-dark]) .lo-cell:focus-visible:not(:where(.play, .play *)){outline:3px solid #334161}
+:where(html[data-dark]) .st-tile:hover:not(:disabled) span:not(:where(.play, .play *)){background:#322b0e}
+:where(html[data-dark]) .st-tile.home span:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .st-tile:focus-visible span:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .tr-card:hover:not(:disabled):not(:where(.play, .play *)){background:#2c260d}
+:where(html[data-dark]) .tr-card.hint:not(:where(.play, .play *)){outline:3px dashed #8FB0F0}
+:where(html[data-dark]) .gm-lines:not(:where(.play, .play *)){border:1px solid #595d60;background-image:linear-gradient(to right, #4d5053 1px, transparent 1px),
+    linear-gradient(to bottom, #4d5053 1px, transparent 1px)}
+:where(html[data-dark]) .gm-pt:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .nim-stick:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .nim-table td.b:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .db-line:not(:where(.play, .play *)){stroke:#383d39}
+:where(html[data-dark]) .db-line.p1:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .db-line.p2:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .db-wrap:not(.turn-2) .db-hit:not(.used):not(.locked):hover:not(:where(.play, .play *)){fill:rgba(135,161,222,0.22)}
+:where(html[data-dark]) .db-wrap.turn-2 .db-hit:not(.used):not(.locked):hover:not(:where(.play, .play *)){fill:rgba(210,147,147,0.2)}
+:where(html[data-dark]) .db-hit:focus-visible:not(:where(.play, .play *)){fill:rgba(135,161,222,0.35)}
+:where(html[data-dark]) .db-box.p1 rect:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .db-box.p1 text:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .db-box.p2 text:not(:where(.play, .play *)){fill:#F0A0A0}
+:where(html[data-dark]) .pk-num:hover:not(:disabled):not(:where(.play, .play *)){background:#322b0e}
+:where(html[data-dark]) .pg-bar:not(:where(.play, .play *)){background:#272b29}
+:where(html[data-dark]) .pg-face.one:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .dr-door:not(:where(.play, .play *)){background:#27334f}
+:where(html[data-dark]) .dr-door:hover:not(:disabled):not(:where(.play, .play *)){background-color:#212b42}
+:where(html[data-dark]) .dr-door.open:not(:where(.play, .play *)){background:#1b1f18}
+:where(html[data-dark]) .dr-bar-track:not(:where(.play, .play *)){background:#272b29}
+:where(html[data-dark]) .ey-steps li:not(:where(.play, .play *)){border-top:4px solid #404447}
+:where(html[data-dark]) .ey-steps li.done:not(:where(.play, .play *)){border-top-color:#8FB0F0}
+:where(html[data-dark]) .ey-steps li b:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .ey-ball:not(:where(.play, .play *)){fill:#F0A0A0}
+:where(html[data-dark]) .ey-path:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .ey-mark:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ey-mark-dot:not(:where(.play, .play *)), :where(html[data-dark]) .ey-mark-head:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ey-hand:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ey-true:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .ey-seg.thin:not(:where(.play, .play *)){stroke:#595d60}
+:where(html[data-dark]) .ey-start:not(:where(.play, .play *)){fill:#F0A0A0}
+:where(html[data-dark]) .ey-pad-beat.hit:not(:where(.play, .play *)){fill:#8FB0F0;stroke:#8FB0F0}
+:where(html[data-dark]) .ey-cue:not(:where(.play, .play *)){stroke:#595d60}
+:where(html[data-dark]) .ey-tapdot:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .ey-total:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .ey-bar:not(:where(.play, .play *)){background:#272b29}
+:where(html[data-dark]) .sc-tgt:not(:where(.play, .play *)){fill:#8FB0F0;color:#8FB0F0}
+:where(html[data-dark]) .sc-true:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .sc-true *:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .sc-label.ink:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .sc-adjust input:not(:where(.play, .play *)){accent-color:#8FB0F0}
+:where(html[data-dark]) .sc-readout:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .dg-timer:not(:where(.play, .play *)){background:#272b29}
+:where(html[data-dark]) .t-topsoil:not(:where(.play, .play *)){background:#4a402f}
+:where(html[data-dark]) .t-clay:not(:where(.play, .play *)){background:#5f402e}
+:where(html[data-dark]) .t-stone:not(:where(.play, .play *)){background:#313437}
+:where(html[data-dark]) .t-crystal:not(:where(.play, .play *)){background:#27334f}
+:where(html[data-dark]) .dg-layers:not(:where(.play, .play *)){background:#1b1f18}
+:where(html[data-dark]) .dg-layers i:not(:where(.play, .play *)){border-bottom:1px solid rgba(206,208,211,0.25)}
+:where(html[data-dark]) .dg-layers i.dg-rest:not(:where(.play, .play *)){background:repeating-linear-gradient(135deg, #1f231d 0 6px, #1b1f18 6px 12px)}
+:where(html[data-dark]) .dg-layers i.t-none:not(:where(.play, .play *)){background:#1f231d}
+:where(html[data-dark]) .dg-input.shake:not(:where(.play, .play *)){border-color:#E98A8A}
+@media (max-width: 520px){:where(html[data-dark]) .dg-layers i:not(:where(.play, .play *)){border-right:1px solid rgba(206,208,211,0.25)}}
+:where(html[data-dark]) .su-grid .cd-cell.same:not(:where(.play, .play *)){background:#161d2b}
+:where(html[data-dark]) .mg-goal b:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .mg-cell:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .mg-cell.empty:not(:where(.play, .play *)){border-color:#595d60}
+:where(html[data-dark]) .mg-cell.given:not(:where(.play, .play *)){background:#1f231d}
+:where(html[data-dark]) .mg-cell:hover:not(.given):not(:where(.play, .play *)){background:#322b0e}
+:where(html[data-dark]) .mg-sum.ok:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .mg-sum.bad:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .np-cell:not(:where(.play, .play *)){border-right:1px solid #3c413d;border-bottom:1px solid #3c413d;color:#8FB0F0}
+:where(html[data-dark]) .np-cell.bad:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .np-cell:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .ft-node.sel circle:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .ft-node.prime circle:not(:where(.play, .play *)){fill:#8FB0F0;stroke:#8FB0F0}
+:where(html[data-dark]) .ft-node:focus-visible circle:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .bl-eq span:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .bl-x rect:not(:where(.play, .play *)){fill:#8FB0F0}
+:where(html[data-dark]) .sq-score:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .sq-term.q.ok:not(:where(.play, .play *)){color:#8FB0F0;border-bottom-color:#8FB0F0}
+:where(html[data-dark]) .sq-term.q.no:not(:where(.play, .play *)){color:#F0A0A0;border-bottom-color:#E98A8A}
+:where(html[data-dark]) .tz-board:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .tz-tile.p1:not(:where(.play, .play *)){background:#1b1f18}
+:where(html[data-dark]) .tz-tile.p2:not(:where(.play, .play *)){background:#242722}
+:where(html[data-dark]) .tz-tile.p4:not(:where(.play, .play *)){background:#62521c}
+:where(html[data-dark]) .tz-tile.p6:not(:where(.play, .play *)){background:#806032}
+:where(html[data-dark]) .tz-tile.p8:not(:where(.play, .play *)){background:#1c2539}
+:where(html[data-dark]) .tz-tile.p9:not(:where(.play, .play *)){background:#27334f}
+:where(html[data-dark]) .mn-cell:not(:where(.play, .play *)){background:#1c2539}
+:where(html[data-dark]) .mn-cell:hover:not(.open):not(:where(.play, .play *)){background:#1a212e}
+:where(html[data-dark]) .mn-cell.open:not(:where(.play, .play *)){background:#1b1f18}
+:where(html[data-dark]) .mn-cell.flag:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .mn-cell.mine:not(:where(.play, .play *)){background:#1b1f18}
+:where(html[data-dark]) .mn-cell.n1:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .mn-cell.n2:not(:where(.play, .play *)){color:#93d2ad}
+:where(html[data-dark]) .mn-cell.n3:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .mn-cell.n4:not(:where(.play, .play *)){color:#86a0df}
+:where(html[data-dark]) .mn-cell.n5:not(:where(.play, .play *)){color:#e7a27e}
+:where(html[data-dark]) .mn-cell.n6:not(:where(.play, .play *)){color:#87dede}
+:where(html[data-dark]) .cm-cell:not(:where(.play, .play *)){stroke:rgba(206,208,211,0.06)}
+:where(html[data-dark]) .cm-clash line:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .bc-code b:not(:where(.play, .play *)){background:#1f231d}
+:where(html[data-dark]) .bc-d.m1:not(:where(.play, .play *)){background:#272b29;border-color:#595d60}
+:where(html[data-dark]) .th-grid:not(:where(.play, .play *)){stroke:#373d38}
+:where(html[data-dark]) .th-grid.major:not(:where(.play, .play *)){stroke:#4a4f4b}
+:where(html[data-dark]) .th-ring:not(:where(.play, .play *)){stroke:#334161}
+:where(html[data-dark]) .th-ring.last:not(:where(.play, .play *)){stroke:#8FB0F0}
+:where(html[data-dark]) .th-x:not(:where(.play, .play *)){stroke:#E98A8A}
+:where(html[data-dark]) .gn-bar:not(:where(.play, .play *)){background:#272b29}
+:where(html[data-dark]) .sp-score:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .ff-card:hover:not(:where(.play, .play *)){background:#322b0e}
+:where(html[data-dark]) .ff-eq:hover:not(:where(.play, .play *)){background:#322b0e}
+:where(html[data-dark]) .nd-right:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .nd-chip:not(:where(.play, .play *)){border:2px solid #8FB0F0}
+:where(html[data-dark]) .nd-stage:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .nd-over:not(:where(.play, .play *)){background:rgba(255,255,255,0.189)}
+:where(html[data-dark]) .nd-arc input:not(:where(.play, .play *)){accent-color:#8FB0F0}
+:where(html[data-dark]) .fr-board:not(.locked) .fr-col:not(:disabled):hover:not(:where(.play, .play *)), :where(html[data-dark]) .fr-col.cursor:focus-visible:not(:where(.play, .play *)){background:rgba(255,255,255,0.035)}
+:where(html[data-dark]) .ch-sq.soap:not(:where(.play, .play *)){background:#365747}
+:where(html[data-dark]) .ch-sq.hint:not(:where(.play, .play *)){outline:4px solid #8FB0F0}
+:where(html[data-dark]) .ch-sq:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .mc-board:not(:where(.play, .play *)){background:#725d40}
+:where(html[data-dark]) .mc-pit:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .mc-seeds i:not(:where(.play, .play *)){background:#42371c}
+:where(html[data-dark]) .sb-tile:not(:where(.play, .play *)){background:#3c3219}
+:where(html[data-dark]) .sb-tile.down:not(:where(.play, .play *)){background:#5c523c}
+:where(html[data-dark]) .sb-tile:focus-visible:not(:where(.play, .play *)){outline:3px solid #8FB0F0}
+:where(html[data-dark]) .sb-pick.ok:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .sb-pick.over:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) .rn-row.real h3:not(:where(.play, .play *)){color:#8FB0F0}
+:where(html[data-dark]) .rn-row.fake h3:not(:where(.play, .play *)){color:#F0A0A0}
+:where(html[data-dark]) :where(.play){color-scheme:light;--paper:#EDF1EA;--grid:#D7E1D8;--graphite:#2A2D33;--graphite-soft:#5B616A;--pencil-soft:#FFF3C4;--ink-soft:#EEF2FB;--ink-rule:#DCE5F4;--eraser-soft:#FDF0F0;--card:#FFFFFF;--dash:#C2CEC3;color:var(--graphite)}
+:where(html[data-dark]) .play{background-color:#EDF1EA;background-image:linear-gradient(#D7E1D8 1px,transparent 1px),linear-gradient(90deg,#D7E1D8 1px,transparent 1px);background-size:24px 24px;padding:16px;border-radius:14px;box-shadow:0 12px 30px -18px rgba(0,0,0,.8)}
 </style>
 </head>
 <body>

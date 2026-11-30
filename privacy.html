@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<script>/*kv-look*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],z=+v[1];if(z>100&&z<=150)document.documentElement.style.zoom=z/100;}catch(e){}})();</script>
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy | Knovay</title>
 <meta name="description" content="How Knovay and its labs (GeoProof, Physica, Calculo and UIL Practice) handle visit counts, feedback, optional accounts, browser storage, cookies and Google ads.">
@@ -35,6 +35,24 @@
   a{color:#1155cc}
   .foot{margin-top:34px; border-top:1px solid #d9e0e4; padding-top:14px; color:#667; font-size:13px; text-align:center; line-height:1.7}
   @media(max-width:640px){table, thead, tbody, tr, th, td{display:block} thead{display:none} td{border:0; padding:2px 0} tr{border-bottom:1px solid #d9e0e4; padding:8px 0} td:first-child{font-weight:bold}}
+</style>
+<style id="kv-dark">
+:where(html[data-dark]){color-scheme:dark}
+:where(html[data-dark]) body{background:#1e2326;color:#e7e7e7}
+:where(html[data-dark]) .page{background:#161616;border:1px solid #3e4448;border-top:5px solid #8da4ce}
+:where(html[data-dark]) header{border-bottom:1px solid #363c40}
+:where(html[data-dark]) header .home{color:#dfe5ed}
+:where(html[data-dark]) header h1{color:#dfe5ed}
+:where(html[data-dark]) header .tag{color:#94aad1}
+:where(html[data-dark]) .lead{color:#d9d9d9}
+:where(html[data-dark]) .short{background:#151b20;border:1px solid #363c40;border-left:5px solid #8da4ce}
+:where(html[data-dark]) h2{color:#c9d7e2;background:#191e23;border-left:5px solid #8da4ce}
+:where(html[data-dark]) h3{color:#dfe5ed}
+:where(html[data-dark]) th, :where(html[data-dark]) td{border-bottom:1px solid #363c40}
+:where(html[data-dark]) th{color:#abb1b7}
+:where(html[data-dark]) a{color:#78a3ed}
+:where(html[data-dark]) .foot{border-top:1px solid #363c40;color:#a2a2aa}
+@media (max-width:640px){:where(html[data-dark]) tr{border-bottom:1px solid #363c40}}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6718569046102109"
      crossorigin="anonymous"></script>
