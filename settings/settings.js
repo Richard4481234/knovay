@@ -175,7 +175,7 @@
       + (p.sv.voice && !v.some(function (x) { return x.name === p.sv.voice; }) ? '<option value="' + esc(p.sv.voice) + '" selected>' + esc(p.sv.voice) + "</option>" : "")
       + '</select><button type="button" class="btn" id="p-test"' + (v.length ? "" : " disabled") + ">Test</button></div></div>"
       + "</div>";
-    function set(o) { ask(UIL, { op: "prefs", set: o }).then(function (r) { P = r.info.prefs; flash("prac-saved"); }, function () { $("#prac").insertAdjacentHTML("beforeend", '<p class="say err">Couldn’t save. Reload this page and try again.</p>'); }); }
+    function set(o) { if (!o.sv) o.at = Math.max(Date.now(), ((P && P.at) || 0) + 1); ask(UIL, { op: "prefs", set: o }).then(function (r) { P = r.info.prefs; flash("prac-saved"); told(); }, function () { $("#prac").insertAdjacentHTML("beforeend", '<p class="say err">Couldn’t save. Reload this page and try again.</p>'); }); }
     $("#p-goal").onchange = function () { set({ goal: +this.value }); };
     $("#p-plan").onchange = function () { set({ plan: this.checked }); };
     $("#p-review").onchange = function () { set({ review: this.checked }); };
@@ -195,12 +195,15 @@
       } catch (e) {}
     };
   }
+  /* account.js keeps these options with the Knovay account when you're signed in here */
+  function told() { try { window.dispatchEvent(new CustomEvent("kv-uil-prefs", { detail: P })); } catch (e) {} }
+  function applyUilPrefs(o) { return ask(UIL, { op: "prefs", set: o }).then(function (r) { P = r.info.prefs; drawPractice(); told(); return P; }); }
   function practice() {
-    return ask(UIL, { op: "info" }).then(function (r) { P = r.info.prefs; drawPractice(); },
+    return ask(UIL, { op: "info" }).then(function (r) { P = r.info.prefs; drawPractice(); told(); },
       function () { $("#prac").innerHTML = '<p class="say err">Couldn’t reach UIL Practice from here. Check your connection and reload this page.</p>'; });
   }
   practice();
   try { speechSynthesis.addEventListener("voiceschanged", function () { if (P) drawPractice(); }); } catch (e) {}
 
-  window.KVSettings = { labs: LABS, ask: ask, look: look };
+  window.KVSettings = { labs: LABS, ask: ask, look: look, applyUilPrefs: applyUilPrefs };
 })();

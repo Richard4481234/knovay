@@ -6,7 +6,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail,
   GoogleAuthProvider, signInWithPopup, signOut, deleteUser, reauthenticateWithPopup, reauthenticateWithCredential, EmailAuthProvider }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, deleteDoc, collection, query, where, getDocs }
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, where, getDocs }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const CFG = {
@@ -77,6 +77,7 @@ function summarize(a) {
   const tm = Object.keys(d.uilTeams || {}).length;
   if (tm) u.push("on " + tm + (tm === 1 ? " team" : " teams"));
   if (a.coached.length) u.push("coach of " + a.coached.map(t => "“" + t.name + "”").join(", "));
+  if (d.uilPrefs && d.uilPrefs.goal) u.push("practice options (goal " + num(d.uilPrefs.goal) + " a day)");
   out.push(["UIL Practice", u.length ? u.join("; ") : "Nothing saved"]);
   return out;
 }
@@ -188,5 +189,25 @@ if (auth) onAuthStateChanged(auth, async u => {
   if (view !== "delete") view = "start";
   note = ""; draw();
   try { holds = await readAccount(); } catch (e) { holds = { data: {}, coached: [] }; }
-  if (user === u) draw();
+  if (user === u) { draw(); syncPrefs(); }
 });
+
+/* ---------- UIL Practice options follow the account (users/{uid}.uilPrefs), as they do on uil.knovay.com:
+   settings.js reports what UIL Practice holds in this browser; the copy changed last ("at") wins */
+let uilPrefs = null, prefsBusy = false;
+window.addEventListener("kv-uil-prefs", e => { uilPrefs = e.detail; syncPrefs(); });
+async function syncPrefs() {
+  if (!user || !db || !uilPrefs || !holds || prefsBusy) return;
+  prefsBusy = true;
+  try {
+    const cloud = holds.data && holds.data.uilPrefs, ca = cloud ? num(cloud.at) : 0, la = num(uilPrefs.at);
+    if (cloud && ca > la && window.KVSettings && window.KVSettings.applyUilPrefs) {
+      const o = { at: ca }; for (const k of ["goal", "plan", "review"]) if (k in cloud) o[k] = cloud[k];
+      await window.KVSettings.applyUilPrefs(o);
+    } else if (la > ca) {
+      const o = { goal: num(uilPrefs.goal), plan: uilPrefs.plan !== false, review: uilPrefs.review !== false, at: la };
+      await setDoc(doc(db, "users", user.uid), { uilPrefs: o }, { merge: true });
+      holds.data = Object.assign({}, holds.data, { uilPrefs: o });
+    }
+  } catch (e) {} finally { prefsBusy = false; }
+}
