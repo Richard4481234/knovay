@@ -20,7 +20,12 @@ const CFG = {
 const INBOX_OWNER = "lirichard448@gmail.com";   // the one account that can open knovay.com/inbox/ (the Firestore rules decide)
 const UIL_NAMES = { "ns-practice-v1": "Number Sense", "ca-practice-v1": "Calculator Applications", "ma-practice-v1": "Mathematics", "sc-practice-v1": "Science",
   "cs-practice-v1": "Computer Science", "acct-practice-v1": "Accounting", "sv-practice-v1": "Spelling & Vocabulary", "lc-practice-v1": "Literary Criticism",
-  "ss-practice-v1": "Social Studies", "cie-practice-v1": "Current Issues & Events", "ce-practice-v1": "Copy Editing" };
+  "ss-practice-v1": "Social Studies", "cie-practice-v1": "Current Issues & Events", "ce-practice-v1": "Copy Editing",
+  "rw-practice-v1": "Ready Writing", "ew-practice-v1": "Editorial Writing", "fw-practice-v1": "Feature Writing", "nw-practice-v1": "News Writing", "hw-practice-v1": "Headline Writing",
+  "apns-practice-v1": "A+ Number Sense", "apca-practice-v1": "A+ Calculator Applications", "apma-practice-v1": "A+ Mathematics", "apsc-practice-v1": "A+ Science",
+  "apmg-practice-v1": "A+ Maps, Graphs & Charts", "apss-practice-v1": "A+ Social Studies", "apds-practice-v1": "A+ Dictionary Skills", "apls-practice-v1": "A+ Listening",
+  "apsp-practice-v1": "A+ Spelling", "apcp-practice-v1": "A+ Chess Puzzle", "aprw-practice-v1": "A+ Ready Writing", "aped-practice-v1": "A+ Editorial Writing",
+  "apcw-practice-v1": "A+ Creative Writing" };
 
 const box = document.getElementById("acct");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
