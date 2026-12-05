@@ -86,11 +86,19 @@ function summarize(a) {
   out.push(["UIL Practice", u.length ? u.join("; ") : "Nothing saved"]);
   return out;
 }
+// writing a student sent a coach (uilTeams/{code}/members/{uid}/work/{id}): Firestore doesn't delete it with the row
+async function deleteWork(code, u) {
+  try { const ws = await getDocs(collection(db, "uilTeams", code, "members", u, "work")); for (const w of ws.docs) await deleteDoc(doc(db, "uilTeams", code, "members", u, "work", w.id)); } catch (e) {}
+}
 async function exportData() {
   if (!user) return null;
   const a = await readAccount(), d = JSON.parse(JSON.stringify(a.data || {}));
   if (d.uilSync) for (const k in d.uilSync) { try { d.uilSync[k] = { ...d.uilSync[k], d: await unpack(d.uilSync[k].d) }; } catch (e) {} }
-  return { email: user.email || null, uid: user.uid, account: d, teamsYouCoach: a.coached };
+  const sent = {};
+  for (const code of Object.keys(d.uilTeams || {})) {
+    try { const ws = await getDocs(collection(db, "uilTeams", code, "members", user.uid, "work")); if (ws.docs.length) sent[code] = ws.docs.map(w => ({ id: w.id, ...w.data() })); } catch (e) {}
+  }
+  return { email: user.email || null, uid: user.uid, account: d, teamsYouCoach: a.coached, ...(Object.keys(sent).length ? { writingSentToCoaches: sent } : {}) };
 }
 window.KVAcct = { user: () => user, exportData };
 
@@ -154,7 +162,7 @@ function deletePanel() {
   return `<h3>Delete your account for good?</h3>
     <p style="margin:0">This deletes, and can’t be undone:</p>
     <ul><li>your sign-in (${esc(user.email || "this account")})</li><li>GeoProof favorites and quiz scores, and Calculo favorites saved in the account</li>
-      <li>your UIL Practice progress in the account and your place on any team</li>${coached}</ul>
+      <li>your UIL Practice progress in the account, your place on any team and any writing you sent a coach</li>${coached}</ul>
     <p class="note" style="margin:0 0 14px">What each lab saved in a browser stays there; erase it under My data. Physica accounts are separate and aren’t affected.</p>
     ${needsPassword() ? '<div class="form" style="margin:0 0 12px"><label>Your password, to confirm<input type="password" id="d-pass" autocomplete="current-password"></label></div>' : ""}
     <div class="row"><button type="button" class="btn danger solid" id="d-yes"${busy ? " disabled" : ""}>Delete my account</button><button type="button" class="btn" id="d-cancel">Keep it</button></div>
@@ -177,9 +185,11 @@ function wireDelete() {
       }
       const uid = user.uid, a = holds || await readAccount();
       for (const t of a.coached) {   // teams you coach: students' rows, then the team
-        try { const ms = await getDocs(collection(db, "uilTeams", t.code, "members")); for (const m of ms.docs) await deleteDoc(m.ref); await deleteDoc(doc(db, "uilTeams", t.code)); } catch (e) {}
+        try { const ms = await getDocs(collection(db, "uilTeams", t.code, "members"));
+          for (const m of ms.docs) { await deleteWork(t.code, m.id); await deleteDoc(m.ref); }
+          await deleteDoc(doc(db, "uilTeams", t.code)); } catch (e) {}
       }
-      for (const code of Object.keys((a.data && a.data.uilTeams) || {})) { try { await deleteDoc(doc(db, "uilTeams", code, "members", uid)); } catch (e) {} }
+      for (const code of Object.keys((a.data && a.data.uilTeams) || {})) { await deleteWork(code, uid); try { await deleteDoc(doc(db, "uilTeams", code, "members", uid)); } catch (e) {} }
       await deleteDoc(doc(db, "users", uid));
       view = "deleted";   // the sign-out that follows shows the confirmation
       await deleteUser(user);
