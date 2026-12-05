@@ -23,7 +23,7 @@ const UIL_NAMES = { "ns-practice-v1": "Number Sense", "ca-practice-v1": "Calcula
   "ss-practice-v1": "Social Studies", "cie-practice-v1": "Current Issues & Events", "ce-practice-v1": "Copy Editing",
   "rw-practice-v1": "Ready Writing", "ew-practice-v1": "Editorial Writing", "fw-practice-v1": "Feature Writing", "nw-practice-v1": "News Writing", "hw-practice-v1": "Headline Writing",
   "apns-practice-v1": "A+ Number Sense", "apca-practice-v1": "A+ Calculator Applications", "apma-practice-v1": "A+ Mathematics", "apsc-practice-v1": "A+ Science",
-  "apmg-practice-v1": "A+ Maps, Graphs & Charts", "apss-practice-v1": "A+ Social Studies", "apds-practice-v1": "A+ Dictionary Skills", "apls-practice-v1": "A+ Listening",
+  "apmg-practice-v1": "A+ Maps, Graphs & Charts", "apss-practice-v1": "A+ Social Studies", "apds-practice-v1": "A+ Dictionary Skills", "apls-practice-v1": "A+ Listening", "apart-practice-v1": "A+ Art",
   "apsp-practice-v1": "A+ Spelling", "apcp-practice-v1": "A+ Chess Puzzle", "aprw-practice-v1": "A+ Ready Writing", "aped-practice-v1": "A+ Editorial Writing",
   "apcw-practice-v1": "A+ Creative Writing", "apim-practice-v1": "A+ Impromptu Speaking", "apst-practice-v1": "A+ Storytelling" };
 
