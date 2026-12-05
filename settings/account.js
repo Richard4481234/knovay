@@ -25,7 +25,7 @@ const UIL_NAMES = { "ns-practice-v1": "Number Sense", "ca-practice-v1": "Calcula
   "apns-practice-v1": "A+ Number Sense", "apca-practice-v1": "A+ Calculator Applications", "apma-practice-v1": "A+ Mathematics", "apsc-practice-v1": "A+ Science",
   "apmg-practice-v1": "A+ Maps, Graphs & Charts", "apss-practice-v1": "A+ Social Studies", "apds-practice-v1": "A+ Dictionary Skills", "apls-practice-v1": "A+ Listening",
   "apsp-practice-v1": "A+ Spelling", "apcp-practice-v1": "A+ Chess Puzzle", "aprw-practice-v1": "A+ Ready Writing", "aped-practice-v1": "A+ Editorial Writing",
-  "apcw-practice-v1": "A+ Creative Writing", "apim-practice-v1": "A+ Impromptu Speaking" };
+  "apcw-practice-v1": "A+ Creative Writing", "apim-practice-v1": "A+ Impromptu Speaking", "apst-practice-v1": "A+ Storytelling" };
 
 const box = document.getElementById("acct");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
