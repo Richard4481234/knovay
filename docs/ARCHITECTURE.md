@@ -7,7 +7,7 @@ knovay.com            this repo: home, /explore/, /subjects/, /games/, /settings
 geoproof.knovay.com   repo geoproof   77 explorers, quiz, guided paths
 physica.knovay.com    repo physica    67 experiments in six fields
 calculo.knovay.com    repo calculo    23 labs, quiz
-uil.knovay.com        repo uil        36 UIL contests, search, coach view
+uil.knovay.com        repo uil        36 UIL contest categories, search, coach view
 ```
 
 All five are static GitHub Pages sites. There is no server of our own; Firebase (sign-in, sync, feedback) and AdSense are the only services.
@@ -30,7 +30,7 @@ All five are static GitHub Pages sites. There is no server of our own; Firebase 
 *Why:* the existing labs are framework-free; adding a framework for the home site would be the only build step in the ecosystem. Total first-party JavaScript on the homepage is about 20 KB gzipped.
 
 **Unified navigation without a migration.** The "Knovay labs" strip already existed on GeoProof, Physica and Calculo pages; knovay.com now uses the identical strip, and `tools/patch-product-nav.mjs` adds "Search all labs" to it (185 pages) and to the UIL and Math Games switchers. The script is idempotent and changes nothing else.
-*Why:* the brief asks not to migrate to a monorepo for appearance. A later step can load the strip from one shared file (see ROADMAP).
+*Why:* the brief asks not to migrate to a monorepo for appearance. Milestone 1.5 made the 185 copies come from one source (below).
 
 ## Data flow
 
@@ -61,4 +61,43 @@ tools/                         extract, build, product-nav patch
 tests/                         unit, content, e2e, accessibility, visual
 docs/                          this documentation, audit, milestone reports
 _config.yml                    keeps tools/tests/docs off the public site
+```
+
+## What Milestone 1.5 added
+
+**One source for the shared strip** (`shared/kv-strip/`, `tools/shared-nav.mjs`, docs/SHARED_NAVIGATION.md).
+`nav:sync` writes the canonical strip into marked regions of every lab page at build time; `nav:check` (CI in all
+five repositories) fails on any drifted copy or on a lab switcher missing a destination. Still static HTML: no
+runtime dependency, no JavaScript needed, no layout shift.
+
+**Staging copy** (`tools/staging/`, docs/STAGING.md). Builds all five sites with cross-site links pointed at
+staging hosts, noindex, no ads, and a Firebase stand-in, and serves them on `*.knovay.localhost`.
+
+**CI** (`.github/workflows/ci.yml` in each repository, docs/CI.md). Read-only, never deploys; registry and
+generated-file checks, unit and browser tests across the five sites, secret scan, dependency audit, and the
+proposed Firestore rules on the emulator.
+
+**Reliability and security.** Feedback validation, timeouts and duplicate protection (docs/FIREBASE.md);
+Physica no longer depends on Firebase loading to work; three.js self-hosted; a meta Content Security Policy on
+generated pages (docs/SECURITY.md).
+
+**Privacy-first analytics foundation** (`assets/kv/kv-analytics.js`, docs/ANALYTICS.md): a fixed event schema with
+coarse buckets, off by default, no network sink.
+
+**Accessibility at scale.** `tools/a11y/label-controls.py` (names and units for 416 sliders and inputs),
+`tools/a11y/text-contrast.py` (text colours to AA), and per-site fixes; automated audits of all 252 pages in light
+and dark (docs/accessibility/).
+
+**Flagship verification** (`tools/flagship/verify.mjs`, docs/flagship/): numerical checks of five simulations
+against independent results, using the pages' own code.
+
+```
+shared/kv-strip/               canonical strip markup and layout variants
+tools/shared-nav.mjs           sync / check / vendor the strip
+tools/staging/                 staging build, server, Firebase stand-in
+tools/scan-secrets.mjs         credential scan used by CI
+tools/a11y/                    labelling and contrast tools
+tools/flagship/verify.mjs      numerical verification of the flagship simulations
+firebase/                      proposed Firestore rules (not deployed) and emulator config
+.github/                       CI workflow and Dependabot
 ```

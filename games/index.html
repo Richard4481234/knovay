@@ -2181,6 +2181,10 @@ kbd {
 .rn-controls { display: grid; gap: 10px; }
 
 </style>
+<script>/*kv-font-gate (after the @font-face rule, so the font is known): the page is drawn by script with an inline web font; laying it out first with a fallback font and then
+  swapping moved the game buttons (CLS 0.2). Keep the page hidden until the font is decoded, for at most 500 ms. (Knovay 2.0 M1.5) */
+(function(){var d=document.documentElement;if(!document.fonts||!document.fonts.load)return;d.classList.add('kv-fonts-pending');var done=function(){d.classList.remove('kv-fonts-pending');};document.fonts.load('400 16px "Atkinson Next"').then(done,done);setTimeout(done,500);})();</script>
+<style>.kv-fonts-pending body{visibility:hidden}</style>
 <style id="kv-dark">
 :where(html[data-dark]){color-scheme:dark}
 :where(html[data-dark]) body{--paper:#13171c;--grid:#1c2128;--graphite:#E4E7EB;--graphite-soft:#A9B0B9;--pencil-soft:#3A3214;--ink-soft:#1A2233;--ink-rule:#2A3A55;--eraser-soft:#2E1A1A;--card:#1A1F26;--dash:#3A443C}
@@ -2256,6 +2260,8 @@ kbd {
 :where(html[data-dark]) .eq-box.ok:not(:where(.play, .play *)){color:#ffffff}
 :where(html[data-dark]) .eq-box.near:not(:where(.play, .play *)){color:#1a1f26}
 :where(html[data-dark]) .dc-cal .m{color:#ffffff}
+:where(html[data-dark]) .eq-chip.ok{color:#ffffff}
+:where(html[data-dark]) .eq-chip.near{color:#1a1f26}
 :where(html[data-dark]) .eq-box.no:not(:where(.play, .play *)){background:#272b29;border-color:#383c3a}
 :where(html[data-dark]) .eq-key.no:not(:where(.play, .play *)){background:#272b29;border-color:#595d60}
 :where(html[data-dark]) .eq-chip.no:not(:where(.play, .play *)){background:#272b29}
@@ -5048,7 +5054,7 @@ kbd {
         el.innerHTML = stack.map(function (d, k) {
           var lifted = g.sel === p && k === stack.length - 1;
           return '<span class="hn-disk c' + (d % 3) + (lifted ? ' lift' : '') + '" aria-hidden="true" style="width:' + (26 + 70 * d / n) + '%;height:' + h + 'px">' + d + '</span>';
-        }).join('');
+        }).join(' ');   // spaces (ignored by the flex layout) keep the visible text "4 3 2 1" identical to the name below
         el.classList.toggle('bad', g.bad === p);
         el.classList.toggle('target', p === 2);
         el.setAttribute('aria-label', PEG_NAME[p] + ' peg: ' + (stack.length ? 'disks ' + stack.join(' ') + ' (bottom to top), top disk ' + stack[stack.length - 1] : 'empty') + (g.sel === p ? ', lifted' : ''));

@@ -12,6 +12,7 @@ import json, os, re, sys
 from bs4 import BeautifulSoup, NavigableString
 
 UNITS = {
+    '×v_c': 'times the circular-orbit speed', '/s': 'per second', 'g/m': 'grams per meter', 'mN/m': 'millinewtons per meter',
     'm': 'meters', 'cm': 'centimeters', 'mm': 'millimeters', 'km': 'kilometers', 'nm': 'nanometers', 'μm': 'micrometers', 'µm': 'micrometers',
     'm/s': 'meters per second', 'm/s²': 'meters per second squared', 'm/s2': 'meters per second squared', 'km/s': 'kilometers per second',
     'kg': 'kilograms', 'g': 'grams', 's': 'seconds', 'ms': 'milliseconds', 'min': 'minutes', 'h': 'hours', 'yr': 'years', 'years': 'years',

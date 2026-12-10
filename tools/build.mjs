@@ -25,7 +25,7 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const readJSON = (p) => JSON.parse(read(p));
 
 export const TYPE_GROUP = { simulation: 'simulation', overview: 'guide', game: 'game', challenge: 'game', practice: 'practice', quiz: 'practice', tool: 'practice', 'pathway-index': 'guide' };
-export const TYPE_GROUP_LABEL = { simulation: 'Simulations', game: 'Games', practice: 'Practice and contests', guide: 'Guided paths' };
+export const TYPE_GROUP_LABEL = { simulation: 'Simulations', game: 'Games', practice: 'Contest practice', guide: 'Guided paths' };
 const COUNTABLE = new Set(['simulation', 'game', 'practice']);   // item types that count toward subject and product totals (not quizzes, tools or guides)
 const EXTRA_TITLES = { 'geoproof/quiz': 'Geometry quiz', 'geoproof/paths': 'Guided geometry paths', 'calculo/quiz': 'Calculus practice quiz',
   'uil/search': 'Search every UIL question', 'uil/coach': 'UIL coach view', 'games/daily': 'Daily challenge' };
@@ -251,9 +251,7 @@ export const CSP = [
 ].join('; ');
 export function assetUrl(p) { return `/${p}?v=${hashOf(p)}`; }
 export function headAssets() {
-  return `<link rel="preload" href="/assets/kv/fonts/source-sans-3-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/kv/fonts/source-serif-4-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${assetUrl('assets/kv/kv.css')}">
+  return `<link rel="stylesheet" href="${assetUrl('assets/kv/kv.css')}">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">`;
 }
 
@@ -340,7 +338,7 @@ function explorePage(reg, year) {
   const avail = reg.subjects.filter((s) => s.status === 'available');
   const byGroup = Object.entries(TYPE_GROUP_LABEL);
   const items = reg.items;
-  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Explore Knovay</h1><p>Search and filter all ${reg.counts.total.toLocaleString('en-US')} simulations, games and contests across every Knovay lab.</p></div></div>
+  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Explore Knovay</h1><p>Search and filter all ${reg.counts.total.toLocaleString('en-US')} simulations, games and contest categories across every Knovay lab.</p></div></div>
 <div class="kv-section"><div class="kv-wrap">
 <form class="kv-explore-form" action="/explore/" method="get" role="search" data-kv-explore>
 <div class="kv-search" style="max-width:720px;margin-bottom:24px"><label class="kv-visually-hidden" for="kv-q">Search Knovay</label><div class="kv-search-box">${ICON.search}<input id="kv-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Try “Pythagorean theorem”, “electric field” or “Number Sense”"><button class="kv-btn kv-btn--primary" type="submit">Search</button></div></div>
@@ -358,7 +356,7 @@ function explorePage(reg, year) {
 <div data-kv-related></div>
 <p class="kv-muted" style="margin-top:32px;font-size:var(--kv-fs-sm)">Levels on simulations are a first editorial pass and may change.</p>
 </div></div>`;
-  return pageShell({ reg, year, title: 'Explore all simulations, games and contests | Knovay', description: `Search ${reg.counts.total} free interactive math and science resources by name, concept, subject, lab and level: GeoProof, Physica, Calculo, Math Games and UIL Practice.`, canonical: url, current: 'explore', body, jsonld: [crumbsLD(trail)], scripts: ['assets/kv/explore.js'] });
+  return pageShell({ reg, year, title: 'Explore simulations, games and UIL contest practice | Knovay', description: `Search ${reg.counts.total} free interactive math and science resources by name, concept, subject, lab and level: GeoProof, Physica, Calculo, Math Games and UIL Practice.`, canonical: url, current: 'explore', body, jsonld: [crumbsLD(trail)], scripts: ['assets/kv/explore.js'] });
 }
 
 function sitemap(reg, date) {
