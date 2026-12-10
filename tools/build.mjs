@@ -309,7 +309,7 @@ function subjectPage(reg, s, year) {
   const products = uniq(info.items.map((i) => i.product));
   const related = reg.subjects.filter((x) => x.group === s.group && x.slug !== s.slug && x.status === 'available');
   const trail = [['Knovay', `${SITE}/`], ['Subjects', `${SITE}/subjects/`], [s.name, url]];
-  const kind = s.group === 'Physics' ? 'physics simulations' : s.slug === 'academic-competitions' ? 'UIL contests to practice' : products.length === 1 && products[0] === 'games' ? 'math games' : `interactive ${reg.products[products[0]].noun[1]}`;
+  const kind = s.group === 'Physics' ? 'physics simulations' : s.slug === 'academic-competitions' ? 'UIL contest categories to practice' : products.length === 1 && products[0] === 'games' ? 'math games' : `interactive ${reg.products[products[0]].noun[1]}`;
   const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>${esc(s.name)}</h1><p>${esc(s.intro)}</p><p class="kv-muted">${esc(info.text)} from ${products.map((p) => `<a href="${reg.products[p].home}">${esc(reg.products[p].name)}</a>`).join(' and ')}.</p></div></div>
 <div class="kv-section"><div class="kv-wrap">
 ${topics.map((t) => {
@@ -386,7 +386,7 @@ function homeRegions(reg, year) {
     header: headerHTML('home'),
     footer: footerHTML(reg, year),
     'hero-count': `${c.total.toLocaleString('en-US')}`,
-    'hero-summary': `${sims} simulations, ${c.byProduct.games || 0} math games and ${c.byProduct.uil || 0} UIL contests`,
+    'hero-summary': `${sims} simulations, ${c.byProduct.games || 0} math games and ${c.byProduct.uil || 0} UIL contest categories`,
     subjects: subjectIndexHTML(reg),
     featured: `<ul class="kv-cards">${featured.map((it) => cardHTML(it, reg)).join('')}</ul>`,
     paths: pathsHTML(reg),

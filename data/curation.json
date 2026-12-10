@@ -6,7 +6,7 @@
     "physica":  { "name": "Physica", "home": "https://physica.knovay.com/", "noun": ["experiment", "experiments"], "color": "#6C46D6", "blurb": "Launch an experiment, tune the numbers and watch the governing equations play out." },
     "calculo":  { "name": "Calculo", "home": "https://calculo.knovay.com/", "noun": ["lab", "labs"], "color": "#0E8A67", "blurb": "Slide a point along a curve, add rectangles under a graph, and see change move." },
     "games":    { "name": "Math Games", "home": "https://knovay.com/games/", "noun": ["game", "games"], "color": "#A63D3D", "blurb": "Number puzzles, logic puzzles, strategy and chance, with the math behind every game." },
-    "uil":      { "name": "UIL Practice", "home": "https://uil.knovay.com/", "noun": ["contest", "contests"], "color": "#8A6500", "blurb": "Practice for UIL academic contests from past tests, graded by UIL's rules." }
+    "uil":      { "name": "UIL Practice", "home": "https://uil.knovay.com/", "noun": ["contest category", "contest categories"], "color": "#8A6500", "blurb": "Practice for UIL academic contests from past tests, graded by UIL's rules." }
   },
 
   "subjects": [
@@ -73,29 +73,25 @@
   },
 
   "difficulty": {
-    "$comment": "Editorial DRAFT ratings assigned during the December 2026 audit so cards can show a level. Not yet reviewed by the author. Introductory = no algebra beyond the basics; Intermediate = core high school / first-year course material; Advanced = beyond the standard course (competition geometry, upper-level physics, rigorous analysis).",
+    "$comment": "Editorial DRAFT levels, revised in Milestone 1.5 against written criteria (docs/METADATA.md); not yet reviewed by the author. Levels describe the mathematics a learner needs, not how hard the interface is. Introductory = arithmetic, pre-algebra and basic geometry vocabulary; one idea, one-step formulas (typically grades 6-9). Intermediate = Algebra 1, Geometry and right-triangle trigonometry, or first-year algebra-based physics; multi-step reasoning with standard course formulas (grades 9-12 and first-year college). Advanced = needs precalculus or calculus, vectors or differential equations, or competition-style proof beyond the standard course (advanced high school and college).",
     "default": { "geoproof": "Intermediate", "physica": "Intermediate", "calculo": "Intermediate" },
     "Introductory": [
-      "geoproof/angles-around-point", "geoproof/comp-supp-angles", "geoproof/vertical-angles", "geoproof/parallel-transversal",
-      "geoproof/triangle-angle-sum", "geoproof/exterior-angle", "geoproof/triangle-inequality", "geoproof/isosceles",
-      "geoproof/perp-bisector", "geoproof/distance-midpoint", "geoproof/polygon-angle-sum", "geoproof/polygon-exterior-angle-sum",
-      "geoproof/star-angle-sum", "geoproof/reflection", "geoproof/rotation", "geoproof/translation", "geoproof/dilation",
-      "geoproof/pythagorean-theorem", "geoproof/arc-sector", "geoproof/platonic-solids", "geoproof/euler-polyhedra",
-      "geoproof/angle-bisector-locus", "geoproof/rhombus-diagonals", "geoproof/parallelogram-diagonals", "geoproof/regular-polygon-area",
-      "physica/newton-first-law", "physica/newton-second-law", "physica/newton-third-law", "physica/energy-conservation",
-      "physica/friction-incline", "physica/torque-lever", "physica/buoyancy", "physica/pascal", "physica/reflection",
-      "physica/refraction", "physica/mirror", "physica/phase-change", "physica/heat-transfer-modes"
+      "geoproof/angles-around-point", "geoproof/comp-supp-angles", "geoproof/vertical-angles", "geoproof/parallel-transversal", "geoproof/triangle-angle-sum",
+      "geoproof/exterior-angle", "geoproof/triangle-inequality", "geoproof/isosceles", "geoproof/perp-bisector", "geoproof/distance-midpoint",
+      "geoproof/polygon-angle-sum", "geoproof/polygon-exterior-angle-sum", "geoproof/star-angle-sum", "geoproof/reflection", "geoproof/rotation",
+      "geoproof/translation", "geoproof/dilation", "geoproof/pythagorean-theorem", "geoproof/platonic-solids", "geoproof/euler-polyhedra",
+      "geoproof/angle-bisector-locus", "geoproof/rhombus-diagonals", "geoproof/parallelogram-diagonals", "physica/newton-first-law", "physica/newton-second-law",
+      "physica/newton-third-law", "physica/energy-conservation", "physica/torque-lever", "physica/buoyancy", "physica/pascal",
+      "physica/reflection", "physica/mirror", "physica/phase-change", "physica/heat-transfer-modes", "geoproof/space-diagonal"
     ],
     "Advanced": [
       "geoproof/ceva", "geoproof/menelaus", "geoproof/morley", "geoproof/napoleon", "geoproof/nine-point-circle",
       "geoproof/euler-line", "geoproof/euler-inequality", "geoproof/simson-line", "geoproof/ptolemy", "geoproof/brahmagupta",
-      "geoproof/carnot-theorem", "geoproof/stewart", "geoproof/power-of-a-point", "geoproof/pitot", "geoproof/area-circumradius",
-      "geoproof/archimedes-ratio",
-      "physica/double-pendulum", "physica/driven-oscillator", "physica/projectile-drag", "physica/lc-oscillator", "physica/rlc",
-      "physica/em-wave", "physica/maxwell-boltzmann", "physica/entropy", "physica/blackbody", "physica/special-relativity",
-      "physica/quantum-well", "physica/black-hole", "physica/thin-film", "physica/dispersion", "physica/viscosity-turbulence",
-      "physica/stokes-drag", "physica/poiseuille",
-      "calculo/epsilon-delta", "calculo/improper-integrals", "calculo/infinite-series", "calculo/taylor-series"
+      "geoproof/carnot-theorem", "geoproof/stewart", "physica/double-pendulum", "physica/driven-oscillator", "physica/projectile-drag",
+      "physica/lc-oscillator", "physica/rlc", "physica/em-wave", "physica/maxwell-boltzmann", "physica/entropy",
+      "physica/blackbody", "physica/special-relativity", "physica/quantum-well", "physica/black-hole", "physica/viscosity-turbulence",
+      "physica/stokes-drag", "physica/poiseuille", "calculo/epsilon-delta", "calculo/improper-integrals", "calculo/infinite-series",
+      "calculo/taylor-series", "calculo/parametric-polar", "calculo/polar-area"
     ]
   },
 
