@@ -35,7 +35,7 @@
     var it = r.item, subj = it.subjects[0] ? R.subjectName(it.subjects[0]) : '';
     var chips = (subj ? '<span class="kv-chip">' + R.esc(subj) + '</span>' : '') +
       (it.level ? '<span class="kv-chip kv-level" data-level="' + it.level + '">' + it.level + '</span>' : (it.product === 'uil' && it.gradeLevels ? '<span class="kv-chip">' + R.esc(it.gradeLevels[0]) + '</span>' : ''));
-    return '<li class="kv-card" data-product="' + it.product + '"><div class="kv-card-fig"><img src="' + R.esc(it.thumbnail) + '" alt="" loading="lazy" decoding="async" width="320" height="160"></div>' +
+    return '<li class="kv-card" data-product="' + it.product + '" data-kv-id="' + R.esc(it.id) + '"><div class="kv-card-fig"><img src="' + R.esc(it.thumbnail) + '" alt="" loading="lazy" decoding="async" width="320" height="160"></div>' +
       '<div class="kv-card-body"><h2><a href="' + R.esc(it.url) + '">' + R.mark(it.title, r.hl.title) + '</a></h2><p>' + R.mark(it.description, r.hl.description) + '</p>' +
       '<div class="kv-card-meta"><span class="kv-card-product">' + R.esc(it.productName) + '</span>' + chips + '</div></div></li>';
   }
@@ -49,6 +49,24 @@
     if (!s.q) return 'Showing ' + n + (n === 1 ? ' resource' : ' resources') + where + '.';
     return n + (n === 1 ? ' result' : ' results') + ' for “' + s.q + '”' + where + '.';
   }
+  // Privacy-first analytics (assets/kv/kv-analytics.js; off unless a sink is enabled): counts and buckets only,
+  // never the words typed. A search is reported once typing has paused.
+  var tt;
+  function track(s, res) {
+    if (!window.kvTrack || !s.q) return;
+    clearTimeout(tt);
+    tt = setTimeout(function () {
+      var topic = (res.planned[0] && res.planned[0].subject) || s.subject || null;
+      var p = { surface: 'explore', results: res.total, length: s.q.length }; if (topic) p.topic = topic;
+      window.kvTrack('search_performed', p);
+      if (!res.total) { var n = { surface: 'explore', planned: res.planned.length > 0 }; if (topic) n.topic = topic; window.kvTrack('search_no_results', n); }
+    }, 1200);
+  }
+  list.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.kv-card a'); if (!a || !window.kvTrack) return;
+    var li = a.closest('.kv-card'), rank = Array.prototype.indexOf.call(list.children, li) + 1;
+    window.kvTrack('result_selected', { surface: 'explore', resource: li.getAttribute('data-kv-id'), rank: rank });
+  });
   var idx = null;
   function run() {
     if (!idx) return;
@@ -57,6 +75,7 @@
     writeURL(s);
     list.innerHTML = res.results.map(card).join('');
     status.textContent = describe(s, res.total);
+    track(s, res);
     var anyFilter = FIELDS.some(function (k) { return s[k]; });
     var html = '';
     res.planned.forEach(function (p) {

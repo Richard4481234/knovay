@@ -288,6 +288,7 @@ ${headerHTML(current)}
 ${body}
 </main>
 ${footerHTML(reg, year)}
+<script src="${assetUrl('assets/kv/kv-analytics.js')}" defer></script>
 <script src="${assetUrl('assets/kv/kv-search.js')}" defer></script>
 <script src="${assetUrl('assets/kv/kv-ui.js')}" defer></script>
 <script src="${assetUrl('assets/kv/kv-feedback.js')}" defer></script>
