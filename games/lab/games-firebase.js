@@ -35,11 +35,12 @@ window.knovayFeedback = function(payload){
   payload = payload || {};
   if (!db) return Promise.reject(new Error("offline"));
   return addDoc(collection(db, "feedback"), {
-    message: String(payload.message || ""),
-    email:   String(payload.email   || ""),
-    site:    String(payload.site    || "Math Games"),
-    page:    String(payload.page    || ""),
-    ua:      String(payload.ua      || ""),
+    // lengths match knovay.com's form and the proposed Firestore rules (knovay/firebase/firestore.rules.proposed)
+    message: String(payload.message || "").slice(0, 5000),
+    email:   String(payload.email   || "").slice(0, 254),
+    site:    String(payload.site    || "Math Games").slice(0, 40),
+    page:    String(payload.page    || "").slice(0, 2000),
+    ua:      String(payload.ua      || "").slice(0, 512),
     createdAt: serverTimestamp()
   });
 };

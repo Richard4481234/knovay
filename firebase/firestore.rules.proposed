@@ -1,0 +1,59 @@
+rules_version = '2';
+// PROPOSED rules for the feedback, survey and visit-counter paths of Firebase project geoproof-a2db0.
+// NOT deployed. The production rules live only in the Firebase console and were not visible to this review;
+// compare them with this file (docs/FIREBASE.md lists what to check) before changing anything.
+// These rules accept exactly the documents that every current client writes (knovay.com, GeoProof, UIL
+// Practice, Math Games) and the owner inbox at knovay.com/inbox/, and refuse everything else.
+// Paths not covered here (users/{uid}, uilTeams/**) must keep their existing production rules: merge, do not replace.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The owner is identified by Firebase Auth UID, not by email address. Replace OWNER_UID with the UID shown
+    // for the owner's account under Authentication > Users in the Firebase console before using these rules.
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'OWNER_UID';
+    }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function stamped() { return request.resource.data.createdAt == request.time; }
+
+    // "Report an issue" (all sites). Anyone may send one; nobody but the owner can read, list, change or delete.
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['message', 'email', 'site', 'page', 'ua', 'createdAt', 'isTest'])
+        && request.resource.data.keys().hasAll(['message', 'createdAt'])
+        && str(request.resource.data.message, 5000) && request.resource.data.message.size() > 0
+        && (!('email' in request.resource.data) || str(request.resource.data.email, 254))
+        && (!('site' in request.resource.data) || str(request.resource.data.site, 40))
+        && (!('page' in request.resource.data) || str(request.resource.data.page, 2000))
+        && (!('ua' in request.resource.data) || str(request.resource.data.ua, 512))
+        && (!('isTest' in request.resource.data) || request.resource.data.isTest == true)
+        && stamped();
+      allow read, delete: if isOwner();
+      // the inbox marks items read / done and can clear the mark
+      allow update: if isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusAt']);
+    }
+
+    // Home-page feedback form (knovay.com).
+    match /survey/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['rating', 'message', 'email', 'ua', 'createdAt', 'isTest'])
+        && request.resource.data.keys().hasAll(['rating', 'createdAt'])
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && (!('message' in request.resource.data) || str(request.resource.data.message, 5000))
+        && (!('email' in request.resource.data) || str(request.resource.data.email, 254))
+        && (!('ua' in request.resource.data) || str(request.resource.data.ua, 512))
+        && (!('isTest' in request.resource.data) || request.resource.data.isTest == true)
+        && stamped();
+      allow read, delete: if isOwner();
+      allow update: if isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusAt']);
+    }
+
+    // Shared visit counter: anyone may read it and add exactly one. (It still cannot tell people from scripts,
+    // so it is not a reliable usage statistic.)
+    match /stats/site {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['visits']) && request.resource.data.visits == 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visits'])
+        && request.resource.data.visits == resource.data.visits + 1;
+      allow delete: if false;
+    }
+  }
+}

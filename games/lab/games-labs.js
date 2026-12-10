@@ -140,11 +140,14 @@
     comment = (comment || "").trim(); if (!comment) return; replyEmail = (replyEmail || "").trim();
     var ov = document.getElementById("kv-report-ov"); if (!ov) return;
     var send = ov.querySelector(".kv-send"), status = ov.querySelector(".kv-status");
+    if (navigator.onLine === false) { status.textContent = "You appear to be offline, so nothing was sent. Reconnect and send again."; return; }
     status.textContent = ""; send.disabled = true; send.textContent = "Sending…";
     var payload = { message: comment, email: replyEmail, site: SITE, page: location.href + (w ? " | " + w : ""), ua: navigator.userAgent };
-    function fail(){ send.disabled = false; send.textContent = "Send report"; status.textContent = "Couldn't send just now. Please try again."; }
+    var slow = setTimeout(function(){ status.textContent = "Still sending… this is taking longer than usual. Keep this open."; }, 12000);
+    function fail(){ clearTimeout(slow); send.disabled = false; send.textContent = "Send report"; status.textContent = "Couldn't send just now. Please try again."; }
+    function ok(){ clearTimeout(slow); thanks(); }
     try {
-      if (typeof window.knovayFeedback === "function") window.knovayFeedback(payload).then(thanks, fail);
+      if (typeof window.knovayFeedback === "function") window.knovayFeedback(payload).then(ok, fail);
       else fail();
     } catch (e) { fail(); }
   }
