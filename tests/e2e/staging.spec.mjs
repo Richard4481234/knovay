@@ -1,0 +1,122 @@
+// The staging copy (tools/staging): every page and link stays on the staging hosts, nothing is requested from
+// production or from Google (ads, Firebase), every page is marked noindex, and feedback is kept as test data.
+// Uses the real tools: builds a staging copy of all five sites and serves it on *.knovay.localhost.
+import { test as base, expect } from '@playwright/test';
+import os from 'node:os';
+import path from 'node:path';
+import fs from 'node:fs';
+import http from 'node:http';
+import { build, localMap } from '../../tools/staging/build.mjs';
+import { createServer } from '../../tools/staging/serve.mjs';
+import { hasProducts } from './fixtures.mjs';
+
+const PORT = +(process.env.KV_STAGING_PORT || 18471);
+const MAP = localMap(PORT);
+const O = Object.fromEntries(Object.entries(MAP).map(([k, v]) => [k, v.origin]));
+let dir, server;
+
+const test = base.extend({
+  offsite: async ({ context }, use) => {
+    const bad = [];
+    await context.route('**/*', (route) => {
+      const u = new URL(route.request().url());
+      if (u.hostname.endsWith('knovay.localhost') && u.port === String(PORT)) return route.continue();
+      if (u.protocol === 'data:' || u.protocol === 'blob:') return route.continue();
+      // Web fonts are the same third-party files in staging and production (not a Knovay site, not Firebase, not
+      // ads), so they are allowed; they are not fetched here (no network in tests).
+      if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') return route.abort('blockedbyclient');
+      bad.push(u.href); return route.abort('blockedbyclient');
+    });
+    await use(bad);
+  },
+});
+
+test.describe('staging copy', () => {
+  test.skip(!hasProducts, 'needs the four lab repositories checked out next to this one');
+  test.skip(({ isMobile }) => isMobile, 'host and request behaviour does not depend on the viewport');
+  test.describe.configure({ mode: 'serial' });
+  test.beforeAll(async () => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-staging-'));
+    build({ out: dir, map: MAP });
+    server = createServer(dir);
+    await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
+  });
+  test.afterAll(async () => { server && server.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+
+  const PAGES = [
+    [O['knovay.com'] + '/', 'Knovay'],
+    [O['knovay.com'] + '/explore/?q=heron', 'Explore'],
+    [O['knovay.com'] + '/subjects/geometry/', 'Geometry'],
+    [O['knovay.com'] + '/games/#hanoi', 'Math Games'],
+    [O['geoproof.knovay.com'] + '/', 'GeoProof'],
+    [O['geoproof.knovay.com'] + '/LawOfCosines-Visual.html', 'Cosines'],
+    [O['physica.knovay.com'] + '/', 'Physica'],
+    [O['physica.knovay.com'] + '/projectile_simulator.html', 'Projectile'],
+    [O['calculo.knovay.com'] + '/', 'Calculo'],
+    [O['calculo.knovay.com'] + '/newtons_method.html', 'Newton'],
+    [O['uil.knovay.com'] + '/', 'UIL'],
+    [O['uil.knovay.com'] + '/number-sense/', 'Number Sense'],
+  ];
+  for (const [url, title] of PAGES) {
+    test(`${url.replace(/^http:\/\//, '').replace(/:\d+/, '')} opens from staging only, noindex, no ads`, async ({ page, offsite }) => {
+      const resp = await page.goto(url);
+      expect(resp.status()).toBe(200);
+      expect(resp.headers()['x-robots-tag']).toBe('noindex, nofollow');
+      await expect(page).toHaveTitle(new RegExp(title, 'i'));
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+      await expect(page.locator('html')).toHaveAttribute('data-kv-env', 'staging');
+      await expect(page.locator('#kv-staging-badge')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      expect(await page.locator('script[src*="googlesyndication"], ins.adsbygoogle').count()).toBe(0);
+      expect(offsite, 'requests that left the staging hosts').toEqual([]);
+      const hrefs = await page.$$eval('a[href^="http"]', (as) => as.map((a) => a.href));
+      const prod = hrefs.filter((h) => /^https?:\/\/([a-z]+\.)?knovay\.com\//.test(h));
+      expect(prod, 'links that still point at production').toEqual([]);
+    });
+  }
+
+  test('the shared strip moves between the five staging sites', async ({ page, offsite }) => {
+    await page.goto(O['geoproof.knovay.com'] + '/LawOfCosines-Visual.html');
+    await page.locator('nav.kv-strip a', { hasText: 'Physica' }).click();
+    await expect(page).toHaveURL(O['physica.knovay.com'] + '/');
+    await page.locator('nav.kv-strip a', { hasText: 'Calculo' }).click();
+    await expect(page).toHaveURL(O['calculo.knovay.com'] + '/');
+    await page.locator('nav.kv-strip a.kv-strip-home').click();
+    await expect(page).toHaveURL(O['knovay.com'] + '/');
+    expect(offsite).toEqual([]);
+  });
+
+  test('search opens a staged lab, not production', async ({ page, offsite }) => {
+    await page.goto(O['knovay.com'] + '/explore/?q=law%20of%20cosines');
+    const first = page.locator('[data-kv-results] .kv-card a').first();
+    expect(await first.getAttribute('href')).toMatch(new RegExp('^' + O['geoproof.knovay.com'].replace(/\./g, '\\.')));
+    await first.click();
+    await expect(page).toHaveURL(/geoproof\.knovay\.localhost/);
+    expect(offsite).toEqual([]);
+  });
+
+  test('issue reports are kept as test data: home page and GeoProof', async ({ page, offsite }) => {
+    await page.goto(O['knovay.com'] + '/');
+    await page.locator('footer [data-kv-report]').click();
+    await page.locator('#kv-msg').fill('staging test report');
+    await page.locator('.kv-rsend').click();
+    await expect(page.locator('#kv-report-h')).toHaveText('Test report saved (staging)');
+    await page.goto(O['geoproof.knovay.com'] + '/LawOfCosines-Visual.html');
+    await page.waitForFunction(() => typeof window.knovayFeedback === 'function');
+    await page.evaluate(() => window.knovayFeedback({ message: 'staging test from GeoProof', page: location.href }));
+    const kept = await page.evaluate(() => JSON.parse(sessionStorage.getItem('kv:test-submissions') || '[]'));
+    expect(kept.some((r) => r.isTest && /feedback/.test(r.path) && r.data.message === 'staging test from GeoProof')).toBe(true);
+    expect(offsite).toEqual([]);
+  });
+
+  test('robots.txt disallows everything and there is no sitemap', async () => {
+    // Node does not resolve *.localhost, so ask the server directly with each Host header.
+    const get = (o, p) => new Promise((resolve, reject) => http.get({ host: '127.0.0.1', port: PORT, path: p, headers: { host: new URL(o).host } }, (r) => {
+      let body = ''; r.on('data', (c) => (body += c)); r.on('end', () => resolve({ status: r.statusCode, body }));
+    }).on('error', reject));
+    for (const o of Object.values(O)) {
+      expect((await get(o, '/robots.txt')).body).toContain('Disallow: /');
+      expect((await get(o, '/sitemap.xml')).status).toBe(404);
+    }
+  });
+});
