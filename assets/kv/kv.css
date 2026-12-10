@@ -70,6 +70,7 @@ html[data-dark] {
 
 /* ---------- 3. Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { margin: 0; background: var(--kv-paper); color: var(--kv-text); font: 400 var(--kv-fs-md)/var(--kv-lh) var(--kv-sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -427,3 +428,25 @@ html[data-dark] .kv-results mark, html[data-dark] .kv-card mark { background: #E
   .kv-filters fieldset legend { float: none; }
   .kv-filters .kv-field { width: 100%; }
 }
+
+/* ===== Proposal B: single light header with a Labs menu (all pages) ===== */
+.kv-header--single .kv-nav { gap: 2px; }
+.kv-labsmenu { position: relative; }
+.kv-labsmenu-btn { display: inline-flex; align-items: center; gap: 6px; font: 600 var(--kv-fs-md) var(--kv-sans); color: var(--kv-text); background: none; border: 0; padding: 8px 10px; border-radius: var(--kv-r-control); cursor: pointer; }
+.kv-labsmenu-btn svg { width: 12px; height: 12px; transition: transform var(--kv-t-fast); }
+.kv-labsmenu-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.kv-labsmenu-btn:hover { background: var(--kv-paper-3); color: var(--kv-ink); }
+.kv-labs-list { position: absolute; top: calc(100% + 8px); right: 0; z-index: 60; width: 320px; list-style: none; margin: 0; padding: 6px; background: var(--kv-paper); border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); box-shadow: var(--kv-shadow-pop); }
+.kv-labs-list a { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: var(--kv-r-control); text-decoration: none; color: var(--kv-text); min-height: 48px; }
+.kv-labs-list a:hover { background: var(--kv-paper-3); }
+.kv-labs-list svg { width: 32px; height: 32px; flex: none; }
+.kv-labs-list b { display: block; color: var(--kv-ink); }
+.kv-labs-list small { display: block; color: var(--kv-text-3); font-size: var(--kv-fs-xs); }
+.kv-header--single .kv-searchbtn { min-width: 270px; }
+@media (max-width: 1180px) { .kv-header--single .kv-searchbtn { min-width: 0; } .kv-header--single .kv-searchbtn .kv-searchbtn-text, .kv-header--single .kv-searchbtn kbd { display: none; } }
+@media (max-width: 900px) {
+  .kv-labsmenu-btn { display: none; }
+  .kv-labs-list, .kv-labs-list[hidden] { display: block !important; position: static; width: auto; box-shadow: none; border: 0; border-top: 1px solid var(--kv-line); border-radius: 0; padding: 6px 0 0; margin-top: 6px; }
+  .kv-labs-list a { border-bottom: 0 !important; padding: 6px 4px; }
+}
+@media (max-width: 520px) { .kv-hide-xs { display: none !important; } }

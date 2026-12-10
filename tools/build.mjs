@@ -145,21 +145,31 @@ const ICON = {
   gear: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.23 4.61 10.43 1.52h3.14l.2 3.09 2.2.91 2.34-2.04 2.21 2.21-2.04 2.34.91 2.2 3.09.2v3.14l-3.09.2-.91 2.2 2.04 2.34-2.21 2.21-2.34-2.04-2.2.91-.2 3.09h-3.14l-.2-3.09-2.2-.91-2.34 2.04-2.21-2.21 2.04-2.34-.91-2.2-3.09-.2v-3.14l3.09-.2.91-2.2-2.04-2.34 2.21-2.21 2.34 2.04zM15.7 12a3.7 3.7 0 1 0-7.4 0 3.7 3.7 0 0 0 7.4 0z"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
 };
+export const PRODUCT_MARK = {
+  geoproof: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg>',
+  physica: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg>',
+  calculo: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg>',
+  uil: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg>',
+  games: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg>',
+};
+const LAB_KEYS = { GeoProof: 'geoproof', Physica: 'physica', Calculo: 'calculo', 'UIL Practice': 'uil', 'Math Games': 'games' };
+export const subjectStyle = (s) => s && s.color ? ` style="--sc:${s.color}"` : '';
 const LAB_LINKS = [['GeoProof', 'https://geoproof.knovay.com/'], ['Physica', 'https://physica.knovay.com/'], ['Calculo', 'https://calculo.knovay.com/'], ['UIL Practice', 'https://uil.knovay.com/'], ['Math Games', 'https://knovay.com/games/']];
 
 export function headerHTML(current) {
+  // Proposal B: a single light header. Platform navigation first; the five labs sit in a "Labs" menu
+  // (and in the homepage's lab panels), so the brand appears once and products are clearly secondary.
   const nav = [['explore', '/explore/', 'Explore'], ['subjects', '/subjects/', 'Subjects'], ['paths', '/#paths', 'Guided paths'], ['teachers', '/#teachers', 'Teachers']];
-  const SHORT = { 'UIL Practice': 'UIL', 'Math Games': 'Games' };
-  const lab = (n, u) => `<li><a href="${u}">${SHORT[n] ? `<span class="kv-l">${n}</span><span class="kv-s">${SHORT[n]}</span>` : n}</a></li>`;
-  // Same markup and look as the "Knovay labs" strip on every GeoProof, Physica and Calculo page.
-  return `<nav class="kv-strip" aria-label="Knovay labs"><div class="kv-strip-in"><a class="kv-strip-home" href="https://knovay.com/" aria-label="Knovay home">${LOGO}<span>Knovay</span></a><ul>${LAB_LINKS.map(([n, u]) => lab(n, u)).join('')}<li><a href="https://knovay.com/explore/"${current === 'explore' ? ' aria-current="page"' : ''}><span class="kv-l">Search all labs</span><span class="kv-s">Search</span></a></li></ul></div></nav>
-<header class="kv-header"><div class="kv-wrap">
+  const SUB = { GeoProof: 'Geometry explorers', Physica: 'Physics experiments', Calculo: 'Calculus labs', 'UIL Practice': 'UIL contest practice', 'Math Games': 'Puzzles and games' };
+  return `<header class="kv-header kv-header--single"><div class="kv-wrap">
 <a class="kv-brand" href="/" aria-label="Knovay home">${LOGO}<b>Knovay</b></a>
-<nav class="kv-nav" id="kv-nav" aria-label="Main">${nav.map(([k, u, n]) => `<a href="${u}"${k === current ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
+<nav class="kv-nav" id="kv-nav" aria-label="Main">${nav.map(([k, u, n]) => `<a href="${u}"${k === current ? ' aria-current="page"' : ''}>${n}</a>`).join('')}
+<div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+<ul class="kv-labs-list" id="kv-labs-list" hidden>${LAB_LINKS.map(([n, u]) => `<li><a href="${u}">${PRODUCT_MARK[LAB_KEYS[n]]}<span><b>${n}</b><small>${SUB[n]}</small></span></a></li>`).join('')}</ul></div></nav>
 <div class="kv-tools">
-<a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open>${ICON.search}<span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
+<a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open>${ICON.search}<span class="kv-searchbtn-text">Search simulations and topics</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
 <button class="kv-iconbtn" type="button" data-kv-theme title="Color theme">${ICON.theme}<span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
-<a class="kv-iconbtn" href="/settings/" title="Settings">${ICON.gear}<span class="kv-visually-hidden">Settings</span></a>
+<a class="kv-iconbtn kv-hide-xs" href="/settings/" title="Settings">${ICON.gear}<span class="kv-visually-hidden">Settings</span></a>
 <button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav">${ICON.menu}<span class="kv-visually-hidden">Menu</span></button>
 </div></div></header>`;
 }
@@ -196,18 +206,26 @@ const REP = { geometry: 'geoproof/inscribed-angle', trigonometry: 'geoproof/law-
   'logic-and-strategy': 'games/hanoi', 'probability-and-statistics': 'games/doors', mechanics: 'physica/projectile', 'waves-and-optics': 'physica/double-slit',
   'electricity-and-magnetism': 'physica/coulomb', 'thermal-physics': 'physica/carnot', fluids: 'physica/bernoulli', 'modern-physics': 'physica/photoelectric' };
 export function subjectIndexHTML(reg, headingLevel = 'h3') {
+  // Proposal B: three columns of subject rows, each with its own colour rule and a larger preview.
   const groups = uniq(reg.subjects.map((s) => s.group));
   return `<div class="kv-subjects">${groups.map((g) => {
     const subs = reg.subjects.filter((s) => s.group === g);
     return `<section class="kv-subject-group" aria-label="${esc(g)}"><${headingLevel}>${esc(g)}</${headingLevel}><ul class="kv-subject-list">${subs.map((s) => {
-      if (s.status !== 'available') return `<li class="kv-subject kv-subject--planned"><span class="kv-subject-fig" aria-hidden="true"></span><span class="kv-subject-name">${esc(s.name)}</span><span class="kv-count">Planned</span><p>${esc(s.intro)}</p></li>`;
+      if (s.status !== 'available') return `<li class="kv-subject kv-subject--planned"${subjectStyle(s)}><span class="kv-subject-fig" aria-hidden="true"></span><span class="kv-subject-name">${esc(s.name)}</span><span class="kv-count">Planned</span><p>Not available yet.</p></li>`;
       const info = subjectNoun(reg, s.slug);
       const rep = reg.items.find((i) => i.id === REP[s.slug]) || info.items[0];
-      const thumb = rep ? rep.thumbnail : '';
-      const short = s.intro.split('. ')[0].replace(/\.$/, '') + '.';
-      return `<li class="kv-subject" data-product="${rep ? rep.product : ''}"><span class="kv-subject-fig"><img src="${thumb}" alt="" loading="lazy" width="84" height="42"></span><a href="/subjects/${s.slug}/">${esc(s.name)}</a><span class="kv-count">${info.n}</span><p>${esc(short)} <span class="kv-visually-hidden">(${esc(info.text)})</span></p></li>`;
+      return `<li class="kv-subject"${subjectStyle(s)}><span class="kv-subject-fig"><img src="${rep.thumbnail}" alt="" loading="lazy" width="320" height="160"></span><a href="/subjects/${s.slug}/">${esc(s.name)}</a><span class="kv-count">${info.n}</span><p>${esc(info.text)}</p></li>`;
     }).join('')}</ul></section>`;
   }).join('')}</div>`;
+}
+
+export function labPanelsHTML(reg) {
+  const EX = { geoproof: ['geoproof/pythagorean-theorem', 'geoproof/inscribed-angle', 'geoproof/euler-line'], physica: ['physica/projectile', 'physica/double-slit', 'physica/circuit'],
+    calculo: ['calculo/area-riemann', 'calculo/derivative-tangent', 'calculo/taylor-series'], games: ['games/24', 'games/doors', 'games/hanoi'], uil: ['uil/number-sense', 'uil/mathematics', 'uil/calculator-applications'] };
+  return `<ul class="kv-labpanels">${PRODUCT_ORDER.map((p) => {
+    const pr = reg.products[p], n = reg.counts.byProduct[p] || 0;
+    return `<li class="kv-labpanel" data-product="${p}"><a class="kv-labpanel-main" href="${pr.home}">${PRODUCT_MARK[p]}<h3>${esc(pr.name)}</h3><span class="kv-labpanel-count">${plural(n, pr.noun)}</span><p>${esc(pr.blurb)}</p></a><ul class="kv-labpanel-ex" aria-label="Examples in ${esc(pr.name)}">${EX[p].map((id) => reg.items.find((i) => i.id === id)).filter(Boolean).map((it) => `<li><a href="${esc(it.url)}">${esc(it.title.replace(/^UIL /, ''))}</a></li>`).join('')}</ul></li>`;
+  }).join('')}</ul>`;
 }
 
 function pathsHTML(reg) {
@@ -228,10 +246,10 @@ function catalogHTML(reg) {
 const KV_DARK = '<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>';
 const hashOf = (p) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, p))).digest('hex').slice(0, 10);
 export function assetUrl(p) { return `/${p}?v=${hashOf(p)}`; }
-export function headAssets() {
+export function headAssets(home = false) {
   return `<link rel="preload" href="/assets/kv/fonts/source-sans-3-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/kv/fonts/source-serif-4-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${assetUrl('assets/kv/kv.css')}">
+<link rel="stylesheet" href="${assetUrl('assets/kv/kv.css')}">${home ? `\n<link rel="stylesheet" href="${assetUrl('assets/kv/home.css')}">` : ''}
 <link rel="icon" href="/logo.svg" type="image/svg+xml">`;
 }
 
@@ -358,13 +376,15 @@ function homeRegions(reg, year) {
   const c = reg.counts;
   const sims = c.byTypeGroup.simulation || 0;
   return {
-    head: headAssets(),
+    head: headAssets(true),
     header: headerHTML('home'),
     footer: footerHTML(reg, year),
     'hero-count': `${c.total.toLocaleString('en-US')}`,
-    'hero-summary': `${sims} simulations, ${c.byProduct.games || 0} math games and ${c.byProduct.uil || 0} UIL contests`,
+    'hero-summary': `${sims} simulations, ${c.byProduct.games || 0} math games and ${c.byProduct.uil || 0} UIL contest categories`,
     subjects: subjectIndexHTML(reg),
-    featured: `<ul class="kv-cards">${featured.map((it) => cardHTML(it, reg)).join('')}</ul>`,
+    labs: labPanelsHTML(reg),
+    'labs-total': `${sims} simulations, ${c.byProduct.games || 0} math games and ${c.byProduct.uil || 0} UIL contest categories, plus ${reg.items.length - c.total} supporting pages such as quizzes, guided paths and the daily challenge.`,
+    featured: `<ul class="kv-cards">${featured.slice(0, 6).map((it) => cardHTML(it, reg)).join('')}</ul>`,
     paths: pathsHTML(reg),
     catalog: catalogHTML(reg),
     scripts: ['kv-math.js', 'kv-search.js', 'kv-ui.js', 'hero-lab.js', 'kv-feedback.js'].map((f) => `<script src="${assetUrl('assets/kv/' + f)}" defer></script>`).join('\n'),
@@ -400,7 +420,9 @@ function main() {
   if (writeIfChanged('explore/index.html', explorePage(registry, year))) out.push('explore/');
   if (writeIfChanged('sitemap.xml', sitemap(registry, date))) out.push('sitemap.xml');
   const { html, missing } = fillRegions(read('index.html'), homeRegions(registry, year));
-  if (missing.length) { console.error('index.html is missing regions:', missing.join(', ')); process.exit(1); }
+  const REQUIRED = ['head', 'header', 'footer', 'scripts', 'jsonld'];
+  const missingRequired = missing.filter((m) => REQUIRED.includes(m));
+  if (missingRequired.length) { console.error('index.html is missing regions:', missingRequired.join(', ')); process.exit(1); }
   if (writeIfChanged('index.html', html)) out.push('index.html');
   console.log(out.length ? 'wrote ' + out.join(', ') : 'no changes');
 }

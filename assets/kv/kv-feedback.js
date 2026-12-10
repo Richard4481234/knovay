@@ -75,10 +75,12 @@
     function injectStyle() {
       if (doc.getElementById('kv-report-style')) return;
       var css = [
-        '#kv-report-btn{position:fixed;right:18px;bottom:18px;z-index:2147483000;display:inline-flex;align-items:center;gap:7px;background:' + ACCENT + ';color:#fff;border:2px solid #fff;border-radius:999px;padding:10px 16px;font:600 14px/1 "Source Sans 3",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px -6px rgba(0,0,0,.45)}',
+        // Icon-only until hovered or focused, so it covers as little of the page as possible.
+        '#kv-report-btn{position:fixed;right:16px;bottom:16px;z-index:2147483000;display:inline-flex;align-items:center;gap:7px;min-width:44px;height:44px;justify-content:center;background:' + ACCENT + ';color:#fff;border:2px solid #fff;border-radius:999px;padding:0 11px;font:600 14px/1 "Source Sans 3",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px -6px rgba(0,0,0,.45)}',
+        '#kv-report-btn .kv-rlabel{display:none}#kv-report-btn:hover .kv-rlabel,#kv-report-btn:focus-visible .kv-rlabel{display:inline}#kv-report-btn:hover,#kv-report-btn:focus-visible{padding:0 15px}',
         '#kv-report-btn:hover{background:#1B3F72}',
         '#kv-report-btn:focus-visible{outline:3px solid #F2B632;outline-offset:2px}',
-        '@media(max-width:560px){#kv-report-btn .kv-rlabel{display:none}#kv-report-btn{padding:11px}}',
+        '@media(max-width:700px){#kv-report-btn{display:none}}',
         '#kv-report-ov{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;background:rgba(11,31,58,.45);padding:18px}',
         '#kv-report-ov.on{display:flex}',
         '#kv-report-card{width:100%;max-width:440px;background:var(--kv-paper,#fff);color:var(--kv-text,#1C2633);border-radius:8px;padding:22px 22px 18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.55);font-family:"Source Sans 3",system-ui,sans-serif}',

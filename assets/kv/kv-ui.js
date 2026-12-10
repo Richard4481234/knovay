@@ -190,6 +190,15 @@
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   }
 
+  /* ---------------- disclosure menus (the Labs menu) ---------------- */
+  $all('[data-kv-disclosure]').forEach(function (btn) {
+    var panel = doc.getElementById(btn.getAttribute('aria-controls')); if (!panel) return;
+    function set(v) { panel.hidden = !v; btn.setAttribute('aria-expanded', v ? 'true' : 'false'); }
+    btn.addEventListener('click', function () { set(panel.hidden); });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { set(false); btn.focus(); } });
+    doc.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) set(false); });
+  });
+
   /* ---------------- color theme: same kv_look cookie as knovay.com/settings/ ---------------- */
   var LABEL = { device: 'match device', light: 'light', dark: 'dark' };
   function look() { var m = doc.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/), v = m ? decodeURIComponent(m[1]).split('-') : [];

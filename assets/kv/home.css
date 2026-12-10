@@ -1,0 +1,100 @@
+/* Proposal B, "Three labs, side by side": a light notebook page. All three demonstrations are visible at
+   once under the headline, so the first screen shows geometry, calculus and physics working together.
+   The five labs return as solid, colourful panels (the original Knovay cards), subjects as colour-ruled rows. */
+
+/* ---------- Hero intro ---------- */
+.kv-hero--notebook { background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; }
+.kv-hero--notebook .kv-wrap { display: block; padding-top: 0; padding-bottom: 0; }
+.kv-hero--notebook .kv-wrap.kv-hero-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--kv-s7); align-items: end; padding-top: var(--kv-s7); padding-bottom: var(--kv-s5); }
+.kv-hero--notebook h1 { font-size: clamp(2.4rem, 1.2rem + 3vw, 3.6rem); max-width: none; background: var(--kv-paper); box-shadow: 0 0 0 10px var(--kv-paper); justify-self: start; }
+.kv-hero--notebook .kv-hero-lede { margin: 0 0 var(--kv-s4); }
+.kv-hero--notebook .kv-search { margin: 0; max-width: none; }
+@media (max-width: 900px) { .kv-hero--notebook .kv-wrap.kv-hero-intro { grid-template-columns: minmax(0, 1fr); gap: var(--kv-s4); padding-top: var(--kv-s5); } }
+
+/* ---------- The bench: three demonstrations side by side ---------- */
+.kv-bench { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--kv-s4); padding-bottom: var(--kv-s7); }
+.kv-demo { position: relative; display: flex; flex-direction: column; background: var(--kv-paper); border: 1px solid var(--kv-line-strong); border-top: 5px solid var(--pcolor); border-radius: var(--kv-r-panel); padding: 14px 16px 16px; box-shadow: 0 18px 40px -30px rgba(11, 31, 58, .45); }
+.kv-demo-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.kv-demo-head svg { width: 34px; height: 34px; flex: none; }
+.kv-demo-head h2 { font: 700 1.125rem/1.2 var(--kv-sans); letter-spacing: 0; }
+.kv-demo-head span { font-size: var(--kv-fs-xs); color: var(--pcolor); font-weight: 700; }
+.kv-hint { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; font-size: var(--kv-fs-sm); color: var(--kv-text-2); line-height: 1.45; min-height: 2.9em; }
+.kv-hint svg { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--pcolor); }
+.kv-demo .kv-stage { border: 1px solid var(--kv-line); }
+.kv-demo .kv-readout { font-size: 1rem; gap: 2px 12px; }
+.kv-demo .kv-readout .kv-math { font-size: 1.0625rem; }
+.kv-demo .kv-controls { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.kv-demo .kv-controls > div[style] { align-self: start !important; }
+.kv-demo .kv-seg span { padding: 6px 8px; }
+.kv-demo-model { margin: 4px 0 12px; font-size: var(--kv-fs-xs); color: var(--kv-text-3); }
+.kv-demo-model summary { cursor: pointer; font-weight: 600; color: var(--kv-text-2); padding: 6px 0; }
+.kv-demo-model .kv-model { margin: 2px 0 0; }
+.kv-demo .kv-btn--small { margin-top: auto; align-self: flex-start; min-height: 42px; padding: 0 16px; font-size: var(--kv-fs-sm); background: var(--pcolor); color: #fff; border: 0; }
+.kv-demo .kv-btn--small:hover { color: #fff; filter: brightness(1.12); }
+html[data-dark] .kv-demo .kv-btn--small { color: #0B1F3A; }
+@media (max-width: 1100px) { .kv-bench { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  /* Phones: swipe between the three labs instead of scrolling past all of them */
+  .kv-bench { display: flex; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 calc(-1 * var(--kv-gutter)); padding: 4px var(--kv-gutter) var(--kv-s6); scrollbar-width: none; }
+  .kv-demo { flex: 0 0 88%; scroll-snap-align: center; }
+  .kv-hint { min-height: 0; }
+}
+
+/* ---------- Five labs as colourful panels ---------- */
+.kv-labpanels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--kv-s4); list-style: none; margin: 0; padding: 0; }
+.kv-labpanel { --lp: #1A5D96; --lp-ink: #fff; display: flex; flex-direction: column; border-radius: var(--kv-r-panel); background: var(--lp); color: var(--lp-ink); overflow: hidden; }
+.kv-labpanel[data-product="geoproof"] { --lp: #1A5D96; }
+.kv-labpanel[data-product="physica"] { --lp: #5634B8; }
+.kv-labpanel[data-product="calculo"] { --lp: #0A6E52; }
+.kv-labpanel[data-product="games"] { --lp: #932F2F; }
+.kv-labpanel[data-product="uil"] { --lp: #F7C600; --lp-ink: #141518; }
+.kv-labpanel-main { display: block; padding: 18px 18px 12px; color: inherit; text-decoration: none; }
+.kv-labpanel-main:hover h3 { text-decoration: underline; }
+.kv-labpanel-main:focus-visible { outline-color: #fff; outline-offset: -4px; }
+.kv-labpanel[data-product="uil"] .kv-labpanel-main:focus-visible { outline-color: #141518; }
+.kv-labpanel svg { width: 44px; height: 44px; display: block; margin-bottom: 14px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .55); border-radius: 12px; }
+.kv-labpanel h3 { color: inherit; font-size: 1.3125rem; }
+.kv-labpanel-count { display: block; font-weight: 700; margin: 2px 0 8px; opacity: .92; }
+.kv-labpanel p { margin: 0; font-size: var(--kv-fs-sm); line-height: 1.45; opacity: .92; }
+.kv-labpanel-ex { list-style: none; margin: auto 0 0; padding: 10px 18px 16px; border-top: 1px solid rgba(255, 255, 255, .22); display: grid; gap: 4px; font-size: var(--kv-fs-sm); }
+.kv-labpanel[data-product="uil"] .kv-labpanel-ex { border-top-color: rgba(0, 0, 0, .15); }
+.kv-labpanel-ex a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .5); }
+.kv-labpanel[data-product="uil"] .kv-labpanel-ex a { text-decoration-color: rgba(0, 0, 0, .35); }
+.kv-labpanel-ex a:focus-visible { outline-color: #fff; }
+@media (max-width: 1100px) { .kv-labpanels { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .kv-labpanels { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .kv-labpanel-main { display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; padding: 14px; }
+  .kv-labpanel svg { width: 40px; height: 40px; margin: 0; grid-row: span 2; }
+  .kv-labpanel h3 { font-size: 1.125rem; }
+  .kv-labpanel-count { margin: 0; font-size: var(--kv-fs-sm); }
+  .kv-labpanel p, .kv-labpanel-ex { display: none; }
+}
+
+/* ---------- Flagship cards: three columns, larger previews ---------- */
+#featured .kv-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--kv-s5); }
+#featured .kv-card :is(h2, h3) { font-size: 1.1875rem; }
+@media (max-width: 900px) { #featured .kv-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  #featured .kv-cards { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 calc(-1 * var(--kv-gutter)); padding: 0 var(--kv-gutter) 8px; scrollbar-width: none; }
+  #featured .kv-card { flex: 0 0 78%; flex-direction: column; scroll-snap-align: start; }
+  #featured .kv-card-fig { width: auto; aspect-ratio: 2 / 1; border-right: 0; border-bottom: 1px solid var(--kv-line); }
+}
+
+/* ---------- Subjects: colour rule and a larger preview per subject ---------- */
+.kv-subject { --sc: var(--kv-navy); grid-template-columns: 112px 1fr auto; border-bottom: 0; margin-bottom: 8px; padding: 8px 10px 8px 0; border-left: 4px solid var(--sc); padding-left: 10px; background: color-mix(in srgb, var(--sc) 6%, var(--kv-paper)); border-radius: 0 var(--kv-r-control) var(--kv-r-control) 0; }
+.kv-subject-fig { width: 112px; height: 56px; background: color-mix(in srgb, var(--sc) 12%, #fff); }
+.kv-subject--planned { background: transparent; border-left-style: dashed; }
+.kv-subject p { color: var(--kv-text-3); }
+@media (max-width: 640px) { .kv-subject { grid-template-columns: 84px 1fr auto; } .kv-subject-fig { width: 84px; height: 42px; } }
+
+/* ---------- Shorter phone page ---------- */
+@media (max-width: 640px) {
+  .kv-paths > li:nth-child(n+4) { display: none; }
+  .kv-route { display: none; }
+}
+
+.kv-anglebar { display: flex; height: 18px; border-radius: 3px; overflow: hidden; margin: 6px 0 4px; border: 1px solid var(--kv-line); }
+.kv-anglebar span { background: color-mix(in srgb, var(--c) 30%, #fff); border-right: 2px solid #fff; transition: flex-basis 60ms linear; }
+.kv-anglebar span:last-child { border-right: 0; }
+.kv-anglebar-note { font-size: var(--kv-fs-xs); color: var(--kv-text-3); margin: 0 0 6px; }
