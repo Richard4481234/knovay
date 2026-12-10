@@ -4,6 +4,9 @@ import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+// axe is injected as an inline script, which the pages' Content Security Policy rightly blocks; the policy itself is
+// tested in csp.spec.mjs, so the audit runs with CSP bypassed.
+test.use({ bypassCSP: true });
 const PAGES = ['/', '/explore/', '/explore/?q=electric+field', '/explore/?q=eigenvectors', '/subjects/', '/subjects/geometry/', '/subjects/academic-competitions/'];
 
 for (const scheme of ['light', 'dark']) {
