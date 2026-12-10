@@ -17,6 +17,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://knovay.com';
 const CHECK_ONLY = process.argv.includes('--check');
+// --verify: build everything in memory and fail if any generated file on disk is out of date (CI uses this to
+// catch hand edits to generated pages and forgotten rebuilds). Nothing is written.
+const VERIFY = process.argv.includes('--verify');
+const stale = [];
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const readJSON = (p) => JSON.parse(read(p));
 
@@ -227,6 +231,24 @@ function catalogHTML(reg) {
 // ---------------------------------------------------------------- documents
 const KV_DARK = '<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>';
 const hashOf = (p) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, p))).digest('hex').slice(0, 10);
+// Content Security Policy for the generated platform pages (Explore and subject pages; they carry no ads).
+// GitHub Pages cannot send headers, so this is a <meta> policy, which cannot express frame-ancestors, sandbox or
+// reporting; see docs/SECURITY.md. The only inline script is the theme snippet above, allowed by its hash.
+// Firebase (issue reports) loads from www.gstatic.com and talks to firestore.googleapis.com.
+const KV_DARK_HASH = crypto.createHash('sha256').update(KV_DARK.replace(/^<script>/, '').replace(/<\/script>$/, '')).digest('base64');
+export const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'sha256-${KV_DARK_HASH}' https://www.gstatic.com/firebasejs/`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self' https://firestore.googleapis.com",
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  'upgrade-insecure-requests',
+].join('; ');
 export function assetUrl(p) { return `/${p}?v=${hashOf(p)}`; }
 export function headAssets() {
   return `<link rel="preload" href="/assets/kv/fonts/source-sans-3-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -240,6 +262,7 @@ function pageShell({ title, description, canonical, current, body, jsonld = [], 
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
 ${KV_DARK}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
@@ -377,8 +400,10 @@ function homeRegions(reg, year) {
 
 // ---------------------------------------------------------------- main
 function writeIfChanged(rel, content) {
-  const fp = path.join(ROOT, rel); fs.mkdirSync(path.dirname(fp), { recursive: true });
+  const fp = path.join(ROOT, rel);
   if (fs.existsSync(fp) && fs.readFileSync(fp, 'utf8') === content) return false;
+  if (VERIFY) { stale.push(rel); return false; }
+  fs.mkdirSync(path.dirname(fp), { recursive: true });
   fs.writeFileSync(fp, content); return true;
 }
 function main() {
@@ -402,6 +427,11 @@ function main() {
   const { html, missing } = fillRegions(read('index.html'), homeRegions(registry, year));
   if (missing.length) { console.error('index.html is missing regions:', missing.join(', ')); process.exit(1); }
   if (writeIfChanged('index.html', html)) out.push('index.html');
+  if (VERIFY) {
+    if (stale.length) { console.error(`generated files are out of date (run npm run build and commit): ${stale.join(', ')}`); process.exit(1); }
+    console.log('generated files are up to date');
+    return;
+  }
   console.log(out.length ? 'wrote ' + out.join(', ') : 'no changes');
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();
