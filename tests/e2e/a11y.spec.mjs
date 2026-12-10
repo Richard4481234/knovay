@@ -1,0 +1,45 @@
+// Automated WCAG 2.2 AA checks (axe-core) on every new page, in light and dark themes.
+// Automated checks find only part of the issues; see docs/TESTING.md for the manual keyboard checklist.
+import { test, expect } from './fixtures.mjs';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const PAGES = ['/', '/explore/', '/explore/?q=electric+field', '/explore/?q=eigenvectors', '/subjects/', '/subjects/geometry/', '/subjects/academic-competitions/'];
+
+for (const scheme of ['light', 'dark']) {
+  test.describe(`${scheme} theme`, () => {
+    test.use({ colorScheme: scheme });
+    for (const url of PAGES) {
+      test(`no serious or critical violations on ${url}`, async ({ page }, info) => {
+        test.skip(info.project.name !== 'desktop' && url !== '/', 'full matrix on desktop; homepage on every size');
+        await page.goto(url); await page.waitForTimeout(300);
+        await page.addScriptTag({ content: AXE });
+        const v = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations
+          .map((x) => ({ id: x.id, impact: x.impact, nodes: x.nodes.map((n) => n.target.join(' ')).slice(0, 5) })));
+        const bad = v.filter((x) => x.impact === 'serious' || x.impact === 'critical');
+        expect(bad, JSON.stringify(bad, null, 1)).toEqual([]);
+      });
+    }
+  });
+}
+
+test('each lab tab panel passes too', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/');
+  for (const tab of ['#tab-calc', '#tab-phys']) {
+    await page.locator(tab).click();
+    await page.addScriptTag({ content: AXE });
+    const v = await page.evaluate(async () => (await axe.run('#lab', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag22aa'] } })).violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id));
+    expect(v, tab).toEqual([]);
+  }
+});
+
+test('focus is always visible when tabbing through the homepage header', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/');
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press('Tab');
+    const ok = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return true; const cs = getComputedStyle(e); return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2 || cs.boxShadow !== 'none'; });
+    expect(ok, `tab stop ${i + 1}`).toBe(true);
+  }
+});

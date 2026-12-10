@@ -1,0 +1,23 @@
+[
+ {
+  "page": "sim-geoproof-pythagorean",
+  "url": "https://geoproof.knovay.com/GeoProof-Visual.html",
+  "frames": 182,
+  "fps": 60,
+  "p95FrameMs": 16.7
+ },
+ {
+  "page": "sim-physica-projectile",
+  "url": "https://physica.knovay.com/projectile_simulator.html",
+  "frames": 181,
+  "fps": 60,
+  "p95FrameMs": 16.7
+ },
+ {
+  "page": "sim-calculo-riemann",
+  "url": "https://calculo.knovay.com/area_riemann.html",
+  "frames": 182,
+  "fps": 60,
+  "p95FrameMs": 16.7
+ }
+]

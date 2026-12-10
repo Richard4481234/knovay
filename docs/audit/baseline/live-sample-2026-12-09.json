@@ -1,0 +1,5 @@
+{"note":"One live page load of https://knovay.com/ in the Claude desktop app's built-in browser on the owner's Windows PC (1024x768 CSS px viewport, DPR 1.25), 2026-12-09 ~23:20 CST. A single sample, not field (CrUX) data. FCP/LCP entries were not available in that context.",
+ "ttfb_ms":322,"dcl_ms":702,"load_ms":1438,"requests":15,"transfer_kb_total":268,
+ "transfer_kb_by_host":{"pagead2.googlesyndication.com":229,"ep1.adtrafficquality.google":14,"googleads.g.doubleclick.net":5,"knovay.com (document)":18,"fonts.googleapis.com":1,"www.gstatic.com (Firebase SDK, served from cache)":0},
+ "ad_slot_status":"unfilled",
+ "cls":0.30,"cls_source":"single shift at ~745 ms; shifted nodes MAIN, NAV.menu, A.brand, UL (header/nav reflow) - timing and nodes consistent with the Google Fonts swap of Source Sans 3 at a 1024px viewport where the menu wraps"}

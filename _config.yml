@@ -1,0 +1,14 @@
+# GitHub Pages (Jekyll) settings. Pages here are plain HTML and are copied as-is;
+# this only keeps development files off the public site.
+exclude:
+  - node_modules
+  - package.json
+  - package-lock.json
+  - playwright.config.mjs
+  - tools
+  - tests
+  - docs
+  - README.md
+  - CHANGELOG.md
+  - test-results
+  - playwright-report

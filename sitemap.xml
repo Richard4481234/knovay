@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://knovay.com/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://knovay.com/games/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://knovay.com/privacy.html</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://knovay.com/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/explore/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/geometry/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/trigonometry/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/calculus/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/number-and-algebra/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/logic-and-strategy/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/probability-and-statistics/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/mechanics/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/waves-and-optics/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/electricity-and-magnetism/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/thermal-physics/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/fluids/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/modern-physics/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/academic-competitions/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/games/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/privacy.html</loc><lastmod>2026-12-10</lastmod></url>
 </urlset>

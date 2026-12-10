@@ -1,0 +1,95 @@
+// Search behaviour, run against the real registry (data/registry.json).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+const S = createRequire(import.meta.url)('../../assets/kv/kv-search.js');
+const reg = JSON.parse(fs.readFileSync(new URL('../../data/registry.json', import.meta.url), 'utf8'));
+const idx = S.create(reg);
+const top = (q, n = 3, o) => idx.search(q, o).results.slice(0, n).map((r) => r.item.id);
+const first = (q, o) => top(q, 1, o)[0];
+
+test('the example searches from the brief find the right resource first', () => {
+  assert.equal(first('Pythagorean theorem'), 'geoproof/pythagorean-theorem');
+  assert.equal(first('Projectile trajectory'), 'physica/projectile');
+  assert.equal(first('Riemann sums'), 'calculo/area-riemann');
+  assert.equal(first('Electric fields'), 'physica/coulomb');
+  assert.equal(first('UIL Number Sense'), 'uil/number-sense');
+});
+test('topics with no content yet say so instead of returning noise', () => {
+  const eig = idx.search('Why eigenvectors work');
+  assert.equal(eig.results.length, 0);
+  assert.deepEqual(eig.planned.map((p) => p.label), ['Linear algebra']);
+  const clt = idx.search('Central limit theorem');
+  assert.ok(clt.planned.some((p) => p.label === 'A statistics module'));
+  assert.ok(clt.results.length <= 3, 'at most a few loose matches');
+  assert.ok(idx.search('stokes theorem').planned.some((p) => p.label === 'Multivariable calculus'));
+});
+test('common misspellings', () => {
+  assert.equal(first('pythagorian theorem'), 'geoproof/pythagorean-theorem');
+  assert.equal(first('projectle motion'), 'physica/projectile');
+  assert.equal(first('reimann sum'), 'calculo/area-riemann');
+  assert.ok(top('inscibed angle').includes('geoproof/inscribed-angle'));
+});
+test('abbreviations and alternative terms', () => {
+  assert.ok(top('ftc').includes('calculo/accumulation-ftc'));
+  assert.ok(top('shm', 5).some((id) => id === 'physica/spring' || id === 'physica/pendulum'));
+  assert.equal(first('monty hall'), 'games/doors');
+  assert.ok(top('e&m', 10).every((id) => reg.items.find((i) => i.id === id).subjects.includes('electricity-and-magnetism')));
+  assert.equal(first('pythagoras'), 'geoproof/pythagorean-theorem');
+  assert.ok(top('ohms law').includes('physica/circuit'));
+});
+test('plurals and word forms', () => {
+  assert.ok(top('triangles inequality').includes('geoproof/triangle-inequality'));
+  assert.ok(top("kepler's laws").includes('physica/kepler-laws'));
+});
+test('search-as-you-type: a prefix of the last word matches', () => {
+  assert.ok(top('pythag').includes('geoproof/pythagorean-theorem'));
+  assert.ok(top('double sl').includes('physica/double-slit'));
+});
+test('symbols and accents normalise', () => {
+  assert.equal(S.normalize('a² + b² = c²'), 'a2 b2 c2');
+  assert.equal(S.normalize('Tangent ⟂ Radius'), 'tangent perpendicular radius');
+  assert.equal(S.normalize("L'Hôpital's Rule"), 'lhopitals rule');
+  assert.ok(top("l'hopital").includes('calculo/lhopital'));
+});
+test('filters narrow results and combine with the query', () => {
+  const r = idx.search('angle', { filters: { product: 'physica' } }).results;
+  assert.ok(r.length > 0 && r.every((x) => x.item.product === 'physica'));
+  const g = idx.search('', { filters: { subject: 'geometry' }, limit: 1000 });
+  assert.equal(g.mode, 'browse'); assert.equal(g.total, reg.counts.bySubject.geometry + reg.items.filter((i) => i.subjects.includes('geometry') && !['simulation', 'game', 'practice'].includes(i.type)).length);
+  const adv = idx.search('', { filters: { level: 'Advanced' }, limit: 1000 }).results;
+  assert.ok(adv.length > 0 && adv.every((x) => x.item.level === 'Advanced'));
+  assert.equal(idx.search('pythagorean', { filters: { product: 'uil' } }).total, 0);
+});
+test('every query word must match, but a partial fallback rescues long queries', () => {
+  const r = idx.search('pythagorean theorem quantum');
+  assert.equal(r.mode, 'any');
+  assert.ok(r.results.some((x) => x.item.id === 'geoproof/pythagorean-theorem'));
+});
+test('highlights point at whole matching words in the original text', () => {
+  const r = idx.search('electric field').results[0];
+  const t = r.item.title;
+  assert.ok(r.hl.title.length >= 1);
+  r.hl.title.forEach(([a, b]) => assert.match(t.slice(a, b), /^[A-Za-z]+$/));
+});
+test('related searches do not repeat the query or a subject under another spelling', () => {
+  const r = idx.search('electric field');
+  const labels = r.related.map((x) => S.normalize(x.label));
+  assert.equal(new Set(labels).size, labels.length);
+});
+test('stop words alone return nothing rather than everything', () => {
+  assert.equal(idx.search('how does the').results.length, 0);
+});
+test('edit distance', () => {
+  assert.equal(S.editDistance('kitten', 'sitting', 5), 3);
+  assert.equal(S.editDistance('ab', 'ba', 2), 1); // transposition
+  assert.ok(S.editDistance('abcdef', 'uvwxyz', 1) > 1);
+});
+test('performance: 200 searches over the full registry in well under a second', () => {
+  const qs = ['triangle', 'pythagorean theorem', 'electric fields', 'riemann sums', 'uil number sense', 'projectle', 'monty hall', 'circle angle'];
+  const t0 = performance.now();
+  for (let i = 0; i < 200; i++) idx.search(qs[i % qs.length]);
+  const ms = performance.now() - t0;
+  assert.ok(ms < 1000, `took ${ms.toFixed(0)} ms`);
+});

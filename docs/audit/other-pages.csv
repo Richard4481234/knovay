@@ -1,0 +1,27 @@
+repo,file,url,kind,title,noindex
+calculo,index.html,https://calculo.knovay.com/,lab hub,Knovay Calculo: Interactive Calculus Simulations,False
+calculo,knovay-bridge.html,https://calculo.knovay.com/knovay-bridge.html,"cross-site data bridge (hidden, noindex)",Knovay settings link,True
+calculo,login.html,https://calculo.knovay.com/login.html,sign-in page,Sign in · Knovay Calculo,True
+geoproof,LawOfSines-Visual.html,https://geoproof.knovay.com/LawOfSines-Visual.html,redirect to LawOfSinesCircumradius-Visual.html,Knovay GeoProof — Law of Sines & the Circumradius,False
+geoproof,about.html,https://geoproof.knovay.com/about.html,about page,About — Knovay GeoProof,False
+geoproof,index.html,https://geoproof.knovay.com/,lab hub,Knovay GeoProof — Interactive Geometry Explorers,False
+geoproof,knovay-bridge.html,https://geoproof.knovay.com/knovay-bridge.html,"cross-site data bridge (hidden, noindex)",Knovay settings link,True
+geoproof,login.html,https://geoproof.knovay.com/login.html,sign-in page,Sign in — Knovay GeoProof,True
+geoproof,responses.html,https://geoproof.knovay.com/responses.html,owner-only survey responses (noindex),Knovay — Feedback Responses (private),True
+knovay,games/index.html,https://knovay.com/games/,other,Knovay Math Games,False
+knovay,inbox/index.html,https://knovay.com/inbox/,inbox (noindex),Inbox | Knovay,True
+knovay,index.html,https://knovay.com/,lab hub,Knovay — Interactive learning in math & science,False
+knovay,privacy.html,https://knovay.com/privacy.html,privacy policy,Privacy Policy | Knovay,False
+knovay,settings/index.html,https://knovay.com/settings/,settings,Settings | Knovay,True
+physica,404.html,https://physica.knovay.com/404.html,not-found page,Page not found · Physica,True
+physica,electromagnetism.html,https://physica.knovay.com/electromagnetism.html,field landing page,Electromagnetism · Knovay Physica,False
+physica,experiments.html,https://physica.knovay.com/experiments.html,all-experiments search page,All Experiments · Knovay Physica,False
+physica,fluids.html,https://physica.knovay.com/fluids.html,field landing page,Fluid · Knovay Physica,False
+physica,index.html,https://physica.knovay.com/,lab hub,Knovay Physica: Interactive Physics Simulations,False
+physica,knovay-bridge.html,https://physica.knovay.com/knovay-bridge.html,"cross-site data bridge (hidden, noindex)",Knovay settings link,True
+physica,mechanics.html,https://physica.knovay.com/mechanics.html,field landing page,Mechanical · Knovay Physica,False
+physica,modern.html,https://physica.knovay.com/modern.html,field landing page,Modern · Knovay Physica,False
+physica,optics.html,https://physica.knovay.com/optics.html,field landing page,Optical · Knovay Physica,False
+physica,thermal.html,https://physica.knovay.com/thermal.html,field landing page,Thermal · Knovay Physica,False
+uil,index.html,https://uil.knovay.com/,lab hub,"UIL Practice: Number Sense, Calculator Applications, Mathematics, Science, Computer Science, Accounting, Spelling & Vocabulary, Literary Criticism, Social Studies, Current Issues & Events, Copy Editing, Ready Writing, journalism, and A+ for grades 2–8 | Knovay",False
+uil,knovay-bridge.html,https://uil.knovay.com/knovay-bridge.html,"cross-site data bridge (hidden, noindex)",Knovay settings link,True

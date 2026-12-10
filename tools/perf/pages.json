@@ -1,0 +1,7 @@
+{ "port": 8443, "runs": 3, "pages": [
+  {"name":"home","url":"https://knovay.com/","interact":"#geo-stage .geo-vtx"},
+  {"name":"explore","url":"https://knovay.com/explore/"},
+  {"name":"subject-geometry","url":"https://knovay.com/subjects/geometry/"},
+  {"name":"sim-physica-projectile","url":"https://physica.knovay.com/projectile_simulator.html","sim":true,"interact":"#v0"},
+  {"name":"sim-geoproof-pythagorean","url":"https://geoproof.knovay.com/GeoProof-Visual.html","sim":true}
+]}

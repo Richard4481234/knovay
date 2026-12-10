@@ -1,0 +1,86 @@
+/* /explore/: full search with filters. The page ships with every resource already listed (so it works
+   without JavaScript and is crawlable); this script turns it into instant search and keeps the URL in step
+   (?q=&subject=&product=&type=&level=) so any view can be bookmarked or shared. */
+(function () {
+  'use strict';
+  var doc = document, form = doc.querySelector('[data-kv-explore]'); if (!form) return;
+  var R = window.KvRender, list = doc.querySelector('[data-kv-results]'), status = doc.querySelector('[data-kv-status]');
+  var plannedBox = doc.querySelector('[data-kv-planned]'), relatedBox = doc.querySelector('[data-kv-related]');
+  var input = form.elements.q, FIELDS = ['subject', 'product', 'type', 'level'];
+  var LABEL = { simulation: 'simulations', game: 'games', practice: 'practice and contests', guide: 'guided paths' };
+
+  function readURL() {
+    var p = new URLSearchParams(location.search);
+    input.value = p.get('q') || '';
+    FIELDS.forEach(function (k) {
+      var v = p.get(k) || '', f = form.elements[k];
+      if (!f) return;
+      if (f.tagName === 'SELECT') { f.value = Array.prototype.some.call(f.options, function (o) { return o.value === v; }) ? v : ''; }
+      else Array.prototype.forEach.call(f, function (r) { r.checked = r.value === v; });
+    });
+  }
+  function state() {
+    var s = { q: input.value.trim() };
+    FIELDS.forEach(function (k) { var f = form.elements[k]; s[k] = f ? (f.value || '') : ''; });
+    return s;
+  }
+  function writeURL(s) {
+    var p = new URLSearchParams();
+    if (s.q) p.set('q', s.q);
+    FIELDS.forEach(function (k) { if (s[k]) p.set(k, s[k]); });
+    var url = location.pathname + (p.toString() ? '?' + p.toString() : '');
+    if (url !== location.pathname + location.search) history.replaceState(null, '', url);
+  }
+  function card(r) {
+    var it = r.item, subj = it.subjects[0] ? R.subjectName(it.subjects[0]) : '';
+    var chips = (subj ? '<span class="kv-chip">' + R.esc(subj) + '</span>' : '') +
+      (it.level ? '<span class="kv-chip kv-level" data-level="' + it.level + '">' + it.level + '</span>' : (it.product === 'uil' && it.gradeLevels ? '<span class="kv-chip">' + R.esc(it.gradeLevels[0]) + '</span>' : ''));
+    return '<li class="kv-card" data-product="' + it.product + '"><div class="kv-card-fig"><img src="' + R.esc(it.thumbnail) + '" alt="" loading="lazy" decoding="async" width="320" height="160"></div>' +
+      '<div class="kv-card-body"><h2><a href="' + R.esc(it.url) + '">' + R.mark(it.title, r.hl.title) + '</a></h2><p>' + R.mark(it.description, r.hl.description) + '</p>' +
+      '<div class="kv-card-meta"><span class="kv-card-product">' + R.esc(it.productName) + '</span>' + chips + '</div></div></li>';
+  }
+  function describe(s, n) {
+    var bits = [];
+    if (s.subject) bits.push('in ' + R.subjectName(s.subject));
+    if (s.product) bits.push('from ' + window.KvRegistry.products[s.product].name);
+    if (s.type) bits.push('(' + LABEL[s.type] + ')');
+    if (s.level) bits.push('at ' + s.level.toLowerCase() + ' level');
+    var where = bits.length ? ' ' + bits.join(' ') : '';
+    if (!s.q) return 'Showing ' + n + (n === 1 ? ' resource' : ' resources') + where + '.';
+    return n + (n === 1 ? ' result' : ' results') + ' for “' + s.q + '”' + where + '.';
+  }
+  var idx = null;
+  function run() {
+    if (!idx) return;
+    var s = state();
+    var res = idx.search(s.q, { limit: 400, prefix: false, filters: { subject: s.subject, product: s.product, type: s.type, level: s.level } });
+    writeURL(s);
+    list.innerHTML = res.results.map(card).join('');
+    status.textContent = describe(s, res.total);
+    var anyFilter = FIELDS.some(function (k) { return s[k]; });
+    var html = '';
+    res.planned.forEach(function (p) {
+      html += '<p class="kv-notice kv-notice--planned"><b>' + R.esc(p.label) + ' is planned but not available yet.</b> ' + (res.total ? 'The results below are the closest matches available now.' : 'Nothing on Knovay covers it today.') + '</p>';
+    });
+    if (!res.total && !res.planned.length) {
+      html += '<div class="kv-notice"><p style="margin:0 0 8px"><b>No matches' + (s.q ? ' for “' + R.esc(s.q) + '”' : '') + (anyFilter ? ' with these filters' : '') + '.</b></p>' +
+        '<p style="margin:0">' + (anyFilter ? '<button class="kv-btn kv-btn--quiet" type="button" data-kv-clear style="min-height:36px;margin-right:12px">Clear filters</button>' : '') +
+        'Try a shorter or more general word, check the spelling, or <a href="/subjects/">browse by subject</a>.</p></div>';
+    }
+    plannedBox.innerHTML = html;
+    var clr = plannedBox.querySelector('[data-kv-clear]');
+    if (clr) clr.addEventListener('click', function () { FIELDS.forEach(function (k) { var f = form.elements[k]; if (f.tagName === 'SELECT') f.value = ''; else Array.prototype.forEach.call(f, function (r) { r.checked = r.value === ''; }); }); run(); });
+    relatedBox.innerHTML = s.q && res.related.length ? '<p style="margin-top:28px;color:var(--kv-text-2)">Related: ' + res.related.map(function (r) {
+      return r.kind === 'subject' ? '<a href="/subjects/' + r.slug + '/">' + R.esc(r.label) + '</a>' : '<a href="/explore/?q=' + encodeURIComponent(r.label) + '">' + R.esc(r.label) + '</a>';
+    }).join(', ') + '</p>' : '';
+  }
+  readURL();
+  window.KvLoadIndex().then(function (i) { idx = i; run(); }, function () {
+    plannedBox.innerHTML = '<p class="kv-notice kv-notice--error"><b>Search could not load.</b> Everything is still listed below; reload the page to try again.</p>';
+  });
+  var t;
+  input.addEventListener('input', function () { clearTimeout(t); t = setTimeout(run, 120); });
+  form.addEventListener('change', function (e) { if (e.target !== input) run(); });
+  form.addEventListener('submit', function (e) { e.preventDefault(); if (input.value.trim()) window.KvRecent.add(input.value); run(); });
+  window.addEventListener('popstate', function () { readURL(); run(); });
+})();

@@ -1,0 +1,18 @@
+{
+  "name": "knovay-site",
+  "private": true,
+  "description": "knovay.com: the Knovay home, content registry, global search and subject pages. Static site; no build step is needed to deploy.",
+  "scripts": {
+    "extract": "node tools/extract.mjs",
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "test": "node --test \"tests/unit/*.test.mjs\" \"tests/content/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "test:visual:update": "playwright test tests/e2e/visual.spec.mjs --update-snapshots",
+    "test:all": "npm run check && npm test && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63",
+    "axe-core": "^4.14.1"
+  }
+}
