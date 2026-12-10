@@ -28,11 +28,11 @@ GitHub Pages serves one site per repository, so the simplest preview is a fork o
 
 ## Rollback
 
-Each repo was tagged `pre-knovay-2.0` before any change (commits listed in `docs/audit/AUDIT-M0.md` §1), and full git bundles of those commits were delivered with the milestone.
+Each repo was tagged `pre-knovay-2.0` locally before any change; those base commits are the current `main` on GitHub and are listed in `docs/audit/AUDIT-M0.md` §1, so they stay available as rollback points.
 
 - Fastest: on GitHub, revert the merge commit (`git revert -m 1 <merge-sha> && git push`). Pages redeploys in about a minute.
 - Or reset to the tag: `git push --force-with-lease origin pre-knovay-2.0:main` (rewrites history; use only if the revert is not possible).
-- From a bundle: `git clone knovay-pre-knovay-2.0.bundle knovay-restore` and push its `HEAD` to `main`.
+- If the tag is not on GitHub, use the commit SHA from the audit in place of `pre-knovay-2.0`.
 
 The labs and knovay.com roll back independently; rolling back knovay.com alone leaves a "Search all labs" link that 404s until the labs are rolled back too.
 
