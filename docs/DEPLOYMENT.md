@@ -1,65 +1,85 @@
 # Deployment, release checklist and rollback
 
-All five sites deploy from their `main` branch through GitHub Pages ("pages build and deployment", branch
-deploy, custom domain from `CNAME`). Nothing is built on the server: generated files are committed. Pushing any
-other branch does not deploy (verified: the Milestone 1 and 1.5 branch pushes created no Pages runs or deployments).
+Updated for Milestone 1.6. All five sites deploy from their `main` branch through GitHub Pages ("pages build and
+deployment", branch deploy, custom domain from `CNAME`). Nothing is built on the server: generated files are
+committed. Pushing any other branch does not deploy (checked again in 1.6: the branch pushes created no Pages runs).
 
 ## Branches
 
-| Repo | Release branch | Contains |
+| Repo | Release candidate | Contains | `main` today (production) |
+|---|---|---|---|
+| knovay | `knovay-2.0/milestone-1.6` | M1 + M1.5 + M1.6 (Proposal C homepage and header, About and technology pages, accessibility fixes, Firebase checklist and tests, ad-free candidate commit) | `a6bbffd` |
+| geoproof | `knovay-2.0/milestone-1.6` | M1 strip + M1.5 fixes + M1.6 ad-free hub commit | `a6ba574` |
+| physica | `knovay-2.0/milestone-1.6` | M1 strip + M1.5 fixes + M1.6 black-hole and pendulum/orbital clarifications + ad-free hub commit | `696d338` |
+| calculo | `knovay-2.0/milestone-1.6` | M1 strip + M1.5 fixes + M1.6 ε–δ/Taylor wording + ad-free hub commit | `50a7f4c` |
+| uil | `knovay-2.0/milestone-1.6` | M1.5 changes + M1.6 layout-shift fix | `b656fe0` |
+
+Each 1.6 branch was created from the final 1.5 commit, so releasing 1.6 releases 1 and 1.5 as well; `main` is an
+ancestor of every 1.6 branch (no conflicts). Preserved, unchanged: `knovay-2.0/milestone-1`, `knovay-2.0/milestone-1.5`,
+`knovay-2.0/m1.5-design-a`, `knovay-2.0/m1.5-design-b` (knovay), and the rollback branch below. The 1.5 draft pull
+requests are superseded by the 1.6 ones and were left open as drafts, not merged.
+
+Rollback points (branches, because the proxy refused tag pushes): `knovay-2.0/rollback-pre-2.0` in every repository,
+pointing at the production `main` commit listed above.
+
+### The advertising decision is a separate commit
+
+The ad-free candidate is one commit per repository, so either decision can be released:
+
+| Repo | Ad-free commit | To keep ads instead (before merging) |
 |---|---|---|
-| knovay | `knovay-2.0/milestone-1.5` | Milestone 1 (homepage, Explore, subjects, registry, search, design system) + Milestone 1.5 |
-| geoproof, physica, calculo, uil | `knovay-2.0/milestone-1.5` | Milestone 1 strip change + Milestone 1.5 fixes |
+| knovay | "Ad-free candidate: privacy page …" | `git revert <that commit>`, then set `"ads": true` under `site` in `data/curation.json`, `npm run build`, commit |
+| geoproof, physica, calculo | "Ad-free candidate: hub page …" | `git revert <that commit>` |
 
-`knovay-2.0/milestone-1.5` was branched from `knovay-2.0/milestone-1`, so releasing 1.5 releases both.
-The homepage design proposals live on `knovay-2.0/m1.5-design-a` and `-b` (knovay only); neither is merged into
-1.5 until a direction is chosen.
+The exact commit hashes are in the Milestone 1.6 report.
 
-Rollback points on GitHub (branches, because the proxy used refused tag pushes):
-`knovay-2.0/rollback-pre-2.0` in every repository, pointing at the `main` commit before any Knovay 2.0 change
-(knovay a6bbffd, geoproof a6ba574, physica 696d338, calculo 50a7f4c, uil b656fe0).
+## Merge strategy
+
+Merge each pull request with **"Create a merge commit"** (not squash, not rebase). That keeps the milestone commits
+for later investigation, and makes every release one commit on `main` that can be reverted with
+`git revert -m 1 <merge commit>`.
 
 ## Production release checklist
 
 Before merging (all must be true):
 
-- [ ] Owner approval to release (and, if wanted, the chosen homepage design merged first and re-tested).
-- [ ] CI green on the five `knovay-2.0/milestone-1.5` branches (Actions tab).
+- [ ] Your explicit approval to merge and deploy Knovay 2.0.
+- [ ] Advertising decision made, and the ad-free commits kept or reverted accordingly (above).
+- [ ] About page: either the wording approved (`site.aboutPublished: true`, approved text in `content/about.html`,
+      `npm run build`), or accepted as it stands in the candidate (no personal details, `noindex`).
+- [ ] CI green on all five `knovay-2.0/milestone-1.6` branches and on the pull requests.
 - [ ] Locally, with the five repositories side by side on the release branch:
       `npm ci && npm run check && npm run verify && npm test && npm run nav:check && npx playwright test`
-      and `node tools/flagship/verify.mjs` — all passing.
-- [ ] Staging copy reviewed (docs/STAGING.md): home, search, Explore, a subject page, each lab, Math Games, UIL,
-      theme switching across sites, report dialog (test data).
-- [ ] Manual accessibility checks recorded (docs/accessibility/MANUAL-CHECKS.md), at least keyboard and one screen
-      reader.
-- [ ] Firebase console checks done (docs/FIREBASE.md, "What to check"); the proposed rules **not** deployed unless
-      reviewed and approved separately.
-- [ ] AdSense decision recorded (docs/ADVERTISING.md); no AdSense setting changed without approval.
-- [ ] Pull requests reviewed (diff of each repository).
+      and `node tools/flagship/verify.mjs`, all passing.
+- [ ] Staging copy reviewed (docs/STAGING.md): homepage at phone and desktop size, Labs menu, search, Explore, a subject
+      page, About and technology pages, each lab, Math Games, UIL Number Sense, theme switching, report dialog.
+- [ ] Manual accessibility checklist in `docs/m1.6/accessibility.md`, at least keyboard and one screen reader.
+- [ ] Firestore rules: **not part of this release.** Production rules stay unchanged until you approve a merged
+      candidate (`docs/m1.6/firebase-owner-checklist.md`).
+- [ ] UIL Practice generator: the layout-shift changes were made in generated files; port them to `build_web.py`
+      before the next regeneration, or regenerating will undo them (`docs/m1.6/uil-cls.md`).
 
-Release order (each step: merge the pull request, wait for "pages build and deployment" to finish, smoke-test):
+Release order (each step: merge, wait for "pages build and deployment", smoke-test):
 
-1. **knovay** first (the labs link to `/explore/`, which exists only after this): https://knovay.com/,
-   /explore/?q=pendulum, /subjects/geometry/, /games/#hanoi, report dialog opens.
-2. **geoproof**: hub, Law of Cosines (drag, dark mode), Platonic Solids (3-D loads from the site itself).
-3. **physica**: hub, Projectile (light and dark), Orbital (ledger), Labs menu.
-4. **calculo**: hub, ε–δ ("largest δ"), Riemann sums.
-5. **uil**: hub, Number Sense, report dialog.
-6. Send one real report from knovay.com with "TEST — release check" in the message; confirm it arrives in
-   `/inbox/` and mark it done.
-7. Resubmit `https://knovay.com/sitemap.xml` in Search Console.
+1. **knovay** first (the labs link to `/explore/`): homepage at phone and desktop size, Labs menu, /explore/?q=pendulum,
+   /subjects/geometry/, /about/technology/, /games/#hanoi, report dialog opens, feedback box opens from /#feedback.
+2. **geoproof**: hub (no ad slot if ad-free), Law of Cosines (drag, dark mode), Morley, Platonic Solids.
+3. **physica**: hub, Projectile, Orbital, Black Hole ("What is exact and what is drawn"), Labs menu.
+4. **calculo**: hub, ε–δ ("Largest δ found"), Taylor (hint on the radius), Riemann sums.
+5. **uil**: hub (cards present at once, no jump), Number Sense, Mathematics, coach page, report dialog.
+6. Send one real report from knovay.com with "TEST — release check"; confirm it arrives in `/inbox/`, mark it done.
+7. Resubmit `https://knovay.com/sitemap.xml` in Search Console (it now lists /about/technology/).
 
-After release, watch for a week: Search Console (coverage and Core Web Vitals), the inbox for reports, AdSense
-reports for unexpected changes.
+After release, watch for a week: Search Console (coverage, Core Web Vitals), the inbox, and (if ads are kept) AdSense.
 
 ## Rollback
 
-Prefer reverting (no history rewrite; you asked for no force pushes on production history):
+Prefer reverting (no history rewrite):
 
 ```sh
-# in the repository to roll back, after a pull-request merge
+# in the repository to roll back
 git checkout main && git pull
-git revert -m 1 <merge-commit-sha>
+git revert -m 1 <merge commit of the 1.6 pull request>
 git push origin main          # Pages redeploys in about a minute
 ```
 
@@ -67,12 +87,15 @@ On GitHub you can also press **Revert** on the merged pull request and merge the
 
 - Roll back **labs before knovay.com** if rolling back everything (the labs' "Search all labs" link needs
   knovay.com/explore/). Rolling back only knovay.com leaves that link 404 until the labs are rolled back.
-- The pre-2.0 state of each repository is the branch `knovay-2.0/rollback-pre-2.0`; a revert restores exactly
-  that content because the 2.0 work was merged on top of it.
-- Resetting `main` to the rollback branch (`git push --force-with-lease`) rewrites history: only as a last resort,
-  and only with your explicit approval.
+- Reverting the merge restores exactly the content of `knovay-2.0/rollback-pre-2.0`, because the 1.6 branch contains
+  production `main` unchanged underneath. To check after a revert: `git diff knovay-2.0/rollback-pre-2.0 main`
+  should be empty.
+- To roll back only the ad-free decision after release: `git revert <ad-free commit>` on `main` in the affected
+  repository (and, for knovay, set `site.ads` to true and rebuild).
+- Resetting `main` to the rollback branch (`git push --force-with-lease`) rewrites history: only as a last resort, and
+  only with your explicit approval.
 
 ## Infrastructure and cost
 
-Milestones 1 and 1.5 add no servers, accounts or paid services. GitHub Actions minutes for public repositories are
+Milestones 1 to 1.6 add no servers, accounts or paid services. GitHub Actions minutes for public repositories are
 free. The optional remote staging options (docs/STAGING.md) need your approval.

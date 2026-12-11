@@ -70,9 +70,13 @@ test('Proposal C homepage: sections in the agreed order, every flagship has a pr
   assert.ok(!/class="kv-tile kv-tile--planned"/.test(h), 'planned subjects are not shown as tiles');
   assert.match(h, /Coming next:<\/b> Linear algebra/);
 });
-test('ads follow the site switch: no AdSense code anywhere on knovay.com when site.ads is false', () => {
+test('ads follow the site switch (site.ads in data/curation.json)', () => {
   const cur = JSON.parse(read('data/curation.json'));
-  if (cur.site.ads) return;
+  if (cur.site.ads) {   // ads restored: the homepage carries the loader and the unit, and no CSP (AdSense needs too many hosts)
+    assert.match(read('index.html'), /pagead2\.googlesyndication\.com/); assert.match(read('index.html'), /class="adsbygoogle"/);
+    assert.ok(!/http-equiv="Content-Security-Policy"/.test(read('index.html')));
+    return;
+  }
   for (const f of ['index.html', 'privacy.html', 'explore/index.html', 'subjects/index.html', 'about/index.html', 'about/technology/index.html']) assert.ok(!/googlesyndication|adsbygoogle/.test(read(f)), f);
   assert.match(read('index.html'), /http-equiv="Content-Security-Policy"/, 'the ad-free homepage has a CSP');
 });
