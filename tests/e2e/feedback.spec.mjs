@@ -25,7 +25,7 @@ async function openReport(page, text = 'The Riemann sum label overlaps the graph
   if (email) await page.locator('#kv-email').fill(email);
 }
 test.describe('issue report and survey (mock Firestore)', () => {
-  test.skip(({ isMobile }) => isMobile, 'logic is viewport-independent; run once on desktop and tablet');
+  test.skip(({ isMobile }) => isMobile, 'logic is viewport-independent; runs on desktop');
   test.beforeEach(async ({ context, page }) => {
     await useSdk(context, MOCK);
     await page.addInitScript(() => { window.__KV_FEEDBACK_TIMEOUTS = { soft: 300, hard: 900 }; });
@@ -153,7 +153,7 @@ test.describe('issue report and survey (mock Firestore)', () => {
 });
 
 test.describe('real Firebase SDK 10.12.2 (no network to Firestore)', () => {
-  test.skip(({ isMobile }) => isMobile);
+  test.skip(({ isMobile }) => isMobile, 'SDK loading does not depend on the viewport; runs on desktop');
   test.skip(!fs.existsSync(path.join(REAL, 'firebase-firestore.js')), 'run npm run test:sdk-setup first');
   test('the real SDK loads lazily, exposes what kv-feedback.js calls, and an unreachable server ends in "not confirmed"', async ({ page, context }) => {
     await useSdk(context, REAL);

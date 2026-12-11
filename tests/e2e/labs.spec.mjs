@@ -49,7 +49,7 @@ test.describe('lab controls', () => {
 });
 
 test.describe('resilience', () => {
-  test.skip(desktopOnly);
+  test.skip(desktopOnly, 'Firebase resilience does not depend on the viewport; runs on desktop');
   test('Physica works when Firebase cannot load: light theme, Labs menu, copy link', async ({ page, blocked }) => {
     await page.goto('https://physica.knovay.com/projectile_simulator.html');
     await page.waitForLoadState('networkidle');

@@ -24,3 +24,18 @@
 
 ### Kept
 - Every existing URL, the `#labs` and `#feedback` anchors, the feedback survey, the report widget, the AdSense slot, /settings/, /games/, /privacy.html.
+
+## Milestone 1.5 — release readiness (branch `knovay-2.0/milestone-1.5`)
+
+- Accessibility across all five sites: 416 controls named with units, GeoProof diagrams keyboard-described, text
+  contrast to AA in light and dark; automated serious/critical findings on 252 pages: 1,767 → 0 (light),
+  1,221 → 0 (dark). Manual checks still to do.
+- Feedback reliability (validation, offline, timeouts, no duplicates, staging test data); Physica works without
+  Firebase; proposed Firestore rules with emulator tests (not deployed).
+- Shared navigation from one source with drift checks; CI in all five repositories; staging copy; CSP on
+  generated pages; three.js self-hosted; secret scan; privacy-first analytics layer (off).
+- Performance: no font preloading (homepage mobile LCP 852 → 636 ms); Math Games CLS 0.23 → 0.
+- Correctness: ε–δ largest δ fix; orbital softening warning; 19 numerical checks of five flagship simulations.
+- Metadata: written level criteria, 13 levels revised, "contest categories".
+- Docs: Firebase, staging, shared navigation, CI, metadata, analytics, advertising, security, performance,
+  deployment checklist and rollback, accessibility report, flagship write-ups, Milestone 1.5 report.
