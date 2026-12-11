@@ -25,6 +25,20 @@
 ### Kept
 - Every existing URL, the `#labs` and `#feedback` anchors, the feedback survey, the report widget, the AdSense slot, /settings/, /games/, /privacy.html.
 
+## Final release preparation (same branch, after the release authorization)
+
+- Phones: the hero search says "Search a concept…" at 560 px and narrower; at 360 px and narrower the hero is
+  tightened so the live demonstration starts on the first screen (320×568: from y=606 to y=476). Wider layouts unchanged.
+- The owner's email address is no longer written in public client code (inbox, settings, GeoProof responses page):
+  the owner is recognised by a hash of the sign-in email; the Firestore rules still decide access.
+- Privacy policy: removed the cdnjs row (three.js has been self-hosted since 1.5); says where the Firebase code loads from.
+- GeoProof, Physica and Calculo hub footers link "About Knovay" and "How it's built"; UIL Practice's footer links
+  "About Knovay".
+- UIL Practice: `tools/uil/postgen.mjs` re-applies Knovay's changes to the generated pages after a regeneration
+  (`build_web.py` is not in any repository); `npm test` fails if they are missing. Procedure: `docs/m1.6/uil-cls.md`.
+- Advertising remains reversible: `docs/m1.6/restore-ads-privacy.patch` restores the privacy page's ad text on top of
+  the later correction (tested by `npm test`).
+
 ## Milestone 1.6 — final design and release preparation (branch `knovay-2.0/milestone-1.6`)
 
 - **Design (Proposal C):** one compact navy header on every knovay.com page with a Labs menu and About; homepage
