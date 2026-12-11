@@ -240,7 +240,8 @@ test('subject pages list their resources by topic with breadcrumbs', async ({ pa
   await page.goto('/subjects/geometry/');
   await expect(page.locator('h1')).toHaveText('Geometry');
   await expect(page.locator('.kv-crumbs')).toContainText('Subjects');
-  await expect(page.locator('.kv-topic .kv-card')).toHaveCount(registry.counts.bySubject.geometry + 2); // + quiz and guided paths
+  await expect(page.locator('.kv-topic:not([aria-labelledby="t-lessons"]) .kv-card')).toHaveCount(registry.counts.bySubject.geometry + 2); // + quiz and guided paths
+  await expect(page.locator('[aria-labelledby="t-lessons"] .kv-card a')).toHaveAttribute('href', '/learn/pythagorean-theorem/'); // the guided lesson, listed separately
 });
 
 test('existing URLs and anchors keep working', async ({ page }) => {

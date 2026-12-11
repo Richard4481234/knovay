@@ -48,6 +48,8 @@ test.describe('staging copy', () => {
     [O['knovay.com'] + '/explore/?q=heron', 'Explore'],
     [O['knovay.com'] + '/subjects/geometry/', 'Geometry'],
     [O['knovay.com'] + '/games/#hanoi', 'Math Games'],
+    [O['knovay.com'] + '/learn/', 'Guided lessons'],
+    [O['knovay.com'] + '/learn/projectile-motion/', 'Projectile motion'],
     [O['geoproof.knovay.com'] + '/', 'GeoProof'],
     [O['geoproof.knovay.com'] + '/LawOfCosines-Visual.html', 'Cosines'],
     [O['physica.knovay.com'] + '/', 'Physica'],
@@ -74,6 +76,16 @@ test.describe('staging copy', () => {
       expect(prod, 'links that still point at production').toEqual([]);
     });
   }
+
+  test('a guided lesson runs on the staging copy, and its links stay on staging', async ({ page, offsite }) => {
+    const errs = []; page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    await page.goto(O['knovay.com'] + '/learn/projectile-motion/#explore');   // this lesson links to another lab
+    await expect(page.locator('#explore .kl-sim')).toBeVisible();
+    await expect(page.locator('#explore [data-readout="R"] td')).toHaveText('19.86 m');
+    expect(await page.locator('.kl-error').count()).toBe(0);
+    expect(errs).toEqual([]);
+    expect(offsite).toEqual([]);
+  });
 
   test('the shared strip moves between the five staging sites', async ({ page, offsite }) => {
     await page.goto(O['geoproof.knovay.com'] + '/LawOfCosines-Visual.html');

@@ -1,17 +1,173 @@
 # Lesson authoring
 
-**Status: not started.** The lesson framework (Learn, Explore, Experiment, Practice, Master) is Milestone 2 and was deliberately left out of Milestone 1.
+**Status: framework built in Milestone 2A (branch `knovay-2.1/milestone-2a`), three pilot lessons, not yet deployed.**
+Architecture: [`docs/m2a/framework.md`](m2a/framework.md). Mathematics of the pilots: [`docs/m2a/math-specs.md`](m2a/math-specs.md).
 
-What exists today that lessons will build on:
+A guided lesson is one JSON file in `content/lessons/<id>.json`. It is data only: it names a simulation, sets its
+controls, and describes what the learner reads, predicts, does and answers. It contains no code. The build
+validates it (`node tools/build.mjs --check`), the page validates it again in the browser, and an invalid lesson
+stops the build with a list of errors.
 
-- GeoProof's eight guided paths (`geoproof.knovay.com/paths.html`): ordered sequences of explorers, already shown on the homepage from the registry.
-- Self-checking quizzes in GeoProof and Calculo.
-- Each simulation's own "About" explanation.
+## 1. What a lesson must contain
 
-Plan for Milestone 2, to be confirmed:
+The validator enforces the quality bar from the Milestone 2 brief. A lesson needs:
 
-1. Lesson data as JSON next to the registry (`data/lessons/<id>.json`): objectives, the simulation and its starting parameters, prediction prompts, questions with worked explanations, and mastery problems.
-2. Reusable components rendering those modes around an existing simulation, without rewriting it.
-3. Five to ten pilot lessons, chosen from the most-used simulations once event analytics exist.
+- `objectives` (what the learner will be able to do), `prerequisites`, and at least one `misconceptions` entry
+  (a belief and its correction). The content tests ask for at least 3 objectives, 2 prerequisites and 3 misconceptions.
+- an `intro` stage, the simulation in at least one stage, at least one experiment `task`,
+  at least 2 practice `question`s and exactly one `mastery` check.
+- The content tests (`tests/content/lessons.test.mjs`) add: all eight stage kinds, both concept and
+  computation questions, at least 3 tasks, at least one `record` table, and a mastery pool larger than one test.
 
-This guide will document the lesson schema, writing style for explanations, and how answers are checked.
+Stages may be any subset, in any order, of `intro`, `predict`, `explore`, `experiment`, `observe`, `explain`,
+`practice`, `mastery`. The three pilots use all eight.
+
+## 2. File outline
+
+```json
+{
+  "id": "riemann-sums",                       // lower case, digits and hyphens; must equal the file name
+  "title": "Riemann sums and the definite integral",
+  "summary": "One or two sentences for the card and the page lede.",
+  "subject": "calculus",                       // geometry, mechanics or calculus for now (schema.js lists them)
+  "level": "Intermediate",                     // Introductory, Intermediate or Advanced
+  "minutes": 40,
+  "sim": "riemann",                            // right-triangle, projectile or riemann (assets/kv/learn/sims/manifest.js)
+  "prerequisites": ["…"], "objectives": ["…"],
+  "misconceptions": [{ "belief": "…", "correction": "…" }],
+  "related": ["calculo-area-riemann"],         // optional: registry ids, shown as "Related simulations"
+  "next": "pythagorean-theorem",               // optional: another lesson id
+  "stages": [{ "id": "explore", "kind": "explore", "title": "Explore the four methods", "blocks": [ … ] }]
+}
+```
+
+(Comments above are for this guide; JSON files cannot contain them. Use a top-level `"$comment"` string instead.)
+
+Unknown keys are errors, so a typo cannot silently drop content.
+
+## 3. Text
+
+Every text field is plain text with three kinds of markup, and nothing else:
+
+- `$…$` for mathematics: `$a^2 + b^2 = c^2$`, `$x_{i}$`, `$sqrt(41)$`. Single letters become italic variables;
+  `sin`, `cos`, `ln` stay upright; `^` and `_` make superscripts and subscripts; ` * ` becomes ×.
+- `**bold**` and `*emphasis*`.
+- `[link text](/subjects/calculus/)` — only to knovay.com addresses or site-relative paths. Other links are
+  rejected by the validator and printed as plain text by the renderer.
+
+`<` and `>` are not allowed anywhere (write "less than", or use mathematics). Dollar signs must be balanced.
+
+## 4. Blocks
+
+| Block | Keys | What it does |
+|---|---|---|
+| `text` | `text` | A paragraph. |
+| `list` | `items`, `ordered?` | A bulleted or numbered list. |
+| `math` | `display`, `label?` | A displayed formula (written like `$…$` without the dollars). |
+| `callout` | `kind`, `text`, `title?` | `misconception`, `assumption`, `note`, `proof` or `evidence`. |
+| `figure` | `figure`, `caption` | One of the static, described figures: `pythagoras-rearrangement`, `projectile-components`, `riemann-methods`. |
+| `sim` | `config?` | Where the simulation sits in this stage. See §5. |
+| `predict` | `id`, `kind`, `prompt`, `options?`, `unit?` | A prediction (`number` or `choice`). Saved, never marked right or wrong. |
+| `task` | `id`, `text`, `when`, `done`, `hint?` | An experiment goal. Completes when `when` becomes true **after the learner changes something**. |
+| `record` | `id`, `text`, `columns`, `min?` | A table the learner fills by pressing "Record this measurement". |
+| `reveal` | `text`, `prediction?`, `after?` | Text shown once the named tasks are done; with `prediction`, it shows the learner's own prediction beside it. |
+| `question` | `question` | A practice question (§6). |
+| `mastery` | `id`, `text`, `items`, `pass`, `pool` | The final check (§7). |
+
+### Conditions (`when`)
+
+```json
+{ "expr": "abs(c - round(c))", "op": "<=", "value": 0.0001 }
+{ "choice": "method", "equals": "trap" }
+{ "records": "r-angle", "min": 5, "distinct": "theta" }
+{ "all": [ … ] }   { "any": [ … ] }   { "not": { … } }
+```
+
+`expr` may use the simulation's numeric state names (listed in `sims/manifest.js`) and the functions in §8.
+`op` is one of `<`, `<=`, `>`, `>=`, `=`, `!=`; `tol` (default 1e-9) widens `=`, `<=` and `>=`.
+
+A task must not already be true when its stage opens with its `sim.config` — the content tests check this for
+every task, by computing the starting state with the models.
+
+## 5. Placing and configuring the simulation
+
+There is one simulation per lesson. Each `sim` block is a slot. When a stage opens, the simulation moves into
+that stage's first slot and the slot's `config` is applied:
+
+```json
+{ "type": "sim", "config": { "set": { "v": 20, "theta": 15, "showBest": false }, "lock": ["v", "g", "h", "showBest"], "hide": ["H"] } }
+```
+
+- `set`: control values (range-checked against the manifest).
+- `lock` / `unlock`: controls the learner cannot / can change. Locked controls stay visible and say "(set by the lesson)".
+- `hide` / `show`: readouts. Everything is shown unless hidden. (The projectile's best-angle readout also follows
+  its "Show the best angle" switch; lock the switch off to keep the answer hidden.)
+
+Other slots in the same stage get a button, "Set up the simulation for this step", that moves the simulation
+there and applies that slot's config. The first slot's button reads "Bring the simulation back here".
+
+Outside the lessons, every simulation keeps its original free-exploration page in its lab; nothing here changes them.
+
+## 6. Questions
+
+```json
+{ "id": "q-hyp", "kind": "number", "type": "computation",
+  "prompt": "A right triangle has legs {a} and {b}. How long is the hypotenuse?",
+  "params": { "a": { "int": [2, 12] }, "b": { "int": [2, 12] } },
+  "reject": "1 - min(abs(a - b), 1)",
+  "answer": "sqrt(a^2 + b^2)", "tol": { "rel": 0.005 },
+  "misconceptions": [{ "answer": "a + b", "feedback": "That adds the sides. Square them first, add the squares, then take the square root." }],
+  "hints": ["Which side is the hypotenuse?", "$c^2 = {a}^2 + {b}^2 = {=a^2+b^2}$"],
+  "solution": "$c = sqrt({a}^2 + {b}^2) = {=sqrt(a^2+b^2):3}$" }
+```
+
+- `params`: `{int: [lo, hi]}`, `{pick: [values]}`, `{step: [lo, hi, step]}` or `{expr: "…"}` (from earlier
+  parameters). Values are drawn from a seeded generator, so a question shows the same numbers until the learner
+  asks for new ones. `reject` is an expression; a non-zero value redraws (up to 200 times).
+- Placeholders: `{a}` inserts a parameter, `{R:2}` with 2 decimals, `{=expr:3}` evaluates an expression.
+- `answer` is an expression; the learner may type a number or an expression (`sqrt(41)`, `2pi/3`, `5^2`).
+- Tolerance: default relative 0.005 (0.5 %) and absolute 1e-9. Give `tol` when rounding matters.
+- `misconceptions`: wrong answers that come from a known mistake get specific feedback. The content tests check
+  that they differ from the correct answer for at least 90 % of parameter draws.
+- `choice` questions have `options`, `correct` (index) and, in practice, `feedback` (one per option).
+- `type` is `concept` or `computation`. Use both in every lesson.
+
+Hints open one at a time from the Hint button; after two wrong answers the feedback suggests one. The worked
+`solution` can be opened at any time, but only a correct answer marks a practice question done.
+
+## 7. Mastery check
+
+```json
+{ "type": "mastery", "id": "m-riemann", "text": "…", "items": 5, "pass": 4, "pool": [ six or more questions ] }
+```
+
+Each attempt draws `items` questions from `pool`, with fresh numbers. The learner answers each once, then sees
+the score and the correct answers. `pass` must be at least three quarters of `items`. Mastery questions may not
+have `hints` or `solution` (the validator rejects them); the practice questions are where those belong. **A lesson is "Completed" only when the mastery check is passed**; opening stages,
+reading, or revealing solutions never completes it.
+
+## 8. Expressions
+
+The same safe evaluator (`assets/kv/learn/expr.js`) runs answers, conditions, record columns and placeholders.
+It parses arithmetic and calls a fixed list of functions; it never runs JavaScript.
+
+- Operators `+ - * / ^` (no comparisons: write a `reject` rule as a number that is non-zero to redraw, such as
+  `1 - min(abs(a - b), 1)`), parentheses, implicit multiplication (`2pi`, `3(x+1)`), `√ × ÷ − ² ³`.
+- Functions: `sqrt cbrt abs exp ln log sin cos tan asin acos atan sind cosd tand asind acosd atand floor ceil round sign min max hypot atan2` (trig in radians; the `…d` versions in degrees).
+- Constants: `pi` (`π`) and `e`.
+- Limits: 200 characters, 120 tokens, nesting depth 24.
+
+## 9. Workflow
+
+1. Write `content/lessons/<id>.json`.
+2. `node tools/build.mjs` — validates every lesson and writes `learn/<id>/index.html`, `/learn/`, subject-page cards and the sitemap.
+3. `npm test` — includes the content tests (every generated question, every task's starting state).
+4. `npx playwright test tests/e2e/learn.spec.mjs` — the browser walk-throughs.
+5. Check the facts the lesson quotes (numbers in `done` texts and reveals) with a unit test, as
+   `tests/unit/learn-models.test.mjs` does for the pilots.
+
+## 10. Adding a simulation
+
+A lesson simulation is a module in `assets/kv/learn/sims/` that returns the adapter in `framework.md` §4, an
+entry in `sims/manifest.js` (controls and state names, used by the validator), and a line in `SIM_MODULES` in
+`runtime.js`. Its mathematics belongs in `models.js` (no DOM), with independent tests.

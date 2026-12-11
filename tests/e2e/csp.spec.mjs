@@ -1,4 +1,4 @@
-// Content Security Policy on the generated platform pages (Explore and subject pages): the pages must work with
+// Content Security Policy on the generated platform pages (Explore, subject and lesson pages): the pages must work with
 // it — search, filters, theme, the issue-report dialog sending through Firebase — and the policy must not be
 // violated. The homepage carries AdSense and has no policy yet (docs/SECURITY.md explains why).
 import { test, expect, ROOT } from './fixtures.mjs';
@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const MOCK = path.join(ROOT, 'tests/fixtures/firebase-mock');
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
-const PAGES = ['/explore/', '/subjects/', '/subjects/geometry/', '/subjects/mechanics/'];
+const PAGES = ['/explore/', '/subjects/', '/subjects/geometry/', '/subjects/mechanics/', '/learn/', '/learn/pythagorean-theorem/', '/learn/projectile-motion/#experiment', '/learn/riemann-sums/#explore'];
 
 test.describe('Content Security Policy', () => {
   test.skip(({ isMobile }) => isMobile, 'policy behaviour does not depend on the viewport');

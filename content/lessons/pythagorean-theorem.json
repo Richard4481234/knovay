@@ -1,0 +1,116 @@
+{
+  "$comment": "Guided lesson. Validated by assets/kv/learn/schema.js; rendered by tools/build.mjs to /learn/pythagorean-theorem/.",
+  "id": "pythagorean-theorem",
+  "title": "The Pythagorean theorem",
+  "summary": "Build right triangles, compare the squares on their sides, predict missing lengths, and see why checking examples is not the same as proving.",
+  "subject": "geometry",
+  "level": "Introductory",
+  "minutes": 30,
+  "sim": "right-triangle",
+  "related": ["geoproof/pythagorean-theorem", "geoproof/law-of-cosines", "geoproof/distance-midpoint"],
+  "next": "projectile-motion",
+  "prerequisites": [
+    "Squares and square roots: $3^2 = 9$ and $sqrt(9) = 3$.",
+    "The area of a square is its side length squared.",
+    "A right angle is 90°."
+  ],
+  "objectives": [
+    "State the Pythagorean theorem and say which side of a right triangle is the hypotenuse.",
+    "Use $a^2 + b^2 = c^2$ to find a missing side, the hypotenuse or a leg.",
+    "Explain what happens to $c^2$ when the angle between the legs is not 90°.",
+    "Tell the difference between numerical evidence and a mathematical proof, and follow one proof of the theorem."
+  ],
+  "misconceptions": [
+    { "belief": "“$c = a + b$.”", "correction": "The hypotenuse is always shorter than the two legs together (a straight path is the shortest). For legs 3 and 4, $c = 5$, not 7. It is the *squares* that add: $9 + 16 = 25$." },
+    { "belief": "“The theorem works for every triangle.”", "correction": "Only when the angle between $a$ and $b$ is exactly 90°. If that angle is bigger, $c^2$ is more than $a^2 + b^2$; if smaller, less." },
+    { "belief": "“We checked lots of triangles, so it is proved.”", "correction": "Examples, however many, are evidence. A proof shows it must hold for every right triangle, including ones nobody has measured." },
+    { "belief": "“$c$ is always the side labelled c.”", "correction": "In the theorem, $c$ means the hypotenuse: the side opposite the right angle, which is always the longest side." }
+  ],
+  "stages": [
+    {
+      "id": "intro", "kind": "intro", "title": "Three squares on a triangle",
+      "blocks": [
+        { "type": "text", "text": "In a right triangle, the two sides that form the right angle are called the **legs**; here they are $a$ and $b$. The side opposite the right angle is the **hypotenuse**, $c$. It is always the longest side." },
+        { "type": "text", "text": "If you build a square on each side, the squares have areas $a^2$, $b^2$ and $c^2$. This lesson asks one question: how are those three areas related, and is the relationship true for *every* right triangle?" },
+        { "type": "callout", "kind": "note", "title": "How this lesson works", "text": "You will predict, explore, run short experiments, look for a pattern, see why it must be true, then practise. The mastery check at the end uses new numbers every time." }
+      ]
+    },
+    {
+      "id": "predict", "kind": "predict", "title": "Make a prediction",
+      "blocks": [
+        { "type": "text", "text": "Predict before you measure. There is no penalty for being wrong; the point is to notice what surprises you." },
+        { "type": "predict", "id": "p-hyp", "kind": "number", "prompt": "A right triangle has legs 6 and 8. How long do you think the hypotenuse is?" },
+        { "type": "predict", "id": "p-double", "kind": "choice", "prompt": "If both legs of a right triangle are doubled, what happens to the hypotenuse?", "options": ["It doubles too.", "It becomes four times as long.", "It grows by 2.", "It depends on the triangle."] }
+      ]
+    },
+    {
+      "id": "explore", "kind": "explore", "title": "Explore the squares",
+      "blocks": [
+        { "type": "text", "text": "The angle at $C$ is fixed at 90° for now. Drag the yellow corners, or use the sliders, and watch the three squares and the table of measurements." },
+        { "type": "sim", "config": { "set": { "a": 3, "b": 4, "C": 90, "squares": true, "snap": false }, "lock": ["C"] } },
+        { "type": "task", "id": "t-big", "text": "Make a right triangle with both legs longer than 6.", "when": { "all": [ { "expr": "a", "op": ">", "value": 6 }, { "expr": "b", "op": ">", "value": 6 } ] }, "done": "Look at the rows $a^2 + b^2$ and $c^2$ in the table. Did they move together?" },
+        { "type": "task", "id": "t-thin", "text": "Now make a long, thin right triangle: one leg at least 10, the other 2 or less.", "when": { "any": [ { "all": [ { "expr": "a", "op": ">=", "value": 10 }, { "expr": "b", "op": "<=", "value": 2 } ] }, { "all": [ { "expr": "b", "op": ">=", "value": 10 }, { "expr": "a", "op": "<=", "value": 2 } ] } ] }, "done": "Even a very thin triangle keeps $a^2 + b^2$ equal to $c^2$. The hypotenuse is only a little longer than the long leg." }
+      ]
+    },
+    {
+      "id": "experiment", "kind": "experiment", "title": "Collect evidence",
+      "blocks": [
+        { "type": "text", "text": "Turn on **Whole-number sides** so the squares show a grid of unit squares you could count." },
+        { "type": "sim", "config": { "set": { "a": 3, "b": 4, "C": 90, "squares": true, "snap": true }, "lock": ["C"] } },
+        { "type": "task", "id": "t-triple", "text": "Find whole-number legs, other than 3 and 4, that give a whole-number hypotenuse.", "hint": "Try doubling 3 and 4, or try legs 5 and 12.", "when": { "all": [ { "expr": "abs(a - round(a)) + abs(b - round(b))", "op": "<=", "value": 0.0001 }, { "expr": "abs(c - round(c))", "op": "<=", "value": 0.0001 }, { "not": { "expr": "a * b", "op": "=", "value": 12 } } ] }, "done": "Whole-number triples such as 6, 8, 10 or 5, 12, 13 are called Pythagorean triples. Counting the unit squares, $a^2 + b^2$ really does fill $c^2$." },
+        { "type": "record", "id": "r-right", "text": "Record at least four different right triangles. Each row saves the current measurements.", "min": 4, "columns": [ { "key": "a", "label": "$a$", "expr": "a", "digits": 2 }, { "key": "b", "label": "$b$", "expr": "b", "digits": 2 }, { "key": "sum", "label": "$a^2 + b^2$", "expr": "a^2 + b^2", "digits": 2 }, { "key": "c2", "label": "$c^2$", "expr": "c^2", "digits": 2 } ] },
+        { "type": "task", "id": "t-four", "text": "Record four triangles with different values of $a^2 + b^2$.", "when": { "records": "r-right", "min": 4, "distinct": "sum" }, "done": "In every row, $a^2 + b^2$ equals $c^2$. That is strong evidence. Is it a proof? Keep that question in mind." },
+        { "type": "text", "text": "Now let the angle change. The angle control is unlocked; the triangle is no longer a right triangle." },
+        { "type": "sim", "config": { "set": { "a": 5, "b": 5, "C": 90, "squares": true, "snap": true }, "unlock": ["C"] } },
+        { "type": "task", "id": "t-obtuse", "text": "Open the angle $C$ to at least 110°.", "when": { "expr": "C", "op": ">=", "value": 110 }, "done": "With $C$ greater than 90°, $c^2$ is **more** than $a^2 + b^2$: the row $c^2 − (a^2 + b^2)$ is positive." },
+        { "type": "task", "id": "t-acute", "text": "Close the angle $C$ to 70° or less.", "when": { "expr": "C", "op": "<=", "value": 70 }, "done": "With $C$ less than 90°, $c^2$ is **less** than $a^2 + b^2$. Equality happens only at exactly 90°." }
+      ]
+    },
+    {
+      "id": "observe", "kind": "observe", "title": "What did you find?",
+      "blocks": [
+        { "type": "reveal", "prediction": "p-hyp", "after": ["t-triple"], "text": "For legs 6 and 8: $a^2 + b^2 = 36 + 64 = 100$, so $c^2 = 100$ and $c = 10$. Notice that $c$ is not $6 + 8 = 14$." },
+        { "type": "reveal", "prediction": "p-double", "text": "Doubling both legs multiplies $a^2 + b^2$ by 4, so $c^2$ is 4 times as big and $c$ is 2 times as long: the hypotenuse doubles. The whole triangle is scaled by 2." },
+        { "type": "math", "display": "a^2 + b^2 = c^2   (only when C = 90°)", "label": "a squared plus b squared equals c squared, only when angle C is 90 degrees" },
+        { "type": "text", "text": "Your experiment also showed what happens away from 90°. Wider angle: $c^2$ bigger than $a^2 + b^2$. Narrower angle: smaller. The **law of cosines** $c^2 = a^2 + b^2 − 2ab cos C$ describes every case; at 90°, $cos C = 0$ and it becomes the Pythagorean theorem." },
+        { "type": "question", "question": { "id": "q-evidence", "kind": "choice", "type": "concept", "prompt": "Your table shows $a^2 + b^2 = c^2$ for several right triangles. What does that establish?", "options": ["It proves the theorem for all right triangles.", "It is evidence that the relationship holds, but not a proof.", "It proves the theorem for whole-number sides only.", "Nothing, because the measurements are rounded."], "correct": 1, "feedback": ["Checking examples can never cover every possible triangle. A proof is an argument that works for all of them at once.", "Right. Many examples make us confident, and they can reveal a pattern worth proving, but only a proof shows it must always hold.", "Even for whole numbers there are infinitely many triangles; no table can check them all.", "Rounding matters, but the examples are still useful evidence. They just are not a proof."] } }
+      ]
+    },
+    {
+      "id": "explain", "kind": "explain", "title": "Why it must be true",
+      "blocks": [
+        { "type": "text", "text": "Here is one classical proof, by rearrangement. Take four copies of a right triangle with legs $a$ and $b$ and hypotenuse $c$, and a large square of side $a + b$." },
+        { "type": "figure", "figure": "pythagoras-rearrangement", "caption": "Both large squares have side $a + b$, so they have the same area. Each holds the same four triangles. What is left over must therefore have the same area too: $c^2$ on the left equals $a^2 + b^2$ on the right." },
+        { "type": "list", "ordered": true, "items": [
+          "Left: the four triangles sit in the corners. The space between them is a square with side $c$ (its corners are right angles because the two acute angles of the triangle add up to 90°).",
+          "Right: the same four triangles are paired into two rectangles. The space left is a square of side $a$ and a square of side $b$.",
+          "Large square minus four triangles is the same in both pictures, so $c^2 = a^2 + b^2$."
+        ] },
+        { "type": "callout", "kind": "evidence", "text": "The proof never uses particular numbers. It works for *any* legs $a$ and $b$, which is exactly what your table could not do. Your measurements are evidence; this argument is a proof." },
+        { "type": "callout", "kind": "note", "title": "The converse is also true", "text": "If the sides of a triangle satisfy $a^2 + b^2 = c^2$, the angle opposite $c$ is a right angle. Builders have used the 3, 4, 5 triple to set out square corners for thousands of years." }
+      ]
+    },
+    {
+      "id": "practice", "kind": "practice", "title": "Practise",
+      "blocks": [
+        { "type": "question", "question": { "id": "q-hyp", "kind": "number", "type": "computation", "prompt": "A right triangle has legs {a} and {b}. How long is the hypotenuse? (Give it to at least 2 decimal places, or as an expression like sqrt(41).)", "params": { "a": { "int": [2, 12] }, "b": { "int": [2, 12] } }, "answer": "sqrt(a^2 + b^2)", "tol": { "rel": 0.002 }, "misconceptions": [ { "answer": "a + b", "feedback": "That is $a + b$. The legs do not add; their **squares** do: $c^2 = a^2 + b^2$." }, { "answer": "a^2 + b^2", "feedback": "That is $c^2$. Take the square root to get $c$." } ], "hints": ["Square each leg and add: $a^2 + b^2$.", "That sum is $c^2$. Now take its square root."], "solution": "$c^2 = {a}^2 + {b}^2 = {=a^2+b^2}$, so $c = sqrt({=a^2+b^2}) ≈ {=sqrt(a^2+b^2):3}$." } },
+        { "type": "question", "question": { "id": "q-leg", "kind": "number", "type": "computation", "prompt": "A right triangle has hypotenuse {c} and one leg {a}. How long is the other leg?", "params": { "a": { "int": [3, 10] }, "c": { "expr": "a + 2 + round(a / 2)" } }, "answer": "sqrt(c^2 - a^2)", "tol": { "rel": 0.002 }, "misconceptions": [ { "answer": "sqrt(c^2 + a^2)", "feedback": "You added the squares. When the hypotenuse is known, **subtract**: $b^2 = c^2 − a^2$." }, { "answer": "c - a", "feedback": "Lengths do not subtract directly. Use the squares: $b^2 = c^2 − a^2$." } ], "hints": ["The hypotenuse is the longest side, so the leg must be shorter than {c}.", "$b^2 = c^2 − a^2$."], "solution": "$b^2 = {c}^2 − {a}^2 = {=c^2-a^2}$, so $b ≈ {=sqrt(c^2-a^2):3}$." } },
+        { "type": "question", "question": { "id": "q-ladder", "kind": "number", "type": "computation", "unit": "m", "prompt": "A {L} m ladder leans against a vertical wall with its foot {d} m from the wall on level ground. How high up the wall does it reach?", "params": { "L": { "pick": [5, 6, 6.5, 7, 8] }, "d": { "pick": [1.5, 2, 2.5] } }, "answer": "sqrt(L^2 - d^2)", "tol": { "rel": 0.003 }, "misconceptions": [ { "answer": "sqrt(L^2 + d^2)", "feedback": "The ladder is the hypotenuse (it is opposite the right angle between wall and ground), so subtract: $h^2 = L^2 − d^2$." } ], "hints": ["Draw it: the wall and the ground meet at a right angle. Which side is the ladder?"], "solution": "The ladder is the hypotenuse: $h = sqrt({L}^2 − {d}^2) ≈ {=sqrt(L^2-d^2):2}$ m." } },
+        { "type": "question", "question": { "id": "q-is-right", "kind": "choice", "type": "concept", "prompt": "A triangle has sides 7, 24 and 25. Is it a right triangle?", "options": ["Yes, because $7^2 + 24^2 = 25^2$.", "No, because $7 + 24$ is not 25.", "You cannot tell without measuring an angle.", "Yes, because 25 is the longest side."], "correct": 0, "feedback": ["Right: $49 + 576 = 625 = 25^2$, and by the converse of the theorem the angle opposite 25 is 90°.", "Sides never add like that in the theorem; compare the squares.", "The converse of the theorem lets you decide from the sides alone.", "Every triangle has a longest side; that alone says nothing about a right angle."] } }
+      ]
+    },
+    {
+      "id": "mastery", "kind": "mastery", "title": "Mastery check",
+      "blocks": [
+        { "type": "mastery", "id": "m-pyth", "text": "Show that you can use the theorem on your own. Each question has new numbers.", "items": 4, "pass": 3, "pool": [
+          { "id": "m-hyp", "kind": "number", "type": "computation", "prompt": "Legs {a} and {b}. Find the hypotenuse (2 decimal places, or an expression).", "params": { "a": { "int": [2, 15] }, "b": { "int": [2, 15] } }, "answer": "sqrt(a^2 + b^2)", "tol": { "rel": 0.002 } },
+          { "id": "m-leg", "kind": "number", "type": "computation", "prompt": "Hypotenuse {c}, one leg {a}. Find the other leg.", "params": { "a": { "int": [2, 9] }, "c": { "expr": "a + 3" } }, "answer": "sqrt(c^2 - a^2)", "tol": { "rel": 0.002 } },
+          { "id": "m-dist", "kind": "number", "type": "computation", "prompt": "How far apart are the points ({x1}, {y1}) and ({x2}, {y2})?", "params": { "x1": { "int": [-5, 3] }, "y1": { "int": [-5, 3] }, "dx": { "int": [2, 8] }, "dy": { "int": [1, 7] }, "x2": { "expr": "x1 + dx" }, "y2": { "expr": "y1 + dy" } }, "answer": "sqrt((x2 - x1)^2 + (y2 - y1)^2)", "tol": { "rel": 0.002 } },
+          { "id": "m-rect", "kind": "number", "type": "computation", "prompt": "A rectangle is {w} cm by {h} cm. How long is its diagonal, in cm?", "params": { "w": { "int": [3, 20] }, "h": { "int": [3, 20] } }, "answer": "sqrt(w^2 + h^2)", "tol": { "rel": 0.002 }, "unit": "cm" },
+          { "id": "m-check", "kind": "choice", "type": "concept", "prompt": "A triangle has sides 8, 15 and 18. Which statement is true?", "options": ["It is a right triangle.", "The angle opposite the side 18 is greater than 90°.", "The angle opposite the side 18 is less than 90°.", "No triangle has these sides."], "correct": 1 },
+          { "id": "m-proof", "kind": "choice", "type": "concept", "prompt": "A computer checks $a^2 + b^2 = c^2$ for a million random right triangles and finds no exception. Which is correct?", "options": ["The theorem is now proved.", "This is strong evidence, but a proof must cover all right triangles by reasoning.", "One more check is needed to make it a proof.", "Computer checks cannot be trusted at all."], "correct": 1 }
+        ] }
+      ]
+    }
+  ]
+}

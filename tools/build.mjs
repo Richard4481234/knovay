@@ -8,11 +8,14 @@
 //   - marked regions of index.html  (<!--kv:name--> … <!--/kv:name-->), so the homepage stays hand-editable
 //   - explore/index.html, subjects/index.html, subjects/<slug>/index.html
 //   - sitemap.xml
+//   - learn/index.html, learn/<lesson>/index.html  (guided lessons from content/lessons/*.json, Milestone 2A)
 // Usage: node tools/build.mjs [--check]   (--check validates and fails on errors without writing files)
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { validateLesson, STAGE_LABELS } from '../assets/kv/learn/schema.js';
+import { lessonHTML, inline as lessonInline } from '../assets/kv/learn/render.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://knovay.com';
@@ -286,7 +289,7 @@ const ADSENSE_UNIT = `<div class="kv-ad">
         <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
       </div>`;
 
-function pageShell({ title, description, canonical, current, body, jsonld = [], scripts = [], styles = [], noindex = false, reg, year, ogImage = `${SITE}/og-image.png` }) {
+function pageShell({ title, description, canonical, current, body, jsonld = [], scripts = [], modules = [], styles = [], noindex = false, reg, year, ogImage = `${SITE}/og-image.png` }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -321,7 +324,7 @@ ${footerHTML(reg, year)}
 <script src="${assetUrl('assets/kv/kv-search.js')}" defer></script>
 <script src="${assetUrl('assets/kv/kv-ui.js')}" defer></script>
 <script src="${assetUrl('assets/kv/kv-feedback.js')}" defer></script>
-${scripts.map((s) => `<script src="${assetUrl(s)}" defer></script>`).join('\n')}
+${scripts.map((s) => `<script src="${assetUrl(s)}" defer></script>`).join('\n')}${modules.map((s) => `\n<script type="module" src="${assetUrl(s)}"></script>`).join('')}
 </body>
 </html>
 `;
@@ -345,7 +348,8 @@ ${topics.map((t) => {
     const heading = topics.length === 1 ? `All ${info.text}` : t.name;   // a lone topic usually repeats the subject name
     return `<section class="kv-topic" aria-labelledby="t-${slugify(t.name)}"><h2 id="t-${slugify(t.name)}">${esc(heading)} ${topics.length === 1 ? '' : `<small>${t.items.length}</small>`}</h2><ul class="kv-cards">${t.items.map((it) => cardHTML(it, reg)).join('')}</ul></section>`;
   }).join('\n')}
-${extras.length ? `<section class="kv-topic" aria-labelledby="t-more"><h2 id="t-more">Practice and guides</h2><ul class="kv-cards">${extras.map((it) => cardHTML(it, reg)).join('')}</ul></section>` : ''}
+${lessonsFor(s.slug).length ? `<section class="kv-topic" aria-labelledby="t-lessons"><h2 id="t-lessons">Guided lessons</h2><ul class="kv-cards">${lessonsFor(s.slug).map((l) => `<li class="kv-card"><h3 class="kv-card-title"><a href="/learn/${l.id}/">${lessonInline(l.title)}</a></h3><p>${lessonInline(l.summary)}</p><p class="kv-muted">Guided lesson, ${esc(l.level.toLowerCase())}, about ${l.minutes} minutes</p></li>`).join('')}</ul></section>
+` : ''}${extras.length ? `<section class="kv-topic" aria-labelledby="t-more"><h2 id="t-more">Practice and guides</h2><ul class="kv-cards">${extras.map((it) => cardHTML(it, reg)).join('')}</ul></section>` : ''}
 ${related.length ? `<section class="kv-topic" aria-labelledby="t-related"><h2 id="t-related">Related subjects</h2><p>${related.map((r) => `<a href="/subjects/${r.slug}/">${esc(r.name)}</a>`).join(', ')}, or <a href="/explore/">search everything on Knovay</a>.</p></section>` : ''}
 </div></div>`;
   const desc = `${info.n} free ${kind} for ${s.name.toLowerCase()}: ${s.intro.split('. ')[0].replace(/\.$/, '')}. Runs in the browser, no account needed.`;
@@ -391,7 +395,7 @@ function explorePage(reg, year) {
 }
 
 function sitemap(reg, date, site) {
-  const urls = ['/', '/explore/', '/subjects/', ...reg.subjects.filter((s) => s.status === 'available').map((s) => `/subjects/${s.slug}/`), '/games/', ...(site.aboutPublished ? ['/about/'] : []), '/about/technology/', '/privacy.html'];
+  const urls = ['/', '/explore/', '/subjects/', ...reg.subjects.filter((s) => s.status === 'available').map((s) => `/subjects/${s.slug}/`), '/games/', ...(LESSONS.length ? ['/learn/', ...LESSONS.map((l) => `/learn/${l.id}/`)] : []), ...(site.aboutPublished ? ['/about/'] : []), '/about/technology/', '/privacy.html'];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${date}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -473,6 +477,59 @@ function aboutPages(reg, year, cur) {
   return out;
 }
 
+// ---------------------------------------------------------------- guided lessons (Milestone 2A)
+// content/lessons/*.json are data, validated by assets/kv/learn/schema.js; an invalid lesson stops the build.
+const LESSON_ACCENT = { geometry: 'geoproof', mechanics: 'physica', calculus: 'calculo' };
+let LESSONS = [];
+function loadLessons(reg) {
+  const dir = path.join(ROOT, 'content/lessons');
+  if (!fs.existsSync(dir)) return { lessons: [], errors: [] };
+  const ids = new Set(reg.items.map((i) => i.id)), errors = [], lessons = [];
+  for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+    let d; try { d = JSON.parse(read(`content/lessons/${f}`)); } catch (e) { errors.push(`${f}: not valid JSON (${e.message})`); continue; }
+    const v = validateLesson(d, { registryIds: ids });
+    if (!v.ok) { errors.push(...v.errors.map((e) => `${f}: ${e}`)); continue; }
+    if (f !== `${d.id}.json`) { errors.push(`${f}: file name must be ${d.id}.json`); continue; }
+    lessons.push(d);
+  }
+  const order = ['pythagorean-theorem', 'projectile-motion', 'riemann-sums'];
+  lessons.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
+  for (const l of lessons) if (l.next && !lessons.some((x) => x.id === l.next)) errors.push(`${l.id}.json: next lesson "${l.next}" does not exist`);
+  return { lessons, errors };
+}
+const lessonsFor = (subject) => LESSONS.filter((l) => l.subject === subject);
+function learnPages(reg, year) {
+  const out = [];
+  const indexUrl = `${SITE}/learn/`;
+  for (const l of LESSONS) {
+    const url = `${SITE}/learn/${l.id}/`;
+    const trail = [['Knovay', `${SITE}/`], ['Lessons', indexUrl], [l.title.replace(/\$/g, ''), url]];
+    const related = (l.related || []).map((id) => reg.items.find((i) => i.id === id)).filter(Boolean);
+    const body = `<div class="kl-page" data-accent="${LESSON_ACCENT[l.subject]}">${lessonHTML(l, { crumbs: crumbsHTML(trail), related })}</div>`;
+    out.push([`learn/${l.id}/index.html`, pageShell({ reg, year, title: `${l.title.replace(/\$/g, '')}: a guided lesson | Knovay`, description: l.summary.replace(/\$/g, '').slice(0, 300), canonical: url, current: 'subjects', body, styles: ['assets/kv/learn/learn.css'], modules: ['assets/kv/learn/runtime.js'],
+      jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'LearningResource', name: l.title.replace(/\$/g, ''), description: l.summary.replace(/\$/g, ''), url, learningResourceType: 'Guided lesson', educationalLevel: l.level, timeRequired: `PT${l.minutes}M`, isAccessibleForFree: true, teaches: l.objectives.map((o) => o.replace(/\$/g, '')), inLanguage: 'en' }] })]);
+  }
+  const trail = [['Knovay', `${SITE}/`], ['Lessons', indexUrl]];
+  const cards = LESSONS.map((l) => `<li class="kl-card kl-page" data-accent="${LESSON_ACCENT[l.subject]}" data-lesson="${l.id}"><p class="kl-card-meta">${esc(reg.subjects.find((x) => x.slug === l.subject).name)}, ${esc(l.level.toLowerCase())}, about ${l.minutes} minutes</p><h2><a href="/learn/${l.id}/">${lessonInline(l.title)}</a></h2><p>${lessonInline(l.summary)}</p><p class="kl-card-status" aria-live="off"></p><p class="kl-card-bookmark" hidden>Bookmarked</p></li>`).join('');
+  const catalog = LESSONS.map((l) => ({ id: l.id, title: l.title.replace(/\$/g, ''), url: `/learn/${l.id}/`, stages: l.stages.map((s) => s.id) }));
+  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Guided lessons</h1><p class="kv-lede">Each lesson turns a Knovay simulation into a short investigation: predict, experiment, find the pattern, see why it holds, then practise. No account needed.</p><p id="kl-resume" hidden><a class="kv-btn kv-btn--primary" href="/learn/">Resume</a></p></div></div>
+<div class="kv-section"><div class="kv-wrap">
+<ul class="kl-cards">${cards}</ul>
+<section class="kl-tools" id="kl-tools" aria-labelledby="kl-tools-h" hidden><h2 id="kl-tools-h">Your progress</h2>
+<p>Progress is kept only in this browser. Nothing is sent to Knovay. Download it to keep a copy or to move it to another device.</p>
+<p class="kl-muted" id="kl-summary">Nothing is saved in this browser yet. Start a lesson, or load a progress file from another device.</p>
+<div class="kl-actions"><button type="button" class="kv-btn kv-btn--primary" id="kl-export">Download my progress</button>
+<label class="kv-btn kv-btn--quiet kl-file" for="kl-import">Load a progress file</label><input type="file" id="kl-import" accept="application/json,.json" class="kl-vh">
+<label for="kl-import-mode" class="kl-vh">When loading</label><select id="kl-import-mode" class="kl-input"><option value="merge">Merge with this browser</option><option value="replace">Replace this browser’s progress</option></select>
+<button type="button" class="kv-btn kv-btn--quiet" id="kl-reset">Erase my progress</button></div>
+<div class="kl-reset-confirm" id="kl-reset-confirm" hidden><p>Erase all lesson progress, predictions, measurements and bookmarks saved in this browser? This cannot be undone.</p><div class="kl-actions"><button type="button" class="kv-btn kv-btn--primary" id="kl-reset-yes">Erase</button><button type="button" class="kv-btn kv-btn--quiet" id="kl-reset-no">Keep my progress</button></div></div>
+<p id="kl-progress-status" role="status" aria-live="polite"></p></section>
+</div></div>
+<script type="application/json" id="kl-catalog">${JSON.stringify(catalog).replace(/</g, '\\u003c')}</script>`;
+  out.push(['learn/index.html', pageShell({ reg, year, title: 'Guided lessons: learn by experimenting | Knovay', description: 'Guided lessons that turn Knovay simulations into short investigations: predict, experiment, explain and practise. Free, no account, progress saved in your browser.', canonical: indexUrl, current: 'subjects', body, styles: ['assets/kv/learn/learn.css'], modules: ['assets/kv/learn/index.js'], jsonld: [crumbsLD(trail)] })]);
+  return out;
+}
+
 // ---------------------------------------------------------------- main
 function writeIfChanged(rel, content) {
   const fp = path.join(ROOT, rel);
@@ -488,6 +545,10 @@ function main() {
   warnings.forEach((w) => console.warn('warning:', w));
   if (errors.length) { errors.forEach((e) => console.error('error:', e)); console.error(`${errors.length} registry error(s); nothing written.`); process.exit(1); }
   console.log(`registry ok: ${registry.items.length} items, ${registry.counts.total} counted, ${warnings.length} warning(s)`);
+  const L = loadLessons(registry);
+  if (L.errors.length) { L.errors.forEach((e) => console.error('lesson error:', e)); console.error(`${L.errors.length} lesson error(s); nothing written.`); process.exit(1); }
+  LESSONS = L.lessons;
+  console.log(`lessons ok: ${LESSONS.length}`);
   if (CHECK_ONLY) return;
   const date = ext.generatedAt.slice(0, 10), year = date.slice(0, 4);
   const out = [];
@@ -500,6 +561,7 @@ function main() {
   if (writeIfChanged('explore/index.html', explorePage(registry, year))) out.push('explore/');
   if (writeIfChanged('sitemap.xml', sitemap(registry, date, cur.site || {}))) out.push('sitemap.xml');
   for (const [rel, html] of aboutPages(registry, year, cur)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
+  for (const [rel, html] of learnPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   const { html, missing } = fillRegions(read('index.html'), homeRegions(registry, year, cur));
   const REQUIRED = ['csp', 'head', 'header', 'footer', 'scripts', 'jsonld', 'labs', 'flagships', 'subjects', 'paths'];
   const missingRequired = missing.filter((m) => REQUIRED.includes(m));

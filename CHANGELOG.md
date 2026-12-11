@@ -1,5 +1,30 @@
 # Changelog
 
+## Knovay 2.1 — Milestone 2A: Interactive Learning Framework (branch `knovay-2.1/milestone-2a`, not yet deployed)
+
+### Added
+- Guided lessons at `/learn/`: a lesson framework (validated JSON lessons, static rendering, a small runtime) and
+  three pilot lessons: the Pythagorean theorem (evidence versus proof), projectile motion (why 45°, and when not),
+  and Riemann sums (four methods, error rates, the integral as a limit). Review package: `docs/m2a/README.md`.
+- Stages: introduction, prediction, exploration, experiment, observation, explanation, practice, mastery.
+  Experiment tasks complete only after the learner changes something; a lesson is completed only by passing its
+  mastery check.
+- Lesson simulations (right triangle, projectile, Riemann sums) built on tested models in
+  `assets/kv/learn/models.js`; the original lab simulations are unchanged and linked from each lesson.
+- Progress kept only in the browser: resume, bookmarks, measurements, attempts, mastery, download and load
+  (merge or replace), erase, and recovery from damaged data. Nothing is sent to Firebase.
+- "Guided lessons" on the geometry, mechanics and calculus subject pages; lessons in the sitemap with
+  `LearningResource` structured data.
+- Tests: framework, models (independent methods, seeded random cases), lesson content, browser walk-throughs,
+  keyboard, reduced motion, axe on desktop and phone, CSP, staging. Lesson benchmarks
+  (`tools/perf/learn-sims.js`, `tools/perf/learn-axe.js`).
+- `docs/LESSON_AUTHORING_GUIDE.md` rewritten for the framework; `docs/m2a/` with the architecture, mathematical
+  specifications, verification, accessibility, benchmarks and the post-release maintenance check.
+
+### Changed
+- `tools/build.mjs` validates lessons and writes the lesson pages; `pageShell()` accepts module scripts (only the
+  lesson pages use them, so other generated pages are byte-for-byte unchanged).
+
 ## Knovay 2.0 — Milestone 1 (branch `knovay-2.0/milestone-1`, not yet deployed)
 
 ### Added

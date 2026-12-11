@@ -1,0 +1,37 @@
+// What each lesson simulation exposes to lessons: the values it reports (state) and the controls a lesson may set
+// or lock. Lesson files are validated against this list, so a condition can only mention values that exist.
+// type: 'number' | 'choice' (a fixed list of ids) | 'flag'.
+export const SIMS = {
+  'right-triangle': {
+    title: 'Triangle with squares on its sides',
+    controls: {
+      a: { type: 'number', min: 1, max: 12, step: 0.1, label: 'Side a', unit: '' },
+      b: { type: 'number', min: 1, max: 12, step: 0.1, label: 'Side b', unit: '' },
+      C: { type: 'number', min: 30, max: 150, step: 1, label: 'Angle C', unit: '°' },
+      squares: { type: 'flag', label: 'Show the squares' },
+      snap: { type: 'flag', label: 'Whole-number sides' },
+    },
+    state: { a: 'number', b: 'number', C: 'number', c: 'number', A: 'number', B: 'number', a2: 'number', b2: 'number', c2: 'number', sum: 'number', gap: 'number', area: 'number', right: 'flag', changes: 'number' },
+  },
+  projectile: {
+    title: 'Launching a projectile',
+    controls: {
+      v: { type: 'number', min: 1, max: 50, step: 0.5, label: 'Launch speed v', unit: 'm/s' },
+      theta: { type: 'number', min: 0, max: 90, step: 0.5, label: 'Launch angle θ', unit: '°' },
+      g: { type: 'number', min: 1, max: 25, step: 0.01, label: 'Gravity g', unit: 'm/s²' },
+      h: { type: 'number', min: 0, max: 30, step: 0.5, label: 'Launch height h', unit: 'm' },
+      showBest: { type: 'flag', label: 'Show the best angle' },
+    },
+    state: { v: 'number', theta: 'number', g: 'number', h: 'number', T: 'number', H: 'number', R: 'number', best: 'number', launches: 'number', kept: 'number', changes: 'number' },
+  },
+  riemann: {
+    title: 'Approximating an area with sums',
+    controls: {
+      fn: { type: 'choice', values: ['square', 'sqrt', 'sine', 'exp', 'recip', 'cubic'], label: 'Function' },
+      method: { type: 'choice', values: ['left', 'right', 'mid', 'trap'], label: 'Method' },
+      n: { type: 'number', min: 1, max: 1000, step: 1, label: 'Number of pieces n', unit: '' },
+      compare: { type: 'flag', label: 'Compare all four methods' },
+    },
+    state: { fn: 'choice', method: 'choice', n: 'number', approx: 'number', exact: 'number', error: 'number', absError: 'number', ratio: 'number', changes: 'number' },
+  },
+};

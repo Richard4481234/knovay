@@ -1,0 +1,8 @@
+{ "port": 8443, "runs": 3, "schemes": ["light", "dark"], "viewports": ["desktop", "mobile"], "pages": [
+  {"name":"learn-index","url":"https://knovay.com/learn/"},
+  {"name":"learn-pythagorean-theorem","url":"https://knovay.com/learn/pythagorean-theorem/","interact":".kl-stepper li:nth-child(2) a"},
+  {"name":"learn-projectile-motion","url":"https://knovay.com/learn/projectile-motion/","interact":".kl-stepper li:nth-child(2) a"},
+  {"name":"learn-riemann-sums","url":"https://knovay.com/learn/riemann-sums/","interact":".kl-stepper li:nth-child(2) a"},
+  {"name":"subject-geometry","url":"https://knovay.com/subjects/geometry/"},
+  {"name":"subject-calculus","url":"https://knovay.com/subjects/calculus/"}
+]}
