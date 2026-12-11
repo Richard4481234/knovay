@@ -24,7 +24,7 @@ test.describe('header', () => {
   });
 
   test('tabbing out of the open Labs menu closes it', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop');
+    test.skip(info.project.name !== 'desktop', 'the dropdown exists only on desktop; on small screens the labs are in the open menu');
     await page.goto('/');
     await page.locator('.kv-labsmenu-btn').click();
     await page.locator('#kv-labs-list a').last().focus();
@@ -33,7 +33,7 @@ test.describe('header', () => {
   });
 
   test('on small screens the menu shows every destination, labs and Settings included', async ({ page }, info) => {
-    test.skip(info.project.name === 'desktop');
+    test.skip(info.project.name === 'desktop', 'the menu button only shows on tablet and phone sizes');
     await page.goto('/');
     await page.locator('.kv-menubtn').click();
     const nav = page.locator('#kv-nav');
@@ -130,7 +130,7 @@ test.describe('responsive layout', () => {
   });
 
   test('touch targets in the header and lab panels are at least 40 px tall on phones', async ({ page }, info) => {
-    test.skip(info.project.name !== 'mobile');
+    test.skip(info.project.name !== 'mobile', 'touch-target sizes are checked at phone size');
     await page.goto('/');
     const small = await page.evaluate(() => [...document.querySelectorAll('.kv-header .kv-iconbtn, .kv-hero-cta .kv-btn, .kv-figure-tabs button, .kv-fbbox summary')]
       .filter((e) => e.offsetParent).map((e) => [e.className || e.tagName, Math.round(e.getBoundingClientRect().height)]).filter(([, h]) => h < 40));

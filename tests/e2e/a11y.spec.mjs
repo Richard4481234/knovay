@@ -27,7 +27,7 @@ for (const scheme of ['light', 'dark']) {
 }
 
 test('each lab tab panel passes too', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop');
+  test.skip(info.project.name !== 'desktop', 'the hidden tab panels are checked once, on desktop; the homepage itself is checked at every size');
   await page.goto('/');
   for (const tab of ['#tab-calc', '#tab-phys']) {
     await page.locator(tab).click();
@@ -38,7 +38,7 @@ test('each lab tab panel passes too', async ({ page }, info) => {
 });
 
 test('focus is always visible when tabbing through the homepage header', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop');
+  test.skip(info.project.name !== 'desktop', 'tabbing through the header is a desktop interaction');
   await page.goto('/');
   for (let i = 0; i < 14; i++) {
     await page.keyboard.press('Tab');
