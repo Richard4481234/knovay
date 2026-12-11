@@ -201,6 +201,14 @@
     panel.addEventListener('focusout', function (e) { if (!panel.hidden && e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== btn) set(false); });
   });
 
+  /* ---------------- shorter search placeholders on phones (the long one is cut off there) ---------------- */
+  var shortPh = doc.querySelectorAll('[data-kv-short-placeholder]');
+  if (shortPh.length && window.matchMedia) {
+    var phQuery = matchMedia('(max-width: 560px)');
+    var setPh = function () { Array.prototype.forEach.call(shortPh, function (i) { if (!i.hasAttribute('data-kv-long-placeholder')) i.setAttribute('data-kv-long-placeholder', i.placeholder); i.placeholder = phQuery.matches ? i.getAttribute('data-kv-short-placeholder') : i.getAttribute('data-kv-long-placeholder'); }); };
+    setPh(); if (phQuery.addEventListener) phQuery.addEventListener('change', setPh);
+  }
+
   /* ---------------- feedback box: opens itself when the address is #feedback ---------------- */
   var fbBox = $('#feedback-box');
   if (fbBox) {

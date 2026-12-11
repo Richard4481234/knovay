@@ -11,7 +11,7 @@
   code written with AI assistants (including Claude); the Knovay 2.0 platform work done with Claude from the
   founder's written requirements; nothing released without the founder's approval.
 - Until approved it carries `<meta name="robots" content="noindex">` and is not in the sitemap
-  (`site.aboutPublished: false` in `data/curation.json`). A test fails if a personal name appears in it.
+  (`site.aboutPublished: false` in `data/curation.json`). A test fails if the "Who makes Knovay" wording changes before `aboutPublished` is set, and if an owner email appears in the inbox or settings code.
 - `/about/technology/` names no one, is indexed normally and listed in the sitemap.
 
 ## In the private deliverables only (not committed anywhere)

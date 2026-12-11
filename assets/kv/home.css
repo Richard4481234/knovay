@@ -51,7 +51,18 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 }
 @media (max-width: 430px) { .kv-hero-cta .kv-btn { font-size: var(--kv-fs-sm); padding: 0 8px; } #geo-sum { font-size: 1.125rem; } }
 @media (max-width: 359px) { #geo-sum { white-space: normal; } }
-@media (max-width: 360px) { .kv-figure--bench .kv-figure-tabs svg { display: none; } .kv-hero-cta { flex-direction: column; } .kv-hero-cta .kv-btn { flex: none; width: 100%; } }
+@media (max-width: 360px) {
+  /* the smallest phones: keep both buttons on one row and tighten the copy so the demonstration starts on the first screen */
+  .kv-figure--bench .kv-figure-tabs svg { display: none; }
+  .kv-hero--bench .kv-wrap { padding-top: var(--kv-s4); gap: var(--kv-s4); }
+  .kv-hero--bench h1 { font-size: 1.875rem; }
+  .kv-hero--bench .kv-hero-lede { font-size: 1rem; margin: var(--kv-s2) 0 var(--kv-s3); }
+  .kv-hero-cta { gap: 8px; }
+  .kv-hero-cta .kv-btn { font-size: 0.875rem; padding: 4px 6px; white-space: normal; text-align: center; line-height: 1.15; }
+  .kv-hero-stats { margin-top: var(--kv-s3); }
+  .kv-hero--bench .kv-search-box input { font-size: 1rem; }
+  .kv-hero--bench .kv-search-box .kv-btn { padding: 0 12px; }
+}
 
 /* ---------- Five labs, one platform: coloured panels (from Proposal B) ---------- */
 .kv-labpanels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--kv-s4); list-style: none; margin: 0; padding: 0; }

@@ -72,7 +72,17 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 }
 @media (max-width: 430px) { .kv-hero-cta .kv-btn { font-size: var(--kv-fs-sm); padding: 0 8px; } #geo-sum { font-size: 1.125rem; } }
 @media (max-width: 359px) { #geo-sum { white-space: normal; } }
-@media (max-width: 360px) { .kv-figure--bench .kv-figure-tabs svg { display: none; } .kv-hero-cta { flex-direction: column; } .kv-hero-cta .kv-btn { flex: none; width: 100%; } }
+@media (max-width: 360px) {
+.kv-figure--bench .kv-figure-tabs svg { display: none; }
+.kv-hero--bench .kv-wrap { padding-top: var(--kv-s4); gap: var(--kv-s4); }
+.kv-hero--bench h1 { font-size: 1.875rem; }
+.kv-hero--bench .kv-hero-lede { font-size: 1rem; margin: var(--kv-s2) 0 var(--kv-s3); }
+.kv-hero-cta { gap: 8px; }
+.kv-hero-cta .kv-btn { font-size: 0.875rem; padding: 4px 6px; white-space: normal; text-align: center; line-height: 1.15; }
+.kv-hero-stats { margin-top: var(--kv-s3); }
+.kv-hero--bench .kv-search-box input { font-size: 1rem; }
+.kv-hero--bench .kv-search-box .kv-btn { padding: 0 12px; }
+}
 .kv-labpanels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--kv-s4); list-style: none; margin: 0; padding: 0; }
 .kv-labpanel { --lp: #1A5D96; --lp-ink: #fff; --lp-line: rgba(255, 255, 255, .25); display: flex; flex-direction: column; border-radius: var(--kv-r-panel); background: var(--lp); color: var(--lp-ink); overflow: hidden; }
 .kv-labpanel[data-product="geoproof"] { --lp: #1A5D96; }
@@ -201,7 +211,7 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
           <label class="kv-visually-hidden" for="hero-q">Search Knovay</label>
           <div class="kv-search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-            <input id="hero-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a concept, theorem or contest" role="combobox" aria-expanded="false" aria-controls="hero-q-list" aria-autocomplete="list">
+            <input id="hero-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search a concept, theorem or contest" data-kv-short-placeholder="Search a concept…" role="combobox" aria-expanded="false" aria-controls="hero-q-list" aria-autocomplete="list">
             <button class="kv-btn kv-btn--primary" type="submit">Search</button>
           </div>
           <div class="kv-popup" hidden><ul class="kv-results" id="hero-q-list" role="listbox" aria-label="Search suggestions"></ul></div>
@@ -388,7 +398,7 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
 </div><div class="kv-legal">&copy; 2026 Knovay. Free to use, no account needed.</div></div></footer><!--/kv:footer-->
 <!--kv:scripts--><script src="/assets/kv/kv-math.js?v=892f69c3f5" defer></script>
 <script src="/assets/kv/kv-search.js?v=213d0b7d9c" defer></script>
-<script src="/assets/kv/kv-ui.js?v=9626b45251" defer></script>
+<script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/hero-lab.js?v=1efed25168" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script><!--/kv:scripts-->
 </body>
