@@ -82,6 +82,7 @@ test('ads follow the site switch (site.ads in data/curation.json)', () => {
   assert.match(read('index.html'), /http-equiv="Content-Security-Policy"/, 'the ad-free homepage has a CSP');
 });
 test('the advertising decision stays reversible: the restore patch for the privacy page still applies', (t) => {
+  if (JSON.parse(read('data/curation.json')).site.ads) return t.skip('ads are on: the patch has been applied');
   let ok = true;
   try { execFileSync('git', ['apply', '--check', 'docs/m1.6/restore-ads-privacy.patch'], { cwd: ROOT, stdio: 'pipe' }); }
   catch (e) { if (e.code === 'ENOENT') return t.skip('git is not installed'); ok = false; }
