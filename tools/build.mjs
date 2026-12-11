@@ -414,7 +414,9 @@ function homeRegions(reg, year, cur) {
     // Without ads the homepage gets the same Content Security Policy as the generated pages (AdSense needs too many
     // hosts for a useful policy, so there is none while ads are on).
     csp: ads ? '' : `<meta http-equiv="Content-Security-Policy" content="${CSP}">`,
-    head: headAssets(['assets/kv/home.css']) + (ads ? '\n' + ADSENSE_LOADER : ''),
+    // home.css is inlined: one render-blocking request fewer on the page where first paint matters most
+    // (Milestone 1.6 benchmark: +110 ms on a throttled phone with it as a second stylesheet).
+    head: headAssets() + `\n<style>${read('assets/kv/home.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim()}</style>` + (ads ? '\n' + ADSENSE_LOADER : ''),
     header: headerHTML('home'),
     footer: footerHTML(reg, year),
     'hero-stats': `<li><b>${sims}</b> simulations</li><li><b>${c.byProduct.games || 0}</b> math games</li><li><b>${c.byProduct.uil || 0}</b> UIL contest categories</li><li><b>${reg.subjects.filter((s) => s.status === 'available').length}</b> subjects</li>`,

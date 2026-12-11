@@ -25,6 +25,26 @@
 ### Kept
 - Every existing URL, the `#labs` and `#feedback` anchors, the feedback survey, the report widget, the AdSense slot, /settings/, /games/, /privacy.html.
 
+## Milestone 1.6 — final design and release preparation (branch `knovay-2.0/milestone-1.6`)
+
+- **Design (Proposal C):** one compact navy header on every knovay.com page with a Labs menu and About; homepage
+  with the navy graph-paper hero ("Don't just learn it. Experience it."), Explore Simulations / Browse Subjects,
+  generated counts and the tabbed lab with instructions; five coloured lab panels; eight flagship simulations with
+  previews captured from the simulations; subject tiles grouped by Mathematics, Physics and Academic competitions,
+  with planned subjects as one "Coming next" line; guided paths with goals and prerequisites; teacher tools that
+  exist today; About Knovay; feedback as an invitation that opens into the form. The count table is gone; `#labs`
+  now marks the lab panels.
+- **New pages:** `/about/` (no personal details; `noindex` until approved) and `/about/technology/` with five case
+  studies whose check tables come from the verification script's latest run.
+- **UIL Practice:** layout shift while loading from up to 1.15 to about 0.01 (contest bar, starting view, start-page
+  cards, offline box); new end-to-end tests. Generated files patched; the generator must be updated.
+- **Mathematics:** black-hole page separates exact readouts from the schematic picture and fixes "~3 km across";
+  double pendulum, orbital, ε–δ and Taylor pages qualify claims about accuracy; verification script 19 → 21 checks.
+- **Advertising:** ad-free candidate in separate commits; `site.ads` switch; homepage CSP when ads are off.
+- **Firebase:** owner checklist and client inventory; client-compatibility rules tests; the proposed counter rule
+  fixed (it would have stopped four labs' counters). Nothing deployed.
+- **Accessibility:** Settings and Inbox brand links, footer touch targets, Explore filters on phones.
+
 ## Milestone 1.5 — release readiness (branch `knovay-2.0/milestone-1.5`)
 
 - Accessibility across all five sites: 416 controls named with units, GeoProof diagrams keyboard-described, text

@@ -67,7 +67,7 @@ sideways at any of them).
 
 ## Remaining weaknesses
 
-- The phone homepage is long (about 9,900 px at 390 px). Every section the brief asks for is there, and nothing
+- The phone homepage is long (about 10,700 px at 390 px). Every section the brief asks for is there, and nothing
   educational was cut to shorten it; the longest section is the eight guided paths.
 - The hero search placeholder is cut off at 390 px ("Search a concept, theor…").
 - Subject tiles use the existing SVG thumbnails, which are simpler than the flagship previews.

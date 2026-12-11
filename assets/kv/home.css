@@ -165,3 +165,9 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 .kv-fbbox-body { padding: 4px 20px 20px; border-top: 1px solid var(--kv-line); }
 .kv-fbbox-body .kv-label { font-size: 1.0625rem; margin: 16px 0 12px; }
 @media (max-width: 560px) { .kv-fbbox > summary { padding: 14px 16px; } .kv-fbbox-btn { width: 100%; justify-content: center; } .kv-fbbox-body { padding: 4px 16px 16px; } }
+
+/* ---------- Rendering: sections below the hero are laid out only when they approach the screen, so the first
+   paint is not held up by the whole page on slow phones. Each keeps a placeholder height until it has been seen once. */
+#labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+/* …except when the address points into the page (/#paths, /#feedback): then everything is laid out, so the jump lands exactly */
+html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback) { content-visibility: visible; }
