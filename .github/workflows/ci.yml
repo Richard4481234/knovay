@@ -6,7 +6,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: ['knovay-2.0/**']
+    branches: ['knovay-2.0/**', 'knovay-2.1/**']
   workflow_dispatch:
 
 permissions:
