@@ -2181,6 +2181,10 @@ kbd {
 .rn-controls { display: grid; gap: 10px; }
 
 </style>
+<script>/*kv-font-gate (after the @font-face rule, so the font is known): the page is drawn by script with an inline web font; laying it out first with a fallback font and then
+  swapping moved the game buttons (CLS 0.2). Keep the page hidden until the font is decoded, for at most 500 ms. (Knovay 2.0 M1.5) */
+(function(){var d=document.documentElement;if(!document.fonts||!document.fonts.load)return;d.classList.add('kv-fonts-pending');var done=function(){d.classList.remove('kv-fonts-pending');};document.fonts.load('400 16px "Atkinson Next"').then(done,done);setTimeout(done,500);})();</script>
+<style>.kv-fonts-pending body{visibility:hidden}</style>
 <style id="kv-dark">
 :where(html[data-dark]){color-scheme:dark}
 :where(html[data-dark]) body{--paper:#13171c;--grid:#1c2128;--graphite:#E4E7EB;--graphite-soft:#A9B0B9;--pencil-soft:#3A3214;--ink-soft:#1A2233;--ink-rule:#2A3A55;--eraser-soft:#2E1A1A;--card:#1A1F26;--dash:#3A443C}
@@ -2252,6 +2256,12 @@ kbd {
 :where(html[data-dark]) .eq-box:not(:where(.play, .play *)){border:2px solid #40454a}
 :where(html[data-dark]) .eq-row.active .eq-box:not(:where(.play, .play *)){border-color:#595d60}
 :where(html[data-dark]) .eq-box.ok:not(:where(.play, .play *)){border-color:#8FB0F0}
+/* text on coloured fills keeps a fixed colour in dark mode (the --card and --graphite tokens swap) */
+:where(html[data-dark]) .eq-box.ok:not(:where(.play, .play *)){color:#ffffff}
+:where(html[data-dark]) .eq-box.near:not(:where(.play, .play *)){color:#1a1f26}
+:where(html[data-dark]) .dc-cal .m{color:#ffffff}
+:where(html[data-dark]) .eq-chip.ok{color:#ffffff}
+:where(html[data-dark]) .eq-chip.near{color:#1a1f26}
 :where(html[data-dark]) .eq-box.no:not(:where(.play, .play *)){background:#272b29;border-color:#383c3a}
 :where(html[data-dark]) .eq-key.no:not(:where(.play, .play *)){background:#272b29;border-color:#595d60}
 :where(html[data-dark]) .eq-chip.no:not(:where(.play, .play *)){background:#272b29}
@@ -5043,11 +5053,11 @@ kbd {
         var stack = g.pegs[p];
         el.innerHTML = stack.map(function (d, k) {
           var lifted = g.sel === p && k === stack.length - 1;
-          return '<span class="hn-disk c' + (d % 3) + (lifted ? ' lift' : '') + '" style="width:' + (26 + 70 * d / n) + '%;height:' + h + 'px">' + d + '</span>';
-        }).join('');
+          return '<span class="hn-disk c' + (d % 3) + (lifted ? ' lift' : '') + '" aria-hidden="true" style="width:' + (26 + 70 * d / n) + '%;height:' + h + 'px">' + d + '</span>';
+        }).join(' ');   // spaces (ignored by the flex layout) keep the visible text "4 3 2 1" identical to the name below
         el.classList.toggle('bad', g.bad === p);
         el.classList.toggle('target', p === 2);
-        el.setAttribute('aria-label', PEG_NAME[p] + ' peg, ' + (stack.length ? stack.length + ' disk' + (stack.length === 1 ? '' : 's') + ', top disk ' + stack[stack.length - 1] : 'empty') + (g.sel === p ? ', lifted' : ''));
+        el.setAttribute('aria-label', PEG_NAME[p] + ' peg: ' + (stack.length ? 'disks ' + stack.join(' ') + ' (bottom to top), top disk ' + stack[stack.length - 1] : 'empty') + (g.sel === p ? ', lifted' : ''));
         el.disabled = g.done;
       });
       movesEl.textContent = g.moves + ' move' + (g.moves === 1 ? '' : 's');
@@ -7367,7 +7377,10 @@ kbd {
       else beginStep();
     }
 
-    function sv(inner) { return '<svg class="ey-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img">' + inner + '</svg>'; }
+    function sv(inner) {
+      var st = (g && STEPS[Math.min(g.step || 0, STEPS.length - 1)]) || STEPS[0];
+      return '<svg class="ey-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + st.name + ' round: ' + st.hint + ' Instructions are below the figure."><title>' + st.name + ' round</title>' + inner + '</svg>';
+    }
 
     function beginStep() {
       cancelAnim();
@@ -9842,7 +9855,7 @@ kbd {
       '<section class="play" aria-label="Minefield">' +
         '<div class="toolbar">' + KG.segHTML('Difficulty', 'level', Object.keys(LEVELS).map(function (l) { return { value: l, html: LEVELS[l].name }; }), '') +
         '<div class="mn-meta"><span class="mn-left"></span><span class="timer" role="timer">0:00</span></div></div>' +
-        '<div class="mn-board" role="grid" aria-label="Minefield"></div>' +
+        '<div class="mn-board" role="group" aria-label="Minefield"></div>' +
         '<p class="msg" aria-live="polite"></p>' +
         '<div class="actions"><button type="button" class="act half" data-act="flag" aria-pressed="false">Flag mode: off</button><button type="button" class="act half" data-act="new">New game</button></div>' +
       '</section>' +
@@ -9946,7 +9959,7 @@ kbd {
         } else if (g.flag[i]) { cls += ' flag'; txt = '⚑'; if (g.over && !g.mine[i]) cls += ' wrongflag'; }
         el.className = cls;
         el.textContent = txt;
-        el.setAttribute('aria-label', g.open[i] ? (g.mine[i] ? 'mine' : g.count[i] ? g.count[i] + ' nearby' : 'empty') : g.flag[i] ? 'flagged' : 'hidden');
+        el.setAttribute('aria-label', 'Row ' + (Math.floor(i / g.w) + 1) + ', column ' + (i % g.w + 1) + ': ' + (g.open[i] ? (g.mine[i] ? 'mine' : g.count[i] ? g.count[i] + ' nearby' : 'empty') : g.flag[i] ? 'flagged' : 'hidden'));
       });
       flagBtn.setAttribute('aria-pressed', String(g.flagMode));
       flagBtn.textContent = 'Flag mode: ' + (g.flagMode ? 'on' : 'off');

@@ -1,0 +1,11 @@
+# Weekly update PRs for npm dev tooling and for the GitHub Actions used by CI. Dependabot opens pull requests
+# only; nothing is merged or deployed without review.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

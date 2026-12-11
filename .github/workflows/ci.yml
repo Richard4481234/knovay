@@ -1,0 +1,105 @@
+# Knovay CI: checks every pull request (and pushes to development branches) against all five sites.
+# It only reads and tests; it never deploys. GitHub Pages still publishes main through its own
+# "pages build and deployment" workflow, which this file does not touch.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ['knovay-2.0/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read            # read-only token; no job here needs to write anything
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Registry, unit, navigation, secrets, dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: knovay, persist-credentials: false }
+      # The four lab sites are public repositories, checked out next to this one (the layout the tools and tests expect).
+      - name: Check out the four lab sites next to this one (same-named branch when it exists, else main)
+        env: { OWNER: '${{ github.repository_owner }}', BRANCH: '${{ github.head_ref || github.ref_name }}' }
+        run: |
+          for repo in geoproof physica calculo uil; do
+            url="https://github.com/$OWNER/$repo.git"
+            if git ls-remote --exit-code --heads "$url" "$BRANCH" >/dev/null 2>&1; then ref="$BRANCH"; else ref=main; fi
+            echo "$repo @ $ref"
+            git clone --quiet --depth 1 --branch "$ref" "$url" "$repo"
+          done
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: knovay/package-lock.json }
+      - run: npm ci
+        working-directory: knovay
+      - name: Registry validation (ids, duplicates, subjects, levels, URLs, thumbnails)
+        run: npm run check
+        working-directory: knovay
+      - name: Generated files are up to date (homepage regions, Explore, subject pages, sitemap)
+        run: npm run verify
+        working-directory: knovay
+      - name: Unit, math and content tests (search, registry, metadata, links in generated pages)
+        run: npm test
+        working-directory: knovay
+      - name: Shared navigation is identical on every lab page, and every lab switcher is complete
+        run: npm run nav:check
+        working-directory: knovay
+      - name: Secret scan (all five repositories)
+        run: node knovay/tools/scan-secrets.mjs knovay geoproof physica calculo uil
+      - name: Dependency audit (fails on high or critical advisories)
+        run: npm audit --audit-level=high
+        working-directory: knovay
+
+  browser:
+    name: Browser, accessibility, links, CSP, feedback
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: knovay, persist-credentials: false }
+      - name: Check out the four lab sites next to this one (same-named branch when it exists, else main)
+        env: { OWNER: '${{ github.repository_owner }}', BRANCH: '${{ github.head_ref || github.ref_name }}' }
+        run: |
+          for repo in geoproof physica calculo uil; do
+            url="https://github.com/$OWNER/$repo.git"
+            if git ls-remote --exit-code --heads "$url" "$BRANCH" >/dev/null 2>&1; then ref="$BRANCH"; else ref=main; fi
+            echo "$repo @ $ref"
+            git clone --quiet --depth 1 --branch "$ref" "$url" "$repo"
+          done
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: knovay/package-lock.json }
+      - run: npm ci
+        working-directory: knovay
+      - run: npx playwright install --with-deps chrome
+        working-directory: knovay
+      - name: Firebase SDK copy for the real-SDK smoke test (not a dependency of the site)
+        run: npm run test:sdk-setup
+        working-directory: knovay
+      - name: End-to-end tests (desktop, tablet, phone)
+        run: npx playwright test --reporter=line
+        working-directory: knovay
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-results, path: knovay/test-results, retention-days: 7 }
+
+  firestore-rules:
+    name: Proposed Firestore rules (emulator only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # Test-only packages, installed without touching package.json. The "demo-" project id keeps the emulator
+      # from ever contacting the real project; no credentials are available to this job.
+      - run: npm install --no-save --no-package-lock --no-audit firebase-tools@13 @firebase/rules-unit-testing@3 firebase@10
+      - run: npx firebase emulators:exec --config firebase/firebase.json --only firestore --project demo-knovay "node --test 'tests/rules/*.test.mjs'"

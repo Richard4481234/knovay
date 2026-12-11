@@ -17,7 +17,10 @@ const CFG = {
   messagingSenderId: "504119803431",
   appId: "1:504119803431:web:87f82a578f16367801d802"
 };
-const INBOX_OWNER = "lirichard448@gmail.com";   // the one account that can open knovay.com/inbox/ (the Firestore rules decide)
+/* The one account that can open knovay.com/inbox/, recognised by the SHA-256 of its lower-cased email so the address is not
+   published here. It only decides whether the "Open the inbox" button shows; the Firestore rules decide who can read the inbox. */
+const INBOX_OWNER_SHA256 = "89ae760bcb348e3241b0a85120d9250b7b1f6636af66101effe0b0a777beceeb";
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
 const UIL_NAMES = { "ns-practice-v1": "Number Sense", "ca-practice-v1": "Calculator Applications", "ma-practice-v1": "Mathematics", "sc-practice-v1": "Science",
   "cs-practice-v1": "Computer Science", "csp-practice-v1": "Computer Science Programming", "acct-practice-v1": "Accounting", "sv-practice-v1": "Spelling & Vocabulary", "lc-practice-v1": "Literary Criticism",
   "ss-practice-v1": "Social Studies", "cie-practice-v1": "Current Issues & Events", "ce-practice-v1": "Copy Editing",
@@ -31,6 +34,7 @@ const UIL_NAMES = { "ns-practice-v1": "Number Sense", "ca-practice-v1": "Calcula
 const box = document.getElementById("acct");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const num = v => (isFinite(+v) ? +v : 0);
+let inboxOwner = false;
 let app, auth, db, user = null, view = "start", note = "", busy = false, holds = null;
 try { app = initializeApp(CFG, "settings"); auth = getAuth(app); db = getFirestore(app); }
 catch (e) { box.innerHTML = '<p class="say err">Accounts can’t load right now. Check your connection and reload this page.</p>'; }
@@ -141,7 +145,7 @@ function draw() {
   box.innerHTML = `<div class="who"><span class="av" aria-hidden="true">${user.photoURL ? `<img src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">` : esc(initial)}</span>
       <span><b>${esc(user.email || name)}</b><span>Signed in on this page</span></span></div>
     <h3 style="margin-top:0">In your account</h3><dl class="holds">${list}</dl>
-    <div class="row"><button type="button" class="btn" id="a-dl">Download account data</button><button type="button" class="btn" id="a-out">Sign out</button>${(user.email || "").toLowerCase() === INBOX_OWNER ? '<a class="btn pri" href="../inbox/">Open the inbox</a>' : ""}</div>
+    <div class="row"><button type="button" class="btn" id="a-dl">Download account data</button><button type="button" class="btn" id="a-out">Sign out</button>${inboxOwner ? '<a class="btn pri" href="../inbox/">Open the inbox</a>' : ""}</div>
     <p class="say" role="status" id="a-say"></p>
     <div class="danger-zone">${view === "delete" ? deletePanel() : `<h3>Delete your account</h3><p class="note" style="margin:0 0 12px">Removes your sign-in and everything saved in it, for every lab that uses it.</p>
       <button type="button" class="btn danger" id="a-del">Delete account…</button>`}</div>`;
@@ -200,10 +204,11 @@ function wireDelete() {
 }
 
 if (auth) onAuthStateChanged(auth, async u => {
-  user = u; holds = null;
+  user = u; holds = null; inboxOwner = false;
   if (!u) { if (view === "deleted") { box.innerHTML = '<p class="say ok" role="status">Your account is deleted. If a lab still shows you signed in, sign out there.</p><div class="row" style="margin-top:12px"><button type="button" class="btn" data-v="start">Done</button></div>'; box.onclick = e => { if (e.target.closest("[data-v]")) { view = "start"; draw(); } }; return; } if (view !== "email" && view !== "new" && view !== "reset") view = "start"; draw(); return; }
   if (view !== "delete") view = "start";
   note = ""; draw();
+  try { inboxOwner = (await sha256((u.email || "").toLowerCase())) === INBOX_OWNER_SHA256; } catch (e) { inboxOwner = false; }
   try { holds = await readAccount(); } catch (e) { holds = { data: {}, coached: [] }; }
   if (user === u) { draw(); syncPrefs(); }
 });

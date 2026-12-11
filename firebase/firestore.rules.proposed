@@ -1,0 +1,73 @@
+rules_version = '2';
+// PROPOSED rules for the feedback, survey and visit-counter paths of Firebase project geoproof-a2db0.
+// NOT deployed. The production rules live only in the Firebase console and were not visible to this review;
+// compare them with this file (docs/FIREBASE.md lists what to check) before changing anything.
+// These rules accept exactly the documents that every current client writes (knovay.com, GeoProof, UIL
+// Practice, Math Games) and the owner inbox at knovay.com/inbox/, and refuse everything else.
+// Paths not covered here (users/{uid}, uilTeams/**) must keep their existing production rules: merge, do not replace.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The owner is identified by Firebase Auth UID, not by email address. Replace OWNER_UID with the UID shown
+    // for the owner's account under Authentication > Users in the Firebase console before using these rules.
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'OWNER_UID';
+    }
+    function str(v, max) { return v is string && v.size() <= max; }
+    function stamped() { return request.resource.data.createdAt == request.time; }
+
+    // "Report an issue" (all sites). Anyone may send one; nobody but the owner can read, list, change or delete.
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['message', 'email', 'site', 'page', 'ua', 'createdAt', 'isTest'])
+        && request.resource.data.keys().hasAll(['message', 'createdAt'])
+        && str(request.resource.data.message, 5000) && request.resource.data.message.size() > 0
+        && (!('email' in request.resource.data) || str(request.resource.data.email, 254))
+        && (!('site' in request.resource.data) || str(request.resource.data.site, 40))
+        && (!('page' in request.resource.data) || str(request.resource.data.page, 2000))
+        && (!('ua' in request.resource.data) || str(request.resource.data.ua, 512))
+        && (!('isTest' in request.resource.data) || request.resource.data.isTest == true)
+        && stamped();
+      allow read, delete: if isOwner();
+      // the inbox marks items read / done and can clear the mark
+      allow update: if isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusAt']);
+    }
+
+    // Home-page feedback form (knovay.com).
+    match /survey/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['rating', 'message', 'email', 'ua', 'createdAt', 'isTest'])
+        && request.resource.data.keys().hasAll(['rating', 'createdAt'])
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && (!('message' in request.resource.data) || str(request.resource.data.message, 5000))
+        && (!('email' in request.resource.data) || str(request.resource.data.email, 254))
+        && (!('ua' in request.resource.data) || str(request.resource.data.ua, 512))
+        && (!('isTest' in request.resource.data) || request.resource.data.isTest == true)
+        && stamped();
+      allow read, delete: if isOwner();
+      allow update: if isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusAt']);
+    }
+
+    // Shared visit counters. Every lab on this project adds one to its own field, with setDoc(…, {merge: true}):
+    //   GeoProof visitors and users (sign-ups), Calculo calculoVisits, Math Games gamesVisits, UIL Practice uilVisits.
+    // (Milestone 1.6: the Milestone 1.5 proposal allowed only `visits`, which would have stopped every counter on this
+    // project; tests/rules/client-compat.test.mjs now writes each field exactly as the labs do.)
+    // Anyone may read them and add exactly one to exactly one counter. They still cannot tell people from scripts,
+    // so they are not a reliable usage statistic.
+    function counters() { return ['visits', 'visitors', 'users', 'calculoVisits', 'gamesVisits', 'uilVisits']; }
+    function plusOne(c) {
+      return request.resource.data.get(c, 0) == resource.data.get(c, 0)
+        || request.resource.data.get(c, 0) == resource.data.get(c, 0) + 1;
+    }
+    function startsAtOne(c) { return !(c in request.resource.data) || request.resource.data[c] == 1; }
+    match /stats/site {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(counters()) && request.resource.data.size() == 1
+        && startsAtOne('visits') && startsAtOne('visitors') && startsAtOne('users')
+        && startsAtOne('calculoVisits') && startsAtOne('gamesVisits') && startsAtOne('uilVisits');
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(counters())
+        && request.resource.data.diff(resource.data).affectedKeys().size() == 1
+        && plusOne('visits') && plusOne('visitors') && plusOne('users')
+        && plusOne('calculoVisits') && plusOne('gamesVisits') && plusOne('uilVisits');
+      allow delete: if false;
+    }
+  }
+}

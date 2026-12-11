@@ -1,0 +1,49 @@
+    // ---------------------------------------------------------------------------------------------------------
+    // TEST FIXTURE ONLY: the least access the current clients need on users/** and uilTeams/**, written from the
+    // client code (docs/m1.6/firebase-owner-checklist.md lists every call site) so that
+    // tests/rules/client-compat.test.mjs can be exercised before the production rules are available.
+    // This is NOT a candidate for production. The merged candidate must start from the production rules.
+    // ---------------------------------------------------------------------------------------------------------
+    function signedIn() { return request.auth != null; }
+    function team(code) { return get(/databases/$(database)/documents/uilTeams/$(code)).data; }
+    function isCoach(code) { return signedIn() && team(code).coach == request.auth.uid; }
+
+    // One document per account: GeoProof favourites and quiz stats, Calculo favourites, UIL progress, teams, prefs.
+    match /users/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['favorites', 'quizBestPct', 'quizStats', 'quizStreak', 'email',
+             'calculoFavs', 'calculoEmail', 'calculoUpdated', 'uilSync', 'uilTeams', 'uilPrefs']);
+    }
+
+    // UIL teams: a coach creates a team; students join it; each student shares a progress row and sends work.
+    match /uilTeams/{code} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.coach == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.coach == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'school', 'coach', 'coachName', 'created', 'blocked'])
+        && request.resource.data.blocked == [];
+      allow update: if signedIn() && resource.data.coach == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['asg', 'blocked', 'name', 'school', 'coachName']);
+      allow delete: if signedIn() && resource.data.coach == request.auth.uid;
+
+      match /members/{uid} {
+        allow get: if signedIn() && (request.auth.uid == uid || isCoach(code));
+        allow list: if isCoach(code);
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/uilTeams/$(code))
+          && !(uid in team(code).blocked)
+          && request.resource.data.keys().hasOnly(['name', 'joined', 'updated', 'c', 'g']);
+        allow delete: if signedIn() && (request.auth.uid == uid || isCoach(code));
+
+        match /work/{wid} {
+          allow read: if signedIn() && (request.auth.uid == uid || isCoach(code));
+          allow create: if signedIn() && request.auth.uid == uid && !(uid in team(code).blocked)
+            && !('fb' in request.resource.data);
+          allow update: if signedIn() && (
+              (request.auth.uid == uid && !(uid in team(code).blocked) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['fb']))
+              || (isCoach(code) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fb'])));
+          allow delete: if signedIn() && (request.auth.uid == uid || isCoach(code));
+        }
+      }
+    }

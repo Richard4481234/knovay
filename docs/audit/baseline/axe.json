@@ -1,0 +1,207 @@
+[
+ {
+  "page": "home",
+  "url": "https://knovay.com/",
+  "scheme": "light",
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "sample": [
+     ".brand"
+    ]
+   }
+  ]
+ },
+ {
+  "page": "geoproof-hub",
+  "url": "https://geoproof.knovay.com/",
+  "scheme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 1,
+    "sample": [
+     ".kv-rlabel"
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "sample": [
+     "#gp-switch-btn"
+    ]
+   },
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "help": "Links must be distinguishable without relying on color",
+    "nodes": 1,
+    "sample": [
+     "p > a[href$=\"knovay.com/\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "page": "physica-hub",
+  "url": "https://physica.knovay.com/",
+  "scheme": "light",
+  "violations": [
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "help": "Links must be distinguishable without relying on color",
+    "nodes": 1,
+    "sample": [
+     "p > a[href$=\"knovay.com/\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "page": "calculo-hub",
+  "url": "https://calculo.knovay.com/",
+  "scheme": "light",
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "sample": [
+     ".lh-brand"
+    ]
+   },
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "help": "Links must be distinguishable without relying on color",
+    "nodes": 1,
+    "sample": [
+     "p > a[href$=\"knovay.com/\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "page": "uil-hub",
+  "url": "https://uil.knovay.com/",
+  "scheme": "light",
+  "violations": []
+ },
+ {
+  "page": "games-hub",
+  "url": "https://knovay.com/games/",
+  "scheme": "light",
+  "violations": []
+ },
+ {
+  "page": "sim-geoproof-pythagorean",
+  "url": "https://geoproof.knovay.com/GeoProof-Visual.html",
+  "scheme": "light",
+  "violations": [
+   {
+    "id": "aria-hidden-focus",
+    "impact": "serious",
+    "help": "ARIA hidden element must not be focusable or contain focusable elements",
+    "nodes": 1,
+    "sample": [
+     "#pyth-svg"
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 3,
+    "sample": [
+     ".gp-ex-all",
+     ".gp-related-h",
+     ".kv-rlabel"
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 1,
+    "sample": [
+     "#gp-switch-btn"
+    ]
+   },
+   {
+    "id": "link-in-text-block",
+    "impact": "serious",
+    "help": "Links must be distinguishable without relying on color",
+    "nodes": 1,
+    "sample": [
+     ".gp-foot-sm:nth-child(2) > a[href$=\"knovay.com/\"]"
+    ]
+   }
+  ]
+ },
+ {
+  "page": "sim-physica-projectile",
+  "url": "https://physica.knovay.com/projectile_simulator.html",
+  "scheme": "light",
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "nodes": 5,
+    "sample": [
+     ".formula",
+     ".formula > b:nth-child(1)",
+     ".formula > b:nth-child(2)"
+    ]
+   },
+   {
+    "id": "label",
+    "impact": "critical",
+    "help": "Form elements must have labels",
+    "nodes": 6,
+    "sample": [
+     "#vNum",
+     "#v0",
+     "#aNum"
+    ]
+   }
+  ]
+ },
+ {
+  "page": "sim-calculo-riemann",
+  "url": "https://calculo.knovay.com/area_riemann.html",
+  "scheme": "light",
+  "violations": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": 2,
+    "sample": [
+     ".pv",
+     ".nx"
+    ]
+   },
+   {
+    "id": "label",
+    "impact": "critical",
+    "help": "Form elements must have labels",
+    "nodes": 3,
+    "sample": [
+     "#a",
+     "#b",
+     "#n"
+    ]
+   }
+  ]
+ }
+]

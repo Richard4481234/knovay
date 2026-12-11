@@ -13,7 +13,8 @@
     { href:"https://physica.knovay.com/",  name:"Physica",     ic:"<svg viewBox='0 0 64 64' width='24' height='24' aria-hidden='true' style='display:block'><rect width='64' height='64' rx='14' fill='#6C46D6'/><path d='M14 13 H50' stroke='#fff' stroke-width='4.5' stroke-linecap='round'/><path d='M32 13 L43 42' stroke='#fff' stroke-width='3.2' stroke-linecap='round'/><path d='M19 40 A30 30 0 0 0 45 40' fill='none' stroke='#fff' stroke-width='2.2' stroke-dasharray='3 4' stroke-linecap='round' opacity='.8'/><circle cx='43' cy='43' r='7.5' fill='#F2B632' stroke='#6C46D6' stroke-width='2'/></svg>", col:"#6c46d6", tint:"transparent" },
     { href:"https://calculo.knovay.com/",  name:"Calculo",     ic:"<svg viewBox='0 0 64 64' width='24' height='24' aria-hidden='true' style='display:block'><rect width='64' height='64' rx='14' fill='#0E8A67'/><path d='M10 47 C22 47 26 19 54 17' fill='none' stroke='#fff' stroke-width='5' stroke-linecap='round'/><path d='M13.3 46.8 L38.7 16.1' stroke='#F2B632' stroke-width='3.4' stroke-linecap='round'/><circle cx='26' cy='31.75' r='5.4' fill='#F2B632' stroke='#0E8A67' stroke-width='2'/></svg>", col:"#0e9c74", tint:"transparent" },
     { href:"https://uil.knovay.com/",      name:"UIL Practice", ic:"<svg viewBox='0 0 64 64' width='24' height='24' aria-hidden='true' style='display:block'><g transform='scale(2)'><rect width='32' height='32' rx='7' fill='#f7c600'/><path d='M8.5 23.5 L20.5 11.5 L23.5 14.5 L11.5 26.5 L7.5 27.5 Z' fill='#141518'/><path d='M21.8 10.2 L23.3 8.7 L26.3 11.7 L24.8 13.2 Z' fill='#d1121f'/></g></svg>", col:"#a63d3d", tint:"transparent" },
-    { href:"https://knovay.com/games/",    name:"Math Games",  ic:"<svg viewBox='0 0 64 64' width='24' height='24' aria-hidden='true' style='display:block'><rect width='64' height='64' rx='14' fill='#A63D3D'/><rect x='14' y='14' width='16' height='16' rx='3.5' fill='#fff'/><rect x='34' y='14' width='16' height='16' rx='3.5' fill='#F2B632'/><rect x='14' y='34' width='16' height='16' rx='3.5' fill='#fff'/><rect x='34' y='34' width='16' height='16' rx='3.5' fill='#fff'/></svg>", col:"#a63d3d", tint:"transparent" }
+    { href:"https://knovay.com/games/",    name:"Math Games",  ic:"<svg viewBox='0 0 64 64' width='24' height='24' aria-hidden='true' style='display:block'><rect width='64' height='64' rx='14' fill='#A63D3D'/><rect x='14' y='14' width='16' height='16' rx='3.5' fill='#fff'/><rect x='34' y='14' width='16' height='16' rx='3.5' fill='#F2B632'/><rect x='14' y='34' width='16' height='16' rx='3.5' fill='#fff'/><rect x='34' y='34' width='16' height='16' rx='3.5' fill='#fff'/></svg>", col:"#a63d3d", tint:"transparent" },
+    { href:"https://knovay.com/explore/", name:"Search all labs", ic:"<svg viewBox='0 0 64 64' width='24' height='24' aria-hidden='true' style='display:block'><rect width='64' height='64' rx='14' fill='#12305A'/><circle cx='28' cy='28' r='12' fill='none' stroke='#fff' stroke-width='5'/><path d='M37 37 L48 48' stroke='#F2B632' stroke-width='6' stroke-linecap='round'/></svg>", col:"#12305a", tint:"transparent" }
   ];
   var CURRENT = "Math Games", SITE = "Math Games", ACCENT = "#2a2d33";
 
@@ -139,11 +140,14 @@
     comment = (comment || "").trim(); if (!comment) return; replyEmail = (replyEmail || "").trim();
     var ov = document.getElementById("kv-report-ov"); if (!ov) return;
     var send = ov.querySelector(".kv-send"), status = ov.querySelector(".kv-status");
+    if (navigator.onLine === false) { status.textContent = "You appear to be offline, so nothing was sent. Reconnect and send again."; return; }
     status.textContent = ""; send.disabled = true; send.textContent = "Sending…";
     var payload = { message: comment, email: replyEmail, site: SITE, page: location.href + (w ? " | " + w : ""), ua: navigator.userAgent };
-    function fail(){ send.disabled = false; send.textContent = "Send report"; status.textContent = "Couldn't send just now. Please try again."; }
+    var slow = setTimeout(function(){ status.textContent = "Still sending… this is taking longer than usual. Keep this open."; }, 12000);
+    function fail(){ clearTimeout(slow); send.disabled = false; send.textContent = "Send report"; status.textContent = "Couldn't send just now. Please try again."; }
+    function ok(){ clearTimeout(slow); thanks(); }
     try {
-      if (typeof window.knovayFeedback === "function") window.knovayFeedback(payload).then(thanks, fail);
+      if (typeof window.knovayFeedback === "function") window.knovayFeedback(payload).then(ok, fail);
       else fail();
     } catch (e) { fail(); }
   }

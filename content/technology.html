@@ -1,0 +1,292 @@
+<!-- /about/technology/ — wrapped in the shared page shell by tools/build.mjs. Every number in a "Checks" table comes
+     from data/verification.json (tools/flagship/verify.mjs --json); facts about the code (step sizes, sample counts,
+     integrators) are checked against the simulation files by tests/content/technology.test.mjs. -->
+<div class="kv-pagehead"><div class="kv-wrap">{{crumbs}}<h1>How Knovay is built</h1>
+<p>Five simulations, looked at closely: the mathematics each one is based on, how the computer approximates it, how
+we checked the result, and where it stops being accurate.</p></div></div>
+
+<div class="kv-section"><div class="kv-wrap kv-doc">
+<nav class="kv-toc" aria-label="On this page"><h2>On this page</h2><ol>
+<li><a href="#reading">How to read these case studies</a></li>
+<li><a href="#double-pendulum">Double pendulum: chaos from simple rules</a></li>
+<li><a href="#orbital">Orbital mechanics: a long-term integrator</a></li>
+<li><a href="#morley">Morley's theorem: an exact construction</a></li>
+<li><a href="#epsilon-delta">Epsilon and delta: a search, and a bug</a></li>
+<li><a href="#taylor">Taylor approximation: series and their limits</a></li>
+<li><a href="#all-checks">All checks, and how to run them</a></li>
+</ol></nav>
+
+<div class="kv-doc-body">
+<section id="reading" aria-labelledby="reading-h">
+<h2 id="reading-h">How to read these case studies</h2>
+<p>Each simulation is a single web page. Its mathematics is written out once in the page's own JavaScript, and the
+same functions draw the picture and compute the numbers. To check them, a script lifts those functions out of the
+page files and tests them against results worked out independently. The script is
+<code>tools/flagship/verify.mjs</code> in the Knovay repository; it last ran on {{verified:on}} and
+{{verified:passed}} of its {{verified:total}} checks passed.</p>
+<p>Two kinds of statement appear below, and they are labelled:</p>
+<ul class="kv-kinds">
+<li><span class="kv-kind kv-kind--derived">Derived</span> follows from the mathematics, whatever the computer does.</li>
+<li><span class="kv-kind kv-kind--measured">Measured</span> is what happened when the page's code ran, for the
+cases tested. A measurement supports a claim; it does not prove it.</li>
+</ul>
+</section>
+
+<!-- ================================================================== A. Double pendulum -->
+<article class="kv-case" id="double-pendulum" aria-labelledby="dp-h">
+<h2 id="dp-h">Double pendulum: chaos from simple rules</h2>
+<p class="kv-case-link"><a href="https://physica.knovay.com/double_pendulum_simulator.html">Open the simulation in Physica</a></p>
+<figure class="kv-shot"><img src="/about/technology/img/double-pendulum.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The Physica double pendulum with its chaos twin: two pendulums started half a degree apart, whose traced paths have separated completely."><figcaption>Two pendulums started 0.5° apart (the "chaos twin"). After a few seconds their paths have nothing in common.</figcaption></figure>
+
+<h3>Why it is hard</h3>
+<p>A pendulum hanging from another pendulum has only two angles, θ₁ and θ₂, yet for large swings its motion is
+chaotic: tiny differences in the starting angles grow exponentially, so the long-term path cannot be predicted
+in practice even though the equations are completely deterministic.</p>
+
+<h3>The equations</h3>
+<p><span class="kv-kind kv-kind--derived">Derived</span> With rod lengths L₁, L₂, masses m₁, m₂ and gravity g,
+the Lagrangian <math><mi>𝓛</mi><mo>=</mo><mi>T</mi><mo>−</mo><mi>V</mi></math> has</p>
+<div class="kv-eq"><math display="block"><mi>T</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>(</mo><msub><mi>m</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><mo>)</mo><msubsup><mi>L</mi><mn>1</mn><mn>2</mn></msubsup><msubsup><mover><mi>θ</mi><mo>˙</mo></mover><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>m</mi><mn>2</mn></msub><msubsup><mi>L</mi><mn>2</mn><mn>2</mn></msubsup><msubsup><mover><mi>θ</mi><mo>˙</mo></mover><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>L</mi><mn>1</mn></msub><msub><mi>L</mi><mn>2</mn></msub><msub><mover><mi>θ</mi><mo>˙</mo></mover><mn>1</mn></msub><msub><mover><mi>θ</mi><mo>˙</mo></mover><mn>2</mn></msub><mi>cos</mi><mo>(</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>)</mo></math></div>
+<div class="kv-eq"><math display="block"><mi>V</mi><mo>=</mo><mo>−</mo><mo>(</mo><msub><mi>m</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><mo>)</mo><mi>g</mi><msub><mi>L</mi><mn>1</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>m</mi><mn>2</mn></msub><mi>g</mi><msub><mi>L</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>2</mn></msub></math></div>
+<p>The two Euler–Lagrange equations are coupled and nonlinear. They are linear in the two angular accelerations, so
+the page solves them in closed form for <math><msub><mover><mi>θ</mi><mo>¨</mo></mover><mn>1</mn></msub></math> and
+<math><msub><mover><mi>θ</mi><mo>¨</mo></mover><mn>2</mn></msub></math> (the function <code>deriv</code>) and
+treats the motion as four first-order equations for (θ₁, θ₂, ω₁, ω₂).</p>
+
+<h3>The method</h3>
+<p>The page advances the state with the classical fourth-order Runge–Kutta method (RK4):</p>
+<div class="kv-eq"><math display="block"><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>6</mn></mfrac><mo>(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>3</mn></msub><mo>+</mo><msub><mi>k</mi><mn>4</mn></msub><mo>)</mo></math></div>
+<p>Each animation frame covers at most 0.03 s of simulated time (times the speed setting) and is split into
+8 RK4 steps, so the step is at most 3.75 ms. <span class="kv-kind kv-kind--derived">Derived</span> RK4's error
+per step is of order h⁵ and its accumulated error of order h⁴. It does not conserve energy exactly, so the
+total energy</p>
+<div class="kv-eq"><math display="block"><mi>E</mi><mo>=</mo><mi>T</mi><mo>+</mo><mi>V</mi></math></div>
+<p>is shown on the page ("should hold") as a running check. Damping, when switched on, multiplies both angular
+velocities by (1 − c·h) each step, a simple model of friction proportional to speed.</p>
+
+<h3>How it was checked</h3>
+<ul>
+<li>The page's accelerations were compared with an independent solution of the Euler–Lagrange equations written as
+a 2×2 mass-matrix system, for 2,000 random states, masses and lengths.</li>
+<li>Energy was tracked over 60 s of chaotic motion at the page's own step size.</li>
+<li><span class="kv-kind kv-kind--derived">Derived</span> For small swings with equal masses and lengths, the two
+normal modes have <math><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mfrac><mi>g</mi><mi>L</mi></mfrac><mo>(</mo><mn>2</mn><mo>∓</mo><msqrt><mn>2</mn></msqrt><mo>)</mo></math>.
+The simulated frequencies were measured from zero crossings and compared.</li>
+<li>Two copies started 0.5° apart were run at a large angle (120°) and a small one (10°).</li>
+</ul>
+{{checks:Double pendulum}}
+
+<h3>Limits</h3>
+<ul>
+<li><span class="kv-kind kv-kind--measured">Measured</span> energy stays steady to about one part in ten million
+over a minute. That shows the step error is small. It does not mean the drawn path is the exact path: in a
+chaotic regime any error, however small, grows, so after some seconds the picture follows a slightly different,
+equally valid, trajectory. The rate of that growth (the Lyapunov exponent) was not measured.</li>
+<li>g is 9.8 m/s², the rods are rigid and massless, and the bobs are points.</li>
+<li>On a slow device a frame can take longer than 0.03 s; the simulation then runs slower than real time rather
+than taking larger, less accurate steps.</li>
+</ul>
+</article>
+
+<!-- ================================================================== B. Orbital -->
+<article class="kv-case" id="orbital" aria-labelledby="or-h">
+<h2 id="or-h">Orbital mechanics: a long-term integrator</h2>
+<p class="kv-case-link"><a href="https://physica.knovay.com/orbital_simulator.html">Open the simulation in Physica</a></p>
+<figure class="kv-shot"><img src="/about/technology/img/orbital.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The Physica orbital simulator: a satellite on an elliptical orbit around a star, with readouts for eccentricity 0.360, semi-major axis 147, period 323 and the periapsis and apoapsis."><figcaption>The default launch: an ellipse with eccentricity 0.36, its elements computed from the launch position and velocity.</figcaption></figure>
+
+<h3>The model</h3>
+<p>A satellite of negligible mass moves around a fixed star of mass M under Newtonian gravity (in the page's units,
+G = 1, so μ = GM = M):</p>
+<div class="kv-eq"><math display="block"><mover><mi mathvariant="bold">r</mi><mo>¨</mo></mover><mo>=</mo><mo>−</mo><mfrac><mrow><mi>μ</mi><mi mathvariant="bold">r</mi></mrow><msup><mrow><mo>(</mo><msup><mrow><mo>|</mo><mi mathvariant="bold">r</mi><mo>|</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mi>ε</mi><mn>2</mn></msup><mo>)</mo></mrow><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></math></div>
+<p>The softening length ε = 3 units keeps the force finite at the centre. Far from the star (|r| ≫ 3) this is
+ordinary inverse-square gravity.</p>
+
+<h3>Kepler elements from the state</h3>
+<p><span class="kv-kind kv-kind--derived">Derived</span> For unsoftened gravity, the orbit is fixed by the position
+<b>r</b> and velocity <b>v</b> at any instant:</p>
+<div class="kv-eq"><math display="block"><mi>E</mi><mo>=</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>−</mo><mfrac><mi>μ</mi><mi>r</mi></mfrac><mo>,</mo><mspace width="1em"/><mi>a</mi><mo>=</mo><mo>−</mo><mfrac><mi>μ</mi><mrow><mn>2</mn><mi>E</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi mathvariant="bold">e</mi><mo>=</mo><mfrac><mrow><mo>(</mo><msup><mi>v</mi><mn>2</mn></msup><mo>−</mo><mi>μ</mi><mo>/</mo><mi>r</mi><mo>)</mo><mi mathvariant="bold">r</mi><mo>−</mo><mo>(</mo><mi mathvariant="bold">r</mi><mo>·</mo><mi mathvariant="bold">v</mi><mo>)</mo><mi mathvariant="bold">v</mi></mrow><mi>μ</mi></mfrac></math></div>
+<div class="kv-eq"><math display="block"><mi>p</mi><mo>=</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mi>μ</mi></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>r</mi><mtext>peri</mtext></msub><mo>=</mo><mfrac><mi>p</mi><mrow><mn>1</mn><mo>+</mo><mi>e</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>r</mi><mtext>apo</mtext></msub><mo>=</mo><mfrac><mi>p</mi><mrow><mn>1</mn><mo>−</mo><mi>e</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><msup><mi>a</mi><mn>3</mn></msup><mi>μ</mi></mfrac></msqrt></math></div>
+<p>The page computes these when the satellite is launched or a setting changes, and labels the orbit circular,
+elliptical, parabolic or hyperbolic from e.</p>
+
+<h3>The method</h3>
+<p>The path is integrated with velocity Verlet, 80 steps per animation frame:</p>
+<div class="kv-eq"><math display="block"><msub><mi mathvariant="bold">v</mi><mrow><mi>n</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></msub><mo>=</mo><msub><mi mathvariant="bold">v</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>Δ</mi><mi>t</mi></mrow><mn>2</mn></mfrac><mi mathvariant="bold">a</mi><mo>(</mo><msub><mi mathvariant="bold">x</mi><mi>n</mi></msub><mo>)</mo><mo>,</mo><mspace width="1em"/><msub><mi mathvariant="bold">x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi mathvariant="bold">x</mi><mi>n</mi></msub><mo>+</mo><mi>Δ</mi><mi>t</mi><msub><mi mathvariant="bold">v</mi><mrow><mi>n</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></msub><mo>,</mo><mspace width="1em"/><msub><mi mathvariant="bold">v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi mathvariant="bold">v</mi><mrow><mi>n</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></msub><mo>+</mo><mfrac><mrow><mi>Δ</mi><mi>t</mi></mrow><mn>2</mn></mfrac><mi mathvariant="bold">a</mi><mo>(</mo><msub><mi mathvariant="bold">x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></math></div>
+<p><span class="kv-kind kv-kind--derived">Derived</span> Velocity Verlet is second order and symplectic: it preserves
+the geometric structure of Hamiltonian motion, and for small enough steps it exactly conserves a slightly modified
+energy. The true energy therefore oscillates within a narrow band instead of drifting, which is why orbits stay
+closed over many revolutions. A non-symplectic method of the same cost, such as forward Euler, makes orbits spiral
+outward.</p>
+
+<h3>How it was checked</h3>
+<ul>
+<li>A circular launch (v = v_c) was followed for 10 orbits and its radius recorded.</li>
+<li>The default ellipse's period was timed and compared with Kepler's third law, and its closest and farthest
+points with the elements computed from the launch state.</li>
+<li>Energy drift was tracked over 10 orbits at the page's step size.</li>
+<li>The slowest launch the controls allow was run to see what softening does.</li>
+</ul>
+{{checks:Orbital mechanics}}
+
+<h3>Limits</h3>
+<ul>
+<li>The star is fixed and the satellite has no mass: a two-body problem reduced to one body. There are no other
+planets, no relativity and no drag.</li>
+<li><span class="kv-kind kv-kind--measured">Measured</span> the timed period differs from Kepler's formula by
+about 0.2%. Softening and the finite step both contribute.</li>
+<li>Softening changes the physics near the centre. When an orbit's periapsis comes within 4ε of the centre, the
+page now says that the drawn path only approximates the ideal orbit (added after this check, in Knovay 2.0
+Milestone 1.5).</li>
+</ul>
+</article>
+
+<!-- ================================================================== C. Morley -->
+<article class="kv-case" id="morley" aria-labelledby="mo-h">
+<h2 id="mo-h">Morley's theorem: an exact construction</h2>
+<p class="kv-case-link"><a href="https://geoproof.knovay.com/Morley-Visual.html">Open the explorer in GeoProof</a></p>
+<figure class="kv-shot"><img src="/about/technology/img/morley.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The GeoProof Morley explorer: triangle ABC with its angle trisectors and the purple Morley triangle PQR, whose sides all read 2.3."><figcaption>Drag A, B or C: the three crossing points of neighbouring trisectors always form an equilateral triangle.</figcaption></figure>
+
+<h3>The theorem</h3>
+<p><span class="kv-kind kv-kind--derived">Derived</span> In any triangle, the points where the angle trisectors
+next to each side meet form an equilateral triangle (Frank Morley, 1899). Its side is</p>
+<div class="kv-eq"><math display="block"><mi>s</mi><mo>=</mo><mn>8</mn><mi>R</mi><mspace width="0.2em"/><mi>sin</mi><mfrac><mi>A</mi><mn>3</mn></mfrac><mspace width="0.2em"/><mi>sin</mi><mfrac><mi>B</mi><mn>3</mn></mfrac><mspace width="0.2em"/><mi>sin</mi><mfrac><mi>C</mi><mn>3</mn></mfrac></math></div>
+<p>where R is the circumradius. Angle trisection is impossible with compass and straightedge in general, which is
+what makes the result surprising.</p>
+
+<h3>The construction</h3>
+<p>The page does not approximate anything geometric: it trisects numerically and intersects lines.</p>
+<ul>
+<li>At a corner V with neighbours W and U, the signed angle between the unit vectors toward W and U is
+<math><mi>φ</mi><mo>=</mo><mi>atan2</mi><mo>(</mo><msub><mi mathvariant="bold">d</mi><mn>1</mn></msub><mo>×</mo><msub><mi mathvariant="bold">d</mi><mn>2</mn></msub><mo>,</mo><mspace width="0.2em"/><msub><mi mathvariant="bold">d</mi><mn>1</mn></msub><mo>·</mo><msub><mi mathvariant="bold">d</mi><mn>2</mn></msub><mo>)</mo></math>,
+and the trisector next to side VW is the direction toward W rotated by φ/3. Using the signed angle makes the
+construction work for either orientation of the triangle.</li>
+<li>Two trisector rays P + t·d<sub>P</sub> and Q + s·d<sub>Q</sub> meet at
+<math><mi>t</mi><mo>=</mo><mfrac><mrow><mo>(</mo><mi>Q</mi><mo>−</mo><mi>P</mi><mo>)</mo><mo>×</mo><msub><mi mathvariant="bold">d</mi><mi>Q</mi></msub></mrow><mrow><msub><mi mathvariant="bold">d</mi><mi>P</mi></msub><mo>×</mo><msub><mi mathvariant="bold">d</mi><mi>Q</mi></msub></mrow></mfrac></math>,
+a 2×2 linear solve.</li>
+</ul>
+
+<h3>How it was checked</h3>
+<ul>
+<li>About twenty thousand random triangles of every shape and both orientations were built with the page's own
+functions, skipping only nearly flat ones (area below 10⁻³ of the longest side squared). For each, the spread of
+the three Morley sides and the agreement with 8R·sin(A/3)·sin(B/3)·sin(C/3) were recorded.</li>
+<li>A deliberately extreme triangle with two 0.5° angles was tested separately.</li>
+</ul>
+{{checks:Morley's theorem}}
+
+<h3>Degenerate cases and limits</h3>
+<ul>
+<li>When the three corners are nearly in a line, two trisectors become nearly parallel and the denominator above
+approaches zero. The page checks for this (|d<sub>P</sub> × d<sub>Q</sub>| &lt; 10⁻¹²) and keeps the last valid
+drawing rather than drawing a wrong triangle.</li>
+<li><span class="kv-kind kv-kind--measured">Measured</span> sides agree to about 10⁻¹¹ of their length, which is
+floating-point rounding. That agreement is evidence for the construction, not a proof of the theorem; the theorem
+has its own proofs, which the explorer's notes mention.</li>
+<li>The side lengths shown on the page are rounded to one decimal.</li>
+</ul>
+</article>
+
+<!-- ================================================================== D. Epsilon-delta -->
+<article class="kv-case" id="epsilon-delta" aria-labelledby="ed-h">
+<h2 id="ed-h">Epsilon and delta: a search, and a bug</h2>
+<p class="kv-case-link"><a href="https://calculo.knovay.com/epsilon_delta.html">Open the lab in Calculo</a></p>
+<figure class="kv-shot"><img src="/about/technology/img/epsilon-delta.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The Calculo epsilon-delta lab for f(x) = x squared at c = 1 with epsilon 0.6: a gold band around the limit, a purple window of width delta 0.26 around c, and the curve staying inside the band across the window."><figcaption>f(x) = x² at c = 1, ε = 0.6. The search reports δ = 0.260; the exact largest δ is √1.6 − 1 ≈ 0.2649.</figcaption></figure>
+
+<h3>The definition</h3>
+<div class="kv-eq"><math display="block"><munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mi>c</mi></mrow></munder><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>L</mi><mspace width="0.6em"/><mo>⟺</mo><mspace width="0.6em"/><mo>∀</mo><mi>ε</mi><mo>&gt;</mo><mn>0</mn><mspace width="0.3em"/><mo>∃</mo><mi>δ</mi><mo>&gt;</mo><mn>0</mn><mo>:</mo><mspace width="0.4em"/><mn>0</mn><mo>&lt;</mo><mo>|</mo><mi>x</mi><mo>−</mo><mi>c</mi><mo>|</mo><mo>&lt;</mo><mi>δ</mi><mo>⇒</mo><mo>|</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mi>L</mi><mo>|</mo><mo>&lt;</mo><mi>ε</mi></math></div>
+<p>The lab turns this into a game: you are given ε, and you choose δ. Any δ smaller than one that works also
+works, so for each ε there is a largest δ, which depends on ε and on how steep f is near c.</p>
+
+<h3>The method</h3>
+<ul>
+<li>L is estimated from f at c ± 10⁻⁶; if the two sides differ by more than 10⁻³ the lab reports that there is no
+limit (the "jump" example).</li>
+<li>A δ is judged by sampling: the window is split into 200 steps on each side of c, and the 400 points
+c + δ·k/200 (k = −200 … 200, k ≠ 0) are tested against |f(x) − L| ≤ ε, with a tolerance of 10⁻⁹.</li>
+<li>"Find the largest δ" tries δ = 0.005, 0.010, 0.015 … up to 2 and keeps the last value that passes.</li>
+</ul>
+<p><span class="kv-kind kv-kind--derived">Derived</span> For x² at c = 1, the exact largest δ is
+<math><msqrt><mrow><mn>1</mn><mo>+</mo><mi>ε</mi></mrow></msqrt><mo>−</mo><mn>1</mn></math>, set by the right-hand
+side where the parabola is steeper: 0.2649 for ε = 0.6.</p>
+
+<h3>The bug found in Milestone 1.5, and the fix</h3>
+<p>The window was originally sampled with a loop that started at −1 and added 0.01 two hundred times. In binary
+floating point 0.01 is not exact, and the running total was 0.9900000000000014 after 199 additions; one more
+addition overshot 1, so the loop stopped before testing the right-hand edge of the window. On a steep right side
+that edge is exactly where a δ fails, so the lab could report a δ up to 1% too large: one that does not actually
+work. The search over δ had the same kind of accumulating loop.</p>
+<p>It was found by the verification script, which compares each reported δ with the exact value and re-tests it on
+200,001 points. Both loops now count with integers (k = −200 … 200 and i = 1 … 400) and compute the position by
+multiplication, so both edges are always tested.</p>
+
+<h3>How it was checked</h3>
+{{checks:Epsilon–delta}}
+
+<h3>Limits</h3>
+<ul>
+<li>The lab's largest δ is the result of a sampled numerical search, not a proof. A δ that passes 400 samples could
+still fail between them if f had a feature narrower than the spacing; none of the lab's six functions does, and
+the dense re-test above found no such case.</li>
+<li>Because the search moves in steps of 0.005, the reported δ is at most one step below the true largest δ. The page
+now says this beside the result ("Largest δ found") and in its success message.</li>
+<li>L itself is a numerical estimate, accurate to about 10⁻⁶ for these functions.</li>
+</ul>
+</article>
+
+<!-- ================================================================== E. Taylor -->
+<article class="kv-case" id="taylor" aria-labelledby="ta-h">
+<h2 id="ta-h">Taylor approximation: series and their limits</h2>
+<p class="kv-case-link"><a href="https://calculo.knovay.com/taylor_series.html">Open the lab in Calculo</a></p>
+<figure class="kv-shot"><img src="/about/technology/img/taylor.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The Calculo Taylor lab: e to the x and its degree-6 Taylor polynomial about 0, with the polynomial's coefficients and the error at x = 1.2 listed beside the graph."><figcaption>e<sup>x</sup> and its degree-6 polynomial about a = 0. The error at x = 1.2 is shown directly, as |f(x) − Pₙ(x)|.</figcaption></figure>
+
+<h3>The construction</h3>
+<div class="kv-eq"><math display="block"><msub><mi>P</mi><mi>n</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><msub><mi>c</mi><mi>k</mi></msub><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>a</mi><mo>)</mo></mrow><mi>k</mi></msup><mo>,</mo><mspace width="1em"/><msub><mi>c</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>f</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msup><mo>(</mo><mi>a</mi><mo>)</mo></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac></math></div>
+<p>The lab does not differentiate numerically. Each of its six functions carries a closed form for c<sub>k</sub>
+about any centre a, for example</p>
+<div class="kv-eq"><math display="block"><msub><mi>c</mi><mi>k</mi></msub><mo>[</mo><mi>sin</mi><mo>]</mo><mo>=</mo><mfrac><mrow><mi>sin</mi><mo>(</mo><mi>a</mi><mo>+</mo><mi>k</mi><mi>π</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>c</mi><mi>k</mi></msub><mo>[</mo><mi>ln</mi><mo>(</mo><mn>1</mn><mo>+</mo><mi>x</mi><mo>)</mo><mo>]</mo><mo>=</mo><mfrac><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mrow><mi>k</mi><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>a</mi><mo>)</mo></mrow><mi>k</mi></msup></mrow></mfrac><mspace width="0.3em"/><mo>(</mo><mi>k</mi><mo>≥</mo><mn>1</mn><mo>)</mo></math></div>
+
+<h3>Radius of convergence and error</h3>
+<p><span class="kv-kind kv-kind--derived">Derived</span> The radius R is the distance from a to the nearest point
+where the function stops being analytic: infinite for e<sup>x</sup>, sin and cos; 1 + a for ln(1 + x) and
+√(1 + x) (trouble at x = −1); |1 − a| for 1/(1 − x). The lab shades the interval a ± R. Inside it the error goes
+to zero as n grows, though not necessarily at every single step; outside it the terms eventually grow and the
+series diverges; on the edge itself it depends on the function.</p>
+<p>The error the lab shows is computed directly, |f(x) − P<sub>n</sub>(x)|. Where a guaranteed bound is wanted, the
+Lagrange form of the remainder gives one:</p>
+<div class="kv-eq"><math display="block"><msub><mi>R</mi><mi>n</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msup><mi>f</mi><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>(</mo><mi>ξ</mi><mo>)</mo></mrow><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>!</mo></mrow></mfrac><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>a</mi><mo>)</mo></mrow><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mspace width="0.6em"/><mo>⇒</mo><mspace width="0.6em"/><mrow><mo>|</mo><msub><mi>R</mi><mi>n</mi></msub><mo>(</mo><mn>1</mn><mo>)</mo><mo>|</mo></mrow><mo>≤</mo><mfrac><mi>e</mi><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>!</mo></mrow></mfrac><mspace width="0.4em"/><mtext>for </mtext><msup><mi>e</mi><mi>x</mi></msup><mtext> about 0</mtext></math></div>
+
+<h3>How it was checked</h3>
+<ul>
+<li>Every coefficient c₀ … c₁₀ of all six functions at three centres was recomputed by a different route,
+Cauchy's integral formula evaluated numerically with 4,096 points on a circle inside the radius of convergence, and
+compared with the page's closed forms.</li>
+<li>For ln(1 + x) about 0 (R = 1), the error was followed as n doubled at x = 0.8 (inside) and x = 1.3 (outside).</li>
+<li>For e<sup>x</sup> about 0, the actual error at x = 1 was compared with the Lagrange bound for n = 1 … 12.</li>
+</ul>
+{{checks:Taylor approximation}}
+
+<h3>Limits</h3>
+<ul>
+<li>The degree goes up to 14. Far from the centre, high-degree terms are large and nearly cancel, so in double
+precision the computed polynomial loses digits; this affects the error readout well before it affects the
+picture.</li>
+<li>The page's error is measured at one point. It is not a bound over an interval.</li>
+<li>Until Milestone 1.6 the lab's hint said the error "keeps shrinking" for every function and treated a point
+exactly on the radius as inside it. Both statements are now qualified on the page.</li>
+</ul>
+</article>
+
+<section id="all-checks" aria-labelledby="all-h">
+<h2 id="all-h">All checks, and how to run them</h2>
+<p>The same script also checks the exact readouts of the Physica black-hole page (the Schwarzschild radius, photon
+sphere, innermost stable orbit and gravitational time dilation); that page labels its picture as a schematic and
+explains which parts are exact.</p>
+{{checks:Black hole}}
+<p>To run every check yourself, clone the Knovay repository next to the GeoProof, Physica and Calculo repositories
+and run <code>node tools/flagship/verify.mjs</code>. It needs only Node.js and prints each check with its measured
+value; it exits with an error if any check fails.</p>
+<p class="kv-muted">More about how the sites themselves are built (static pages, the content registry, testing and
+accessibility) is on the <a href="/about/">About page</a>.</p>
+</section>
+</div>
+</div></div>

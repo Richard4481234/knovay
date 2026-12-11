@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6b+wf4R9SELCq5coaDPC5Z6HuSK/TcUKTxQ3hwwI1AY=' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Knovay is built: five case studies in mathematical simulation | Knovay</title>
+<meta name="description" content="Five Knovay simulations explained in depth: the equations, the numerical methods, how each was verified and what its limits are.">
+<link rel="canonical" href="https://knovay.com/about/technology/">
+<meta name="theme-color" content="#12305A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knovay">
+<meta property="og:title" content="How Knovay is built: five case studies in mathematical simulation | Knovay">
+<meta property="og:description" content="Five Knovay simulations explained in depth: the equations, the numerical methods, how each was verified and what its limits are.">
+<meta property="og:url" content="https://knovay.com/about/technology/">
+<meta property="og:image" content="https://knovay.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/kv/kv.css?v=fd39927f16">
+<link rel="stylesheet" href="/assets/kv/about.css?v=99917aaa8e">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"About","item":"https://knovay.com/about/"},{"@type":"ListItem","position":3,"name":"How it's built","item":"https://knovay.com/about/technology/"}]}</script>
+</head>
+<body>
+<a class="kv-skip" href="#main">Skip to content</a>
+<header class="kv-header kv-header--platform"><div class="kv-wrap">
+<a class="kv-brand" href="/" aria-label="Knovay home"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg><b>Knovay</b></a>
+<nav class="kv-nav" id="kv-nav" aria-label="Main"><a href="/explore/">Explore</a><a href="/subjects/">Subjects</a><a href="/#paths">Guided paths</a><a href="/#teachers">Teachers</a><div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="kv-labs-list" id="kv-labs-list" hidden><li><a href="https://geoproof.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg><span><b>GeoProof</b><small>Geometry explorers</small></span></a></li><li><a href="https://physica.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg><span><b>Physica</b><small>Physics experiments</small></span></a></li><li><a href="https://calculo.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Calculo</b><small>Calculus labs</small></span></a></li><li><a href="https://uil.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg><span><b>UIL Practice</b><small>UIL contest practice</small></span></a></li><li><a href="https://knovay.com/games/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg><span><b>Math Games</b><small>Puzzles and games</small></span></a></li></ul></div><a href="/about/" aria-current="page">About</a><a class="kv-show-xs" href="/settings/">Settings</a></nav>
+<div class="kv-tools">
+<a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
+<button class="kv-iconbtn" type="button" data-kv-theme title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
+<a class="kv-iconbtn kv-hide-xs" href="/settings/" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.23 4.61 10.43 1.52h3.14l.2 3.09 2.2.91 2.34-2.04 2.21 2.21-2.04 2.34.91 2.2 3.09.2v3.14l-3.09.2-.91 2.2 2.04 2.34-2.21 2.21-2.34-2.04-2.2.91-.2 3.09h-3.14l-.2-3.09-2.2-.91-2.34 2.04-2.21-2.21 2.04-2.34-.91-2.2-3.09-.2v-3.14l3.09-.2.91-2.2-2.04-2.34 2.21-2.21 2.34 2.04zM15.7 12a3.7 3.7 0 1 0-7.4 0 3.7 3.7 0 0 0 7.4 0z"/></svg><span class="kv-visually-hidden">Settings</span></a>
+<button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
+</div></div></header>
+<main id="main">
+<!-- /about/technology/ — wrapped in the shared page shell by tools/build.mjs. Every number in a "Checks" table comes
+     from data/verification.json (tools/flagship/verify.mjs --json); facts about the code (step sizes, sample counts,
+     integrators) are checked against the simulation files by tests/content/technology.test.mjs. -->
+<div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/about/">About</a></li><li><span aria-current="page">How it&#39;s built</span></li></ol></nav><h1>How Knovay is built</h1>
+<p>Five simulations, looked at closely: the mathematics each one is based on, how the computer approximates it, how
+we checked the result, and where it stops being accurate.</p></div></div>
+
+<div class="kv-section"><div class="kv-wrap kv-doc">
+<nav class="kv-toc" aria-label="On this page"><h2>On this page</h2><ol>
+<li><a href="#reading">How to read these case studies</a></li>
+<li><a href="#double-pendulum">Double pendulum: chaos from simple rules</a></li>
+<li><a href="#orbital">Orbital mechanics: a long-term integrator</a></li>
+<li><a href="#morley">Morley's theorem: an exact construction</a></li>
+<li><a href="#epsilon-delta">Epsilon and delta: a search, and a bug</a></li>
+<li><a href="#taylor">Taylor approximation: series and their limits</a></li>
+<li><a href="#all-checks">All checks, and how to run them</a></li>
+</ol></nav>
+
+<div class="kv-doc-body">
+<section id="reading" aria-labelledby="reading-h">
+<h2 id="reading-h">How to read these case studies</h2>
+<p>Each simulation is a single web page. Its mathematics is written out once in the page's own JavaScript, and the
+same functions draw the picture and compute the numbers. To check them, a script lifts those functions out of the
+page files and tests them against results worked out independently. The script is
+<code>tools/flagship/verify.mjs</code> in the Knovay repository; it last ran on 2026-12-11 and
+21 of its 21 checks passed.</p>
+<p>Two kinds of statement appear below, and they are labelled:</p>
+<ul class="kv-kinds">
+<li><span class="kv-kind kv-kind--derived">Derived</span> follows from the mathematics, whatever the computer does.</li>
+<li><span class="kv-kind kv-kind--measured">Measured</span> is what happened when the page's code ran, for the
+cases tested. A measurement supports a claim; it does not prove it.</li>
+</ul>
+</section>
+
+<!-- ================================================================== A. Double pendulum -->
+<article class="kv-case" id="double-pendulum" aria-labelledby="dp-h">
+<h2 id="dp-h">Double pendulum: chaos from simple rules</h2>
+<p class="kv-case-link"><a href="https://physica.knovay.com/double_pendulum_simulator.html">Open the simulation in Physica</a></p>
+<figure class="kv-shot"><img src="/about/technology/img/double-pendulum.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The Physica double pendulum with its chaos twin: two pendulums started half a degree apart, whose traced paths have separated completely."><figcaption>Two pendulums started 0.5° apart (the "chaos twin"). After a few seconds their paths have nothing in common.</figcaption></figure>
+
+<h3>Why it is hard</h3>
+<p>A pendulum hanging from another pendulum has only two angles, θ₁ and θ₂, yet for large swings its motion is
+chaotic: tiny differences in the starting angles grow exponentially, so the long-term path cannot be predicted
+in practice even though the equations are completely deterministic.</p>
+
+<h3>The equations</h3>
+<p><span class="kv-kind kv-kind--derived">Derived</span> With rod lengths L₁, L₂, masses m₁, m₂ and gravity g,
+the Lagrangian <math><mi>𝓛</mi><mo>=</mo><mi>T</mi><mo>−</mo><mi>V</mi></math> has</p>
+<div class="kv-eq"><math display="block"><mi>T</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>(</mo><msub><mi>m</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><mo>)</mo><msubsup><mi>L</mi><mn>1</mn><mn>2</mn></msubsup><msubsup><mover><mi>θ</mi><mo>˙</mo></mover><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>m</mi><mn>2</mn></msub><msubsup><mi>L</mi><mn>2</mn><mn>2</mn></msubsup><msubsup><mover><mi>θ</mi><mo>˙</mo></mover><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><msub><mi>L</mi><mn>1</mn></msub><msub><mi>L</mi><mn>2</mn></msub><msub><mover><mi>θ</mi><mo>˙</mo></mover><mn>1</mn></msub><msub><mover><mi>θ</mi><mo>˙</mo></mover><mn>2</mn></msub><mi>cos</mi><mo>(</mo><msub><mi>θ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>θ</mi><mn>2</mn></msub><mo>)</mo></math></div>
+<div class="kv-eq"><math display="block"><mi>V</mi><mo>=</mo><mo>−</mo><mo>(</mo><msub><mi>m</mi><mn>1</mn></msub><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><mo>)</mo><mi>g</mi><msub><mi>L</mi><mn>1</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>m</mi><mn>2</mn></msub><mi>g</mi><msub><mi>L</mi><mn>2</mn></msub><mi>cos</mi><msub><mi>θ</mi><mn>2</mn></msub></math></div>
+<p>The two Euler–Lagrange equations are coupled and nonlinear. They are linear in the two angular accelerations, so
+the page solves them in closed form for <math><msub><mover><mi>θ</mi><mo>¨</mo></mover><mn>1</mn></msub></math> and
+<math><msub><mover><mi>θ</mi><mo>¨</mo></mover><mn>2</mn></msub></math> (the function <code>deriv</code>) and
+treats the motion as four first-order equations for (θ₁, θ₂, ω₁, ω₂).</p>
+
+<h3>The method</h3>
+<p>The page advances the state with the classical fourth-order Runge–Kutta method (RK4):</p>
+<div class="kv-eq"><math display="block"><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mi>h</mi><mn>6</mn></mfrac><mo>(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>3</mn></msub><mo>+</mo><msub><mi>k</mi><mn>4</mn></msub><mo>)</mo></math></div>
+<p>Each animation frame covers at most 0.03 s of simulated time (times the speed setting) and is split into
+8 RK4 steps, so the step is at most 3.75 ms. <span class="kv-kind kv-kind--derived">Derived</span> RK4's error
+per step is of order h⁵ and its accumulated error of order h⁴. It does not conserve energy exactly, so the
+total energy</p>
+<div class="kv-eq"><math display="block"><mi>E</mi><mo>=</mo><mi>T</mi><mo>+</mo><mi>V</mi></math></div>
+<p>is shown on the page ("should hold") as a running check. Damping, when switched on, multiplies both angular
+velocities by (1 − c·h) each step, a simple model of friction proportional to speed.</p>
+
+<h3>How it was checked</h3>
+<ul>
+<li>The page's accelerations were compared with an independent solution of the Euler–Lagrange equations written as
+a 2×2 mass-matrix system, for 2,000 random states, masses and lengths.</li>
+<li>Energy was tracked over 60 s of chaotic motion at the page's own step size.</li>
+<li><span class="kv-kind kv-kind--derived">Derived</span> For small swings with equal masses and lengths, the two
+normal modes have <math><msup><mi>ω</mi><mn>2</mn></msup><mo>=</mo><mfrac><mi>g</mi><mi>L</mi></mfrac><mo>(</mo><mn>2</mn><mo>∓</mo><msqrt><mn>2</mn></msqrt><mo>)</mo></math>.
+The simulated frequencies were measured from zero crossings and compared.</li>
+<li>Two copies started 0.5° apart were run at a large angle (120°) and a small one (10°).</li>
+</ul>
+<table class="kv-checks"><caption>Checks run on the page's own code by <code>tools/flagship/verify.mjs</code> on 2026-12-11</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Measured</th></tr></thead><tbody><tr><td>equations of motion match an independent Lagrangian derivation (2,000 random states and parameters)</td><td class="kv-pass">Pass</td><td>max relative difference 1.94e-14</td></tr><tr><td>energy drift over 60 s of chaotic motion (page time step)</td><td class="kv-pass">Pass</td><td>max |ΔE| = 1.75e-7 of mgL scale</td></tr><tr><td>small-angle normal modes match ω² = (g/L)(2 ∓ √2)</td><td class="kv-pass">Pass</td><td>slow 2.3959 vs 2.3960 rad/s; fast 5.7833 vs 5.7844 rad/s</td></tr><tr><td>twins 0.5° apart diverge at 120° (chaos) but not at 10°</td><td class="kv-pass">Pass</td><td>|Δθ2| after 20 s: 15.103 rad at 120°, 0.008 rad at 10°</td></tr></tbody></table>
+
+<h3>Limits</h3>
+<ul>
+<li><span class="kv-kind kv-kind--measured">Measured</span> energy stays steady to about one part in ten million
+over a minute. That shows the step error is small. It does not mean the drawn path is the exact path: in a
+chaotic regime any error, however small, grows, so after some seconds the picture follows a slightly different,
+equally valid, trajectory. The rate of that growth (the Lyapunov exponent) was not measured.</li>
+<li>g is 9.8 m/s², the rods are rigid and massless, and the bobs are points.</li>
+<li>On a slow device a frame can take longer than 0.03 s; the simulation then runs slower than real time rather
+than taking larger, less accurate steps.</li>
+</ul>
+</article>
+
+<!-- ================================================================== B. Orbital -->
+<article class="kv-case" id="orbital" aria-labelledby="or-h">
+<h2 id="or-h">Orbital mechanics: a long-term integrator</h2>
+<p class="kv-case-link"><a href="https://physica.knovay.com/orbital_simulator.html">Open the simulation in Physica</a></p>
+<figure class="kv-shot"><img src="/about/technology/img/orbital.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The Physica orbital simulator: a satellite on an elliptical orbit around a star, with readouts for eccentricity 0.360, semi-major axis 147, period 323 and the periapsis and apoapsis."><figcaption>The default launch: an ellipse with eccentricity 0.36, its elements computed from the launch position and velocity.</figcaption></figure>
+
+<h3>The model</h3>
+<p>A satellite of negligible mass moves around a fixed star of mass M under Newtonian gravity (in the page's units,
+G = 1, so μ = GM = M):</p>
+<div class="kv-eq"><math display="block"><mover><mi mathvariant="bold">r</mi><mo>¨</mo></mover><mo>=</mo><mo>−</mo><mfrac><mrow><mi>μ</mi><mi mathvariant="bold">r</mi></mrow><msup><mrow><mo>(</mo><msup><mrow><mo>|</mo><mi mathvariant="bold">r</mi><mo>|</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mi>ε</mi><mn>2</mn></msup><mo>)</mo></mrow><mrow><mn>3</mn><mo>/</mo><mn>2</mn></mrow></msup></mfrac></math></div>
+<p>The softening length ε = 3 units keeps the force finite at the centre. Far from the star (|r| ≫ 3) this is
+ordinary inverse-square gravity.</p>
+
+<h3>Kepler elements from the state</h3>
+<p><span class="kv-kind kv-kind--derived">Derived</span> For unsoftened gravity, the orbit is fixed by the position
+<b>r</b> and velocity <b>v</b> at any instant:</p>
+<div class="kv-eq"><math display="block"><mi>E</mi><mo>=</mo><mfrac><msup><mi>v</mi><mn>2</mn></msup><mn>2</mn></mfrac><mo>−</mo><mfrac><mi>μ</mi><mi>r</mi></mfrac><mo>,</mo><mspace width="1em"/><mi>a</mi><mo>=</mo><mo>−</mo><mfrac><mi>μ</mi><mrow><mn>2</mn><mi>E</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi mathvariant="bold">e</mi><mo>=</mo><mfrac><mrow><mo>(</mo><msup><mi>v</mi><mn>2</mn></msup><mo>−</mo><mi>μ</mi><mo>/</mo><mi>r</mi><mo>)</mo><mi mathvariant="bold">r</mi><mo>−</mo><mo>(</mo><mi mathvariant="bold">r</mi><mo>·</mo><mi mathvariant="bold">v</mi><mo>)</mo><mi mathvariant="bold">v</mi></mrow><mi>μ</mi></mfrac></math></div>
+<div class="kv-eq"><math display="block"><mi>p</mi><mo>=</mo><mfrac><msup><mi>h</mi><mn>2</mn></msup><mi>μ</mi></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>r</mi><mtext>peri</mtext></msub><mo>=</mo><mfrac><mi>p</mi><mrow><mn>1</mn><mo>+</mo><mi>e</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>r</mi><mtext>apo</mtext></msub><mo>=</mo><mfrac><mi>p</mi><mrow><mn>1</mn><mo>−</mo><mi>e</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>T</mi><mo>=</mo><mn>2</mn><mi>π</mi><msqrt><mfrac><msup><mi>a</mi><mn>3</mn></msup><mi>μ</mi></mfrac></msqrt></math></div>
+<p>The page computes these when the satellite is launched or a setting changes, and labels the orbit circular,
+elliptical, parabolic or hyperbolic from e.</p>
+
+<h3>The method</h3>
+<p>The path is integrated with velocity Verlet, 80 steps per animation frame:</p>
+<div class="kv-eq"><math display="block"><msub><mi mathvariant="bold">v</mi><mrow><mi>n</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></msub><mo>=</mo><msub><mi mathvariant="bold">v</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>Δ</mi><mi>t</mi></mrow><mn>2</mn></mfrac><mi mathvariant="bold">a</mi><mo>(</mo><msub><mi mathvariant="bold">x</mi><mi>n</mi></msub><mo>)</mo><mo>,</mo><mspace width="1em"/><msub><mi mathvariant="bold">x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi mathvariant="bold">x</mi><mi>n</mi></msub><mo>+</mo><mi>Δ</mi><mi>t</mi><msub><mi mathvariant="bold">v</mi><mrow><mi>n</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></msub><mo>,</mo><mspace width="1em"/><msub><mi mathvariant="bold">v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi mathvariant="bold">v</mi><mrow><mi>n</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></msub><mo>+</mo><mfrac><mrow><mi>Δ</mi><mi>t</mi></mrow><mn>2</mn></mfrac><mi mathvariant="bold">a</mi><mo>(</mo><msub><mi mathvariant="bold">x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></math></div>
+<p><span class="kv-kind kv-kind--derived">Derived</span> Velocity Verlet is second order and symplectic: it preserves
+the geometric structure of Hamiltonian motion, and for small enough steps it exactly conserves a slightly modified
+energy. The true energy therefore oscillates within a narrow band instead of drifting, which is why orbits stay
+closed over many revolutions. A non-symplectic method of the same cost, such as forward Euler, makes orbits spiral
+outward.</p>
+
+<h3>How it was checked</h3>
+<ul>
+<li>A circular launch (v = v_c) was followed for 10 orbits and its radius recorded.</li>
+<li>The default ellipse's period was timed and compared with Kepler's third law, and its closest and farthest
+points with the elements computed from the launch state.</li>
+<li>Energy drift was tracked over 10 orbits at the page's step size.</li>
+<li>The slowest launch the controls allow was run to see what softening does.</li>
+</ul>
+<table class="kv-checks"><caption>Checks run on the page's own code by <code>tools/flagship/verify.mjs</code> on 2026-12-11</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Measured</th></tr></thead><tbody><tr><td>circular orbit (v = v_c) keeps its radius for 10 orbits</td><td class="kv-pass">Pass</td><td>radius stays within -2.11e-11–0.1350 units of 200 (softening shifts it slightly)</td></tr><tr><td>period of the default ellipse matches Kepler&#39;s third law T = 2π√(a³/μ)</td><td class="kv-pass">Pass</td><td>measured 324.1 vs 323.5 (rel. 0.00187)</td></tr><tr><td>periapsis and apoapsis match the elements computed from the initial state</td><td class="kv-pass">Pass</td><td>r_min 94.2 vs 94.1; r_max 200.0 vs 200.0</td></tr><tr><td>energy drift over 10 orbits (velocity Verlet, page time step)</td><td class="kv-pass">Pass</td><td>max |ΔE/E| = 0.001415</td></tr><tr><td>limitation: at the slowest launch the orbit grazes the softening radius</td><td class="kv-pass">Pass</td><td>M=5000, r0=60, v=0.2·v_c: Keplerian periapsis 1.22 units vs softening 3 units; measured r_min 2.18, energy error 11.6194 → displayed elements are approximate there</td></tr></tbody></table>
+
+<h3>Limits</h3>
+<ul>
+<li>The star is fixed and the satellite has no mass: a two-body problem reduced to one body. There are no other
+planets, no relativity and no drag.</li>
+<li><span class="kv-kind kv-kind--measured">Measured</span> the timed period differs from Kepler's formula by
+about 0.2%. Softening and the finite step both contribute.</li>
+<li>Softening changes the physics near the centre. When an orbit's periapsis comes within 4ε of the centre, the
+page now says that the drawn path only approximates the ideal orbit (added after this check, in Knovay 2.0
+Milestone 1.5).</li>
+</ul>
+</article>
+
+<!-- ================================================================== C. Morley -->
+<article class="kv-case" id="morley" aria-labelledby="mo-h">
+<h2 id="mo-h">Morley's theorem: an exact construction</h2>
+<p class="kv-case-link"><a href="https://geoproof.knovay.com/Morley-Visual.html">Open the explorer in GeoProof</a></p>
+<figure class="kv-shot"><img src="/about/technology/img/morley.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The GeoProof Morley explorer: triangle ABC with its angle trisectors and the purple Morley triangle PQR, whose sides all read 2.3."><figcaption>Drag A, B or C: the three crossing points of neighbouring trisectors always form an equilateral triangle.</figcaption></figure>
+
+<h3>The theorem</h3>
+<p><span class="kv-kind kv-kind--derived">Derived</span> In any triangle, the points where the angle trisectors
+next to each side meet form an equilateral triangle (Frank Morley, 1899). Its side is</p>
+<div class="kv-eq"><math display="block"><mi>s</mi><mo>=</mo><mn>8</mn><mi>R</mi><mspace width="0.2em"/><mi>sin</mi><mfrac><mi>A</mi><mn>3</mn></mfrac><mspace width="0.2em"/><mi>sin</mi><mfrac><mi>B</mi><mn>3</mn></mfrac><mspace width="0.2em"/><mi>sin</mi><mfrac><mi>C</mi><mn>3</mn></mfrac></math></div>
+<p>where R is the circumradius. Angle trisection is impossible with compass and straightedge in general, which is
+what makes the result surprising.</p>
+
+<h3>The construction</h3>
+<p>The page does not approximate anything geometric: it trisects numerically and intersects lines.</p>
+<ul>
+<li>At a corner V with neighbours W and U, the signed angle between the unit vectors toward W and U is
+<math><mi>φ</mi><mo>=</mo><mi>atan2</mi><mo>(</mo><msub><mi mathvariant="bold">d</mi><mn>1</mn></msub><mo>×</mo><msub><mi mathvariant="bold">d</mi><mn>2</mn></msub><mo>,</mo><mspace width="0.2em"/><msub><mi mathvariant="bold">d</mi><mn>1</mn></msub><mo>·</mo><msub><mi mathvariant="bold">d</mi><mn>2</mn></msub><mo>)</mo></math>,
+and the trisector next to side VW is the direction toward W rotated by φ/3. Using the signed angle makes the
+construction work for either orientation of the triangle.</li>
+<li>Two trisector rays P + t·d<sub>P</sub> and Q + s·d<sub>Q</sub> meet at
+<math><mi>t</mi><mo>=</mo><mfrac><mrow><mo>(</mo><mi>Q</mi><mo>−</mo><mi>P</mi><mo>)</mo><mo>×</mo><msub><mi mathvariant="bold">d</mi><mi>Q</mi></msub></mrow><mrow><msub><mi mathvariant="bold">d</mi><mi>P</mi></msub><mo>×</mo><msub><mi mathvariant="bold">d</mi><mi>Q</mi></msub></mrow></mfrac></math>,
+a 2×2 linear solve.</li>
+</ul>
+
+<h3>How it was checked</h3>
+<ul>
+<li>About twenty thousand random triangles of every shape and both orientations were built with the page's own
+functions, skipping only nearly flat ones (area below 10⁻³ of the longest side squared). For each, the spread of
+the three Morley sides and the agreement with 8R·sin(A/3)·sin(B/3)·sin(C/3) were recorded.</li>
+<li>A deliberately extreme triangle with two 0.5° angles was tested separately.</li>
+</ul>
+<table class="kv-checks"><caption>Checks run on the page's own code by <code>tools/flagship/verify.mjs</code> on 2026-12-11</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Measured</th></tr></thead><tbody><tr><td>Morley triangle is equilateral (19,914 random triangles, all shapes)</td><td class="kv-pass">Pass</td><td>max (longest − shortest)/mean side = 2.46e-11</td></tr><tr><td>side length equals 8R·sin(A/3)·sin(B/3)·sin(C/3)</td><td class="kv-pass">Pass</td><td>max relative difference 2.66e-11</td></tr><tr><td>very flat triangle (two 0.5° angles)</td><td class="kv-pass">Pass</td><td>sides 0.8369, 0.8369, 0.8369</td></tr></tbody></table>
+
+<h3>Degenerate cases and limits</h3>
+<ul>
+<li>When the three corners are nearly in a line, two trisectors become nearly parallel and the denominator above
+approaches zero. The page checks for this (|d<sub>P</sub> × d<sub>Q</sub>| &lt; 10⁻¹²) and keeps the last valid
+drawing rather than drawing a wrong triangle.</li>
+<li><span class="kv-kind kv-kind--measured">Measured</span> sides agree to about 10⁻¹¹ of their length, which is
+floating-point rounding. That agreement is evidence for the construction, not a proof of the theorem; the theorem
+has its own proofs, which the explorer's notes mention.</li>
+<li>The side lengths shown on the page are rounded to one decimal.</li>
+</ul>
+</article>
+
+<!-- ================================================================== D. Epsilon-delta -->
+<article class="kv-case" id="epsilon-delta" aria-labelledby="ed-h">
+<h2 id="ed-h">Epsilon and delta: a search, and a bug</h2>
+<p class="kv-case-link"><a href="https://calculo.knovay.com/epsilon_delta.html">Open the lab in Calculo</a></p>
+<figure class="kv-shot"><img src="/about/technology/img/epsilon-delta.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The Calculo epsilon-delta lab for f(x) = x squared at c = 1 with epsilon 0.6: a gold band around the limit, a purple window of width delta 0.26 around c, and the curve staying inside the band across the window."><figcaption>f(x) = x² at c = 1, ε = 0.6. The search reports δ = 0.260; the exact largest δ is √1.6 − 1 ≈ 0.2649.</figcaption></figure>
+
+<h3>The definition</h3>
+<div class="kv-eq"><math display="block"><munder><mi>lim</mi><mrow><mi>x</mi><mo>→</mo><mi>c</mi></mrow></munder><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>L</mi><mspace width="0.6em"/><mo>⟺</mo><mspace width="0.6em"/><mo>∀</mo><mi>ε</mi><mo>&gt;</mo><mn>0</mn><mspace width="0.3em"/><mo>∃</mo><mi>δ</mi><mo>&gt;</mo><mn>0</mn><mo>:</mo><mspace width="0.4em"/><mn>0</mn><mo>&lt;</mo><mo>|</mo><mi>x</mi><mo>−</mo><mi>c</mi><mo>|</mo><mo>&lt;</mo><mi>δ</mi><mo>⇒</mo><mo>|</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>−</mo><mi>L</mi><mo>|</mo><mo>&lt;</mo><mi>ε</mi></math></div>
+<p>The lab turns this into a game: you are given ε, and you choose δ. Any δ smaller than one that works also
+works, so for each ε there is a largest δ, which depends on ε and on how steep f is near c.</p>
+
+<h3>The method</h3>
+<ul>
+<li>L is estimated from f at c ± 10⁻⁶; if the two sides differ by more than 10⁻³ the lab reports that there is no
+limit (the "jump" example).</li>
+<li>A δ is judged by sampling: the window is split into 200 steps on each side of c, and the 400 points
+c + δ·k/200 (k = −200 … 200, k ≠ 0) are tested against |f(x) − L| ≤ ε, with a tolerance of 10⁻⁹.</li>
+<li>"Find the largest δ" tries δ = 0.005, 0.010, 0.015 … up to 2 and keeps the last value that passes.</li>
+</ul>
+<p><span class="kv-kind kv-kind--derived">Derived</span> For x² at c = 1, the exact largest δ is
+<math><msqrt><mrow><mn>1</mn><mo>+</mo><mi>ε</mi></mrow></msqrt><mo>−</mo><mn>1</mn></math>, set by the right-hand
+side where the parabola is steeper: 0.2649 for ε = 0.6.</p>
+
+<h3>The bug found in Milestone 1.5, and the fix</h3>
+<p>The window was originally sampled with a loop that started at −1 and added 0.01 two hundred times. In binary
+floating point 0.01 is not exact, and the running total was 0.9900000000000014 after 199 additions; one more
+addition overshot 1, so the loop stopped before testing the right-hand edge of the window. On a steep right side
+that edge is exactly where a δ fails, so the lab could report a δ up to 1% too large: one that does not actually
+work. The search over δ had the same kind of accumulating loop.</p>
+<p>It was found by the verification script, which compares each reported δ with the exact value and re-tests it on
+200,001 points. Both loops now count with integers (k = −200 … 200 and i = 1 … 400) and compute the position by
+multiplication, so both edges are always tested.</p>
+
+<h3>How it was checked</h3>
+<table class="kv-checks"><caption>Checks run on the page's own code by <code>tools/flagship/verify.mjs</code> on 2026-12-11</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Measured</th></tr></thead><tbody><tr><td>every &quot;largest δ&quot; the page reports really works (dense check of 200,001 points)</td><td class="kv-pass">Pass</td><td>20 cases</td></tr><tr><td>reported δ is within one 0.005 step below the exact largest δ</td><td class="kv-pass">Pass</td><td>x^2 c=1 ε=0.6: page δ=0.260, exact δ=0.2649; x^2 c=1 ε=0.1: page δ=0.045, exact δ=0.0488; x^2 c=2 ε=0.3: page δ=0.070, exact δ=0.0736; x^2 c=0.5 ε=0.2: page δ=0.170, exact δ=0.1708; …</td></tr><tr><td>sin x at c = 1, ε = 0.1</td><td class="kv-pass">Pass</td><td>page δ 0.160, exact 0.1647</td></tr><tr><td>jump at 0 (no limit): no δ works for ε = 0.5</td><td class="kv-pass">Pass</td><td>largest δ = 0</td></tr></tbody></table>
+
+<h3>Limits</h3>
+<ul>
+<li>The lab's largest δ is the result of a sampled numerical search, not a proof. A δ that passes 400 samples could
+still fail between them if f had a feature narrower than the spacing; none of the lab's six functions does, and
+the dense re-test above found no such case.</li>
+<li>Because the search moves in steps of 0.005, the reported δ is at most one step below the true largest δ. The page
+now says this beside the result ("Largest δ found") and in its success message.</li>
+<li>L itself is a numerical estimate, accurate to about 10⁻⁶ for these functions.</li>
+</ul>
+</article>
+
+<!-- ================================================================== E. Taylor -->
+<article class="kv-case" id="taylor" aria-labelledby="ta-h">
+<h2 id="ta-h">Taylor approximation: series and their limits</h2>
+<p class="kv-case-link"><a href="https://calculo.knovay.com/taylor_series.html">Open the lab in Calculo</a></p>
+<figure class="kv-shot"><img src="/about/technology/img/taylor.webp" width="1280" height="760" loading="lazy" decoding="async" alt="The Calculo Taylor lab: e to the x and its degree-6 Taylor polynomial about 0, with the polynomial's coefficients and the error at x = 1.2 listed beside the graph."><figcaption>e<sup>x</sup> and its degree-6 polynomial about a = 0. The error at x = 1.2 is shown directly, as |f(x) − Pₙ(x)|.</figcaption></figure>
+
+<h3>The construction</h3>
+<div class="kv-eq"><math display="block"><msub><mi>P</mi><mi>n</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><msub><mi>c</mi><mi>k</mi></msub><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>a</mi><mo>)</mo></mrow><mi>k</mi></msup><mo>,</mo><mspace width="1em"/><msub><mi>c</mi><mi>k</mi></msub><mo>=</mo><mfrac><mrow><msup><mi>f</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msup><mo>(</mo><mi>a</mi><mo>)</mo></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac></math></div>
+<p>The lab does not differentiate numerically. Each of its six functions carries a closed form for c<sub>k</sub>
+about any centre a, for example</p>
+<div class="kv-eq"><math display="block"><msub><mi>c</mi><mi>k</mi></msub><mo>[</mo><mi>sin</mi><mo>]</mo><mo>=</mo><mfrac><mrow><mi>sin</mi><mo>(</mo><mi>a</mi><mo>+</mo><mi>k</mi><mi>π</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow><mrow><mi>k</mi><mo>!</mo></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>c</mi><mi>k</mi></msub><mo>[</mo><mi>ln</mi><mo>(</mo><mn>1</mn><mo>+</mo><mi>x</mi><mo>)</mo><mo>]</mo><mo>=</mo><mfrac><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mrow><mi>k</mi><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>a</mi><mo>)</mo></mrow><mi>k</mi></msup></mrow></mfrac><mspace width="0.3em"/><mo>(</mo><mi>k</mi><mo>≥</mo><mn>1</mn><mo>)</mo></math></div>
+
+<h3>Radius of convergence and error</h3>
+<p><span class="kv-kind kv-kind--derived">Derived</span> The radius R is the distance from a to the nearest point
+where the function stops being analytic: infinite for e<sup>x</sup>, sin and cos; 1 + a for ln(1 + x) and
+√(1 + x) (trouble at x = −1); |1 − a| for 1/(1 − x). The lab shades the interval a ± R. Inside it the error goes
+to zero as n grows, though not necessarily at every single step; outside it the terms eventually grow and the
+series diverges; on the edge itself it depends on the function.</p>
+<p>The error the lab shows is computed directly, |f(x) − P<sub>n</sub>(x)|. Where a guaranteed bound is wanted, the
+Lagrange form of the remainder gives one:</p>
+<div class="kv-eq"><math display="block"><msub><mi>R</mi><mi>n</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msup><mi>f</mi><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow></msup><mo>(</mo><mi>ξ</mi><mo>)</mo></mrow><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>!</mo></mrow></mfrac><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>a</mi><mo>)</mo></mrow><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><mspace width="0.6em"/><mo>⇒</mo><mspace width="0.6em"/><mrow><mo>|</mo><msub><mi>R</mi><mi>n</mi></msub><mo>(</mo><mn>1</mn><mo>)</mo><mo>|</mo></mrow><mo>≤</mo><mfrac><mi>e</mi><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>!</mo></mrow></mfrac><mspace width="0.4em"/><mtext>for </mtext><msup><mi>e</mi><mi>x</mi></msup><mtext> about 0</mtext></math></div>
+
+<h3>How it was checked</h3>
+<ul>
+<li>Every coefficient c₀ … c₁₀ of all six functions at three centres was recomputed by a different route,
+Cauchy's integral formula evaluated numerically with 4,096 points on a circle inside the radius of convergence, and
+compared with the page's closed forms.</li>
+<li>For ln(1 + x) about 0 (R = 1), the error was followed as n doubled at x = 0.8 (inside) and x = 1.3 (outside).</li>
+<li>For e<sup>x</sup> about 0, the actual error at x = 1 was compared with the Lagrange bound for n = 1 … 12.</li>
+</ul>
+<table class="kv-checks"><caption>Checks run on the page's own code by <code>tools/flagship/verify.mjs</code> on 2026-12-11</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Measured</th></tr></thead><tbody><tr><td>coefficients c_k match Cauchy&#39;s integral formula (198 coefficients: 6 functions, 3 centres, k = 0…10)</td><td class="kv-pass">Pass</td><td>max relative difference 2.94e-10</td></tr><tr><td>ln(1+x) about 0: error shrinks inside the radius (x = 0.8) and grows outside (x = 1.3)</td><td class="kv-pass">Pass</td><td>error at n=4,8,16,32: inside 0.040, 0.009, 7.55e-4, 1.08e-5; outside 0.36, 0.54, 2.29, 77.14</td></tr><tr><td>e^x at x = 1 obeys the Lagrange remainder bound e/(n+1)! for n = 1…12</td><td class="kv-pass">Pass</td><td></td></tr></tbody></table>
+
+<h3>Limits</h3>
+<ul>
+<li>The degree goes up to 14. Far from the centre, high-degree terms are large and nearly cancel, so in double
+precision the computed polynomial loses digits; this affects the error readout well before it affects the
+picture.</li>
+<li>The page's error is measured at one point. It is not a bound over an interval.</li>
+<li>Until Milestone 1.6 the lab's hint said the error "keeps shrinking" for every function and treated a point
+exactly on the radius as inside it. Both statements are now qualified on the page.</li>
+</ul>
+</article>
+
+<section id="all-checks" aria-labelledby="all-h">
+<h2 id="all-h">All checks, and how to run them</h2>
+<p>The same script also checks the exact readouts of the Physica black-hole page (the Schwarzschild radius, photon
+sphere, innermost stable orbit and gravitational time dilation); that page labels its picture as a schematic and
+explains which parts are exact.</p>
+<table class="kv-checks"><caption>Checks run on the page's own code by <code>tools/flagship/verify.mjs</code> on 2026-12-11</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Measured</th></tr></thead><tbody><tr><td>r_s, photon sphere (1.5 r_s) and ISCO (3 r_s) match 2GM/c² to the 3 figures shown (1 to 10⁶ solar masses)</td><td class="kv-pass">Pass</td><td>largest relative difference 0.0021 (r_s = 2.9533 km per solar mass)</td></tr><tr><td>clock rate √(1 − r_s/r) and redshift 1 + z = 1/√(1 − r_s/r) for a static clock</td><td class="kv-pass">Pass</td><td>r = 1.02, 1.5, 3, 12 r_s, to the 3 decimals shown</td></tr></tbody></table>
+<p>To run every check yourself, clone the Knovay repository next to the GeoProof, Physica and Calculo repositories
+and run <code>node tools/flagship/verify.mjs</code>. It needs only Node.js and prints each check with its measured
+value; it exits with an error if any check fails.</p>
+<p class="kv-muted">More about how the sites themselves are built (static pages, the content registry, testing and
+accessibility) is on the <a href="/about/">About page</a>.</p>
+</section>
+</div>
+</div></div>
+
+</main>
+<footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
+<div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
+<nav aria-labelledby="kv-f-labs"><h2 id="kv-f-labs">Labs</h2><ul><li><a href="https://geoproof.knovay.com/">GeoProof</a></li><li><a href="https://physica.knovay.com/">Physica</a></li><li><a href="https://calculo.knovay.com/">Calculo</a></li><li><a href="https://uil.knovay.com/">UIL Practice</a></li><li><a href="https://knovay.com/games/">Math Games</a></li><li><a href="/explore/">Search all labs</a></li></ul></nav>
+<nav aria-labelledby="kv-f-subj"><h2 id="kv-f-subj">Subjects</h2><ul><li><a href="/subjects/geometry/">Geometry</a></li><li><a href="/subjects/trigonometry/">Trigonometry</a></li><li><a href="/subjects/calculus/">Calculus</a></li><li><a href="/subjects/number-and-algebra/">Number and algebra</a></li><li><a href="/subjects/logic-and-strategy/">Logic and strategy</a></li><li><a href="/subjects/probability-and-statistics/">Probability and statistics</a></li><li><a href="/subjects/">All subjects</a></li></ul></nav>
+<nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/#teachers">For teachers</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
+</div><div class="kv-legal">&copy; 2026 Knovay. Free to use, no account needed.</div></div></footer>
+<script src="/assets/kv/kv-analytics.js?v=8e5a12172d" defer></script>
+<script src="/assets/kv/kv-search.js?v=213d0b7d9c" defer></script>
+<script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
+<script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
+
+</body>
+</html>

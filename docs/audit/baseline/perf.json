@@ -1,0 +1,472 @@
+[
+ {
+  "page": "home",
+  "url": "https://knovay.com/",
+  "profile": "desktop",
+  "runs": 3,
+  "fcp": 104,
+  "lcp": 104,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 90,
+  "load": 92,
+  "bytes": 18734,
+  "reqs": 1,
+  "domNodes": 419,
+  "inp": 4,
+  "byType": {
+   "Document": 18734
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "home",
+  "url": "https://knovay.com/",
+  "profile": "mobile-slow4g-cpu4x",
+  "runs": 3,
+  "fcp": 308,
+  "lcp": 308,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 324,
+  "load": 329,
+  "bytes": 18734,
+  "reqs": 1,
+  "domNodes": 419,
+  "inp": 16,
+  "byType": {
+   "Document": 18734
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "geoproof-hub",
+  "url": "https://geoproof.knovay.com/",
+  "profile": "desktop",
+  "runs": 3,
+  "fcp": 124,
+  "lcp": 124,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 127,
+  "load": 193,
+  "bytes": 49339,
+  "reqs": 5,
+  "domNodes": 1834,
+  "inp": null,
+  "byType": {
+   "Document": 27171,
+   "Script": 22168
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "geoproof-hub",
+  "url": "https://geoproof.knovay.com/",
+  "profile": "mobile-slow4g-cpu4x",
+  "runs": 3,
+  "fcp": 316,
+  "lcp": 316,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 638,
+  "load": 851,
+  "bytes": 49339,
+  "reqs": 5,
+  "domNodes": 1834,
+  "inp": null,
+  "byType": {
+   "Document": 27171,
+   "Script": 22168
+  },
+  "blockedThirdParty": [
+   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "physica-hub",
+  "url": "https://physica.knovay.com/",
+  "profile": "desktop",
+  "runs": 3,
+  "fcp": 120,
+  "lcp": 120,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 102,
+  "load": 102,
+  "bytes": 78098,
+  "reqs": 2,
+  "domNodes": 1531,
+  "inp": null,
+  "byType": {
+   "Document": 65780,
+   "Script": 12318
+  },
+  "blockedThirdParty": [
+   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "physica-hub",
+  "url": "https://physica.knovay.com/",
+  "profile": "mobile-slow4g-cpu4x",
+  "runs": 3,
+  "fcp": 312,
+  "lcp": 312,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 746,
+  "load": 747,
+  "bytes": 78098,
+  "reqs": 2,
+  "domNodes": 1531,
+  "inp": null,
+  "byType": {
+   "Document": 65780,
+   "Script": 12318
+  },
+  "blockedThirdParty": [
+   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "calculo-hub",
+  "url": "https://calculo.knovay.com/",
+  "profile": "desktop",
+  "runs": 3,
+  "fcp": 108,
+  "lcp": 108,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 131,
+  "load": 172,
+  "bytes": 44500,
+  "reqs": 4,
+  "domNodes": 626,
+  "inp": null,
+  "byType": {
+   "Document": 28831,
+   "Script": 15669
+  },
+  "blockedThirdParty": [
+   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"
+  ]
+ },
+ {
+  "page": "calculo-hub",
+  "url": "https://calculo.knovay.com/",
+  "profile": "mobile-slow4g-cpu4x",
+  "runs": 3,
+  "fcp": 324,
+  "lcp": 324,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 617,
+  "load": 772,
+  "bytes": 44500,
+  "reqs": 4,
+  "domNodes": 626,
+  "inp": null,
+  "byType": {
+   "Document": 28831,
+   "Script": 15669
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"
+  ]
+ },
+ {
+  "page": "uil-hub",
+  "url": "https://uil.knovay.com/",
+  "profile": "desktop",
+  "runs": 3,
+  "fcp": 128,
+  "lcp": 128,
+  "cls": 0.2033,
+  "tbt": 0,
+  "dcl": 190,
+  "load": 199,
+  "bytes": 73492,
+  "reqs": 8,
+  "domNodes": 1164,
+  "inp": null,
+  "byType": {
+   "Document": 13468,
+   "Script": 37290,
+   "Fetch": 22734
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"
+  ]
+ },
+ {
+  "page": "uil-hub",
+  "url": "https://uil.knovay.com/",
+  "profile": "mobile-slow4g-cpu4x",
+  "runs": 3,
+  "fcp": 308,
+  "lcp": 308,
+  "cls": 0,
+  "tbt": 8,
+  "dcl": 585,
+  "load": 589,
+  "bytes": 73492,
+  "reqs": 8,
+  "domNodes": 1164,
+  "inp": null,
+  "byType": {
+   "Document": 13468,
+   "Script": 37290,
+   "Fetch": 22734
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"
+  ]
+ },
+ {
+  "page": "games-hub",
+  "url": "https://knovay.com/games/",
+  "profile": "desktop",
+  "runs": 3,
+  "fcp": 152,
+  "lcp": 152,
+  "cls": 0.2312,
+  "tbt": 0,
+  "dcl": 138,
+  "load": 141,
+  "bytes": 274249,
+  "reqs": 4,
+  "domNodes": 970,
+  "inp": null,
+  "byType": {
+   "Document": 233478,
+   "Script": 6775,
+   "Font": 33996
+  },
+  "blockedThirdParty": [
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "games-hub",
+  "url": "https://knovay.com/games/",
+  "profile": "mobile-slow4g-cpu4x",
+  "runs": 3,
+  "fcp": 1520,
+  "lcp": 1520,
+  "cls": 0.0015,
+  "tbt": 0,
+  "dcl": 1775,
+  "load": 1783,
+  "bytes": 274249,
+  "reqs": 4,
+  "domNodes": 970,
+  "inp": null,
+  "byType": {
+   "Document": 233478,
+   "Font": 33996,
+   "Script": 6775
+  },
+  "blockedThirdParty": [
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "sim-geoproof-pythagorean",
+  "url": "https://geoproof.knovay.com/GeoProof-Visual.html",
+  "profile": "desktop",
+  "runs": 3,
+  "fcp": 120,
+  "lcp": 164,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 140,
+  "load": 197,
+  "bytes": 30708,
+  "reqs": 6,
+  "domNodes": 259,
+  "inp": null,
+  "byType": {
+   "Document": 8107,
+   "Script": 22168,
+   "Other": 433
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "sim-geoproof-pythagorean",
+  "url": "https://geoproof.knovay.com/GeoProof-Visual.html",
+  "profile": "mobile-slow4g-cpu4x",
+  "runs": 3,
+  "fcp": 352,
+  "lcp": 560,
+  "cls": 0,
+  "tbt": 42,
+  "dcl": 506,
+  "load": 716,
+  "bytes": 30708,
+  "reqs": 6,
+  "domNodes": 259,
+  "inp": null,
+  "byType": {
+   "Document": 8107,
+   "Script": 22168,
+   "Other": 433
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "sim-physica-projectile",
+  "url": "https://physica.knovay.com/projectile_simulator.html",
+  "profile": "desktop",
+  "runs": 3,
+  "fcp": 176,
+  "lcp": 176,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 133,
+  "load": 148,
+  "bytes": 26808,
+  "reqs": 2,
+  "domNodes": 222,
+  "inp": 11,
+  "byType": {
+   "Document": 14490,
+   "Script": 12318
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "sim-physica-projectile",
+  "url": "https://physica.knovay.com/projectile_simulator.html",
+  "profile": "mobile-slow4g-cpu4x",
+  "runs": 3,
+  "fcp": 400,
+  "lcp": 400,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 540,
+  "load": 553,
+  "bytes": 26808,
+  "reqs": 2,
+  "domNodes": 222,
+  "inp": 30,
+  "byType": {
+   "Document": 14490,
+   "Script": 12318
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js",
+   "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js"
+  ]
+ },
+ {
+  "page": "sim-calculo-riemann",
+  "url": "https://calculo.knovay.com/area_riemann.html",
+  "profile": "desktop",
+  "runs": 3,
+  "fcp": 176,
+  "lcp": 176,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 140,
+  "load": 199,
+  "bytes": 27940,
+  "reqs": 5,
+  "domNodes": 233,
+  "inp": null,
+  "byType": {
+   "Document": 8564,
+   "Script": 19376
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"
+  ]
+ },
+ {
+  "page": "sim-calculo-riemann",
+  "url": "https://calculo.knovay.com/area_riemann.html",
+  "profile": "mobile-slow4g-cpu4x",
+  "runs": 3,
+  "fcp": 356,
+  "lcp": 356,
+  "cls": 0,
+  "tbt": 0,
+  "dcl": 613,
+  "load": 780,
+  "bytes": 27940,
+  "reqs": 5,
+  "domNodes": 233,
+  "inp": null,
+  "byType": {
+   "Document": 8564,
+   "Script": 19376
+  },
+  "blockedThirdParty": [
+   "https://fonts.googleapis.com/css2",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js",
+   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"
+  ]
+ }
+]
