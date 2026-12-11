@@ -15,7 +15,10 @@ const CFG = {
   messagingSenderId: "504119803431",
   appId: "1:504119803431:web:87f82a578f16367801d802"
 };
-const OWNER = "lirichard448@gmail.com";
+/* The owner account is recognised by the SHA-256 of its lower-cased email, so the address is not published in this file.
+   This only decides what the page shows; the Firestore rules are what protect the messages. */
+const OWNER_SHA256 = "89ae760bcb348e3241b0a85120d9250b7b1f6636af66101effe0b0a777beceeb";
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
 const COLS = { feedback: "Issue report", survey: "Feedback form" };
 const STEP = 200;   // messages loaded per collection, more on request
 
@@ -26,6 +29,7 @@ const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M
 
 let auth, db, user = null, unsub = [], max = STEP, loaded = { feedback: false, survey: false }, full = { feedback: false, survey: false };
 const items = new Map();   // "col/id" -> {col, id, d}
+let owner = false;   // the signed-in account is the owner (see OWNER_SHA256)
 let show = "todo", from = "all", site = "", asking = "", note = "", failed = "";
 try { const app = initializeApp(CFG, "settings"); auth = getAuth(app); db = getFirestore(app); }
 catch (e) { app$.innerHTML = '<div class="gate"><p class="say err">The inbox can’t load right now. Check your connection and reload.</p></div>'; }
@@ -42,12 +46,14 @@ function signInView(msg) {
     signInView(c === "auth/popup-blocked" ? "Your browser blocked the Google window. Allow pop-ups for knovay.com and try again." : "Sign-in didn’t work (" + (c || "unknown") + "). Try again.");
   });
 }
-if (auth) onAuthStateChanged(auth, u => {
-  user = u; unsub.forEach(f => f()); unsub = []; items.clear(); loaded = { feedback: false, survey: false };
+if (auth) onAuthStateChanged(auth, async u => {
+  const ok = !!u && (await sha256((u.email || "").toLowerCase())) === OWNER_SHA256;
+  if (auth.currentUser !== u) return;   // the account changed while the check ran
+  user = u; owner = ok; unsub.forEach(f => f()); unsub = []; items.clear(); loaded = { feedback: false, survey: false };
   if (!u) return signInView();
   me$.innerHTML = "Signed in as <b>" + esc(u.email || "") + '</b><button type="button" class="btn lnk" id="out">Sign out</button>';
   $("#out").onclick = () => signOut(auth);
-  if ((u.email || "").toLowerCase() !== OWNER) {
+  if (!owner) {
     return gate('<h2>This inbox is private</h2><p>You’re signed in as ' + esc(u.email || "another account") + ", which isn’t the Knovay owner account. Sign out, then sign in as the owner.</p>");
   }
   listen();
@@ -95,7 +101,7 @@ const link = u => /^https?:\/\//i.test(u) ? '<a href="' + esc(u) + '" target="_b
 const mail = e => /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e) ? '<a href="mailto:' + esc(e) + '?subject=' + encodeURIComponent("Re: your note to Knovay") + '">' + esc(e) + "</a>" : esc(e);
 
 function render() {
-  if (!user || (user.email || "").toLowerCase() !== OWNER) return;
+  if (!user || !owner) return;
   const all = [...items.values()].sort((a, b) => (when(b) || new Date(8.64e15)) - (when(a) || new Date(8.64e15)));
   const cnt = f => all.filter(f).length;
   const newN = cnt(it => statusOf(it) === "new");

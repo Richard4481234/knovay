@@ -84,7 +84,12 @@ test('/about/ stays unindexed and out of the sitemap until the owner approves it
   const cur = JSON.parse(read('data/curation.json'));
   const a = read('about/index.html');
   if (!cur.site.aboutPublished) { assert.match(a, /name="robots" content="noindex"/); assert.ok(!read('sitemap.xml').includes('https://knovay.com/about/<'), 'not in sitemap'); }
-  assert.ok(!/Richard|\bLi\b/.test(read('content/about.html') + a), 'no personal name in the public About page');
+  // Until the founder approves wording, the 'Who makes Knovay' section must stay the neutral one (no name, school, age or place).
+  const made = read('content/about.html').match(/<h2 id="made-h">Who makes Knovay<\/h2>\s*<p>([^<]*)<\/p>/);
+  assert.ok(made, 'the "Who makes Knovay" section exists');
+  if (!cur.site.aboutPublished) assert.equal(made[1], 'Knovay is an independent project.', 'founder wording only after approval');
+  // The owner email is recognised by hash on the inbox, settings and GeoProof responses pages; no address is published.
+  for (const f of ['inbox/inbox.js', 'settings/account.js']) assert.ok(!/@gmail\.com/i.test(read(f)), f + ' publishes no owner email');
 });
 test('content counts on pages come from the registry, not hand-typed numbers', () => {
   const h = read('index.html');
