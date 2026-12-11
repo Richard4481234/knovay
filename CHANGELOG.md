@@ -38,6 +38,15 @@
   (`build_web.py` is not in any repository); `npm test` fails if they are missing. Procedure: `docs/m1.6/uil-cls.md`.
 - Advertising remains reversible: `docs/m1.6/restore-ads-privacy.patch` restores the privacy page's ad text on top of
   the later correction (tested by `npm test`).
+- **Fixed before release:** GitHub Pages (Jekyll) would not have published `assets/kv/thumbs/*/_mark.svg`, the
+  fallback thumbnails of 43 resources on the homepage, Explore and subject pages. Renamed to `mark.svg`;
+  `tests/content/publish.test.mjs` now fails on any file Pages would leave out, and staging leaves them out too.
+- Search fields hide the browser's clear button while empty, so the 320 px placeholder is no longer cut off.
+- GeoProof, Physica and Calculo describe how they are made accurately: AI-assisted programming, with mathematical
+  validation and automated testing of selected simulations (replacing "hand-built", "checked by a human" and
+  GeoProof's unsupported fuzz-testing and "provably equal" claims).
+- Staging on a phone: `tools/staging/build.mjs --lan <IP>` and `serve.mjs --bind 0.0.0.0` (docs/STAGING.md).
+- Rules tests for cross-team access, members reading each other, and an unverified account claiming the owner's email.
 
 ## Milestone 1.6 — final design and release preparation (branch `knovay-2.0/milestone-1.6`)
 
