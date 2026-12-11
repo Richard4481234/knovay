@@ -27,12 +27,12 @@ const stale = [];
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const readJSON = (p) => JSON.parse(read(p));
 
-export const TYPE_GROUP = { simulation: 'simulation', overview: 'guide', game: 'game', challenge: 'game', practice: 'practice', quiz: 'practice', tool: 'practice', 'pathway-index': 'guide' };
-export const TYPE_GROUP_LABEL = { simulation: 'Simulations', game: 'Games', practice: 'Contest practice', guide: 'Guided paths' };
+export const TYPE_GROUP = { simulation: 'simulation', overview: 'guide', game: 'game', challenge: 'game', practice: 'practice', quiz: 'practice', tool: 'practice', 'pathway-index': 'guide', lesson: 'guide' };
+export const TYPE_GROUP_LABEL = { simulation: 'Simulations', game: 'Games', practice: 'Contest practice', guide: 'Guided lessons and paths' };
 const COUNTABLE = new Set(['simulation', 'game', 'practice']);   // item types that count toward subject and product totals (not quizzes, tools or guides)
 const EXTRA_TITLES = { 'geoproof/quiz': 'Geometry quiz', 'geoproof/paths': 'Guided geometry paths', 'calculo/quiz': 'Calculus practice quiz',
   'uil/search': 'Search every UIL question', 'uil/coach': 'UIL coach view', 'games/daily': 'Daily challenge' };
-const PRODUCT_ORDER = ['geoproof', 'physica', 'calculo', 'games', 'uil'];
+const PRODUCT_ORDER = ['geoproof', 'physica', 'calculo', 'linear-algebra', 'games', 'uil'];
 
 export function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const plural = (n, [one, many]) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
@@ -75,6 +75,7 @@ export function buildRegistry(ext, cur) {
     // Level: only for the simulation labs (games and contests have their own difficulty settings).
     let level = null;
     if (typeGroup === 'simulation' && ['geoproof', 'physica', 'calculo'].includes(x.product)) level = levelOf[id] || lists.default[x.product] || null;
+    if (x.level) level = x.level;   // items described in content/ (the linear algebra lab) carry their own level
     let gradeLevels = level ? cur.levelGrades[level] : null;
     if (x.product === 'uil' && type === 'practice') {
       const m = x.title.match(/\(grades? ([^)]+)\)/i);
@@ -83,13 +84,13 @@ export function buildRegistry(ext, cur) {
     // Search words from the hub card that the title does not already carry, plus curated keywords.
     const titleWords = new Set(String(title).toLowerCase().split(/[^a-z0-9]+/));
     const fromHub = uniq(String(x.words || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !titleWords.has(w) && !String(description).toLowerCase().includes(w)));
-    const keywords = uniq([...(cur.keywords[id] || []), ...fromHub]);
+    const keywords = uniq([...(cur.keywords[id] || []), ...(x.keywords || []), ...fromHub]);
     const thumb = x.thumbnail || `/assets/kv/thumbs/${x.product}/mark.svg`;
     return {
       id, title, product: x.product, productName: cur.products[x.product].name, type, typeGroup,
       subjects: uniq(subj), topic: x.section || null, level, gradeLevels, description, summary, keywords,
       url: x.url, thumbnail: thumb, status: 'published',
-      source: { repo: x.product === 'games' ? 'knovay' : x.product, file: x.product === 'games' ? 'games/index.html' + x.file : x.file },
+      source: x.source || { repo: x.product === 'games' ? 'knovay' : x.product, file: x.product === 'games' ? 'games/index.html' + x.file : x.file },
     };
   });
 
@@ -157,13 +158,14 @@ export const PRODUCT_MARK = {
   physica: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg>',
   calculo: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg>',
   uil: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg>',
+  'linear-algebra': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>',
   games: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg>',
 };
-const LAB_KEYS = { GeoProof: 'geoproof', Physica: 'physica', Calculo: 'calculo', 'UIL Practice': 'uil', 'Math Games': 'games' };
-const LAB_SUB = { GeoProof: 'Geometry explorers', Physica: 'Physics experiments', Calculo: 'Calculus labs', 'UIL Practice': 'UIL contest practice', 'Math Games': 'Puzzles and games' };
+const LAB_KEYS = { GeoProof: 'geoproof', Physica: 'physica', Calculo: 'calculo', 'Linear Algebra Lab': 'linear-algebra', 'UIL Practice': 'uil', 'Math Games': 'games' };
+const LAB_SUB = { GeoProof: 'Geometry explorers', Physica: 'Physics experiments', Calculo: 'Calculus labs', 'Linear Algebra Lab': 'Vectors, matrices, row reduction', 'UIL Practice': 'UIL contest practice', 'Math Games': 'Puzzles and games' };
 export const subjectStyle = (s) => (s && s.color ? ` style="--sc:${s.color}"` : '');
 const CHEVRON = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const LAB_LINKS = [['GeoProof', 'https://geoproof.knovay.com/'], ['Physica', 'https://physica.knovay.com/'], ['Calculo', 'https://calculo.knovay.com/'], ['UIL Practice', 'https://uil.knovay.com/'], ['Math Games', 'https://knovay.com/games/']];
+const LAB_LINKS = [['GeoProof', 'https://geoproof.knovay.com/'], ['Physica', 'https://physica.knovay.com/'], ['Calculo', 'https://calculo.knovay.com/'], ['Linear Algebra Lab', 'https://knovay.com/linear-algebra/'], ['UIL Practice', 'https://uil.knovay.com/'], ['Math Games', 'https://knovay.com/games/']];
 
 export function headerHTML(current) {
   // Proposal C: one compact navy bar for every knovay.com page. The five labs sit in a "Labs" menu (and in the
@@ -212,7 +214,8 @@ function subjectNoun(reg, slug) {
 }
 const REP = { geometry: 'geoproof/inscribed-angle', trigonometry: 'geoproof/law-of-cosines', calculus: 'calculo/area-riemann', 'number-and-algebra': 'games/24',
   'logic-and-strategy': 'games/hanoi', 'probability-and-statistics': 'games/doors', mechanics: 'physica/projectile', 'waves-and-optics': 'physica/double-slit',
-  'electricity-and-magnetism': 'physica/coulomb', 'thermal-physics': 'physica/carnot', fluids: 'physica/bernoulli', 'modern-physics': 'physica/photoelectric' };
+  'electricity-and-magnetism': 'physica/coulomb', 'thermal-physics': 'physica/carnot', fluids: 'physica/bernoulli', 'modern-physics': 'physica/photoelectric',
+  'linear-algebra': 'linear-algebra/matrix-transformations' };
 export function subjectIndexHTML(reg, headingLevel = 'h3') {
   // Proposal C (from A): colour-coded tiles grouped by Mathematics, Physics and Academic competitions, each with a
   // preview from a real resource and the count taken from the registry. Planned subjects are listed separately
@@ -337,7 +340,7 @@ function subjectPage(reg, s, year) {
   const url = `${SITE}/subjects/${s.slug}/`;
   const topics = [];
   for (const it of info.items) { let t = topics.find((x) => x.name === (it.topic || 'More')); if (!t) topics.push(t = { name: it.topic || 'More', items: [] }); t.items.push(it); }
-  const extras = reg.items.filter((i) => i.subjects.includes(s.slug) && !COUNTABLE.has(i.type));
+  const extras = reg.items.filter((i) => i.subjects.includes(s.slug) && !COUNTABLE.has(i.type) && i.type !== 'lesson');
   const products = uniq(info.items.map((i) => i.product));
   const related = reg.subjects.filter((x) => x.group === s.group && x.slug !== s.slug && x.status === 'available');
   const trail = [['Knovay', `${SITE}/`], ['Subjects', `${SITE}/subjects/`], [s.name, url]];
@@ -395,7 +398,7 @@ function explorePage(reg, year) {
 }
 
 function sitemap(reg, date, site) {
-  const urls = ['/', '/explore/', '/subjects/', ...reg.subjects.filter((s) => s.status === 'available').map((s) => `/subjects/${s.slug}/`), '/games/', ...(LESSONS.length ? ['/learn/', ...LESSONS.map((l) => `/learn/${l.id}/`)] : []), ...(site.aboutPublished ? ['/about/'] : []), '/about/technology/', '/privacy.html'];
+  const urls = ['/', '/explore/', '/subjects/', ...reg.subjects.filter((s) => s.status === 'available').map((s) => `/subjects/${s.slug}/`), '/games/', ...(LESSONS.length ? ['/learn/', ...LESSONS.map((l) => `/learn/${l.id}/`)] : []), ...(LAB ? [LAB.path, ...LAB.explorers.map((e) => `${LAB.path}${e.slug}/`)] : []), ...(site.aboutPublished ? ['/about/'] : []), '/about/technology/', '/privacy.html'];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${date}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -479,7 +482,7 @@ function aboutPages(reg, year, cur) {
 
 // ---------------------------------------------------------------- guided lessons (Milestone 2A)
 // content/lessons/*.json are data, validated by assets/kv/learn/schema.js; an invalid lesson stops the build.
-const LESSON_ACCENT = { geometry: 'geoproof', mechanics: 'physica', calculus: 'calculo' };
+const LESSON_ACCENT = { geometry: 'geoproof', mechanics: 'physica', calculus: 'calculo', 'linear-algebra': 'linear' };
 let LESSONS = [];
 function loadLessons(reg) {
   const dir = path.join(ROOT, 'content/lessons');
@@ -492,7 +495,7 @@ function loadLessons(reg) {
     if (f !== `${d.id}.json`) { errors.push(`${f}: file name must be ${d.id}.json`); continue; }
     lessons.push(d);
   }
-  const order = ['pythagorean-theorem', 'projectile-motion', 'riemann-sums'];
+  const order = ['pythagorean-theorem', 'projectile-motion', 'riemann-sums', 'matrices-as-transformations'];
   lessons.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
   for (const l of lessons) if (l.next && !lessons.some((x) => x.id === l.next)) errors.push(`${l.id}.json: next lesson "${l.next}" does not exist`);
   return { lessons, errors };
@@ -506,7 +509,7 @@ function learnPages(reg, year) {
     const trail = [['Knovay', `${SITE}/`], ['Lessons', indexUrl], [l.title.replace(/\$/g, ''), url]];
     const related = (l.related || []).map((id) => reg.items.find((i) => i.id === id)).filter(Boolean);
     const body = `<div class="kl-page" data-accent="${LESSON_ACCENT[l.subject]}">${lessonHTML(l, { crumbs: crumbsHTML(trail), related })}</div>`;
-    out.push([`learn/${l.id}/index.html`, pageShell({ reg, year, title: `${l.title.replace(/\$/g, '')}: a guided lesson | Knovay`, description: l.summary.replace(/\$/g, '').slice(0, 300), canonical: url, current: 'subjects', body, styles: ['assets/kv/learn/learn.css'], modules: ['assets/kv/learn/runtime.js'],
+    out.push([`learn/${l.id}/index.html`, pageShell({ reg, year, title: `${l.title.replace(/\$/g, '')}: a guided lesson | Knovay`, description: l.summary.replace(/\$/g, '').slice(0, 300), canonical: url, current: 'subjects', body, styles: ['assets/kv/learn/learn.css', ...(l.sim === 'matrix2' ? ['assets/kv/la/la.css'] : [])], modules: ['assets/kv/learn/runtime.js'],
       jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'LearningResource', name: l.title.replace(/\$/g, ''), description: l.summary.replace(/\$/g, ''), url, learningResourceType: 'Guided lesson', educationalLevel: l.level, timeRequired: `PT${l.minutes}M`, isAccessibleForFree: true, teaches: l.objectives.map((o) => o.replace(/\$/g, '')), inLanguage: 'en' }] })]);
   }
   const trail = [['Knovay', `${SITE}/`], ['Lessons', indexUrl]];
@@ -530,6 +533,97 @@ function learnPages(reg, year) {
   return out;
 }
 
+// ---------------------------------------------------------------- the linear algebra lab (Milestone 2B)
+// content/linear-algebra/lab.json lists the explorers; each page body is content/linear-algebra/<slug>.html.
+// The lab is hosted on knovay.com, so its items are described here rather than extracted from another site.
+let LAB = null;
+function loadLab(cur) {
+  const f = 'content/linear-algebra/lab.json';
+  if (!fs.existsSync(path.join(ROOT, f))) return { lab: null, errors: [] };
+  const errors = [];
+  let lab; try { lab = JSON.parse(read(f)); } catch (e) { return { lab: null, errors: [`${f}: not valid JSON (${e.message})`] }; }
+  if (!cur.products[lab.product]) errors.push(`${f}: product "${lab.product}" is not in data/curation.json`);
+  if (!/^\/[a-z0-9-]+\/$/.test(lab.path || '')) errors.push(`${f}: path must look like /name/`);
+  const seen = new Set();
+  for (const e of lab.explorers || []) {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(e.slug || '')) errors.push(`${f}: bad slug ${e.slug}`);
+    if (seen.has(e.slug)) errors.push(`${f}: duplicate slug ${e.slug}`); seen.add(e.slug);
+    for (const k of ['title', 'section', 'level', 'description', 'lede', 'script']) if (!e[k]) errors.push(`${f}: ${e.slug} has no ${k}`);
+    if (!['Introductory', 'Intermediate', 'Advanced'].includes(e.level)) errors.push(`${f}: ${e.slug} has a bad level`);
+    for (const need of [`content/linear-algebra/${e.slug}.html`, e.script, `assets/kv/la/thumbs/${e.slug}.svg`]) if (need && !fs.existsSync(path.join(ROOT, need))) errors.push(`${f}: ${e.slug} needs ${need}`);
+  }
+  return { lab, errors };
+}
+function labItems(lab) {
+  if (!lab) return [];
+  return lab.explorers.map((e) => {
+    const url = `${SITE}${lab.path}${e.slug}/`;
+    return { product: lab.product, type: 'simulation', slug: e.slug, file: `${e.slug}/`, href: `${e.slug}/`, url, title: e.title, blurb: e.description, words: '', section: e.section, sectionId: null,
+      thumbnail: `/assets/kv/la/thumbs/${e.slug}.svg`, level: e.level, keywords: e.keywords || [], source: { repo: 'knovay', file: `content/linear-algebra/${e.slug}.html` },
+      page: { title: e.title, description: e.description, canonical: url, h1: e.title } };
+  });
+}
+// The guided lessons as registry items, so search, Explore and the subject pages know them. They are guides, not
+// counted resources; each borrows the picture of the first simulation it builds on.
+function lessonItems(reg, lessons = LESSONS) {
+  return lessons.map((l) => {
+    const rel = (l.related || []).map((id) => reg.items.find((i) => i.id === id)).find(Boolean);
+    return { id: `learn/${l.id}`, title: l.title.replace(/\$/g, ''), product: 'learn', productName: reg.products.learn.name, type: 'lesson', typeGroup: 'guide', subjects: [l.subject], topic: 'Guided lessons', level: l.level,
+      gradeLevels: null, description: l.summary.replace(/\$/g, ''), summary: '', keywords: uniq(['guided lesson', 'lesson', ...l.objectives.join(' ').replace(/\$/g, '').toLowerCase().split(/[^a-z0-9²]+/).filter((w) => w.length > 4)]).slice(0, 24),
+      url: `${SITE}/learn/${l.id}/`, thumbnail: rel ? rel.thumbnail : '/logo.svg', status: 'published', source: { repo: 'knovay', file: `content/lessons/${l.id}.json` } };
+  });
+}
+function labPages(reg, year) {
+  if (!LAB) return [];
+  const out = [], lab = LAB, home = `${SITE}${lab.path}`;
+  const items = lab.explorers.map((e) => reg.items.find((i) => i.id === `${lab.product}/${e.slug}`));
+  const lessons = LESSONS.filter((l) => l.subject === 'linear-algebra');
+  for (const e of lab.explorers) {
+    const url = `${home}${e.slug}/`;
+    const trail = [['Knovay', `${SITE}/`], [lab.name, home], [e.title, url]];
+    const related = [...(e.related || []).map((id) => reg.items.find((i) => i.id === id)).filter(Boolean), ...items.filter((it) => it.id !== `${lab.product}/${e.slug}`)];
+    const relLessons = lessons.filter((l) => (l.related || []).includes(`${lab.product}/${e.slug}`));
+    const body = `<div class="la-page" data-explorer="${e.slug}" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<p class="la-eyebrow">${esc(lab.name)}, ${esc(e.level.toLowerCase())}</p><h1>${esc(e.title)}</h1><p class="kv-lede">${esc(e.lede)}</p></div></div>
+${read(`content/linear-algebra/${e.slug}.html`).trim()}
+<section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
+${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a href="/learn/${l.id}/">${lessonInline(l.title)}</a>`).join(', ')}.</p>` : ''}<ul class="kv-cards">${related.map((it) => cardHTML(it, reg)).join('')}</ul>
+<p class="la-help">${esc(lab.status)} <a href="${lab.path}">All ${esc(lab.name)} explorers</a>.</p></div></section></div>`;
+    out.push([`${lab.path.slice(1)}${e.slug}/index.html`, pageShell({ reg, year, title: `${e.title}: interactive explorer | ${lab.name} | Knovay`, description: e.description, canonical: url, current: 'subjects', body,
+      styles: ['assets/kv/la/la.css'], modules: [e.script],
+      jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'LearningResource', name: e.title, description: e.description, url, learningResourceType: 'Interactive simulation', educationalLevel: e.level, isAccessibleForFree: true, inLanguage: 'en', isPartOf: { '@type': 'CreativeWork', name: lab.name, url: home }, about: 'Linear algebra' }] })]);
+  }
+  const trail = [['Knovay', `${SITE}/`], [lab.name, home]];
+  const cards = lab.explorers.map((e) => `<li class="la-card${e.flagship ? ' la-flag' : ''}"><div class="la-card-fig"><img src="/assets/kv/la/thumbs/${e.slug}.svg" alt="" width="320" height="160" loading="lazy" decoding="async"></div><div class="la-card-body"><p class="la-card-meta">${esc(e.section)}, ${esc(e.level.toLowerCase())}${e.flagship ? '. Start here' : ''}</p><h3><a href="${lab.path}${e.slug}/">${esc(e.title)}</a></h3><p>${esc(e.description)}</p></div></li>`).join('');
+  const body = `<div class="la-page" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>${esc(lab.name)}</h1><p class="kv-lede la-hub-intro">${esc(lab.intro)}</p></div></div>
+<div class="kv-section"><div class="kv-wrap">
+<h2>Explorers</h2><ul class="la-cards">${cards}</ul>
+${lessons.length ? `<h2>Guided lesson</h2><p>${lessons.map((l) => `<a href="/learn/${l.id}/">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}`).join('</p><p>')}</p>` : ''}
+<h2>What is still to come</h2><p class="la-planned">${esc(lab.status)} Planned next:</p><ul class="la-planned">${lab.planned.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+<h2>How the numbers work</h2><p class="la-hub-intro">Whole numbers, fractions and decimals that you type are kept as exact fractions, so a determinant of 0 is exactly 0 and a solution such as x = 7/3 is exactly 7/3. When an entry is irrational, such as cos 30°, the explorers compute with decimals and mark every result with ≈. Sizes are limited (matrices up to 6 by 7 in the row reduction lab) so that every page stays fast.</p>
+<p><a href="/subjects/linear-algebra/">Linear algebra on Knovay</a>, or <a href="/explore/?subject=linear-algebra">search the subject</a>.</p>
+</div></div></div>`;
+  out.push([`${lab.path.slice(1)}index.html`, pageShell({ reg, year, title: `${lab.name}: interactive linear algebra explorers | Knovay`, description: `${lab.intro} Free, in the browser, no account needed.`.slice(0, 300), canonical: home, current: 'subjects', body, styles: ['assets/kv/la/la.css'],
+    jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'CollectionPage', name: lab.name, url: home, isPartOf: { '@type': 'WebSite', name: 'Knovay', url: `${SITE}/` }, mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: it.url, name: it.title })) } }] })]);
+  return out;
+}
+
+// The whole registry as the site uses it: extracted items, the lab's explorers, then the guided lessons (which are
+// validated against the registry and added to it). The build and the tests both use this.
+export function assembleRegistry(ext, cur) {
+  const LB = loadLab(cur);
+  if (LB.errors.length) return { registry: null, errors: LB.errors.map((e) => 'lab: ' + e), warnings: [], lab: null, lessons: [] };
+  const r = buildRegistry({ ...ext, items: [...ext.items, ...labItems(LB.lab)] }, cur);
+  if (r.errors.length) return { ...r, lab: LB.lab, lessons: [] };
+  const L = loadLessons(r.registry);
+  if (L.errors.length) return { registry: r.registry, errors: L.errors.map((e) => 'lesson: ' + e), warnings: r.warnings, lab: LB.lab, lessons: [] };
+  const errors = [];
+  for (const it of lessonItems(r.registry, L.lessons)) {
+    if (r.registry.items.some((i) => i.id === it.id)) errors.push(`lesson ${it.id} clashes with a registry id`);
+    else r.registry.items.push(it);
+  }
+  return { registry: r.registry, errors, warnings: r.warnings, lab: LB.lab, lessons: L.lessons };
+}
+
 // ---------------------------------------------------------------- main
 function writeIfChanged(rel, content) {
   const fp = path.join(ROOT, rel);
@@ -541,14 +635,12 @@ function writeIfChanged(rel, content) {
 function main() {
   const ext = readJSON('data/extracted.json');
   const cur = readJSON('data/curation.json');
-  const { registry, errors, warnings } = buildRegistry(ext, cur);
-  warnings.forEach((w) => console.warn('warning:', w));
-  if (errors.length) { errors.forEach((e) => console.error('error:', e)); console.error(`${errors.length} registry error(s); nothing written.`); process.exit(1); }
-  console.log(`registry ok: ${registry.items.length} items, ${registry.counts.total} counted, ${warnings.length} warning(s)`);
-  const L = loadLessons(registry);
-  if (L.errors.length) { L.errors.forEach((e) => console.error('lesson error:', e)); console.error(`${L.errors.length} lesson error(s); nothing written.`); process.exit(1); }
-  LESSONS = L.lessons;
-  console.log(`lessons ok: ${LESSONS.length}`);
+  const A = assembleRegistry(ext, cur);
+  A.warnings.forEach((w) => console.warn('warning:', w));
+  if (A.errors.length) { A.errors.forEach((e) => console.error('error:', e)); console.error(`${A.errors.length} error(s); nothing written.`); process.exit(1); }
+  const registry = A.registry;
+  LAB = A.lab; LESSONS = A.lessons;
+  console.log(`registry ok: ${registry.items.length} items, ${registry.counts.total} counted, ${A.warnings.length} warning(s); lab explorers: ${LAB ? LAB.explorers.length : 0}; lessons ok: ${LESSONS.length}`);
   if (CHECK_ONLY) return;
   const date = ext.generatedAt.slice(0, 10), year = date.slice(0, 4);
   const out = [];
@@ -562,6 +654,7 @@ function main() {
   if (writeIfChanged('sitemap.xml', sitemap(registry, date, cur.site || {}))) out.push('sitemap.xml');
   for (const [rel, html] of aboutPages(registry, year, cur)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   for (const [rel, html] of learnPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
+  for (const [rel, html] of labPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   const { html, missing } = fillRegions(read('index.html'), homeRegions(registry, year, cur));
   const REQUIRED = ['csp', 'head', 'header', 'footer', 'scripts', 'jsonld', 'labs', 'flagships', 'subjects', 'paths'];
   const missingRequired = missing.filter((m) => REQUIRED.includes(m));

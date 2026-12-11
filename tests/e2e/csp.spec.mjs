@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const MOCK = path.join(ROOT, 'tests/fixtures/firebase-mock');
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
-const PAGES = ['/explore/', '/subjects/', '/subjects/geometry/', '/subjects/mechanics/', '/learn/', '/learn/pythagorean-theorem/', '/learn/projectile-motion/#experiment', '/learn/riemann-sums/#explore'];
+const PAGES = ['/explore/', '/subjects/', '/subjects/geometry/', '/subjects/mechanics/', '/learn/', '/learn/pythagorean-theorem/', '/learn/projectile-motion/#experiment', '/learn/riemann-sums/#explore', '/linear-algebra/', '/linear-algebra/matrix-transformations/', '/linear-algebra/vectors-span/', '/linear-algebra/row-reduction/', '/learn/matrices-as-transformations/#explore'];
 
 test.describe('Content Security Policy', () => {
   test.skip(({ isMobile }) => isMobile, 'policy behaviour does not depend on the viewport');

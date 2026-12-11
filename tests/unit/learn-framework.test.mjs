@@ -64,6 +64,14 @@ test('lesson text: escaped, math rendered, only Knovay links', () => {
   assert.equal(inline('<script>x</script>'), '&lt;script&gt;x&lt;/script&gt;');
   assert.match(inline('so $a^2 + b^2 = c^2$'), /<var>a<\/var><sup>2<\/sup>/);
   assert.match(math('sqrt(9)'), /√\(9\)/);
+  // matrices written [[a, b], [c, d]] (Milestone 2B): a grid in row order, a spoken reading, escaping kept
+  const m = inline('$A = [[2, -3], [1, 4]]$');
+  assert.match(m, /<span class="kl-vh">the 2 × 2 matrix with rows 2, −3; then 1, 4<\/span>/);
+  assert.match(m, /class="kl-mat-v kl-mat-c2" aria-hidden="true"><span>2<\/span><span>−3<\/span><span>1<\/span><span>4<\/span>/);
+  assert.match(math('[[a, b], [c, d]]'), /<span><var>a<\/var><\/span><span><var>b<\/var><\/span>/);
+  assert.match(math('[[1, 2, 3], [4, 5, 6]]'), /the 2 × 3 matrix with rows 1, 2, 3; then 4, 5, 6/);
+  assert.equal(math('[[1, 2], [3]]'), '<span class="kv-math">[[1, 2], [3]]</span>', 'ragged rows stay as text');
+  assert.doesNotMatch(inline('$[[<b>x</b>, 1], [2, 3]]$'), /<b>/);
   assert.match(inline('[lab](https://geoproof.knovay.com/x.html)'), /<a href="https:\/\/geoproof\.knovay\.com\/x\.html">lab<\/a>/);
   assert.doesNotMatch(inline('[x](https://evil.example/)'), /<a /);
   assert.doesNotMatch(inline('[x](javascript:alert(1))'), /<a /);

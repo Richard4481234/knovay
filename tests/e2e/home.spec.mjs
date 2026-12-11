@@ -14,7 +14,7 @@ test.describe('header', () => {
     await btn.focus(); await page.keyboard.press('Enter');
     await expect(btn).toHaveAttribute('aria-expanded', 'true');
     const list = page.locator('#kv-labs-list');
-    await expect(list.getByRole('link')).toHaveCount(5);
+    await expect(list.getByRole('link')).toHaveCount(6);   // GeoProof, Physica, Calculo, the Linear Algebra Lab, UIL Practice, Math Games
     for (const n of ['GeoProof', 'Physica', 'Calculo', 'UIL Practice', 'Math Games']) await expect(list).toContainText(n);
     await page.keyboard.press('Tab');
     await expect(list.getByRole('link').first()).toBeFocused();

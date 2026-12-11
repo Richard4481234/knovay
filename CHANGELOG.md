@@ -1,5 +1,39 @@
 # Changelog
 
+## Knovay 2.1 — Milestone 2B: Linear Algebra Lab, first three explorers (branch `knovay-2.1/milestone-2b`, not yet deployed)
+
+### Added
+- The Linear Algebra Lab (working name) at `/linear-algebra/`, with three of its planned explorers; the lab says on
+  every page that it is not complete. Review package: `docs/m2b/README.md`.
+  - **Matrix transformations** (flagship): drag where î and ĵ land or type the entries; transformed grid, shapes,
+    A·v, det, area factor, orientation, rank, kernel, image, inverse, one-to-one and onto; presets from identity to
+    singular and nearly singular; honest drawings for singular and nearly singular matrices.
+  - **Vectors, span and linear combinations**: 2D and 3D, exact weights, span, independence with the dependency,
+    basis, dimension, plane equation, targets solved exactly.
+  - **Gaussian elimination and RREF**: the learner does the row operations (undo, redo, explanations), with echelon
+    checks, pivots, free variables, solutions, null, column and row spaces, inverses, and optional suggested or
+    automatic steps.
+- An exact linear algebra engine (`assets/kv/la/`): BigInt rationals, exact expressions, Gauss–Jordan with recorded
+  steps, determinants, rank, inverses, spaces, systems; an approximate mode that marks every value with ≈; limits
+  on input and on number size.
+- A guided lesson, "Matrices as transformations of the plane" (`/learn/matrices-as-transformations/`), whose
+  simulation uses the lab's engine and drawing code.
+- Lab progress (explorers visited, investigations done by the learner) in the same browser-only store as lessons.
+- Registry, search, Explore, the linear algebra subject page, Labs menu, footer, homepage panel, sitemap and
+  structured data include the lab.
+- Lesson maths can write matrices as `[[a, b], [c, d]]`, drawn as a bracketed grid with a spoken reading.
+- Tests: an independent engine suite (13 tests, seeded random cases), display, content and browser tests (drawing
+  versus numbers, keyboard, phones, axe); benchmarks `tools/perf/la-sims.js`, `tools/perf/la-engine-bench.mjs`,
+  page and axe configurations for the lab.
+
+### Changed
+- The four guided lessons are now in the registry, so they appear in search and on Explore (the filter group
+  "Guided paths" is now "Guided lessons and paths"); search weighs a lesson slightly below a simulation that
+  matches equally well.
+- Homepage sections rendered on demand keep placeholders close to their real heights (fixes the guided-path links
+  being overlapped on phones once a 14th subject was added).
+- Lesson cards on /explore/ use a text colour that passes contrast in dark mode.
+
 ## Knovay 2.1 — Milestone 2A: Interactive Learning Framework (branch `knovay-2.1/milestone-2a`, not yet deployed)
 
 ### Added

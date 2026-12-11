@@ -12,7 +12,7 @@ test('homepage renders the essentials with no script errors', async ({ page, err
   await expect(page.locator('#subjects .kv-tile')).toHaveCount(avail.length);
   await expect(page.locator('#subjects .kv-coming')).toContainText(registry.subjects.filter((s) => s.status !== 'available').map((s) => s.name).join(' and '));
   await expect(page.locator('#featured .kv-flagship')).toHaveCount(8);
-  await expect(page.locator('#labs .kv-labpanel')).toHaveCount(5);
+  await expect(page.locator('#labs .kv-labpanel')).toHaveCount(6);
   for (const [p, n] of Object.entries(registry.counts.byProduct)) await expect(page.locator(`#labs .kv-labpanel[data-product="${p}"] .kv-labpanel-count`)).toContainText(String(n));
   await expect(page.locator('#labs .kv-section-head p')).toContainText(`${registry.counts.total} resources in all`);
   await expect(page.locator('.kv-hero-stats')).toContainText(`${registry.counts.byTypeGroup.simulation} simulations`);
@@ -46,7 +46,7 @@ test('search forgives typos and shows a clear message for planned topics', async
   await page.locator('#hero-q').fill('projectle motion');
   await expect(page.locator('#hero-q-list [role="option"]').first()).toContainText('Projectile Motion');
   await page.locator('#hero-q').fill('eigenvectors');
-  await expect(page.locator('#hero-q-list')).toContainText('Linear algebra is planned but not available yet');
+  await expect(page.locator('#hero-q-list')).toContainText('More linear algebra (eigenvectors, orthogonality, least squares) is planned but not available yet');
   await page.locator('#hero-q').fill('zzqxw');
   await expect(page.locator('#hero-q-list')).toContainText('No matches for');
 });

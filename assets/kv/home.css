@@ -180,5 +180,13 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 /* ---------- Rendering: sections below the hero are laid out only when they approach the screen, so the first
    paint is not held up by the whole page on slow phones. Each keeps a placeholder height until it has been seen once. */
 #labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+/* Placeholders close to each section's real height (measured, Milestone 2B), so unseen sections do not overlap the
+   next one and the page does not jump much while scrolling. "auto" still remembers the real size once seen. */
+#labs { contain-intrinsic-size: auto 1050px; } #featured { contain-intrinsic-size: auto 1150px; } #subjects { contain-intrinsic-size: auto 1250px; }
+#paths { contain-intrinsic-size: auto 1400px; } #teachers { contain-intrinsic-size: auto 560px; } #about-knovay { contain-intrinsic-size: auto 270px; } #feedback { contain-intrinsic-size: auto 170px; }
+@media (max-width: 960px) {
+  #labs { contain-intrinsic-size: auto 1600px; } #featured { contain-intrinsic-size: auto 1900px; } #subjects { contain-intrinsic-size: auto 1850px; }
+  #paths { contain-intrinsic-size: auto 2200px; } #teachers { contain-intrinsic-size: auto 820px; } #about-knovay { contain-intrinsic-size: auto 430px; } #feedback { contain-intrinsic-size: auto 250px; }
+}
 /* …except when the address points into the page (/#paths, /#feedback): then everything is laid out, so the jump lands exactly */
 html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback) { content-visibility: visible; }

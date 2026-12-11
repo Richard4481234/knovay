@@ -8,7 +8,7 @@ import { validateLesson } from '../../assets/kv/learn/schema.js';
 import { compile } from '../../assets/kv/learn/expr.js';
 import { drawParams, fill, close } from '../../assets/kv/learn/check.js';
 import { SIMS } from '../../assets/kv/learn/sims/manifest.js';
-import { triangle, projectile, bestAngle, riemann, errorRatio } from '../../assets/kv/learn/models.js';
+import { triangle, projectile, bestAngle, riemann, errorRatio, matrix2 } from '../../assets/kv/learn/models.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/registry.json'), 'utf8'));
@@ -16,8 +16,8 @@ const dir = path.join(ROOT, 'content/lessons');
 const lessons = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
 const questionsOf = (l) => l.stages.flatMap((s) => s.blocks.flatMap((b) => (b.type === 'question' ? [b.question] : b.type === 'mastery' ? b.pool : [])));
 
-test('there are exactly the three pilot lessons, and each validates', () => {
-  assert.deepEqual(lessons.map((l) => l.id).sort(), ['projectile-motion', 'pythagorean-theorem', 'riemann-sums']);
+test('there are exactly the four lessons (three 2A pilots, one for the linear algebra lab), and each validates', () => {
+  assert.deepEqual(lessons.map((l) => l.id).sort(), ['matrices-as-transformations', 'projectile-motion', 'pythagorean-theorem', 'riemann-sums']);
   const ids = new Set(reg.items.map((i) => i.id));
   for (const l of lessons) { const r = validateLesson(l, { registryIds: ids }); assert.ok(r.ok, `${l.id}:\n${r.errors.join('\n')}`); }
 });
@@ -62,6 +62,7 @@ test('choice questions name a correct option and give feedback for every option 
 function stateFor(sim, v) {
   if (sim === 'right-triangle') return { ...triangle(v), changes: 0 };
   if (sim === 'projectile') return { ...projectile(v), best: bestAngle(v), launches: 0, kept: 0, changes: 0 };
+  if (sim === 'matrix2') return { ...matrix2(v), changes: 0 };
   const r = riemann(v.fn, v.n, v.method); return { fn: v.fn, method: v.method, n: r.n, approx: r.approx, exact: r.exact, error: r.error, absError: r.absError, ratio: errorRatio(v.fn, r.n, v.method), changes: 0 };
 }
 function holds(c, st) {
@@ -71,7 +72,7 @@ function holds(c, st) {
   return { '<': x < c.value, '<=': x <= c.value + tol, '>': x > c.value, '>=': x >= c.value - tol, '=': Math.abs(x - c.value) <= tol, '!=': Math.abs(x - c.value) > tol }[c.op];
 }
 test('no experiment task is already complete when its simulation is set up (each needs the learner to act)', () => {
-  const defaults = { 'right-triangle': { a: 3, b: 4, C: 90 }, projectile: { v: 20, theta: 45, g: 9.81, h: 0 }, riemann: { fn: 'square', method: 'left', n: 4 } };
+  const defaults = { 'right-triangle': { a: 3, b: 4, C: 90 }, projectile: { v: 20, theta: 45, g: 9.81, h: 0 }, riemann: { fn: 'square', method: 'left', n: 4 }, matrix2: { a: 1, b: 0, c: 0, d: 1 } };
   for (const l of lessons) for (const s of l.stages) {
     let v = { ...defaults[l.sim] };
     for (const b of s.blocks) {

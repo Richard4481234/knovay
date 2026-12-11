@@ -50,7 +50,7 @@ export function validateLesson(def, { registryIds = null, extraLinks = null } = 
   if (!keys('lesson', def, ['id', 'title', 'summary', 'subject', 'level', 'minutes', 'sim', 'prerequisites', 'objectives', 'misconceptions', 'stages'], ['$comment', 'related', 'next'])) return { ok: false, errors };
   id('lesson.id', def.id);
   text('lesson.title', def.title, 80); text('lesson.summary', def.summary, 300);
-  if (!['geometry', 'mechanics', 'calculus'].includes(def.subject)) err('lesson.subject', 'must be a subject that has lessons (geometry, mechanics or calculus)');
+  if (!['geometry', 'mechanics', 'calculus', 'linear-algebra'].includes(def.subject)) err('lesson.subject', 'must be a subject that has lessons (geometry, mechanics, calculus or linear-algebra)');
   if (!['Introductory', 'Intermediate', 'Advanced'].includes(def.level)) err('lesson.level', 'must be Introductory, Intermediate or Advanced');
   if (!Number.isInteger(def.minutes) || def.minutes < 5 || def.minutes > 90) err('lesson.minutes', 'must be a whole number of minutes, 5 to 90');
   const sim = SIMS[def.sim];

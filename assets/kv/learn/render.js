@@ -7,15 +7,28 @@ import { drawParams, fill } from './check.js';
 
 export function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-// Math between $…$: single letters become <var>, ^2 / ^{…} superscripts, _1 subscripts, * a multiplication sign.
+// Math between $…$: single letters become <var>, ^2 / ^{…} superscripts, _1 subscripts, * a multiplication sign,
+// and [[a, b], [c, d]] a bracketed matrix (rows in order; any size up to 4 × 4) with a spoken reading.
+const MATRIX = /(\[\[[^[\]]*\](?:\s*,\s*\[[^[\]]*\])*\])/;
+function matrixHTML(src) {
+  const rows = src.slice(2, -2).split(/\]\s*,\s*\[/).map((r) => r.split(',').map((x) => x.trim().replace(/^-/, '−')));
+  const c = rows[0].length;
+  if (rows.length > 4 || c > 4 || rows.some((r) => r.length !== c || r.some((x) => !x))) return null;
+  const said = `the ${rows.length} × ${c} matrix with rows ${rows.map((r) => r.join(', ')).join('; then ')}`;
+  return `<span class="kl-mat"><span class="kl-vh">${esc(said)}</span><span class="kl-mat-v kl-mat-c${c}" aria-hidden="true">${rows.flat().map((x) => `<span>${mathBody(x)}</span>`).join('')}</span></span>`;
+}
 export function math(src) {
+  const parts = String(src).split(MATRIX);
+  return `<span class="kv-math">${parts.map((p, i) => (i % 2 ? matrixHTML(p) ?? mathBody(p) : mathBody(p))).join('')}</span>`;
+}
+function mathBody(src) {
   let s = esc(src).replace(/\s\*\s/g, ' × ').replace(/\bsqrt\s*\(/g, '√(');
   s = s.replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/\^(−?-?[0-9A-Za-z.]+)/g, '<sup>$1</sup>');
   s = s.replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/_([0-9A-Za-z]+)/g, '<sub>$1</sub>');
   // single-letter variables outside tags and entities (a, b, c, x, n, g, v, θ …); words like "sin", "ln" stay upright
   s = s.split(/(<[^>]+>|&[a-z#0-9]+;)/).map((part) => (part.startsWith('<') || part.startsWith('&') ? part
     : part.replace(/(^|[^A-Za-zα-ωΑ-Ω])([A-Za-zα-ωθ])(?![A-Za-zα-ω])/g, '$1<var>$2</var>'))).join('');
-  return `<span class="kv-math">${s}</span>`;
+  return s;
 }
 export function inline(src) {
   const parts = String(src).split(/(\$[^$]+\$)/);

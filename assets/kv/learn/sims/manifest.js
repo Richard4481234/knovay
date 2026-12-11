@@ -34,4 +34,15 @@ export const SIMS = {
     },
     state: { fn: 'choice', method: 'choice', n: 'number', approx: 'number', exact: 'number', error: 'number', absError: 'number', ratio: 'number', changes: 'number' },
   },
+  matrix2: {
+    title: 'A 2×2 matrix acting on the plane',
+    controls: {
+      a: { type: 'number', min: -4, max: 4, step: 0.1, label: 'a (row 1, column 1)', unit: '' },
+      b: { type: 'number', min: -4, max: 4, step: 0.1, label: 'b (row 1, column 2)', unit: '' },
+      c: { type: 'number', min: -4, max: 4, step: 0.1, label: 'c (row 2, column 1)', unit: '' },
+      d: { type: 'number', min: -4, max: 4, step: 0.1, label: 'd (row 2, column 2)', unit: '' },
+      letter: { type: 'flag', label: 'Show the letter F' },
+    },
+    state: { a: 'number', b: 'number', c: 'number', d: 'number', det: 'number', area: 'number', rank: 'number', orient: 'number', changes: 'number' },
+  },
 };

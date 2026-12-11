@@ -8,6 +8,7 @@
   "minutes": 40,
   "sim": "riemann",
   "related": ["calculo/area-riemann", "calculo/area-between"],
+  "next": "matrices-as-transformations",
   "prerequisites": [
     "Reading the graph of a function, and the area of a rectangle and of a trapezoid.",
     "Sigma notation helps but is explained here.",

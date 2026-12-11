@@ -5,6 +5,7 @@
 .kl-page[data-accent="geoproof"] { --kl-accent: var(--kv-geo); --kl-accent-tint: var(--kv-geo-tint); --kl-accent-ink: var(--kv-geo-ink); }
 .kl-page[data-accent="physica"] { --kl-accent: var(--kv-phys); --kl-accent-tint: var(--kv-phys-tint); --kl-accent-ink: var(--kv-phys-ink); }
 .kl-page[data-accent="calculo"] { --kl-accent: var(--kv-calc); --kl-accent-tint: var(--kv-calc-tint); --kl-accent-ink: var(--kv-calc-ink); }
+.kl-page[data-accent="linear"] { --kl-accent: var(--kv-lin); --kl-accent-tint: var(--kv-lin-tint); --kl-accent-ink: var(--kv-lin-ink); }
 
 .kl-vh { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .kl-eyebrow { margin: 0 0 var(--kv-s2); color: var(--kv-text-2); font-size: var(--kv-fs-sm); font-weight: 600; }
@@ -236,3 +237,10 @@
 @media print { .kl-side, .kl-sim, .kl-actions, .kl-stage-nav, .kl-lesson-tools { display: none !important; } .kl-stage[hidden] { display: block !important; } }
 .kl-sim-slot { margin: var(--kv-s4) 0; }
 .kl-sim-slot > .kl-sim { margin: 0; }
+
+/* A matrix written [[a, b], [c, d]] in lesson math (Milestone 2B): a small bracketed grid; the spoken reading is in .kl-vh */
+.kl-mat { display: inline-block; vertical-align: middle; margin: 0 .15em; }
+.kl-mat-v { display: inline-grid; grid-template-columns: repeat(2, auto); column-gap: .7em; padding: .05em .45em; line-height: 1.2; text-align: center; position: relative; }
+.kl-mat-v::before, .kl-mat-v::after { content: ""; position: absolute; top: 0; bottom: 0; width: .3em; border: 1.5px solid currentColor; }
+.kl-mat-c1 { grid-template-columns: auto; } .kl-mat-c3 { grid-template-columns: repeat(3, auto); } .kl-mat-c4 { grid-template-columns: repeat(4, auto); }
+.kl-mat-v::before { left: 0; border-right: 0; } .kl-mat-v::after { right: 0; border-left: 0; }

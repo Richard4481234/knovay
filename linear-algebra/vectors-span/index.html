@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6b+wf4R9SELCq5coaDPC5Z6HuSK/TcUKTxQ3hwwI1AY=' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vectors, span and linear combinations: interactive explorer | Linear Algebra Lab | Knovay</title>
+<meta name="description" content="Combine vectors with weights you control, in the plane and in space, and see why independent vectors span a plane while dependent ones span only a line.">
+<link rel="canonical" href="https://knovay.com/linear-algebra/vectors-span/">
+<meta name="theme-color" content="#12305A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knovay">
+<meta property="og:title" content="Vectors, span and linear combinations: interactive explorer | Linear Algebra Lab | Knovay">
+<meta property="og:description" content="Combine vectors with weights you control, in the plane and in space, and see why independent vectors span a plane while dependent ones span only a line.">
+<meta property="og:url" content="https://knovay.com/linear-algebra/vectors-span/">
+<meta property="og:image" content="https://knovay.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
+<link rel="stylesheet" href="/assets/kv/la/la.css?v=e752a67e91">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"Linear Algebra Lab","item":"https://knovay.com/linear-algebra/"},{"@type":"ListItem","position":3,"name":"Vectors, span and linear combinations","item":"https://knovay.com/linear-algebra/vectors-span/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Vectors, span and linear combinations","description":"Combine vectors with weights you control, in the plane and in space, and see why independent vectors span a plane while dependent ones span only a line.","url":"https://knovay.com/linear-algebra/vectors-span/","learningResourceType":"Interactive simulation","educationalLevel":"Intermediate","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Linear Algebra Lab","url":"https://knovay.com/linear-algebra/"},"about":"Linear algebra"}</script>
+</head>
+<body>
+<a class="kv-skip" href="#main">Skip to content</a>
+<header class="kv-header kv-header--platform"><div class="kv-wrap">
+<a class="kv-brand" href="/" aria-label="Knovay home"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg><b>Knovay</b></a>
+<nav class="kv-nav" id="kv-nav" aria-label="Main"><a href="/explore/">Explore</a><a href="/subjects/" aria-current="page">Subjects</a><a href="/#paths">Guided paths</a><a href="/#teachers">Teachers</a><div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="kv-labs-list" id="kv-labs-list" hidden><li><a href="https://geoproof.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg><span><b>GeoProof</b><small>Geometry explorers</small></span></a></li><li><a href="https://physica.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg><span><b>Physica</b><small>Physics experiments</small></span></a></li><li><a href="https://calculo.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Calculo</b><small>Calculus labs</small></span></a></li><li><a href="https://knovay.com/linear-algebra/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span><b>Linear Algebra Lab</b><small>Vectors, matrices, row reduction</small></span></a></li><li><a href="https://uil.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg><span><b>UIL Practice</b><small>UIL contest practice</small></span></a></li><li><a href="https://knovay.com/games/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg><span><b>Math Games</b><small>Puzzles and games</small></span></a></li></ul></div><a href="/about/">About</a><a class="kv-show-xs" href="/settings/">Settings</a></nav>
+<div class="kv-tools">
+<a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
+<button class="kv-iconbtn" type="button" data-kv-theme title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
+<a class="kv-iconbtn kv-hide-xs" href="/settings/" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.23 4.61 10.43 1.52h3.14l.2 3.09 2.2.91 2.34-2.04 2.21 2.21-2.04 2.34.91 2.2 3.09.2v3.14l-3.09.2-.91 2.2 2.04 2.34-2.21 2.21-2.34-2.04-2.2.91-.2 3.09h-3.14l-.2-3.09-2.2-.91-2.34 2.04-2.21-2.21 2.04-2.34-.91-2.2-3.09-.2v-3.14l3.09-.2.91-2.2-2.04-2.34 2.21-2.21 2.34 2.04zM15.7 12a3.7 3.7 0 1 0-7.4 0 3.7 3.7 0 0 0 7.4 0z"/></svg><span class="kv-visually-hidden">Settings</span></a>
+<button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
+</div></div></header>
+<main id="main">
+<div class="la-page" data-explorer="vectors-span" data-product="linear-algebra"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/linear-algebra/">Linear Algebra Lab</a></li><li><span aria-current="page">Vectors, span and linear combinations</span></li></ol></nav><p class="la-eyebrow">Linear Algebra Lab, intermediate</p><h1>Vectors, span and linear combinations</h1><p class="kv-lede">Drag two or three vectors and change the weights on them. Watch the combination walk tip to tail, see the whole span fill in, and find out exactly when a direction is wasted.</p></div></div>
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw and move the vectors. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-fig-h">
+    <h2 id="la-fig-h" class="kv-visually-hidden">The vectors and their span</h2>
+    <div class="la-tabs" role="tablist" aria-label="Where the vectors live">
+      <button type="button" role="tab" id="la-tab-2d" aria-selected="true" aria-controls="la-panel-fig">In the plane (2D)</button>
+      <button type="button" role="tab" id="la-tab-3d" aria-selected="false" aria-controls="la-panel-fig" tabindex="-1">In space (3D)</button>
+    </div>
+    <div id="la-panel-fig" role="tabpanel" aria-labelledby="la-tab-2d">
+      <figure class="la-figure">
+        <svg id="la-plane" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-fig-title" aria-describedby="la-fig-desc">
+          <title id="la-fig-title">Vectors, their combination and their span</title>
+          <desc id="la-fig-desc">u and v point in different directions, so together they span the whole plane.</desc>
+        </svg>
+        <svg id="la-space" class="la-space" viewBox="0 0 600 600" role="application" tabindex="0" aria-labelledby="la-space-title" aria-describedby="la-space-desc la-space-keys" hidden>
+          <title id="la-space-title">Vectors in space</title>
+          <desc id="la-space-desc">Three vectors in space.</desc>
+        </svg>
+        <p class="la-help" id="la-space-keys" hidden>Drag the picture, or focus it and use the arrow keys, to turn the view. The numbers on the right are the exact values.</p>
+        <figcaption class="la-legend">
+          <span class="la-key la-key-c1">u</span><span class="la-key la-key-c2">v</span><span class="la-key la-key-c3" id="la-key-w" hidden>w</span>
+          <span class="la-key la-key-sum">The combination</span><span class="la-key la-key-span">Span</span>
+        </figcaption>
+      </figure>
+      <div class="la-viewbar">
+        <fieldset class="la-opts">
+          <legend class="kv-visually-hidden">What to show</legend>
+          <label class="kv-toggle"><input type="checkbox" id="la-third"><span>A third vector, w</span></label>
+          <label class="kv-toggle"><input type="checkbox" id="la-lattice" checked><span>Whole-number combinations</span></label>
+          <label class="kv-toggle" id="la-target-toggle"><input type="checkbox" id="la-target-on" checked><span>Target point</span></label>
+          <span class="la-zoom" role="group" aria-label="Zoom"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-zoom-out" aria-label="Zoom out">−</button><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-zoom-in" aria-label="Zoom in">+</button></span>
+        </fieldset>
+        <div class="la-preset-row" id="la-presets3" role="group" aria-label="Examples in space" hidden>
+          <button type="button" class="la-chip" data-s3="plane">Two vectors: a plane</button>
+          <button type="button" class="la-chip" data-s3="line">Parallel vectors: a line</button>
+          <button type="button" class="la-chip" data-s3="space">Three vectors: all of space</button>
+          <button type="button" class="la-chip" data-s3="flat">Three vectors in one plane</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="la-panelcol" aria-labelledby="la-vec-h">
+    <h2 id="la-vec-h" class="la-h2">The vectors</h2>
+    <div class="la-vecgrid" id="la-vecgrid"></div>
+    <p class="la-help" id="la-vec-help">Exact entries: whole numbers, fractions such as <code>3/2</code>, or decimals. In the plane you can also drag the arrow tips.</p>
+    <p class="la-msg" id="la-vec-msg" role="alert"></p>
+
+    <h2 class="la-h2" id="la-coef-h">The weights</h2>
+    <div class="la-coefs" id="la-coefs" role="group" aria-labelledby="la-coef-h"></div>
+    <div class="la-eq" id="la-comb" aria-live="off"></div>
+
+    <div class="la-targetbox" id="la-targetbox">
+      <h2 class="la-h2" id="la-target-h">Reach the target</h2>
+      <p id="la-target-text">Change the weights so that the combination lands on the target T.</p>
+      <div class="la-rr-actions"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-target-new">New target</button><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-target-solve">Show the weights</button></div>
+      <p class="la-rr-hint" id="la-target-result" aria-live="polite"></p>
+    </div>
+
+    <h2 class="la-h2" id="la-facts-h">What the vectors span</h2>
+    <dl class="la-facts" aria-labelledby="la-facts-h">
+      <div><dt>Independent?</dt><dd id="la-ind"></dd></div>
+      <div><dt>Span</dt><dd id="la-span"></dd></div>
+      <div><dt>A basis</dt><dd id="la-basis"></dd></div>
+      <div><dt>Dimension</dt><dd id="la-dim"></dd></div>
+      <div><dt>As a matrix</dt><dd id="la-mat"></dd></div>
+    </dl>
+  </section>
+</div>
+
+<p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="reach-target"><b>Hit the target.</b> In the plane, change the weights until a·u + b·v lands exactly on the target. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="collapse-line"><b>Lose a dimension.</b> In the plane, make u and v (both not zero) span only a line. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="unreachable"><b>Out of reach.</b> With u and v on one line, put the target where no combination can reach it. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="three-in-plane"><b>Three vectors, one plane.</b> In space, give three nonzero vectors, no two of them parallel, that still span only a plane. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="fill-space"><b>All of space.</b> In space, type three vectors that span all of ℝ³. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <h3>Linear combinations</h3>
+  <p>A <b>linear combination</b> of u and v is a·u + b·v for some numbers a and b. Geometrically: walk a·u (a copies of u, backwards if a is negative), then walk b·v from where you stopped. Algebraically, it is the matrix with columns u and v times the vector (a, b): <span class="kv-math">[u v]·(a, b) = a·u + b·v</span>. The two pictures are the same computation.</p>
+  <h3>Span</h3>
+  <p>The <b>span</b> of some vectors is the set of every combination of them. Two vectors in the plane that point in different directions span the whole plane: to reach a point T, solve a·u + b·v = T, two equations in two unknowns, and the solution exists because the matrix [u v] has a nonzero determinant. If v is a multiple of u, every combination a·u + b·v = (a + b·k)·u is a multiple of u, so the span is only the line through u: no choice of weights leaves it. The whole-number combinations drawn as dots make this visible: they fill a tilted grid when the span is a plane and pile up on one line when it is not.</p>
+  <h3>Independence, basis and dimension</h3>
+  <p>Vectors are <b>linearly independent</b> when the only combination that gives 0 is the one with all weights 0; equivalently, none of them is a combination of the others. Dependent vectors waste a direction: removing a redundant one does not shrink the span. A <b>basis</b> of a span is a set of independent vectors that still spans it, and every basis of the same span has the same number of vectors, its <b>dimension</b>. The lab finds a basis by row reducing the matrix with the vectors as columns and keeping the vectors in pivot columns; the dimension is the rank.</p>
+  <h3>How this generalizes</h3>
+  <p>In ℝⁿ the same facts hold. k vectors span a subspace of dimension equal to the rank of the n × k matrix they form, which is at most the smaller of k and n. So three vectors in the plane are always dependent (the rank is at most 2), two vectors in space span at most a plane, and it takes exactly n independent vectors to span ℝⁿ. In space, two independent vectors span a plane through 0 whose equation comes from the cross product u × v, a vector perpendicular to both.</p>
+  <h3>Exact and drawn</h3>
+  <p>The weights and vectors are exact fractions, so "the target is reached" means exactly, and "dependent" means exactly parallel, not nearly. The 3D view is a flat projection that you can turn; depth is easier to judge from the numbers, which are always shown beside it.</p>
+</div></section>
+<section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
+<p>Guided lesson: <a href="/learn/matrices-as-transformations/">Matrices as transformations of the plane</a>.</p><ul class="kv-cards"><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/matrix-transformations.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/matrix-transformations/">Matrix transformations</a></h3><p>Drag where î and ĵ land and watch a 2×2 matrix move the whole plane: area scaling, orientation, rank, kernel, image and inverses.</p><div class="kv-card-meta"><span class="kv-card-product">Linear Algebra Lab</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/row-reduction.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/row-reduction/">Gaussian elimination and RREF</a></h3><p>Row reduce a matrix yourself with exact fractions: swap, scale and add rows, undo, see pivots and free variables, and read off the solutions.</p><div class="kv-card-meta"><span class="kv-card-product">Linear Algebra Lab</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li></ul>
+<p class="la-help">The first three explorers. More are planned; the lab is not complete. <a href="/linear-algebra/">All Linear Algebra Lab explorers</a>.</p></div></section></div>
+</main>
+<footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
+<div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
+<nav aria-labelledby="kv-f-labs"><h2 id="kv-f-labs">Labs</h2><ul><li><a href="https://geoproof.knovay.com/">GeoProof</a></li><li><a href="https://physica.knovay.com/">Physica</a></li><li><a href="https://calculo.knovay.com/">Calculo</a></li><li><a href="https://knovay.com/linear-algebra/">Linear Algebra Lab</a></li><li><a href="https://uil.knovay.com/">UIL Practice</a></li><li><a href="https://knovay.com/games/">Math Games</a></li><li><a href="/explore/">Search all labs</a></li></ul></nav>
+<nav aria-labelledby="kv-f-subj"><h2 id="kv-f-subj">Subjects</h2><ul><li><a href="/subjects/geometry/">Geometry</a></li><li><a href="/subjects/trigonometry/">Trigonometry</a></li><li><a href="/subjects/calculus/">Calculus</a></li><li><a href="/subjects/number-and-algebra/">Number and algebra</a></li><li><a href="/subjects/logic-and-strategy/">Logic and strategy</a></li><li><a href="/subjects/probability-and-statistics/">Probability and statistics</a></li><li><a href="/subjects/">All subjects</a></li></ul></nav>
+<nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/#teachers">For teachers</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
+</div><div class="kv-legal">&copy; 2026 Knovay. Free to use, no account needed.</div></div></footer>
+<script src="/assets/kv/kv-analytics.js?v=8e5a12172d" defer></script>
+<script src="/assets/kv/kv-search.js?v=f486b335b9" defer></script>
+<script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
+<script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
+
+<script type="module" src="/assets/kv/la/span.js?v=d7799a15c0"></script>
+</body>
+</html>

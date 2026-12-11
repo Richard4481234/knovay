@@ -29,10 +29,10 @@ Stages may be any subset, in any order, of `intro`, `predict`, `explore`, `exper
   "id": "riemann-sums",                       // lower case, digits and hyphens; must equal the file name
   "title": "Riemann sums and the definite integral",
   "summary": "One or two sentences for the card and the page lede.",
-  "subject": "calculus",                       // geometry, mechanics or calculus for now (schema.js lists them)
+  "subject": "calculus",                       // geometry, mechanics, calculus or linear-algebra (schema.js lists them)
   "level": "Intermediate",                     // Introductory, Intermediate or Advanced
   "minutes": 40,
-  "sim": "riemann",                            // right-triangle, projectile or riemann (assets/kv/learn/sims/manifest.js)
+  "sim": "riemann",                            // right-triangle, projectile, riemann or matrix2 (assets/kv/learn/sims/manifest.js)
   "prerequisites": ["…"], "objectives": ["…"],
   "misconceptions": [{ "belief": "…", "correction": "…" }],
   "related": ["calculo-area-riemann"],         // optional: registry ids, shown as "Related simulations"
@@ -51,6 +51,10 @@ Every text field is plain text with three kinds of markup, and nothing else:
 
 - `$…$` for mathematics: `$a^2 + b^2 = c^2$`, `$x_{i}$`, `$sqrt(41)$`. Single letters become italic variables;
   `sin`, `cos`, `ln` stay upright; `^` and `_` make superscripts and subscripts; ` * ` becomes ×.
+  A run of letters is read as a word, so write a product of variables with a thin space (U+2009) between the
+  letters, as in `$a d − b c$`, to set each letter in italic. A matrix is written row by row,
+  `$[[a, b], [c, d]]$` (up to 4 × 4), and is drawn as a bracketed grid with a spoken reading ("the 2 × 2 matrix
+  with rows a, b; then c, d"); rows of different lengths are left as typed.
 - `**bold**` and `*emphasis*`.
 - `[link text](/subjects/calculus/)` — only to knovay.com addresses or site-relative paths. Other links are
   rejected by the validator and printed as plain text by the renderer.
@@ -171,3 +175,11 @@ It parses arithmetic and calls a fixed list of functions; it never runs JavaScri
 A lesson simulation is a module in `assets/kv/learn/sims/` that returns the adapter in `framework.md` §4, an
 entry in `sims/manifest.js` (controls and state names, used by the validator), and a line in `SIM_MODULES` in
 `runtime.js`. Its mathematics belongs in `models.js` (no DOM), with independent tests.
+
+The `matrix2` simulation (Milestone 2B, used by "Matrices as transformations of the plane") shows how a lesson can
+reuse a lab's code instead of copying it: `models.matrix2()` rounds the four entries to tenths and hands them to the
+Linear Algebra Lab's exact engine (`assets/kv/la/linalg.js`), so the determinant, rank and orientation the lesson
+checks are exact fractions, the same numbers the lab shows; the drawing uses the lab's `plane.js`. Its controls are
+`a`, `b`, `c`, `d` (−4 to 4, step 0.1) and `letter`; its state names are `a`, `b`, `c`, `d`, `det`, `area`, `rank`,
+`orient` (1 kept, −1 reversed, 0 flattened) and `changes`. A lesson that uses it gets the lab's stylesheet
+(`assets/kv/la/la.css`) added by the build.

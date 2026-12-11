@@ -19,7 +19,7 @@ test('the example searches from the brief find the right resource first', () => 
 test('topics with no content yet say so instead of returning noise', () => {
   const eig = idx.search('Why eigenvectors work');
   assert.equal(eig.results.length, 0);
-  assert.deepEqual(eig.planned.map((p) => p.label), ['Linear algebra']);
+  assert.deepEqual(eig.planned.map((p) => p.label), ['More linear algebra (eigenvectors, orthogonality, least squares)']);
   const clt = idx.search('Central limit theorem');
   assert.ok(clt.planned.some((p) => p.label === 'A statistics module'));
   assert.ok(clt.results.length <= 3, 'at most a few loose matches');
@@ -92,4 +92,17 @@ test('performance: 200 searches over the full registry in well under a second', 
   for (let i = 0; i < 200; i++) idx.search(qs[i % qs.length]);
   const ms = performance.now() - t0;
   assert.ok(ms < 1000, `took ${ms.toFixed(0)} ms`);
+});
+test('the linear algebra lab and the guided lessons are found, simulations before lessons', () => {
+  assert.equal(first('row reduction'), 'linear-algebra/row-reduction');
+  assert.equal(first('gaussian elimination'), 'linear-algebra/row-reduction');
+  assert.equal(first('rref'), 'linear-algebra/row-reduction');
+  assert.equal(first('linear independence'), 'linear-algebra/vectors-span');
+  assert.equal(first('span'), 'linear-algebra/vectors-span');
+  assert.equal(first('matrix transformation'), 'linear-algebra/matrix-transformations');
+  assert.equal(first('determinant'), 'linear-algebra/matrix-transformations');
+  assert.ok(top('matrices').includes('learn/matrices-as-transformations'), 'the lesson is among the first results');
+  assert.deepEqual(top('Riemann sums', 2), ['calculo/area-riemann', 'learn/riemann-sums'], 'the lab first, then the lesson built on it');
+  assert.ok(top('guided lesson', 4).every((id) => id.startsWith('learn/')));
+  assert.equal(idx.search('determinant').planned.length, 0, 'determinants are no longer "planned"');
 });

@@ -5,12 +5,14 @@
 //   LessonState: { stage, started, updated, stages: { id: true }, activities: { id: time },
 //                  predictions: { id: value }, attempts: { qid: { n, correct, last } },
 //                  records: { tableId: [ { key: value } ] }, mastery: { passed, best, tries, at } }
+//   labs (optional): { <explorerId>: { visited, done: { investigationId: time } } }  — the linear algebra lab's
+//                  explorers record which investigations a learner finished, nothing more
 // Everything read back is checked and trimmed (see clean()): damaged or hand-edited data never breaks a page;
 // what cannot be read is set aside under "kv-learn:unreadable" and the learner starts fresh, with a notice.
 
 export const KEY = 'kv-learn', VERSION = 1, FORMAT = 'knovay-learning-progress';
 const ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
-const MAX = { lessons: 50, bookmarks: 50, activities: 100, attempts: 100, records: 10, rows: 40, cols: 8, text: 120 };
+const MAX = { lessons: 50, bookmarks: 50, activities: 100, attempts: 100, records: 10, rows: 40, cols: 8, text: 120, labs: 20, labDone: 50 };
 
 export function memoryStorage() {
   const m = new Map();
@@ -21,7 +23,7 @@ export function browserStorage() {
   catch (e) { return { storage: memoryStorage(), persistent: false }; }
 }
 
-const empty = () => ({ v: VERSION, lessons: {}, bookmarks: [], last: null });
+const empty = () => ({ v: VERSION, lessons: {}, bookmarks: [], last: null, labs: {} });
 const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
 const num = (x) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 const str = (x) => (typeof x === 'string' ? x.slice(0, MAX.text) : null);
@@ -56,6 +58,12 @@ export function clean(raw) {
   for (const k of idKeys(raw.lessons, MAX.lessons)) { const l = cleanLesson(raw.lessons[k]); if (l) out.lessons[k] = l; }
   if (Array.isArray(raw.bookmarks)) out.bookmarks = [...new Set(raw.bookmarks.filter((b) => typeof b === 'string' && ID.test(b)))].slice(0, MAX.bookmarks);
   if (isObj(raw.last) && ID.test(raw.last.lesson || '')) out.last = { lesson: raw.last.lesson, stage: ID.test(raw.last.stage || '') ? raw.last.stage : null };
+  for (const k of idKeys(raw.labs, MAX.labs)) {
+    const x = raw.labs[k]; if (!isObj(x)) continue;
+    const lab = { visited: num(x.visited), done: {} };
+    for (const d of idKeys(x.done, MAX.labDone)) { const t = num(x.done[d]); if (t != null) lab.done[d] = t; }
+    out.labs[k] = lab;
+  }
   return out;
 }
 
@@ -117,6 +125,11 @@ export function createProgress(storage = memoryStorage(), { now = () => Date.now
     },
     isBookmarked: (id) => data.bookmarks.includes(id),
     resume: () => data.last,
+    // The linear algebra explorers: first visit and finished investigations.
+    labVisit(ex) { if (!ID.test(ex)) return; const x = data.labs[ex] || (data.labs[ex] = { visited: null, done: {} }); if (!x.visited) { x.visited = now(); save(); } },
+    labComplete(ex, id) { if (!ID.test(ex) || !ID.test(id)) return; const x = data.labs[ex] || (data.labs[ex] = { visited: now(), done: {} }); if (!x.done[id] && Object.keys(x.done).length < MAX.labDone) { x.done[id] = now(); save(); } },
+    labDone: (ex, id) => !!(data.labs[ex] && data.labs[ex].done[id]),
+    labState: (ex) => JSON.parse(JSON.stringify(data.labs[ex] || { visited: null, done: {} })),
     resetLesson(id) { delete data.lessons[id]; if (data.last && data.last.lesson === id) data.last = null; save(); },
     reset() { data = empty(); try { storage.removeItem(KEY); } catch (e) { /* ignore */ } listeners.forEach((f) => f(data)); },
     exportText(when = now()) { return JSON.stringify({ format: FORMAT, version: VERSION, exportedAt: new Date(when).toISOString(), progress: data }, null, 1); },
@@ -132,9 +145,14 @@ export function createProgress(storage = memoryStorage(), { now = () => Date.now
         for (const [id, l] of Object.entries(inc.lessons)) data.lessons[id] = mergeLesson(data.lessons[id], l);
         data.bookmarks = [...new Set([...data.bookmarks, ...inc.bookmarks])].slice(0, MAX.bookmarks);
         if (!data.last) data.last = inc.last;
+        for (const [ex, x] of Object.entries(inc.labs)) {
+          const y = data.labs[ex] || (data.labs[ex] = { visited: null, done: {} });
+          y.visited = [y.visited, x.visited].filter((t) => t != null).sort((p, q) => p - q)[0] ?? null;
+          for (const [d, t] of Object.entries(x.done)) y.done[d] = y.done[d] ? Math.min(y.done[d], t) : t;
+        }
       }
       save();
-      return { ok: true, lessons: Object.keys(inc.lessons).length };
+      return { ok: true, lessons: Object.keys(inc.lessons).length, labs: Object.keys(inc.labs).length };
     },
   };
 }

@@ -108,8 +108,14 @@ socket), and none of this touches Firebase (no change to Firestore rules, no new
 { v: 1, last: { lesson, stage, at }, bookmarks: [ids],
   lessons: { <id>: { stage, started, updated, stages: {id: time}, activities: {id: time},
                      predictions: {id: value}, attempts: {qid: {n, correct, last}},
-                     records: {table: [ {key: value} ]}, mastery: {passed, best, tries, at} } } }
+                     records: {table: [ {key: value} ]}, mastery: {passed, best, tries, at} } },
+  labs: { <explorer>: { visited, done: {investigationId: time} } } }      // added in Milestone 2B
 ```
+
+`labs` (Milestone 2B) records which Linear Algebra Lab explorers were opened and which of their investigations the
+learner completed by their own actions (examples and automatic steps never count). It is optional, so files
+saved before 2B still load; limits are 20 explorers and 50 investigations each, sanitized like the rest, merged
+on import, and erased with everything else. /learn/ counts it in its one-line summary.
 
 - Every read is sanitized: unknown keys dropped, ids checked against `^[a-z0-9][a-z0-9-]{0,63}$`, numbers
   clamped, text cut to 120 characters, and limits of 50 lessons, 40 rows a table, 8 columns.

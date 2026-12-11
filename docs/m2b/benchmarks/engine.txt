@@ -1,0 +1,7 @@
+rref of a random 8 x 9 matrix of fractions               1.07 ms 8
+det of the 8 x 8 Hilbert matrix (exact)                  0.14 ms 1/365356847125734485878112256000000
+inverse of the 8 x 8 Hilbert matrix (exact)              0.40 ms 64
+solve an 8 x 8 integer system (exact)                    0.88 ms unique
+null space of a rank-4 8 x 9 matrix                      0.51 ms dimension 5
+describe2x2 (everything the flagship shows)              0.02 ms −2
+v22.23.5

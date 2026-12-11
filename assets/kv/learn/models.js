@@ -2,6 +2,9 @@
 // Each model states its assumptions; tests/unit/learn-models.test.mjs checks them against independent methods
 // (coordinates, numerical integration of the equations of motion, exact antiderivatives).
 
+import { Q } from '../la/rational.js';
+import { EXACT, describe2x2 } from '../la/linalg.js';
+
 const DEG = Math.PI / 180;
 
 /* ---------------------------------------------------------------- triangle: sides a, b and the angle C between them */
@@ -91,3 +94,13 @@ export function errorRatio(fid, n, method) {
 }
 
 function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+
+// ---- 2×2 matrices (the linear algebra lesson): exact, through the linear algebra lab's engine ----
+// Entries are read to the nearest tenth (the controls' step) and computed as exact fractions; the state reports
+// plain numbers, as every lesson condition expects.
+export function matrix2({ a, b, c, d }) {
+  const t = (x) => Q.of(Math.round(x * 10), 10);
+  const f = describe2x2(EXACT, [[t(a), t(b)], [t(c), t(d)]]);
+  const det = f.det.toNumber();
+  return { a: t(a).toNumber(), b: t(b).toNumber(), c: t(c).toNumber(), d: t(d).toNumber(), det, area: Math.abs(det), rank: f.rank, orient: f.orientation };
+}

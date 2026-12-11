@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildRegistry, fillRegions, esc } from '../../tools/build.mjs';
+import { buildRegistry, assembleRegistry, fillRegions, esc } from '../../tools/build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const J = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -12,7 +12,7 @@ const ext = J('data/extracted.json'), cur = J('data/curation.json'), reg = J('da
 const COUNTABLE = ['simulation', 'game', 'practice'];
 
 test('registry builds with no validation errors and is up to date', () => {
-  const { registry, errors } = buildRegistry(ext, cur);
+  const { registry, errors } = assembleRegistry(ext, cur);   // extracted items + the linear algebra lab + guided lessons
   assert.deepEqual(errors, []);
   assert.deepEqual(registry.items, reg.items, 'data/registry.json is stale: run npm run build');
   assert.deepEqual(registry.counts, reg.counts);
@@ -33,9 +33,9 @@ test('validation catches the problems it is meant to catch', () => {
   bad.items[1] = { ...bad.items[1], url: 'https://example.com/x.html' }; // off-site URL
   bad.items[2] = { ...bad.items[2], blurb: '', page: { ...bad.items[2].page, description: '' } }; // missing description
   const c2 = structuredClone(cur); c2.featured.push('geoproof/does-not-exist');   // invalid reference
-  c2.subjects.find((s) => s.slug === 'linear-algebra').status = 'available';       // "available" subject with no content
+  c2.subjects.find((s) => s.slug === 'multivariable-calculus').status = 'available';       // "available" subject with no content
   const { errors } = buildRegistry(bad, c2);
-  for (const want of ['duplicate id', 'not on knovay.com', 'missing description', 'unknown id geoproof/does-not-exist', 'linear-algebra is marked available but has no content']) {
+  for (const want of ['duplicate id', 'not on knovay.com', 'missing description', 'unknown id geoproof/does-not-exist', 'multivariable-calculus is marked available but has no content', 'linear-algebra is marked available but has no content']) {
     assert.ok(errors.some((e) => e.includes(want)), `expected an error about: ${want}\n${errors.join('\n')}`);
   }
 });

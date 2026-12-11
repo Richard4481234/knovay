@@ -1,0 +1,13 @@
+{ "port": 8443, "schemes": ["light", "dark"], "pages": [
+  {"name":"la-hub","url":"https://knovay.com/linear-algebra/"},
+  {"name":"la-subject","url":"https://knovay.com/subjects/linear-algebra/"},
+  {"name":"la-transformations","url":"https://knovay.com/linear-algebra/matrix-transformations/"},
+  {"name":"la-span","url":"https://knovay.com/linear-algebra/vectors-span/"},
+  {"name":"la-row-reduction","url":"https://knovay.com/linear-algebra/row-reduction/"},
+  {"name":"la-row-reduction-system","url":"https://knovay.com/linear-algebra/row-reduction/#matrix=1,2,-1;2,4,1;3,6,0&rhs=1"},
+  {"name":"lesson-matrices-explore","url":"https://knovay.com/learn/matrices-as-transformations/#explore"},
+  {"name":"lesson-matrices-experiment","url":"https://knovay.com/learn/matrices-as-transformations/#experiment"},
+  {"name":"lesson-matrices-explain","url":"https://knovay.com/learn/matrices-as-transformations/#explain"},
+  {"name":"lesson-matrices-practice","url":"https://knovay.com/learn/matrices-as-transformations/#practice"},
+  {"name":"lesson-matrices-mastery","url":"https://knovay.com/learn/matrices-as-transformations/#mastery"}
+]}

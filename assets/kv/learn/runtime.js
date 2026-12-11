@@ -9,7 +9,7 @@ import { createProgress, browserStorage } from './progress.js';
 import { questionHTML, inline, esc } from './render.js';
 import { SIMS } from './sims/manifest.js';
 
-const SIM_MODULES = { 'right-triangle': () => import('./sims/right-triangle.js'), projectile: () => import('./sims/projectile.js'), riemann: () => import('./sims/riemann.js') };
+const SIM_MODULES = { 'right-triangle': () => import('./sims/right-triangle.js'), projectile: () => import('./sims/projectile.js'), riemann: () => import('./sims/riemann.js'), matrix2: () => import('./sims/matrix2.js') };
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 

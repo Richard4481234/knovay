@@ -26,13 +26,14 @@ function render() {
   const box = $('#kl-resume');
   box.hidden = !r;
   if (r) { const a = $('a', box); a.href = `${r.url}${d.last.stage ? '#' + d.last.stage : ''}`; a.textContent = `Resume “${r.title}”`; }
-  const any = Object.keys(d.lessons).length || d.bookmarks.length;
+  const labDone = Object.values(d.labs || {}).reduce((n, x) => n + Object.keys(x.done).length, 0);
+  const any = Object.keys(d.lessons).length || d.bookmarks.length || labDone;
   $('#kl-export').disabled = !any; $('#kl-reset').disabled = !any;
   // One line in both states, so the box keeps its height when progress appears or is erased.
   const started = Object.values(d.lessons).length, passed = Object.values(d.lessons).filter((l) => l.mastery && l.mastery.passed).length;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   $('#kl-summary').textContent = any
-    ? `Saved in this browser: ${plural(started, 'lesson')} started, ${passed} completed, ${plural(d.bookmarks.length, 'bookmark')}.`
+    ? `Saved in this browser: ${plural(started, 'lesson')} started, ${passed} completed, ${plural(d.bookmarks.length, 'bookmark')}${labDone ? `, ${plural(labDone, 'linear algebra investigation')} done` : ''}.`
     : 'Nothing is saved in this browser yet. Start a lesson, or load a progress file from another device.';
 }
 

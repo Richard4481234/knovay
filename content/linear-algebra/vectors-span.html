@@ -1,0 +1,97 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw and move the vectors. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-fig-h">
+    <h2 id="la-fig-h" class="kv-visually-hidden">The vectors and their span</h2>
+    <div class="la-tabs" role="tablist" aria-label="Where the vectors live">
+      <button type="button" role="tab" id="la-tab-2d" aria-selected="true" aria-controls="la-panel-fig">In the plane (2D)</button>
+      <button type="button" role="tab" id="la-tab-3d" aria-selected="false" aria-controls="la-panel-fig" tabindex="-1">In space (3D)</button>
+    </div>
+    <div id="la-panel-fig" role="tabpanel" aria-labelledby="la-tab-2d">
+      <figure class="la-figure">
+        <svg id="la-plane" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-fig-title" aria-describedby="la-fig-desc">
+          <title id="la-fig-title">Vectors, their combination and their span</title>
+          <desc id="la-fig-desc">u and v point in different directions, so together they span the whole plane.</desc>
+        </svg>
+        <svg id="la-space" class="la-space" viewBox="0 0 600 600" role="application" tabindex="0" aria-labelledby="la-space-title" aria-describedby="la-space-desc la-space-keys" hidden>
+          <title id="la-space-title">Vectors in space</title>
+          <desc id="la-space-desc">Three vectors in space.</desc>
+        </svg>
+        <p class="la-help" id="la-space-keys" hidden>Drag the picture, or focus it and use the arrow keys, to turn the view. The numbers on the right are the exact values.</p>
+        <figcaption class="la-legend">
+          <span class="la-key la-key-c1">u</span><span class="la-key la-key-c2">v</span><span class="la-key la-key-c3" id="la-key-w" hidden>w</span>
+          <span class="la-key la-key-sum">The combination</span><span class="la-key la-key-span">Span</span>
+        </figcaption>
+      </figure>
+      <div class="la-viewbar">
+        <fieldset class="la-opts">
+          <legend class="kv-visually-hidden">What to show</legend>
+          <label class="kv-toggle"><input type="checkbox" id="la-third"><span>A third vector, w</span></label>
+          <label class="kv-toggle"><input type="checkbox" id="la-lattice" checked><span>Whole-number combinations</span></label>
+          <label class="kv-toggle" id="la-target-toggle"><input type="checkbox" id="la-target-on" checked><span>Target point</span></label>
+          <span class="la-zoom" role="group" aria-label="Zoom"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-zoom-out" aria-label="Zoom out">−</button><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-zoom-in" aria-label="Zoom in">+</button></span>
+        </fieldset>
+        <div class="la-preset-row" id="la-presets3" role="group" aria-label="Examples in space" hidden>
+          <button type="button" class="la-chip" data-s3="plane">Two vectors: a plane</button>
+          <button type="button" class="la-chip" data-s3="line">Parallel vectors: a line</button>
+          <button type="button" class="la-chip" data-s3="space">Three vectors: all of space</button>
+          <button type="button" class="la-chip" data-s3="flat">Three vectors in one plane</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="la-panelcol" aria-labelledby="la-vec-h">
+    <h2 id="la-vec-h" class="la-h2">The vectors</h2>
+    <div class="la-vecgrid" id="la-vecgrid"></div>
+    <p class="la-help" id="la-vec-help">Exact entries: whole numbers, fractions such as <code>3/2</code>, or decimals. In the plane you can also drag the arrow tips.</p>
+    <p class="la-msg" id="la-vec-msg" role="alert"></p>
+
+    <h2 class="la-h2" id="la-coef-h">The weights</h2>
+    <div class="la-coefs" id="la-coefs" role="group" aria-labelledby="la-coef-h"></div>
+    <div class="la-eq" id="la-comb" aria-live="off"></div>
+
+    <div class="la-targetbox" id="la-targetbox">
+      <h2 class="la-h2" id="la-target-h">Reach the target</h2>
+      <p id="la-target-text">Change the weights so that the combination lands on the target T.</p>
+      <div class="la-rr-actions"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-target-new">New target</button><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-target-solve">Show the weights</button></div>
+      <p class="la-rr-hint" id="la-target-result" aria-live="polite"></p>
+    </div>
+
+    <h2 class="la-h2" id="la-facts-h">What the vectors span</h2>
+    <dl class="la-facts" aria-labelledby="la-facts-h">
+      <div><dt>Independent?</dt><dd id="la-ind"></dd></div>
+      <div><dt>Span</dt><dd id="la-span"></dd></div>
+      <div><dt>A basis</dt><dd id="la-basis"></dd></div>
+      <div><dt>Dimension</dt><dd id="la-dim"></dd></div>
+      <div><dt>As a matrix</dt><dd id="la-mat"></dd></div>
+    </dl>
+  </section>
+</div>
+
+<p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="reach-target"><b>Hit the target.</b> In the plane, change the weights until a·u + b·v lands exactly on the target. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="collapse-line"><b>Lose a dimension.</b> In the plane, make u and v (both not zero) span only a line. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="unreachable"><b>Out of reach.</b> With u and v on one line, put the target where no combination can reach it. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="three-in-plane"><b>Three vectors, one plane.</b> In space, give three nonzero vectors, no two of them parallel, that still span only a plane. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="fill-space"><b>All of space.</b> In space, type three vectors that span all of ℝ³. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <h3>Linear combinations</h3>
+  <p>A <b>linear combination</b> of u and v is a·u + b·v for some numbers a and b. Geometrically: walk a·u (a copies of u, backwards if a is negative), then walk b·v from where you stopped. Algebraically, it is the matrix with columns u and v times the vector (a, b): <span class="kv-math">[u v]·(a, b) = a·u + b·v</span>. The two pictures are the same computation.</p>
+  <h3>Span</h3>
+  <p>The <b>span</b> of some vectors is the set of every combination of them. Two vectors in the plane that point in different directions span the whole plane: to reach a point T, solve a·u + b·v = T, two equations in two unknowns, and the solution exists because the matrix [u v] has a nonzero determinant. If v is a multiple of u, every combination a·u + b·v = (a + b·k)·u is a multiple of u, so the span is only the line through u: no choice of weights leaves it. The whole-number combinations drawn as dots make this visible: they fill a tilted grid when the span is a plane and pile up on one line when it is not.</p>
+  <h3>Independence, basis and dimension</h3>
+  <p>Vectors are <b>linearly independent</b> when the only combination that gives 0 is the one with all weights 0; equivalently, none of them is a combination of the others. Dependent vectors waste a direction: removing a redundant one does not shrink the span. A <b>basis</b> of a span is a set of independent vectors that still spans it, and every basis of the same span has the same number of vectors, its <b>dimension</b>. The lab finds a basis by row reducing the matrix with the vectors as columns and keeping the vectors in pivot columns; the dimension is the rank.</p>
+  <h3>How this generalizes</h3>
+  <p>In ℝⁿ the same facts hold. k vectors span a subspace of dimension equal to the rank of the n × k matrix they form, which is at most the smaller of k and n. So three vectors in the plane are always dependent (the rank is at most 2), two vectors in space span at most a plane, and it takes exactly n independent vectors to span ℝⁿ. In space, two independent vectors span a plane through 0 whose equation comes from the cross product u × v, a vector perpendicular to both.</p>
+  <h3>Exact and drawn</h3>
+  <p>The weights and vectors are exact fractions, so "the target is reached" means exactly, and "dependent" means exactly parallel, not nearly. The 3D view is a flat projection that you can turn; depth is easier to judge from the numbers, which are always shown beside it.</p>
+</div></section>

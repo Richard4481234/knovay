@@ -1,0 +1,135 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw and move the plane. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-plane-h">
+    <h2 id="la-plane-h" class="kv-visually-hidden">The plane</h2>
+    <figure class="la-figure">
+      <svg id="la-plane" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-plane-title" aria-describedby="la-plane-desc">
+        <title id="la-plane-title">The plane after the transformation x ↦ A·x</title>
+        <desc id="la-plane-desc">The identity matrix: every point stays where it is.</desc>
+      </svg>
+      <figcaption class="la-legend">
+        <span class="la-key la-key-grid">Grid after A</span>
+        <span class="la-key la-key-grid0">Grid before</span>
+        <span class="la-key la-key-c1">Column 1 = A·î</span>
+        <span class="la-key la-key-c2">Column 2 = A·ĵ</span>
+        <span class="la-key la-key-v">v and A·v</span>
+      </figcaption>
+    </figure>
+    <div class="la-warning" id="la-warning" role="status" hidden></div>
+    <div class="la-viewbar">
+      <div class="la-anim">
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-play">Play the transformation</button>
+        <label for="la-t">How far along</label>
+        <input type="range" id="la-t" class="kv-range" min="0" max="100" step="1" value="100" aria-valuetext="100%: the full transformation">
+      </div>
+      <fieldset class="la-opts">
+        <legend class="kv-visually-hidden">What to show</legend>
+        <label class="kv-toggle"><input type="checkbox" id="la-show-orig" checked><span>Grid before</span></label>
+        <label class="kv-toggle"><input type="checkbox" id="la-show-v" checked><span>Vector v</span></label>
+        <label class="la-inline" for="la-shape">Shape
+          <select id="la-shape" class="kv-select la-select-sm"><option value="square">Unit square</option><option value="letter" selected>Letter F</option><option value="circle">Unit circle</option><option value="none">None</option></select></label>
+        <label class="la-inline" for="la-snap">Dragging snaps to
+          <select id="la-snap" class="kv-select la-select-sm"><option value="1">whole numbers</option><option value="2">halves</option><option value="10" selected>tenths</option></select></label>
+        <span class="la-zoom" role="group" aria-label="Zoom"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-zoom-out" aria-label="Zoom out">−</button><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-zoom-in" aria-label="Zoom in">+</button></span>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="la-panelcol" aria-labelledby="la-matrix-h">
+    <h2 id="la-matrix-h" class="la-h2">The matrix A</h2>
+    <div class="la-matrix-edit" role="group" aria-labelledby="la-matrix-h">
+      <span class="la-bracket" aria-hidden="true"></span>
+      <div class="la-entries">
+        <label class="kv-visually-hidden" for="la-a">Row 1, column 1</label><input class="la-entry la-c1" id="la-a" inputmode="text" autocomplete="off" spellcheck="false" value="1">
+        <label class="kv-visually-hidden" for="la-b">Row 1, column 2</label><input class="la-entry la-c2" id="la-b" inputmode="text" autocomplete="off" spellcheck="false" value="0">
+        <label class="kv-visually-hidden" for="la-c">Row 2, column 1</label><input class="la-entry la-c1" id="la-c" inputmode="text" autocomplete="off" spellcheck="false" value="0">
+        <label class="kv-visually-hidden" for="la-d">Row 2, column 2</label><input class="la-entry la-c2" id="la-d" inputmode="text" autocomplete="off" spellcheck="false" value="1">
+      </div>
+      <span class="la-bracket la-bracket-r" aria-hidden="true"></span>
+    </div>
+    <p class="la-help" id="la-entry-help">Type whole numbers, fractions such as <code>-3/2</code> or decimals: they are kept exact. Expressions such as <code>sqrt(2)/2</code> or <code>cos(30°)</code> are allowed and shown as approximations (≈). You can also drag the two coloured arrow tips.</p>
+    <p class="la-msg" id="la-entry-msg" role="alert"></p>
+
+    <fieldset class="la-presets">
+      <legend>Start from</legend>
+      <div class="la-preset-row">
+        <button type="button" class="la-chip" data-preset="identity">Identity</button>
+        <button type="button" class="la-chip" data-preset="rot90">Rotate 90°</button>
+        <button type="button" class="la-chip" data-preset="reflect-x">Reflect in the x-axis</button>
+        <button type="button" class="la-chip" data-preset="reflect-diag">Reflect in y = x</button>
+        <button type="button" class="la-chip" data-preset="scale2">Scale by 2</button>
+        <button type="button" class="la-chip" data-preset="stretch">Stretch x by 3</button>
+        <button type="button" class="la-chip" data-preset="shear">Shear</button>
+        <button type="button" class="la-chip" data-preset="proj-x">Project onto the x-axis</button>
+        <button type="button" class="la-chip" data-preset="proj-diag">Project onto y = x</button>
+        <button type="button" class="la-chip" data-preset="singular">Singular (rank 1)</button>
+        <button type="button" class="la-chip" data-preset="zero">Zero matrix</button>
+        <button type="button" class="la-chip" data-preset="near">Nearly singular</button>
+      </div>
+      <div class="la-rotate">
+        <label for="la-angle">Rotate by</label>
+        <input id="la-angle" class="kv-input la-angle" inputmode="decimal" value="30" aria-describedby="la-angle-help"><span aria-hidden="true">°</span>
+        <button type="button" class="la-chip" id="la-rotate-go">Rotate</button>
+        <span class="la-help" id="la-angle-help">Multiples of 90° are exact; other angles give approximate entries (cos and sin).</span>
+      </div>
+    </fieldset>
+
+    <div class="la-mode" id="la-mode" hidden></div>
+
+    <h2 class="la-h2" id="la-facts-h">What A does</h2>
+    <dl class="la-facts" aria-labelledby="la-facts-h">
+      <div><dt>Determinant</dt><dd id="la-det">det A = ad − bc = 1</dd></div>
+      <div><dt>Areas</dt><dd id="la-area">multiplied by |det A| = 1</dd></div>
+      <div><dt>Orientation</dt><dd id="la-orient">kept</dd></div>
+      <div><dt>Rank</dt><dd id="la-rank">2: the image is the whole plane</dd></div>
+      <div><dt>Kernel</dt><dd id="la-kernel">only the zero vector</dd></div>
+      <div><dt>Image</dt><dd id="la-image">the whole plane</dd></div>
+      <div><dt>One-to-one</dt><dd id="la-oneone">yes</dd></div>
+      <div><dt>Onto</dt><dd id="la-onto">yes</dd></div>
+      <div><dt>Invertible</dt><dd id="la-inv">yes</dd></div>
+    </dl>
+
+    <h2 class="la-h2" id="la-v-h">A vector and where it lands</h2>
+    <div class="la-vrow" role="group" aria-labelledby="la-v-h">
+      <span>v = (</span><label class="kv-visually-hidden" for="la-vx">v, first coordinate</label><input class="la-entry la-entry-sm" id="la-vx" value="2" autocomplete="off" spellcheck="false"><span>,</span>
+      <label class="kv-visually-hidden" for="la-vy">v, second coordinate</label><input class="la-entry la-entry-sm" id="la-vy" value="1" autocomplete="off" spellcheck="false"><span>)</span>
+    </div>
+    <p class="la-msg" id="la-v-msg" role="alert"></p>
+    <div class="la-eq" id="la-eq" aria-live="off"></div>
+  </section>
+</div>
+
+<p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Each one is checked from the matrix you build. Presets do not count: drag the arrows or type the entries. Finished investigations are saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="rotate-quarter"><b>A quarter turn.</b> Build the matrix that rotates the whole plane 90° counterclockwise. Where must î and ĵ go? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="double-flip"><b>Double and flip.</b> Find a matrix that doubles every area and turns the letter F into its mirror image. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="keep-area"><b>Same area, new shape.</b> Change the shape of the unit square without changing its area or its orientation, using a matrix that is not a rotation. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="flatten-line"><b>Flatten to a line.</b> Squash the whole plane onto a line through 0, but not onto a single point. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="kernel-diagonal"><b>A chosen kernel.</b> Make every point on the line y = x land on 0, while the image is still a line. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+
+  <h3>The columns are where î and ĵ land</h3>
+  <p>Write <span class="kv-math">A = <span class="la-imat"><span class="la-vh">the matrix with rows a, b; then c, d</span><span class="la-imat-v" aria-hidden="true"><span><var>a</var></span><span><var>b</var></span><span><var>c</var></span><span><var>d</var></span></span></span></span>. Multiplying A by î = (1, 0) picks out the first column, (<var>a</var>, <var>c</var>); multiplying by ĵ = (0, 1) picks out the second, (<var>b</var>, <var>d</var>). Every vector is a combination of î and ĵ, <span class="kv-math">(<var>x</var>, <var>y</var>) = <var>x</var>î + <var>y</var>ĵ</span>, and a matrix respects combinations, so</p>
+  <p class="la-display kv-math">A(<var>x</var>, <var>y</var>) = <var>x</var>·A î + <var>y</var>·A ĵ = <var>x</var>·(column 1) + <var>y</var>·(column 2).</p>
+  <p>That is why the whole grid follows the two coloured arrows: the grid line through <var>k</var>î, in the direction of ĵ, lands on the line through <var>k</var>·(column 1) in the direction of column 2. Lines stay straight, parallel lines stay parallel, and the origin stays put.</p>
+
+  <h3>The determinant measures area, and its sign measures orientation</h3>
+  <p>The unit square, with sides î and ĵ, lands on the parallelogram with sides column 1 and column 2. Its area is |<var>ad</var> − <var>bc</var>| = |det A|. Every other shape is made of tiny squares that all change in the same way, so every area is multiplied by the same number |det A|. When det A is negative the parallelogram is traversed the other way round: the order of î then ĵ (counterclockwise) becomes clockwise, and the letter F turns into its mirror image.</p>
+
+  <h3>Why det A = 0 means a dimension is lost</h3>
+  <p>The determinant is 0 exactly when the parallelogram has no area, that is, when the two columns lie on one line. Then every A·x = <var>x</var>·(column 1) + <var>y</var>·(column 2) lies on that line too: the plane is flattened onto a line (rank 1), or onto the single point 0 if both columns are 0 (rank 0). A whole line of points, the kernel, lands on 0, and points that differ by a kernel vector land on the same place. That is why such a matrix cannot be undone: from A·x you cannot tell which point x it came from.</p>
+
+  <h3>One-to-one, onto, invertible</h3>
+  <p>A is <b>one-to-one</b> when different points always land on different points; that happens exactly when the kernel is only 0. A is <b>onto</b> when every point of the plane is reached; that happens exactly when the image is the whole plane. For a square matrix the two go together: the rank is 2 for both, 1 or 0 for neither (rank + dimension of the kernel = 2). Both hold exactly when det A ≠ 0, and then A has an inverse, A⁻¹ = (1/det A)·<span class="la-imat"><span class="la-vh">the matrix with rows d, minus b; then minus c, a</span><span class="la-imat-v" aria-hidden="true"><span><var>d</var></span><span>−<var>b</var></span><span>−<var>c</var></span><span><var>a</var></span></span></span>.</p>
+
+  <h3>What the drawing can and cannot show</h3>
+  <p>The page computes with exact fractions whenever the entries are exact, so "det A = 0" really means zero. Entries such as cos 30° are irrational; the page then computes with decimals, marks every result with ≈, and says "within rounding" when it calls something zero. A matrix can also be invertible and still squash the plane so flat that the picture looks like a line: when the columns are within a few degrees of each other the page says so, and draws every second or third grid line if they would otherwise run together. The animation slides each point in a straight line from x to A·x; for a rotation that is not the path a turning wheel would take, but it shows exactly which point goes where.</p>
+</div></section>
