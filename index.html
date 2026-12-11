@@ -174,7 +174,9 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 .kv-fbbox[open] .kv-fbbox-btn::before { content: "Close"; font-size: var(--kv-fs-md); }
 .kv-fbbox-body { padding: 4px 20px 20px; border-top: 1px solid var(--kv-line); }
 .kv-fbbox-body .kv-label { font-size: 1.0625rem; margin: 16px 0 12px; }
-@media (max-width: 560px) { .kv-fbbox > summary { padding: 14px 16px; } .kv-fbbox-btn { width: 100%; justify-content: center; } .kv-fbbox-body { padding: 4px 16px 16px; } }</style><!--/kv:head-->
+@media (max-width: 560px) { .kv-fbbox > summary { padding: 14px 16px; } .kv-fbbox-btn { width: 100%; justify-content: center; } .kv-fbbox-body { padding: 4px 16px 16px; } }
+#labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback) { content-visibility: visible; }</style><!--/kv:head-->
 <!--kv:jsonld--><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Knovay","url":"https://knovay.com/","logo":"https://knovay.com/logo.svg","description":"An independent educational platform building free, interactive tools for learning mathematics and science.","brand":["GeoProof","Physica","Calculo","Math Games","UIL Practice"]},{"@context":"https://schema.org","@type":"WebSite","name":"Knovay","url":"https://knovay.com/","potentialAction":{"@type":"SearchAction","target":"https://knovay.com/explore/?q={search_term_string}","query-input":"required name=search_term_string"}}]</script><!--/kv:jsonld-->
 </head>
 <body>
