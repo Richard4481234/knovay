@@ -3,7 +3,7 @@
 Target: cumulative layout shift (CLS) of 0.1 or lower on representative UIL pages, without changing any question,
 answer, scoring rule, timed practice, team feature, sign-in or URL.
 
-**Result: met on every UIL page measured** — see "Measurements" below. Before: up to 1.151 (Number Sense, desktop).
+**Result: met on every UIL page measured** — at most 0.028, against up to 1.56 before (Science, desktop). See "Measurements" below.
 
 ## Causes found
 
@@ -45,7 +45,21 @@ Same benchmark as Milestone 1.5 (`m15/tools/bench.js`): desktop 1440×900, and a
 and a 1.6 Mbps / 150 ms network; cold loads, three runs, median. "Before" is the final Milestone 1.5 code re-measured
 now under identical conditions.
 
-MEASUREMENTS_TABLE
+| Page | Profile | CLS before (1.5) | CLS after (1.6) | LCP before ms | LCP after ms |
+|---|---|---|---|---|---|
+| uil-hub | desktop | 0.8702 | 0.0016 | 192 | 180 |
+| uil-hub | mobile | 0.2165 | 0.0011 | 488 | 464 |
+| uil-number-sense | desktop | 1.1505 | 0.0084 | 156 | 180 |
+| uil-number-sense | mobile | 1.1121 | 0.0115 | 412 | 464 |
+| uil-mathematics | desktop | 1.4287 | 0.0081 | 164 | 192 |
+| uil-mathematics | mobile | 1.1144 | 0.0111 | 416 | 436 |
+| uil-science | desktop | 1.5625 | 0.0075 | 184 | 156 |
+| uil-science | mobile | 1.1291 | 0.0091 | 448 | 424 |
+| uil-aplus-number-sense | desktop | 0.4924 | 0.0077 | 180 | 176 |
+| uil-aplus-number-sense | mobile | 0.8866 | 0.0281 | 3188 | 448 |
+
+All ten page/profile pairs are at or below 0.03, against a target of 0.1. LCP moved by less than 60 ms either way,
+except A+ Number Sense on the phone, whose largest paint had waited for the header to grow (3.2 s → 0.45 s).
 
 Returning-visitor cases, checked separately (`tests/e2e/uil.spec.mjs` and a scripted check): remembered grades 2–8
 level 0.002 to 0.006; `#grades-2-8` 0.0001 to 0.001; Number Sense opened at `#test-guide` or `#mock` 0.008 to 0.017;
@@ -53,8 +67,8 @@ Mathematics home 0.008 to 0.011.
 
 ## Function kept intact
 
-`tests/e2e/uil.spec.mjs` (new) checks, at three screen sizes: all 17 high-school contest cards and the grades 2–8
-cards, the level tabs, practising by topic (an answer is graded and counted in the totals), the guide and mock-test
+`tests/e2e/uil.spec.mjs` (new) checks, at three screen sizes: all 17 high-school contest cards (16 contests; Computer
+Science has two) and the grades 2–8 cards, the level tabs, practising by topic (an answer is graded and counted in the totals), the guide and mock-test
 views opened from their addresses, and that loading shifts the page by no more than 0.1. The existing UIL tests
 (labs menu, report button, accessibility in light and dark) also pass.
 
