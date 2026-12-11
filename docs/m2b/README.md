@@ -77,7 +77,7 @@ The technical case study (brief Part 6) is a draft for your review and describes
 | Text contrast in the drawings (from pixels), every state checked | lowest 5.5:1 |
 | Lab pages and the lesson, phone with slow 4G and 4× slower CPU | LCP 0.64–0.82 s, CLS ≤ 0.005, no blocking time |
 | Explorer interactions, same phone profile | median 10–48 ms, worst 85 ms; slide animation at 60 fps |
-| CI on the pushed branch | see the report message (run number and result) |
+| CI on the pushed branch (GitHub Actions run 48897386204, commit 8b87d48) | all three jobs passed: 133 unit and content tests, 259 browser tests (230 skipped by design), 20 tests of the proposed Firestore rules in the emulator |
 
 ## Limitations
 
