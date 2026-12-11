@@ -23,7 +23,7 @@ Do these for **geoproof-a2db0** first (it carries almost everything), then for *
 | 2 | Firestore Database → **Indexes** → Composite, and Single field → Exemptions | the list (or "none") | the inbox and coach pages query by `createdAt` and by `coach` |
 | 3 | Firestore Database → **Data** | only the names of the top-level collections, and the field names (not values) in `stats/site` | to find any collection the code inventory below missed |
 | 4 | Authentication → **Sign-in method** | which providers are enabled; under **Settings**, the "Authorized domains" list and whether "Email enumeration protection" is on | sign-in must keep working on knovay.com and every subdomain |
-| 5 | Authentication → **Users** | the UID of your own account only (geoproof-a2db0) | replaces the `OWNER_UID` placeholder; the inbox currently checks your email address in the browser, which the rules cannot rely on |
+| 5 | Authentication → **Users** | the UID of your own account only (geoproof-a2db0) | replaces the `OWNER_UID` placeholder. The inbox, settings and GeoProof responses pages recognise the owner in the browser by a SHA-256 hash of the sign-in email; that only decides what the page shows and is no protection: the rules must enforce it |
 | 6 | **App Check** (Build → App Check) | whether it is registered, and whether Firestore enforcement is on | enforcement changes which clients can write at all |
 | 7 | Project settings → **General** → Your apps; **Usage and billing** | the list of registered apps; the plan (Spark or Blaze) and any budget alert | unused apps and an unexpected bill are both risks |
 | 8 | Google Cloud console → APIs & Services → **Credentials** → the "Browser key" | "Application restrictions" and "API restrictions" as shown | the key is public by design; restrictions limit where it can be used |
@@ -73,7 +73,7 @@ Project geoproof-a2db0 unless marked. "Anyone" means signed out is fine.
 |---|---|---|---|
 | `feedback/{id}` | create | anyone | knovay `assets/kv/kv-feedback.js:78`, geoproof `auth.js:25`, uil `knovay/uil-firebase.js:36`, knovay `games/lab/games-firebase.js:37` |
 | `survey/{id}` | create | anyone | knovay `assets/kv/kv-feedback.js:78` (homepage rating) |
-| `feedback`, `survey` | list newest first; update `status`/`statusAt`; delete | owner | knovay `inbox/inbox.js:61,156,166`; geoproof `responses.html:130` (survey list) |
+| `feedback`, `survey` | list newest first; update `status`/`statusAt`; delete | owner | knovay `inbox/inbox.js:67,162,172`; geoproof `responses.html:133` (survey list) |
 | `stats/site` | `visitors` +1 | anyone | geoproof `auth.js:116` |
 | `stats/site` | `users` +1 | at sign-up | geoproof `login.html:174,199` |
 | `stats/site` | `calculoVisits` +1, read | anyone | calculo `calculo-visits.js:41,49`, `calculo-total.js:33` |
@@ -82,9 +82,9 @@ Project geoproof-a2db0 unless marked. "Anyone" means signed out is fine.
 | `users/{uid}` | read, merge `favorites, quizBestPct, quizStats, quizStreak, email` | that user | geoproof `auth.js:122,162,175,183,187` |
 | `users/{uid}` | read, merge `calculoFavs, calculoEmail, calculoUpdated` | that user | calculo `calculo-auth.js:54,59,62,80` |
 | `users/{uid}` | transaction merging `uilSync`; merge `uilTeams`, `uilPrefs` | that user | uil `knovay/uil-sync.js:65,211,222,264,268`; knovay `settings/account.js:225` |
-| `users/{uid}` | read, delete (account page) | that user | knovay `settings/account.js:66,194` |
+| `users/{uid}` | read, delete (account page) | that user | knovay `settings/account.js:70,198` |
 | `uilTeams/{code}` | transaction create `name, school, coach, coachName, created, blocked: []` | a signed-in coach | uil `coach/index.html:686` |
-| `uilTeams` | query `where coach == uid` | the coach | uil `coach/index.html:328`; knovay `settings/account.js:69` |
+| `uilTeams` | query `where coach == uid` | the coach | uil `coach/index.html:328`; knovay `settings/account.js:73` |
 | `uilTeams/{code}` | get | signed-in students joining | uil `knovay/uil-sync.js:204`, `knovay/uil-work.js:51` |
 | `uilTeams/{code}` | merge `asg`; `blocked` arrayUnion; delete | the coach | uil `coach/index.html:578,590,703,728`; knovay `settings/account.js:191` |
 | `uilTeams/{code}/members/{uid}` | set `name, joined, updated, c` (+ `g`) | that student | uil `knovay/uil-sync.js:167,209` |
@@ -101,5 +101,8 @@ Project geoproof-a2db0 unless marked. "Anyone" means signed out is fine.
   anything is more open than it should be.
 - Whether a student can currently read another student's progress, or grade their own work, in production.
 - App Check, API key restrictions, authorized domains and billing settings (rows 4 to 8 above).
-- Whether the inbox's email check matches the owner UID in production.
+- Whether the production rules identify the owner by UID, or by email (then they must also require `email_verified`).
+- Team codes are 6 characters from a 31-character alphabet (about 887 million codes). Any signed-in user who knows
+  or guesses a code can read that team's document (name, school, coach name, assignments, removed UIDs), which
+  joining needs; members' progress and work stay limited to the member and the coach.
 - Firestore indexes in production (the queries above need only single-field indexes, which exist by default).

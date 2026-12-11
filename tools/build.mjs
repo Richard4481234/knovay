@@ -81,7 +81,7 @@ export function buildRegistry(ext, cur) {
     const titleWords = new Set(String(title).toLowerCase().split(/[^a-z0-9]+/));
     const fromHub = uniq(String(x.words || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !titleWords.has(w) && !String(description).toLowerCase().includes(w)));
     const keywords = uniq([...(cur.keywords[id] || []), ...fromHub]);
-    const thumb = x.thumbnail || `/assets/kv/thumbs/${x.product}/_mark.svg`;
+    const thumb = x.thumbnail || `/assets/kv/thumbs/${x.product}/mark.svg`;
     return {
       id, title, product: x.product, productName: cur.products[x.product].name, type, typeGroup,
       subjects: uniq(subj), topic: x.section || null, level, gradeLevels, description, summary, keywords,

@@ -3,6 +3,7 @@
 //
 //   node tools/staging/build.mjs [--out DIR] [--port 8080]                      local: http://knovay.localhost:8080 …
 //   node tools/staging/build.mjs --map hosts.json [--out DIR]                  remote: any five hostnames (see docs/STAGING.md)
+//   node tools/staging/build.mjs --lan 192.168.1.23 [--out DIR]               phone on the same Wi-Fi: http://IP:8080 … :8084
 //
 // What the staging copy changes, and nothing else:
 //   • https://knovay.com and https://<lab>.knovay.com URLs (and the theme cookie's domain) → the staging hosts
@@ -20,12 +21,21 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SIB = path.join(ROOT, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 export const SITES = { 'knovay.com': ROOT, 'geoproof.knovay.com': path.join(SIB, 'geoproof'), 'physica.knovay.com': path.join(SIB, 'physica'), 'calculo.knovay.com': path.join(SIB, 'calculo'), 'uil.knovay.com': path.join(SIB, 'uil') };
-const SKIP = new Set(['.git', '.github', 'node_modules', '.cache', 'tests', 'tools', 'docs', 'test-results', 'playwright-report', 'firebase', 'shared', '__screenshots__']);
+const SKIP = new Set(['.git', '.github', 'node_modules', '.cache', 'tests', 'tools', 'docs', 'test-results', 'playwright-report', 'firebase', 'shared', 'content', '__screenshots__']);
 const TEXT = /\.(?:html?|m?js|css|json|xml|txt|webmanifest|svg)$/i;
 
 export function localMap(port = 8080) {
   const m = {};
   for (const h of Object.keys(SITES)) m[h] = { origin: `http://${h.replace(/knovay\.com$/, 'knovay.localhost')}:${port}`, cookieDomain: 'knovay.localhost' };
+  return m;
+}
+
+// For a phone on the same Wi-Fi: each site on its own port of this computer's network address (phones cannot
+// resolve *.localhost). No cookie domain: a cookie cannot be shared by domain on an IP address, so the theme choice
+// is remembered per site there.
+export function lanMap(ip, port = 8080) {
+  const m = {};
+  Object.keys(SITES).forEach((h, i) => { m[h] = { origin: `http://${ip}:${port + i}` }; });
   return m;
 }
 
@@ -66,12 +76,14 @@ export function rewrite(text, map, { html = false, file = '' } = {}) {
 }
 const BADGE = '<div id="kv-staging-badge" role="note" style="position:fixed;left:8px;bottom:8px;z-index:2147483646;background:#7a1f1f;color:#fff;font:600 12px/1.2 system-ui,sans-serif;padding:5px 8px;border-radius:4px;pointer-events:none;opacity:.92">Staging copy · test data only</div>';
 
-function copySite(src, dst, map) {
+// Like GitHub Pages: unless the site has .nojekyll, Jekyll leaves out names starting with "_" (so staging does too).
+function copySite(src, dst, map, jekyll = !fs.existsSync(path.join(src, '.nojekyll'))) {
   let files = 0;
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
     if (SKIP.has(e.name) || (e.name.startsWith('.') && e.name !== '.well-known')) continue;
+    if (jekyll && e.name.startsWith('_')) continue;
     const a = path.join(src, e.name), b = path.join(dst, e.name);
-    if (e.isDirectory()) { fs.mkdirSync(b, { recursive: true }); files += copySite(a, b, map); continue; }
+    if (e.isDirectory()) { fs.mkdirSync(b, { recursive: true }); files += copySite(a, b, map, jekyll); continue; }
     if (/^sitemap.*\.xml$/.test(e.name) || e.name === 'CNAME' || e.name === 'ads.txt') continue;
     if (TEXT.test(e.name)) fs.writeFileSync(b, rewrite(fs.readFileSync(a, 'utf8'), map, { html: /\.html?$/i.test(e.name), file: e.name }));
     else fs.copyFileSync(a, b);
@@ -98,7 +110,8 @@ export function build({ out = path.join(ROOT, '.cache/staging'), map = localMap(
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const mapFile = arg('--map');
-  const map = mapFile ? JSON.parse(fs.readFileSync(mapFile, 'utf8')) : localMap(+arg('--port', 8080));
+  const lan = arg('--lan');
+  const map = mapFile ? JSON.parse(fs.readFileSync(mapFile, 'utf8')) : lan ? lanMap(lan, +arg('--port', 8080)) : localMap(+arg('--port', 8080));
   for (const h of Object.keys(SITES)) if (!map[h]) { console.error(`--map lacks ${h}`); process.exit(2); }
   const out = path.resolve(arg('--out', path.join(ROOT, '.cache/staging')));
   const summary = build({ out, map });

@@ -68,6 +68,18 @@ describe('geoproof-a2db0: issue reports, ratings and the owner inbox', () => {
     await assertFails(addDoc(collection(anon(), 'survey'), { rating: 50, createdAt: serverTimestamp() }));
     await assertFails(addDoc(collection(anon(), 'survey'), { rating: 5, createdAt: serverTimestamp(), status: 'done' }));
   });
+  test('refused: an account that merely claims the owner\'s email address (unverified), whatever the page shows', { skip }, async () => {
+    // The inbox page recognises the owner by a hash of the email; that only decides what the page shows. If the rules
+    // identify the owner by email, they must also require a verified email. Set RULES_OWNER_EMAIL to the real address
+    // when testing production rules locally; it is never committed.
+    await seed('feedback/a', { message: 'm', createdAt: new Date() }); await seed('survey/b', { rating: 4, createdAt: new Date() });
+    const email = process.env.RULES_OWNER_EMAIL || 'owner@example.com';
+    const pretender = gp.authenticatedContext('pretender', { email, email_verified: false }).firestore();
+    await assertFails(getDocs(collection(pretender, 'feedback')));
+    await assertFails(getDoc(doc(pretender, 'feedback/a')));
+    await assertFails(getDocs(collection(pretender, 'survey')));
+    await assertFails(deleteDoc(doc(pretender, 'feedback/a')));
+  });
 });
 
 describe('geoproof-a2db0: visit counters', () => {
@@ -167,6 +179,32 @@ describe('geoproof-a2db0: UIL teams, coach and student roles', () => {
     await seed(T, { name: 'n', school: 's', coach: 'coach', coachName: 'c', created: 1, blocked: ['sam'] });
     await assertFails(setDoc(doc(sam, `${T}/members/sam`), row()));                // removed by the coach
     await assertFails(setDoc(doc(sam, `${T}/members/sam/work/w9`), work()));
+  });
+  test('refused: a member reading another member\'s progress or work', { skip }, async () => {
+    await makeTeam(as('coach'));
+    await seed(`${T}/members/sam`, row()); await seed(`${T}/members/ann`, row({ name: 'Ann' })); await seed(`${T}/members/ann/work/w1`, work({ name: 'Ann' }));
+    const sam = as('sam');
+    await assertFails(getDoc(doc(sam, `${T}/members/ann`)));
+    await assertFails(getDocs(collection(sam, `${T}/members/ann/work`)));
+    await assertFails(getDoc(doc(sam, `${T}/members/ann/work/w1`)));
+    await assertFails(setDoc(doc(sam, `${T}/members/ann`), row({ name: 'Ann', c: {} })));
+    await assertFails(deleteDoc(doc(sam, `${T}/members/ann`)));
+  });
+  test('refused: the coach of one team reading or changing another coach\'s team', { skip }, async () => {
+    await makeTeam(as('coach'));
+    await seed(`${T}/members/sam`, row()); await seed(`${T}/members/sam/work/w1`, work());
+    const other = as('otherCoach');
+    await assertSucceeds(setDoc(doc(other, 'uilTeams/TEAM77'), { name: 'Rival HS', school: 'Rival', coach: 'otherCoach', coachName: 'Mr. Lee', created: Date.now(), blocked: [] }));   // their own team is fine
+    await assertFails(getDocs(query(collection(other, 'uilTeams'), where('coach', '==', 'coach'))));   // someone else's teams
+    await assertFails(getDocs(collection(other, `${T}/members`)));
+    await assertFails(getDoc(doc(other, `${T}/members/sam`)));
+    await assertFails(getDocs(collection(other, `${T}/members/sam/work`)));
+    await assertFails(setDoc(doc(other, `${T}/members/sam/work/w1`), { fb: { score: 1 } }, { merge: true }));
+    await assertFails(setDoc(doc(other, T), { asg: { x: { c: 'ns' } } }, { merge: true }));
+    await assertFails(setDoc(doc(other, T), { blocked: arrayUnion('sam') }, { merge: true }));
+    await assertFails(setDoc(doc(other, T), { coach: 'otherCoach' }, { merge: true }));
+    await assertFails(deleteDoc(doc(other, `${T}/members/sam`)));
+    await assertFails(deleteDoc(doc(other, T)));
   });
 });
 

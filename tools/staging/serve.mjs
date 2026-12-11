@@ -1,7 +1,7 @@
 // Serve a staging build (tools/staging/build.mjs) on one port for all five hosts, the way GitHub Pages serves
 // them: by Host header, directory index.html, folder redirects, the site's own 404.html. No dependencies.
 //
-//   node tools/staging/serve.mjs [--dir .cache/staging] [--port 8080]
+//   node tools/staging/serve.mjs [--dir .cache/staging] [--port 8080] [--bind 0.0.0.0]
 //   then open http://knovay.localhost:8080/  (browsers resolve *.localhost to this computer)
 import http from 'node:http';
 import fs from 'node:fs';
@@ -43,9 +43,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = path.resolve(arg('--dir', path.join(ROOT, '.cache/staging')));
   const port = +arg('--port', 8080);
   if (!fs.existsSync(path.join(dir, 'hosts.json'))) { console.error(`No staging build in ${dir}. Run: node tools/staging/build.mjs --port ${port}`); process.exit(1); }
-  createServer(dir).listen(port, '127.0.0.1', () => {
-    const map = JSON.parse(fs.readFileSync(path.join(dir, 'hosts.json'), 'utf8'));
-    console.log('Knovay staging copy (test data only):');
-    for (const v of Object.values(map)) console.log('  ' + v.origin + '/');
-  });
+  // --bind 0.0.0.0 lets other devices on your network (a phone) reach it; the default is this computer only.
+  const bind = arg('--bind', '127.0.0.1');
+  const map = JSON.parse(fs.readFileSync(path.join(dir, 'hosts.json'), 'utf8'));
+  // every port named in the build's host map (a --lan build uses one port per site), else --port
+  const ports = [...new Set(Object.values(map).map((v) => { const u = new URL(v.origin); return +(u.port || (u.protocol === 'https:' ? 443 : 80)); }))];
+  const listen = ports.every((p) => p >= 1024) ? ports : [port];
+  const server = createServer(dir);
+  let ready = 0;
+  for (const p of listen) {
+    const s = listen.length === 1 ? server : http.createServer((req, res) => server.emit('request', req, res));
+    s.listen(p, bind, () => {
+      if (++ready < listen.length) return;
+      console.log(`Knovay staging copy (test data only), listening on ${bind} port(s) ${listen.join(', ')}:`);
+      for (const v of Object.values(map)) console.log('  ' + v.origin + '/');
+    });
+  }
 }

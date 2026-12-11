@@ -36,6 +36,21 @@ your own computer, so the five sites appear at:
 
 Safari does not resolve `*.localhost` subdomains by default; use Chrome, Edge or Firefox.
 
+### On a phone (same Wi-Fi)
+
+Phones cannot reach `*.localhost` on your computer. Build a copy that puts each site on its own port of your
+computer's network address, and serve it to the network:
+
+```sh
+node tools/staging/build.mjs --lan 192.168.1.23 --out .cache/staging-lan    # your computer's IPv4 address
+node tools/staging/serve.mjs --dir .cache/staging-lan --bind 0.0.0.0        # ports 8080–8084
+```
+
+Then open `http://192.168.1.23:8080/` on the phone. Allow the firewall prompt for private networks only, and stop
+the server (Ctrl+C) when you are done. Differences from the `*.localhost` copy: the theme choice is remembered per
+site (a cookie cannot be shared by domain on an IP address), and UIL Practice's offline mode is unavailable (service
+workers need HTTPS or localhost). Guest or school Wi-Fi often blocks devices from reaching each other.
+
 To try issue reports: send one, then open the browser console; staged submissions are listed in
 `sessionStorage["kv:test-submissions"]` with `isTest: true`.
 
