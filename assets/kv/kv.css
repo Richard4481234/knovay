@@ -176,6 +176,8 @@ html[data-dark] .kv-range { accent-color: var(--kv-gold); }
 .kv-search-box svg { width: 20px; height: 20px; color: var(--kv-text-3); flex: none; }
 .kv-search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--kv-text); font: 400 1.125rem var(--kv-sans); padding: 14px 0; }
 .kv-search-box input::placeholder { color: var(--kv-text-3); }
+/* an empty search field has nothing to clear: drop the browser's clear button so it doesn't take room from the placeholder on narrow phones */
+.kv-search-box input:placeholder-shown::-webkit-search-cancel-button { display: none; }
 .kv-search-box button { flex: none; }
 html[data-dark] .kv-search-box { border-color: var(--kv-line-strong); }
 
