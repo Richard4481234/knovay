@@ -365,7 +365,8 @@ html[data-dark] .kv-seg input:checked + span { background: #24508F; }
 .kv-footer { background: var(--kv-navy-900); color: #C7D2E3; font-size: var(--kv-fs-sm); }
 .kv-footer .kv-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); gap: var(--kv-s6) var(--kv-s7); padding: var(--kv-s7) 0 var(--kv-s6); }
 .kv-footer h2 { font: 700 var(--kv-fs-md) var(--kv-sans); color: #fff; margin-bottom: 12px; }
-.kv-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kv-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.kv-footer ul a, .kv-footer ul .kv-linkbtn { display: inline-block; padding: 4px 0; } /* 29px touch targets */
 .kv-footer a, .kv-footer .kv-linkbtn { color: #E6ECF5; text-decoration: none; }
 .kv-footer a:hover, .kv-footer .kv-linkbtn:hover { color: #fff; text-decoration: underline; }
 .kv-footer .kv-about b { display: flex; align-items: center; gap: 10px; color: #fff; font: 800 1.375rem var(--kv-sans); }
