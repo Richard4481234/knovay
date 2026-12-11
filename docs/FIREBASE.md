@@ -1,6 +1,12 @@
 # Firebase: what the sites use, how it was tested, and what to check in the console
 
-Milestone 1.5 review. Nothing here changed a Firebase project, a security rule or a production setting.
+Milestone 1.5 review, updated in Milestone 1.6. Nothing here changed a Firebase project, a security rule or a
+production setting.
+
+> **Milestone 1.6:** the exact console information still needed, the full client inventory and the new
+> client-compatibility tests are in [docs/m1.6/firebase-owner-checklist.md](m1.6/firebase-owner-checklist.md).
+> The 1.5 proposal's `stats/site` rule accepted only `visits` and would have stopped the GeoProof, Calculo, Math
+> Games and UIL counters (they write `visitors`, `users`, `calculoVisits`, `gamesVisits`, `uilVisits`); it is corrected.
 
 ## What uses Firebase
 
@@ -82,7 +88,8 @@ exactly what the current clients write:
   `status`/`statusAt` update only for the owner, identified by **Auth UID** (placeholder `OWNER_UID`; replace
   it with the UID from Authentication → Users). The inbox code currently checks the owner by email address in
   the browser; the rules should rely on the UID.
-- `stats/site`: public read; create with `visits == 1`; update only `visits = previous + 1`; no delete.
+- `stats/site`: public read; create with one counter equal to 1; update exactly one of `visits`, `visitors`,
+  `users`, `calculoVisits`, `gamesVisits`, `uilVisits` by +1 (corrected in Milestone 1.6); no delete.
 
 It does **not** cover `users/**` or `uilTeams/**`; those must keep their existing rules (merge, do not
 replace). The rules were not deployed. Do not deploy them without comparing them line by line with the

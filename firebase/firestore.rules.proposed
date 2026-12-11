@@ -46,13 +46,27 @@ service cloud.firestore {
       allow update: if isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusAt']);
     }
 
-    // Shared visit counter: anyone may read it and add exactly one. (It still cannot tell people from scripts,
-    // so it is not a reliable usage statistic.)
+    // Shared visit counters. Every lab on this project adds one to its own field, with setDoc(…, {merge: true}):
+    //   GeoProof visitors and users (sign-ups), Calculo calculoVisits, Math Games gamesVisits, UIL Practice uilVisits.
+    // (Milestone 1.6: the Milestone 1.5 proposal allowed only `visits`, which would have stopped every counter on this
+    // project; tests/rules/client-compat.test.mjs now writes each field exactly as the labs do.)
+    // Anyone may read them and add exactly one to exactly one counter. They still cannot tell people from scripts,
+    // so they are not a reliable usage statistic.
+    function counters() { return ['visits', 'visitors', 'users', 'calculoVisits', 'gamesVisits', 'uilVisits']; }
+    function plusOne(c) {
+      return request.resource.data.get(c, 0) == resource.data.get(c, 0)
+        || request.resource.data.get(c, 0) == resource.data.get(c, 0) + 1;
+    }
+    function startsAtOne(c) { return !(c in request.resource.data) || request.resource.data[c] == 1; }
     match /stats/site {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['visits']) && request.resource.data.visits == 1;
-      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visits'])
-        && request.resource.data.visits == resource.data.visits + 1;
+      allow create: if request.resource.data.keys().hasOnly(counters()) && request.resource.data.size() == 1
+        && startsAtOne('visits') && startsAtOne('visitors') && startsAtOne('users')
+        && startsAtOne('calculoVisits') && startsAtOne('gamesVisits') && startsAtOne('uilVisits');
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(counters())
+        && request.resource.data.diff(resource.data).affectedKeys().size() == 1
+        && plusOne('visits') && plusOne('visitors') && plusOne('users')
+        && plusOne('calculoVisits') && plusOne('gamesVisits') && plusOne('uilVisits');
       allow delete: if false;
     }
   }

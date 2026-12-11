@@ -1,0 +1,19 @@
+rules_version = '2';
+// TEST FIXTURE ONLY for project physica-69f62: the least access Physica's client needs (physica/physica-app.js),
+// so tests/rules/client-compat.test.mjs can run before the production rules are available. NOT a production candidate.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['favorites', 'notes', 'updatedAt']);
+    }
+    match /stats/site {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['visits']) && request.resource.data.visits == 1;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visits'])
+        && request.resource.data.visits == resource.data.visits + 1;
+      allow delete: if false;
+    }
+  }
+}
