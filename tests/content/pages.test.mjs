@@ -51,12 +51,42 @@ test('no placeholder links, and every internal link resolves', () => {
 });
 test('anchors that old links point to still exist on the homepage', () => {
   const h = read('index.html');
-  for (const id of ['labs', 'feedback']) assert.ok(h.includes(`id="${id}"`), `#${id}`);
+  for (const id of ['labs', 'feedback', 'paths', 'teachers', 'featured', 'subjects', 'lab']) assert.ok(h.includes(`id="${id}"`), `#${id}`);
+});
+test('Proposal C homepage: sections in the agreed order, every flagship has a preview taken from the simulation', () => {
+  const h = read('index.html');
+  const order = ['class="kv-hero', 'id="labs"', 'id="featured"', 'id="subjects"', 'id="paths"', 'id="teachers"', 'id="about-knovay"', 'id="feedback"', 'class="kv-footer"'];
+  const at = order.map((k) => h.indexOf(k));
+  assert.ok(at.every((x) => x > 0), 'all sections present');
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'sections in order');
+  const cur = JSON.parse(read('data/curation.json'));
+  for (const f of cur.flagships) {
+    assert.ok(fs.existsSync(path.join(ROOT, `assets/kv/previews/${f.preview}.webp`)), f.preview);
+    assert.ok(reg.items.some((i) => i.id === f.id), f.id);
+  }
+  assert.equal((h.match(/class="kv-flagship"/g) || []).length, cur.flagships.length);
+  assert.equal((h.match(/class="kv-labpanel"/g) || []).length, 5, 'five lab panels');
+  assert.ok(!/class="kv-table"/.test(h), 'the count table is gone from the homepage');
+  assert.ok(!/class="kv-tile kv-tile--planned"/.test(h), 'planned subjects are not shown as tiles');
+  assert.match(h, /Coming next:<\/b> Linear algebra/);
+});
+test('ads follow the site switch: no AdSense code anywhere on knovay.com when site.ads is false', () => {
+  const cur = JSON.parse(read('data/curation.json'));
+  if (cur.site.ads) return;
+  for (const f of ['index.html', 'privacy.html', 'explore/index.html', 'subjects/index.html', 'about/index.html', 'about/technology/index.html']) assert.ok(!/googlesyndication|adsbygoogle/.test(read(f)), f);
+  assert.match(read('index.html'), /http-equiv="Content-Security-Policy"/, 'the ad-free homepage has a CSP');
+});
+test('/about/ stays unindexed and out of the sitemap until the owner approves it; it names no one', () => {
+  const cur = JSON.parse(read('data/curation.json'));
+  const a = read('about/index.html');
+  if (!cur.site.aboutPublished) { assert.match(a, /name="robots" content="noindex"/); assert.ok(!read('sitemap.xml').includes('https://knovay.com/about/<'), 'not in sitemap'); }
+  assert.ok(!/Richard|\bLi\b/.test(read('content/about.html') + a), 'no personal name in the public About page');
 });
 test('content counts on pages come from the registry, not hand-typed numbers', () => {
   const h = read('index.html');
-  assert.ok(h.includes(`>${reg.counts.byProduct.geoproof} explorers<`), 'GeoProof count in the catalogue table');
-  assert.ok(h.includes(`Explore all <!--kv:hero-count-->${reg.counts.total}<!--/kv:hero-count--> resources`));
+  assert.ok(h.includes(`>${reg.counts.byProduct.geoproof} explorers<`), 'GeoProof count on its lab panel');
+  assert.ok(h.includes(`<li><b>${reg.counts.byTypeGroup.simulation}</b> simulations</li>`), 'simulation count in the hero');
+  assert.ok(h.includes(`${reg.counts.total.toLocaleString('en-US')} resources in all`), 'total under "Five labs, one platform"');
   // Numbers outside generated regions would be hand-typed; strip regions and look for stale counts.
   const outside = h.replace(/<!--kv:([\w-]+)-->[\s\S]*?<!--\/kv:\1-->/g, '');
   for (const n of [77, 67, 23, 37, 36, 240, 18940, 317]) assert.ok(!new RegExp(`\\b${n}\\b(?! ?(?:px|%|m/s|°))`).test(outside.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '')), `hard-coded ${n} outside generated regions`);

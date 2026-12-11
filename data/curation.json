@@ -10,49 +10,49 @@
   },
 
   "subjects": [
-    { "slug": "geometry", "name": "Geometry", "group": "Mathematics", "status": "available",
+    { "slug": "geometry", "color": "#1F6FB2", "name": "Geometry", "group": "Mathematics", "status": "available",
       "intro": "Triangles, circles, polygons, transformations and solids. Every GeoProof explorer lets you drag the figure while the theorem keeps holding, with the measurements checked as you move.",
       "rules": [{ "product": "geoproof", "type": "simulation" }], "extraTypes": ["quiz", "pathway-index"] },
-    { "slug": "trigonometry", "name": "Trigonometry", "group": "Mathematics", "status": "available",
+    { "slug": "trigonometry", "color": "#0E7C86", "name": "Trigonometry", "group": "Mathematics", "status": "available",
       "intro": "Laws of sines and cosines and the sine area formula, built up from the geometry of a triangle.",
       "rules": [] },
-    { "slug": "calculus", "name": "Calculus", "group": "Mathematics", "status": "available",
+    { "slug": "calculus", "color": "#0E8A67", "name": "Calculus", "group": "Mathematics", "status": "available",
       "intro": "Limits, derivatives, integrals and series. Each Calculo lab puts a single idea under your cursor: move it and watch the numbers and the graph respond together.",
       "rules": [{ "product": "calculo", "type": "simulation" }], "extraTypes": ["quiz"] },
-    { "slug": "number-and-algebra", "name": "Number and algebra", "group": "Mathematics", "status": "available",
+    { "slug": "number-and-algebra", "color": "#D9731A", "name": "Number and algebra", "group": "Mathematics", "status": "available",
       "intro": "Games that build arithmetic fluency, estimation, equation solving and pattern spotting.",
       "rules": [{ "product": "games", "section": "Number puzzles" }, { "product": "games", "section": "Number sense" }, { "product": "games", "section": "Speed math" }] },
-    { "slug": "logic-and-strategy", "name": "Logic and strategy", "group": "Mathematics", "status": "available",
+    { "slug": "logic-and-strategy", "color": "#C23B5A", "name": "Logic and strategy", "group": "Mathematics", "status": "available",
       "intro": "Puzzles and two-player games where the winning idea is a piece of mathematics: invariants, parity, symmetry and working backwards.",
       "rules": [{ "product": "games", "section": "Logic puzzles" }, { "product": "games", "section": "Strategy games" }] },
-    { "slug": "probability-and-statistics", "name": "Probability and statistics", "group": "Mathematics", "status": "available",
+    { "slug": "probability-and-statistics", "color": "#A6409C", "name": "Probability and statistics", "group": "Mathematics", "status": "available",
       "intro": "Games of chance where the probability is the point: when to stop rolling, whether to switch doors, and what real randomness looks like.",
       "rules": [{ "product": "games", "section": "Chance and probability" }] },
-    { "slug": "linear-algebra", "name": "Linear algebra", "group": "Mathematics", "status": "planned",
+    { "slug": "linear-algebra", "color": "#64748B", "name": "Linear algebra", "group": "Mathematics", "status": "planned",
       "intro": "Vectors, matrices, transformations and eigenvectors. Not available yet." },
-    { "slug": "multivariable-calculus", "name": "Multivariable calculus", "group": "Mathematics", "status": "planned",
+    { "slug": "multivariable-calculus", "color": "#64748B", "name": "Multivariable calculus", "group": "Mathematics", "status": "planned",
       "intro": "Surfaces, gradients, multiple integrals and vector fields in three dimensions. Not available yet." },
 
-    { "slug": "mechanics", "name": "Mechanics", "group": "Physics", "status": "available",
+    { "slug": "mechanics", "color": "#5B47D6", "name": "Mechanics", "group": "Physics", "status": "available",
       "intro": "Motion, forces, energy, momentum, rotation, oscillation and gravity, each simulated from its governing equations.",
       "rules": [{ "product": "physica", "section": "Mechanics" }] },
-    { "slug": "waves-and-optics", "name": "Waves and optics", "group": "Physics", "status": "available",
+    { "slug": "waves-and-optics", "color": "#0891B2", "name": "Waves and optics", "group": "Physics", "status": "available",
       "intro": "Reflection, refraction, lenses, interference and diffraction, plus the mechanical waves behind sound.",
       "rules": [{ "product": "physica", "section": "Light & Optics" }] },
-    { "slug": "electricity-and-magnetism", "name": "Electricity and magnetism", "group": "Physics", "status": "available",
+    { "slug": "electricity-and-magnetism", "color": "#C98A00", "name": "Electricity and magnetism", "group": "Physics", "status": "available",
       "intro": "Charges, fields, circuits, induction and electromagnetic waves.",
       "rules": [{ "product": "physica", "section": "Electricity & Magnetism" }] },
-    { "slug": "thermal-physics", "name": "Thermal physics", "group": "Physics", "status": "available",
+    { "slug": "thermal-physics", "color": "#D9480F", "name": "Thermal physics", "group": "Physics", "status": "available",
       "intro": "Heat, temperature, gases, engines and entropy, from molecules up.",
       "rules": [{ "product": "physica", "section": "Thermal Physics" }, { "product": "physica", "type": "overview" }] },
-    { "slug": "fluids", "name": "Fluids", "group": "Physics", "status": "available",
+    { "slug": "fluids", "color": "#2563EB", "name": "Fluids", "group": "Physics", "status": "available",
       "intro": "Pressure, buoyancy, flow and drag in liquids and gases.",
       "rules": [{ "product": "physica", "section": "Fluids" }] },
-    { "slug": "modern-physics", "name": "Modern physics", "group": "Physics", "status": "available",
+    { "slug": "modern-physics", "color": "#7C3AED", "name": "Modern physics", "group": "Physics", "status": "available",
       "intro": "Quanta, atoms, nuclei and relativity.",
       "rules": [{ "product": "physica", "section": "Modern Physics" }] },
 
-    { "slug": "academic-competitions", "name": "Academic competitions", "group": "Competitions", "status": "available",
+    { "slug": "academic-competitions", "color": "#B8860B", "name": "Academic competitions", "tileName": "UIL contest practice", "group": "Academic competitions", "status": "available",
       "intro": "UIL academic contests for high school and for grades 2 to 8, practiced on questions from UIL's own past tests and graded by each contest's rules.",
       "rules": [{ "product": "uil", "type": "practice" }], "extraTypes": ["tool"] }
   ],
@@ -223,5 +223,41 @@
     { "label": "Linear algebra", "subject": "linear-algebra", "terms": ["eigenvector", "eigenvectors", "eigenvalue", "eigenvalues", "matrix", "matrices", "linear algebra", "gaussian elimination", "row reduction", "rref", "null space", "determinant", "svd", "singular value", "linear transformation", "linear independence", "gram schmidt"] },
     { "label": "Multivariable calculus", "subject": "multivariable-calculus", "terms": ["gradient", "partial derivative", "partial derivatives", "double integral", "triple integral", "stokes theorem", "divergence theorem", "greens theorem", "curl", "lagrange multiplier", "lagrange multipliers", "jacobian", "multivariable", "vector field", "flux", "line integral", "surface integral"] },
     { "label": "A statistics module", "subject": null, "terms": ["central limit theorem", "normal distribution", "standard deviation", "hypothesis test", "hypothesis testing", "confidence interval", "regression", "correlation", "chi square", "sampling distribution", "binomial distribution", "bayes", "bayes theorem", "box plot", "histogram"] }
-  ]
+  ],
+
+  "$site": "Switches for the whole site. ads: true puts the AdSense loader and the homepage ad unit back (the ad-free candidate sets false; see docs/m1.6/advertising-comparison.md). aboutPublished: true removes noindex from /about/ and lists it in the sitemap, once the owner has approved its wording.",
+  "site": { "ads": false, "aboutPublished": false },
+
+  "$flagships": "Homepage flagship simulations, introductory first. blurb and concepts are written for the card; behind = the case study on /about/technology/ (omit if none); preview = a picture taken from the simulation itself by tools/previews/capture.js.",
+  "flagships": [
+    { "id": "geoproof/pythagorean-theorem", "blurb": "Drag the right triangle and watch the two smaller squares always add up to the biggest one.", "concepts": ["right triangles", "area", "a² + b² = c²"], "preview": "pythagorean-theorem" },
+    { "id": "physica/projectile", "blurb": "Launch a ball at any speed and angle and see why 45° goes farthest on level ground.", "concepts": ["gravity", "velocity", "parabolas"], "preview": "projectile" },
+    { "id": "calculo/area-riemann", "blurb": "Fill the space under a curve with rectangles and watch the total close in on the exact area.", "concepts": ["Riemann sums", "integrals", "approximation"], "preview": "area-riemann" },
+    { "id": "geoproof/morley", "blurb": "Split each angle of any triangle into three equal parts. Where neighbouring trisectors meet, they always form an equilateral triangle.", "concepts": ["angle trisection", "equilateral triangles", "a surprising theorem"], "behind": "morley", "preview": "morley" },
+    { "id": "physica/orbital", "blurb": "Launch a satellite and trace the circles, ellipses and escape paths that gravity allows.", "concepts": ["gravity", "Kepler's laws", "conic sections"], "behind": "orbital", "preview": "orbital" },
+    { "id": "physica/double-pendulum", "blurb": "Two arms, one hinge: start two copies a hair apart and watch them end up nowhere near each other.", "concepts": ["chaos", "energy", "numerical simulation"], "behind": "double-pendulum", "preview": "double-pendulum" },
+    { "id": "calculo/epsilon-delta", "blurb": "The precise definition of a limit, played as a game: for every ε, can you find a δ that works?", "concepts": ["limits", "ε–δ definition", "continuity"], "behind": "epsilon-delta", "preview": "epsilon-delta" },
+    { "id": "calculo/taylor-series", "blurb": "Build a polynomial term by term and see where it hugs the curve and where it breaks away.", "concepts": ["Taylor series", "radius of convergence", "error"], "behind": "taylor", "preview": "taylor-series" }
+  ],
+
+  "$labExamples": "Two or three representative resources shown on each product panel on the homepage.",
+  "labExamples": {
+    "geoproof": ["geoproof/pythagorean-theorem", "geoproof/inscribed-angle", "geoproof/euler-line"],
+    "physica": ["physica/projectile", "physica/double-slit", "physica/circuit"],
+    "calculo": ["calculo/area-riemann", "calculo/derivative-tangent", "calculo/taylor-series"],
+    "games": ["games/24", "games/doors", "games/hanoi"],
+    "uil": ["uil/number-sense", "uil/mathematics", "uil/calculator-applications"]
+  },
+
+  "$pathInfo": "What each GeoProof guided path is for and what helps to know first. Written from the steps of each path; no time estimates, because there is no usage data to base them on.",
+  "pathInfo": {
+    "Angle foundations": { "objective": "Find unknown angles around a point, on parallel lines, in triangles and in polygons.", "prerequisites": "None" },
+    "The triangle's centres": { "objective": "Locate the incenter, circumcenter, centroid and orthocenter, and see the line and circle that connect them.", "prerequisites": "Angle foundations" },
+    "Angles in a circle": { "objective": "Work out angles made by chords, tangents and secants from where the angle's vertex sits.", "prerequisites": "Angle foundations" },
+    "The plane's symmetries": { "objective": "Recognise reflections, rotations, translations, glide reflections and dilations, and how two reflections combine.", "prerequisites": "None" },
+    "Many ways to find area": { "objective": "Find the area of a triangle or polygon six different ways, and pick the one that fits what you know.", "prerequisites": "Right triangles & Pythagoras; the sine of an angle" },
+    "Similarity & proportion": { "objective": "Use parallel lines and angle conditions to show triangles are similar and set up proportions.", "prerequisites": "Angle foundations" },
+    "The quadrilateral family": { "objective": "Know the special quadrilaterals by their sides, angles and diagonals, including those inscribed in a circle.", "prerequisites": "Angle foundations; Angles in a circle for the cyclic steps" },
+    "Right triangles & Pythagoras": { "objective": "Use the Pythagorean theorem and related right-triangle facts, up to the law of cosines for any triangle.", "prerequisites": "Square roots" }
+  }
 }

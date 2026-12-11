@@ -1,0 +1,134 @@
+{
+ "ranOn": "2026-12-11",
+ "node": "v22.23.5",
+ "passed": 21,
+ "failed": 0,
+ "results": [
+  {
+   "sim": "Double pendulum",
+   "name": "equations of motion match an independent Lagrangian derivation (2,000 random states and parameters)",
+   "ok": true,
+   "detail": "max relative difference 1.94e-14"
+  },
+  {
+   "sim": "Double pendulum",
+   "name": "energy drift over 60 s of chaotic motion (page time step)",
+   "ok": true,
+   "detail": "max |ΔE| = 1.75e-7 of mgL scale"
+  },
+  {
+   "sim": "Double pendulum",
+   "name": "small-angle normal modes match ω² = (g/L)(2 ∓ √2)",
+   "ok": true,
+   "detail": "slow 2.3959 vs 2.3960 rad/s; fast 5.7833 vs 5.7844 rad/s"
+  },
+  {
+   "sim": "Double pendulum",
+   "name": "twins 0.5° apart diverge at 120° (chaos) but not at 10°",
+   "ok": true,
+   "detail": "|Δθ2| after 20 s: 15.103 rad at 120°, 0.008 rad at 10°"
+  },
+  {
+   "sim": "Orbital mechanics",
+   "name": "circular orbit (v = v_c) keeps its radius for 10 orbits",
+   "ok": true,
+   "detail": "radius stays within -2.11e-11–0.1350 units of 200 (softening shifts it slightly)"
+  },
+  {
+   "sim": "Orbital mechanics",
+   "name": "period of the default ellipse matches Kepler's third law T = 2π√(a³/μ)",
+   "ok": true,
+   "detail": "measured 324.1 vs 323.5 (rel. 0.00187)"
+  },
+  {
+   "sim": "Orbital mechanics",
+   "name": "periapsis and apoapsis match the elements computed from the initial state",
+   "ok": true,
+   "detail": "r_min 94.2 vs 94.1; r_max 200.0 vs 200.0"
+  },
+  {
+   "sim": "Orbital mechanics",
+   "name": "energy drift over 10 orbits (velocity Verlet, page time step)",
+   "ok": true,
+   "detail": "max |ΔE/E| = 0.001415"
+  },
+  {
+   "sim": "Orbital mechanics",
+   "name": "limitation: at the slowest launch the orbit grazes the softening radius",
+   "ok": true,
+   "detail": "M=5000, r0=60, v=0.2·v_c: Keplerian periapsis 1.22 units vs softening 3 units; measured r_min 2.18, energy error 11.6194 → displayed elements are approximate there"
+  },
+  {
+   "sim": "Morley's theorem",
+   "name": "Morley triangle is equilateral (19,914 random triangles, all shapes)",
+   "ok": true,
+   "detail": "max (longest − shortest)/mean side = 2.46e-11"
+  },
+  {
+   "sim": "Morley's theorem",
+   "name": "side length equals 8R·sin(A/3)·sin(B/3)·sin(C/3)",
+   "ok": true,
+   "detail": "max relative difference 2.66e-11"
+  },
+  {
+   "sim": "Morley's theorem",
+   "name": "very flat triangle (two 0.5° angles)",
+   "ok": true,
+   "detail": "sides 0.8369, 0.8369, 0.8369"
+  },
+  {
+   "sim": "Epsilon–delta",
+   "name": "every \"largest δ\" the page reports really works (dense check of 200,001 points)",
+   "ok": true,
+   "detail": "20 cases"
+  },
+  {
+   "sim": "Epsilon–delta",
+   "name": "reported δ is within one 0.005 step below the exact largest δ",
+   "ok": true,
+   "detail": "x^2 c=1 ε=0.6: page δ=0.260, exact δ=0.2649; x^2 c=1 ε=0.1: page δ=0.045, exact δ=0.0488; x^2 c=2 ε=0.3: page δ=0.070, exact δ=0.0736; x^2 c=0.5 ε=0.2: page δ=0.170, exact δ=0.1708; …"
+  },
+  {
+   "sim": "Epsilon–delta",
+   "name": "sin x at c = 1, ε = 0.1",
+   "ok": true,
+   "detail": "page δ 0.160, exact 0.1647"
+  },
+  {
+   "sim": "Epsilon–delta",
+   "name": "jump at 0 (no limit): no δ works for ε = 0.5",
+   "ok": true,
+   "detail": "largest δ = 0"
+  },
+  {
+   "sim": "Taylor approximation",
+   "name": "coefficients c_k match Cauchy's integral formula (198 coefficients: 6 functions, 3 centres, k = 0…10)",
+   "ok": true,
+   "detail": "max relative difference 2.94e-10"
+  },
+  {
+   "sim": "Taylor approximation",
+   "name": "ln(1+x) about 0: error shrinks inside the radius (x = 0.8) and grows outside (x = 1.3)",
+   "ok": true,
+   "detail": "error at n=4,8,16,32: inside 0.040, 0.009, 7.55e-4, 1.08e-5; outside 0.36, 0.54, 2.29, 77.14"
+  },
+  {
+   "sim": "Taylor approximation",
+   "name": "e^x at x = 1 obeys the Lagrange remainder bound e/(n+1)! for n = 1…12",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "sim": "Black hole",
+   "name": "r_s, photon sphere (1.5 r_s) and ISCO (3 r_s) match 2GM/c² to the 3 figures shown (1 to 10⁶ solar masses)",
+   "ok": true,
+   "detail": "largest relative difference 0.0021 (r_s = 2.9533 km per solar mass)"
+  },
+  {
+   "sim": "Black hole",
+   "name": "clock rate √(1 − r_s/r) and redshift 1 + z = 1/√(1 − r_s/r) for a static clock",
+   "ok": true,
+   "detail": "r = 1.02, 1.5, 3, 12 r_s, to the 3 decimals shown"
+  }
+ ]
+}

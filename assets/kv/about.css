@@ -1,0 +1,74 @@
+/* /about/ and /about/technology/: long-form pages. A contents column beside a readable text column; equations in
+   MathML; case studies with screenshots, labelled derived/measured statements and the verification tables. */
+
+.kv-doc { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--kv-s7); align-items: start; }
+.kv-toc { position: sticky; top: 84px; font-size: var(--kv-fs-sm); }
+.kv-toc h2 { font: 700 var(--kv-fs-sm) var(--kv-sans); color: var(--kv-text-3); margin-bottom: 8px; }
+.kv-toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--kv-line); }
+.kv-toc a { display: block; padding: 5px 0 5px 12px; margin-left: -2px; border-left: 2px solid transparent; color: var(--kv-text-2); text-decoration: none; line-height: 1.35; }
+.kv-toc a:hover { color: var(--kv-ink); border-left-color: var(--kv-gold); }
+.kv-doc-body { max-width: 46rem; }
+.kv-doc-body > section, .kv-doc-body > article { padding-bottom: var(--kv-s6); margin-bottom: var(--kv-s6); border-bottom: 1px solid var(--kv-line); scroll-margin-top: 84px; }
+.kv-doc-body > :last-child { border-bottom: 0; }
+.kv-doc-body h2 { font-size: var(--kv-fs-2xl); margin-bottom: var(--kv-s4); }
+.kv-doc-body h3 { font: 700 var(--kv-fs-lg)/1.3 var(--kv-sans); margin: var(--kv-s5) 0 var(--kv-s2); }
+.kv-doc-body p, .kv-doc-body li { line-height: 1.65; }
+.kv-doc-body ul { padding-left: 1.2em; }
+.kv-doc-body li + li { margin-top: 6px; }
+.kv-doc-body code { font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--kv-paper-2); padding: 1px 5px; border-radius: 3px; }
+@media (max-width: 900px) {
+  .kv-doc { grid-template-columns: minmax(0, 1fr); gap: var(--kv-s5); }
+  .kv-toc { position: static; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); padding: 12px 16px; }
+  .kv-toc ol { border-left: 0; columns: 2; column-gap: 20px; }
+  .kv-toc a { padding: 6px 0; border-left: 0; margin: 0; }
+}
+@media (max-width: 520px) { .kv-toc ol { columns: 1; } }
+
+/* About */
+.kv-principles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--kv-s4) var(--kv-s5); margin: 0; }
+.kv-principles div { border-top: 3px solid var(--kv-gold); padding-top: 10px; }
+.kv-principles dt { font-weight: 700; color: var(--kv-ink); margin-bottom: 4px; }
+.kv-principles dd { margin: 0; color: var(--kv-text-2); font-size: var(--kv-fs-sm); line-height: 1.55; }
+@media (max-width: 640px) { .kv-principles { grid-template-columns: minmax(0, 1fr); } }
+.kv-labrows { list-style: none; padding: 0 !important; margin: 0; }
+.kv-labrows li { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--kv-line); margin: 0 !important; }
+.kv-labrows span { color: var(--kv-text-2); }
+@media (max-width: 560px) { .kv-labrows li { grid-template-columns: minmax(0, 1fr); } }
+.kv-figures { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kv-figures li { margin: 0 !important; padding: 12px 14px; background: var(--kv-paper-2); border-radius: var(--kv-r-panel); color: var(--kv-text-2); font-size: var(--kv-fs-sm); line-height: 1.4; }
+.kv-figures b { display: block; font: 600 1.75rem/1.1 var(--kv-serif); color: var(--kv-ink); margin-bottom: 4px; font-variant-numeric: lining-nums; }
+@media (max-width: 480px) { .kv-figures { grid-template-columns: minmax(0, 1fr); } }
+.kv-timeline { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--kv-line); }
+.kv-timeline li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 2px 14px; padding: 8px 0 8px 18px; position: relative; margin: 0 !important; }
+.kv-timeline li::before { content: ""; position: absolute; left: -7px; top: 15px; width: 12px; height: 12px; border-radius: 50%; background: var(--kv-paper); border: 2px solid var(--kv-navy); }
+.kv-timeline time { font-weight: 700; color: var(--kv-ink); }
+@media (max-width: 520px) { .kv-timeline li { grid-template-columns: minmax(0, 1fr); } }
+.kv-diagram { margin: var(--kv-s4) 0; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); padding: 12px; background: #fff; overflow-x: auto; }
+.kv-diagram svg { display: block; width: 100%; min-width: 560px; height: auto; }
+
+/* Technology: case studies */
+.kv-case-link { margin: -8px 0 var(--kv-s4); font-weight: 700; }
+.kv-shot { margin: 0 0 var(--kv-s4); }
+.kv-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); }
+.kv-shot figcaption { margin-top: 8px; font-size: var(--kv-fs-sm); color: var(--kv-text-3); }
+.kv-eq { margin: var(--kv-s3) 0; padding: 10px 14px; background: var(--kv-paper-2); border-radius: var(--kv-r-control); overflow-x: auto; }
+.kv-eq math { font-size: 1.15em; }
+.kv-doc-body math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", var(--kv-serif); }
+.kv-kinds { list-style: none; padding: 0 !important; }
+.kv-kind { display: inline-block; font: 700 12px/1 var(--kv-sans); letter-spacing: .02em; padding: 4px 7px; border-radius: 3px; margin-right: 6px; vertical-align: 2px; }
+.kv-kind--derived { background: #E8EEF8; color: #12305A; }
+.kv-kind--measured { background: #FBF0D5; color: #6B4A00; }
+html[data-dark] .kv-kind--derived { background: #1E3354; color: #DCE6F5; }
+html[data-dark] .kv-kind--measured { background: #3A2F12; color: #F2D9A0; }
+.kv-checks { width: 100%; border-collapse: collapse; font-size: var(--kv-fs-sm); margin: var(--kv-s3) 0 var(--kv-s2); }
+.kv-checks caption { caption-side: bottom; text-align: left; color: var(--kv-text-3); font-size: var(--kv-fs-xs); padding-top: 8px; }
+.kv-checks th, .kv-checks td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--kv-line); }
+.kv-checks thead th { color: var(--kv-text-3); font-weight: 700; border-bottom: 2px solid var(--kv-ink); }
+.kv-checks td:nth-child(3) { color: var(--kv-text-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kv-pass { color: var(--kv-ok) !important; font-weight: 700; }
+.kv-fail { color: var(--kv-err) !important; font-weight: 700; }
+@media (max-width: 640px) {
+  .kv-checks thead { display: none; }
+  .kv-checks tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--kv-line); }
+  .kv-checks td { display: block; border: 0; padding: 2px 0; }
+}

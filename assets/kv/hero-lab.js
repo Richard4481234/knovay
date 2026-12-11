@@ -21,10 +21,12 @@
     });
     var key = tab.id.replace('tab-', '');
     Array.prototype.forEach.call(doc.querySelectorAll('#lab-cap [data-cap]'), function (c) { c.hidden = c.getAttribute('data-cap') !== key; });
-    $('#lab').setAttribute('data-product', tab.getAttribute('data-product'));
+    var lab = $('#lab'); if (lab) lab.setAttribute('data-product', tab.getAttribute('data-product'));
+    if (key === 'phys' && phys.autoplay) phys.autoplay();
     if (!shown[key]) { shown[key] = true; if (key === 'calc') calc.render(); if (key === 'phys') phys.render(); }
     if (focus) tab.focus();
   }
+  function renderAllIfNoTabs() { if (!tabs.length) { shown.calc = shown.phys = true; calc.render(); phys.render(); } }
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { select(t); });
     t.addEventListener('keydown', function (e) {
@@ -58,6 +60,7 @@
         labels[i].setAttribute('x', (P[i].x + dx / L * 28).toFixed(1)); labels[i].setAttribute('y', (P[i].y + dy / L * 28 + 6).toFixed(1));
         vtx[i].setAttribute('aria-label', 'Corner ' + NAMES[i] + ', angle ' + degs[i] + ' degrees. Drag it, or use the arrow keys.');
       }
+      var bar = $('#geo-bar'); if (bar) Array.prototype.forEach.call(bar.children, function (seg, i) { seg.style.flex = '0 0 ' + (degs[i] / 1.8).toFixed(2) + '%'; });
       sum.innerHTML = degs.map(function (d, i) { return '<span style="border-bottom:3px solid ' + COLORS[i] + '"><var>' + NAMES[i] + '</var> = ' + d + '°</span>'; }).join(' + ') + ' = 180°';
     }
     function announce() { live.textContent = 'Angles ' + degs.join(', ') + ' degrees; total 180 degrees.'; }
@@ -81,7 +84,20 @@
       c.addEventListener('keyup', function (e) { if (/^Arrow/.test(e.key)) announce(); });
     });
     render();
-    return { render: render };
+    // One-time demonstration that the corners move: corner C glides out and back while the sum stays 180°.
+    function nudge() {
+      if (reduce || dragging >= 0) return;
+      var start = { x: P[2].x, y: P[2].y }, t0 = null, D = 1800;
+      function step(ts) {
+        if (dragging >= 0) return;
+        if (t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / D), s = Math.sin(Math.PI * k);
+        P[2] = { x: start.x + 90 * s, y: start.y + 26 * s }; render();
+        if (k < 1) requestAnimationFrame(step); else { P[2] = start; render(); }
+      }
+      requestAnimationFrame(step);
+    }
+    return { render: render, nudge: nudge };
   })();
 
   /* ---------------- calculus: Riemann sums ---------------- */
@@ -119,9 +135,16 @@
         '<span>Exact: <span class="kv-math">∫₀⁴ <var>f</var>(<var>x</var>) d<var>x</var> = ' + M.fmt(EXACT, 0) + '</span></span>' +
         '<span>Error: <span class="kv-math">' + (err >= 0 ? '+' : '') + M.fmt(err, 4) + '</span></span>';
     }
-    nIn.addEventListener('input', render);
+    nIn.addEventListener('input', function () { touched = true; render(); });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="calc-m"]'), function (r) { r.addEventListener('change', render); });
-    return { render: render };
+    var touched = false;
+    // One-time demonstration: add rectangles from 2 to 16 so the sum visibly closes in on the exact area.
+    function refine() {
+      if (reduce || touched) return;
+      var n = 2;
+      (function tick() { if (touched) return; nIn.value = n; render(); if (n < 16) { n++; setTimeout(tick, 140); } })();
+    }
+    return { render: render, refine: refine };
   })();
 
   /* ---------------- physics: ideal projectile ---------------- */
@@ -168,9 +191,26 @@
       raf = requestAnimationFrame(step);
     }
     vIn.addEventListener('input', render); aIn.addEventListener('input', render); go.addEventListener('click', launch);
-    return { render: render };
+    var played = false;
+    return { render: render, autoplay: function () { if (!played && !reduce) { played = true; setTimeout(launch, 400); } } };
   })();
 
+
+  renderAllIfNoTabs();
+  var labEl = $('#lab'), intro = labEl && labEl.getAttribute('data-intro');
+  if (intro && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        var k = e.target.getAttribute('data-demo');
+        if (k === 'geo' && geo) setTimeout(geo.nudge, 700);
+        if (k === 'calc') calc.refine();
+        if (k === 'phys') phys.autoplay();
+      });
+    }, { threshold: 0.6 });
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-demo]'), function (n) { io.observe(n); });
+  }
 
   /* ---------------- today's date for the daily challenge ---------------- */
   var dd = $('#daily-date');

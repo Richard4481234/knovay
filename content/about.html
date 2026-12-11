@@ -1,0 +1,182 @@
+<!-- /about/ — wrapped in the shared page shell by tools/build.mjs; {{count:…}} and {{verified:…}} are filled from
+     data/registry.json and data/verification.json. This public version names no person: the founder's name and the
+     detailed account of who did what are in a private draft until the owner approves the wording
+     (docs/m1.6/about-and-attribution.md). Until then the page carries noindex and stays out of the sitemap. -->
+<div class="kv-pagehead"><div class="kv-wrap">{{crumbs}}<h1>About Knovay</h1>
+<p>Free interactive labs for mathematics and science, built so that you can change something and watch what the
+mathematics does.</p></div></div>
+
+<div class="kv-section"><div class="kv-wrap kv-doc">
+<nav class="kv-toc" aria-label="On this page"><h2>On this page</h2><ol>
+<li><a href="#what">What Knovay is</a></li>
+<li><a href="#principles">How we think about learning</a></li>
+<li><a href="#labs">The five labs</a></li>
+<li><a href="#numbers">Knovay in numbers</a></li>
+<li><a href="#timeline">Timeline</a></li>
+<li><a href="#maths">Getting the mathematics right</a></li>
+<li><a href="#architecture">How the sites are built</a></li>
+<li><a href="#accessibility">Accessibility</a></li>
+<li><a href="#made">Who makes Knovay</a></li>
+<li><a href="#impact">What we know about impact</a></li>
+<li><a href="#open">Source code and licences</a></li>
+<li><a href="#next">What comes next</a></li>
+</ol></nav>
+
+<div class="kv-doc-body">
+<section id="what" aria-labelledby="what-h">
+<h2 id="what-h">What Knovay is</h2>
+<p>Knovay is an independent platform of {{count:total}} interactive resources for mathematics and science:
+{{count:sims}} simulations, {{count:product:games}} math games and {{count:product:uil}} UIL contest categories,
+in {{count:subjects}} subjects. Every one of them runs in a web browser, with nothing to install and no account to
+create.</p>
+<p>It began as GeoProof, a set of geometry explorers in which you drag a figure and watch a theorem keep holding.
+Physics, calculus, math games and UIL contest practice followed, each as its own lab, and knovay.com now brings
+them together with one search, one set of subject pages and one look.</p>
+</section>
+
+<section id="principles" aria-labelledby="principles-h">
+<h2 id="principles-h">How we think about learning</h2>
+<dl class="kv-principles">
+<div><dt>Change it and see</dt><dd>Every page is something to operate, not just to read: drag a corner, slide a
+value, launch an experiment. The idea is that a result you have pushed on is a result you understand.</dd></div>
+<div><dt>Say what is exact</dt><dd>A simulation is a model. Where it matters, pages say which numbers are exact,
+which are approximations and which parts of a picture are only illustrations, and the most advanced ones have a
+<a href="/about/technology/">technical write-up</a>.</dd></div>
+<div><dt>Free, without signing up</dt><dd>Everything educational on Knovay works without an account. An optional
+account only keeps your progress in step across devices.</dd></div>
+<div><dt>Anywhere there is a browser</dt><dd>Each lab is a plain web page that runs on school laptops,
+Chromebooks, tablets and phones. UIL Practice also keeps working offline once saved.</dd></div>
+</dl>
+</section>
+
+<section id="labs" aria-labelledby="labs-h">
+<h2 id="labs-h">The five labs</h2>
+<ul class="kv-labrows">
+<li><a href="https://geoproof.knovay.com/"><b>GeoProof</b></a><span>{{count:product:geoproof}} geometry explorers. Drag a figure and watch each classic theorem hold, with guided paths and a quiz.</span></li>
+<li><a href="https://physica.knovay.com/"><b>Physica</b></a><span>{{count:product:physica}} physics experiments, from projectiles and circuits to orbits, optics and a black hole.</span></li>
+<li><a href="https://calculo.knovay.com/"><b>Calculo</b></a><span>{{count:product:calculo}} calculus labs: limits, derivatives, integrals and series you can move.</span></li>
+<li><a href="https://knovay.com/games/"><b>Math Games</b></a><span>{{count:product:games}} number, logic, strategy and probability games, plus a daily challenge.</span></li>
+<li><a href="https://uil.knovay.com/"><b>UIL Practice</b></a><span>{{count:product:uil}} UIL academic contest categories for high school and grades 2–8, practised on questions from UIL's past tests and graded by each contest's rules. Knovay is not affiliated with UIL.</span></li>
+</ul>
+</section>
+
+<section id="numbers" aria-labelledby="numbers-h">
+<h2 id="numbers-h">Knovay in numbers</h2>
+<p>These figures are counted from the labs themselves each time the site is built, so they cannot drift from what
+the labs contain.</p>
+<ul class="kv-figures">
+<li><b>{{count:total}}</b> simulations, games and contest categories</li>
+<li><b>{{count:subjects}}</b> subjects, from geometry to modern physics</li>
+<li><b>{{count:paths}}</b> guided paths through GeoProof</li>
+<li><b>{{verified:total}}</b> automated checks of the advanced simulations' mathematics, all passing on {{verified:on}}</li>
+</ul>
+<p class="kv-muted">We do not publish visitor numbers: the simple counters on some labs cannot tell people apart from
+repeat visits or automated traffic, so they would not mean much.</p>
+</section>
+
+<section id="timeline" aria-labelledby="timeline-h">
+<h2 id="timeline-h">Timeline</h2>
+<p class="kv-muted">Dates are when each lab first appeared in its public repository.</p>
+<ol class="kv-timeline">
+<li><time datetime="2026-06">June 2026</time><span>GeoProof, the first lab.</span></li>
+<li><time datetime="2026-07">July 2026</time><span>Physica, knovay.com and Calculo.</span></li>
+<li><time datetime="2026-11">November 2026</time><span>UIL Practice.</span></li>
+<li><time datetime="2026-12">December 2026</time><span>Knovay 2.0: one search and one set of subject pages across all five labs, shared navigation, automated testing, and the checks described on the <a href="/about/technology/">technology page</a>.</span></li>
+</ol>
+</section>
+
+<section id="maths" aria-labelledby="maths-h">
+<h2 id="maths-h">Getting the mathematics right</h2>
+<p>A visually convincing simulation can still be wrong, so correctness comes first. For the most advanced
+simulations, a script takes the functions each page actually runs and compares them with results derived
+independently: equations of motion against a separate derivation, conserved quantities over long runs, series
+coefficients against a different formula, constructions against a known theorem. Those checks found and fixed a real
+error, an ε–δ search that could report a value about 1% too large.</p>
+<p>The <a href="/about/technology/">technology page</a> walks through five of these simulations in depth, with
+their equations, methods, measured results and limits.</p>
+</section>
+
+<section id="architecture" aria-labelledby="architecture-h">
+<h2 id="architecture-h">How the sites are built</h2>
+<figure class="kv-diagram">
+<svg viewBox="0 0 760 330" role="img" aria-labelledby="arch-t arch-d"><title id="arch-t">How Knovay fits together</title><desc id="arch-d">Five static lab sites are read by a build step that produces one content registry. The registry generates knovay.com's search, subject pages and homepage counts. All six sites are served as static files; an optional Firebase service stores accounts, feedback and UIL team data.</desc>
+<g font-family="Source Sans 3, Source Sans 3 Fallback, Arial, sans-serif" font-size="14">
+<g fill="#fff" stroke="#B4BFCD" stroke-width="1.5">
+<rect x="10" y="20" width="150" height="40" rx="6"/><rect x="10" y="70" width="150" height="40" rx="6"/><rect x="10" y="120" width="150" height="40" rx="6"/><rect x="10" y="170" width="150" height="40" rx="6"/><rect x="10" y="220" width="150" height="40" rx="6"/>
+</g>
+<g fill="#0E1B2E" font-weight="700"><text x="24" y="45">GeoProof</text><text x="24" y="95">Physica</text><text x="24" y="145">Calculo</text><text x="24" y="195">UIL Practice</text><text x="24" y="245">Math Games</text></g>
+<g fill="#5F6B7D" font-size="12"><text x="96" y="45">static</text><text x="96" y="95">static</text><text x="96" y="145">static</text><text x="113" y="195">static</text><text x="113" y="245">static</text></g>
+<g stroke="#485466" stroke-width="1.5" fill="none" marker-end="url(#ah)"><path d="M160 40 C 200 40 200 140 236 140"/><path d="M160 90 C 200 90 200 140 236 140"/><path d="M160 140 L 236 140"/><path d="M160 190 C 200 190 200 140 236 140"/><path d="M160 240 C 200 240 200 140 236 140"/></g>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#485466"/></marker></defs>
+<rect x="240" y="105" width="190" height="70" rx="6" fill="#0B1F3A"/><text x="335" y="134" fill="#fff" font-weight="700" text-anchor="middle">Content registry</text><text x="335" y="155" fill="#C9D5E6" font-size="12" text-anchor="middle">one record per resource</text>
+<path d="M430 140 L 486 140" stroke="#485466" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="490" y="80" width="260" height="120" rx="6" fill="#fff" stroke="#F2B632" stroke-width="2"/><text x="620" y="108" fill="#0E1B2E" font-weight="700" text-anchor="middle">knovay.com</text>
+<g fill="#485466" font-size="13" text-anchor="middle"><text x="620" y="132">search across every lab</text><text x="620" y="152">subject pages, homepage counts</text><text x="620" y="172">sitemap and checks</text></g>
+<rect x="490" y="250" width="260" height="56" rx="6" fill="#F4F6F9" stroke="#B4BFCD" stroke-dasharray="5 4"/><text x="620" y="274" fill="#0E1B2E" font-weight="700" text-anchor="middle">Firebase (optional)</text><text x="620" y="294" fill="#485466" font-size="12" text-anchor="middle">accounts, feedback, UIL teams</text>
+<text x="10" y="300" fill="#5F6B7D" font-size="12">Every site is plain HTML, CSS and JavaScript, served as static files.</text>
+<text x="10" y="318" fill="#5F6B7D" font-size="12">The labs work fully without Firebase; only sign-in and sending feedback need it.</text>
+</g></svg>
+</figure>
+<ul>
+<li><b>No framework.</b> Each lab is plain HTML, CSS and JavaScript served as static files. There is no server to
+run, so the sites are fast to load and simple to keep online.</li>
+<li><b>One registry.</b> A build step reads all five labs and produces a single list of every resource with its
+subject, level and description. Search, subject pages, the homepage counts and the sitemap are generated from it,
+so they always agree with what exists.</li>
+<li><b>Shared navigation.</b> The strip at the top of every lab page comes from one source file, copied into each
+page at build time and checked automatically so that no copy drifts.</li>
+<li><b>Tested on every change.</b> Unit tests, browser tests on desktop, tablet and phone sizes, automated
+accessibility checks and the mathematical checks run automatically on every proposed change.</li>
+<li><b>Privacy by default.</b> Apart from simple visit totals, no analytics run on Knovay pages, and nothing
+educational needs an account. The <a href="/privacy.html">privacy policy</a> lists every outside service the sites use.</li>
+</ul>
+</section>
+
+<section id="accessibility" aria-labelledby="accessibility-h">
+<h2 id="accessibility-h">Accessibility</h2>
+<p>Knovay aims to be usable with a keyboard, a screen reader, large text and reduced motion. Sliders say their
+units, GeoProof's draggable diagrams can be moved with the arrow keys, colour contrast is checked in light and dark
+themes, and the animations on Knovay's own pages respect the reduced-motion setting.</p>
+<p>Automated testing (axe-core) currently finds no serious or critical issues on any page we test, in light or dark
+mode. Automated tools catch only part of what matters, so this is not a claim of full conformance with the Web
+Content Accessibility Guidelines; testing with assistive technology by people who use it is still to come. If
+something gets in your way, please <a href="/#feedback">tell us</a>.</p>
+</section>
+
+<section id="made" aria-labelledby="made-h">
+<h2 id="made-h">Who makes Knovay</h2>
+<p>Knovay is an independent project.</p>
+<p>Much of Knovay's code has been written with AI coding assistants, including Anthropic's Claude, and the
+platform work of Knovay 2.0 was done with Claude, working from the founder's written requirements. Nothing is
+released without the founder's approval.</p>
+<p class="kv-muted">A fuller account of who does what, and of how AI tools are used, will appear here once it has
+been reviewed.</p>
+</section>
+
+<section id="impact" aria-labelledby="impact-h">
+<h2 id="impact-h">What we know about impact</h2>
+<p>Honestly, not much yet. Knovay does not measure learning outcomes, has no formal partnerships with schools, and
+does not publish testimonials. What it has is a feedback form, read in full, and the issue reports students and
+teachers send from any page. If you use Knovay in a class and would be willing to share how it went, we would like
+to hear from you through the <a href="/#feedback">feedback form</a>.</p>
+</section>
+
+<section id="open" aria-labelledby="open-h">
+<h2 id="open-h">Source code and licences</h2>
+<p>The source of every Knovay site is public on GitHub, in five repositories: knovay, geoproof, physica, calculo
+and uil. GeoProof is released under the MIT License; the other repositories do not yet carry a licence, so their
+code is visible but not licensed for reuse.</p>
+<p>Knovay uses open-source software and fonts, credited here: three.js (MIT) for the 3-D geometry pages, the
+Firebase JavaScript SDK (Apache 2.0) for optional accounts and feedback, and the Source Sans 3 and Source Serif 4
+typefaces (SIL Open Font License) on knovay.com. Some lab pages load other typefaces from Google Fonts.</p>
+</section>
+
+<section id="next" aria-labelledby="next-h">
+<h2 id="next-h">What comes next</h2>
+<p>The next stage is planned around two things: a shared framework that lets every lab offer short guided
+activities with checks for understanding, and a new Linear Algebra lab, where vectors, matrices and
+transformations can be moved and watched. Neither is available yet. Multivariable calculus is also on the list of
+subjects to come.</p>
+</section>
+</div>
+</div></div>

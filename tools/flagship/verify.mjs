@@ -235,5 +235,6 @@ const fmt = (x, d = 3) => (Math.abs(x) < 1e-3 && x !== 0 ? x.toExponential(2) : 
 let fails = 0;
 for (const r of results) { if (!r.ok) fails++; console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.sim}: ${r.name}${r.detail ? '\n      ' + r.detail : ''}`); }
 console.log(`\n${results.length - fails} passed, ${fails} failed`);
-if (process.argv.includes('--json')) fs.writeFileSync(process.argv[process.argv.indexOf('--json') + 1], JSON.stringify(results, null, 1));
+// --json FILE: the results with the date of the run, for the technology page (/about/technology/), which quotes them
+if (process.argv.includes('--json')) fs.writeFileSync(process.argv[process.argv.indexOf('--json') + 1], JSON.stringify({ ranOn: new Date().toISOString().slice(0, 10), node: process.version, passed: results.length - fails, failed: fails, results }, null, 1) + '\n');
 process.exit(fails ? 1 : 0);

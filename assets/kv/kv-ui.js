@@ -190,6 +190,24 @@
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   }
 
+  /* ---------------- disclosure menus (the Labs menu in the header) ---------------- */
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-kv-disclosure]'), function (btn) {
+    var panel = doc.getElementById(btn.getAttribute('aria-controls')); if (!panel) return;
+    function set(v) { panel.hidden = !v; btn.setAttribute('aria-expanded', v ? 'true' : 'false'); }
+    btn.addEventListener('click', function () { set(panel.hidden); });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { set(false); btn.focus(); } });
+    doc.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) set(false); });
+    // leaving the menu with Tab closes it, so it never stays open behind the page
+    panel.addEventListener('focusout', function (e) { if (!panel.hidden && e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== btn) set(false); });
+  });
+
+  /* ---------------- feedback box: opens itself when the address is #feedback ---------------- */
+  var fbBox = $('#feedback-box');
+  if (fbBox) {
+    var openFb = function () { if (location.hash === '#feedback' && !fbBox.open) fbBox.open = true; };
+    openFb(); window.addEventListener('hashchange', openFb);
+  }
+
   /* ---------------- color theme: same kv_look cookie as knovay.com/settings/ ---------------- */
   var LABEL = { device: 'match device', light: 'light', dark: 'dark' };
   function look() { var m = doc.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/), v = m ? decodeURIComponent(m[1]).split('-') : [];
