@@ -8,12 +8,16 @@ test('homepage renders the essentials with no script errors', async ({ page, err
   await page.goto('/');
   await expect(page).toHaveTitle(/Knovay/);
   await expect(page.locator('h1')).toHaveText(/Don't just learn it\.\s*Experience it\./);
-  const avail = registry.subjects.filter((s) => s.status === 'available').length;
-  await expect(page.locator('#subjects .kv-subject:not(.kv-subject--planned)')).toHaveCount(avail);
-  await expect(page.locator('#subjects .kv-subject--planned')).toHaveCount(registry.subjects.length - avail);
-  await expect(page.locator('#featured .kv-card')).toHaveCount(8);
-  await expect(page.locator('#labs tfoot .kv-n')).toHaveText(String(registry.counts.total));
+  const avail = registry.subjects.filter((s) => s.status === 'available');
+  await expect(page.locator('#subjects .kv-tile')).toHaveCount(avail.length);
+  await expect(page.locator('#subjects .kv-coming')).toContainText(registry.subjects.filter((s) => s.status !== 'available').map((s) => s.name).join(' and '));
+  await expect(page.locator('#featured .kv-flagship')).toHaveCount(8);
+  await expect(page.locator('#labs .kv-labpanel')).toHaveCount(5);
+  for (const [p, n] of Object.entries(registry.counts.byProduct)) await expect(page.locator(`#labs .kv-labpanel[data-product="${p}"] .kv-labpanel-count`)).toContainText(String(n));
+  await expect(page.locator('#labs .kv-section-head p')).toContainText(`${registry.counts.total} resources in all`);
+  await expect(page.locator('.kv-hero-stats')).toContainText(`${registry.counts.byTypeGroup.simulation} simulations`);
   await expect(page.locator('#paths .kv-path')).toHaveCount(registry.paths.length);
+  await expect(page.locator('#paths .kv-path').first()).toContainText('Helps to know first');
   expect(errors).toEqual([]);
 });
 
@@ -251,7 +255,7 @@ test('existing URLs and anchors keep working', async ({ page }) => {
 test('launching a simulation from a card opens the lab itself', async ({ page }) => {
   test.skip(!hasProducts, 'product sites not checked out');
   await page.goto('/');
-  await page.locator('#featured .kv-card', { hasText: 'Projectile Motion' }).getByRole('link').click();
+  await page.locator('#featured .kv-flagship', { hasText: 'Projectile Motion' }).getByRole('link', { name: 'Projectile Motion' }).click();
   await expect(page).toHaveURL('https://physica.knovay.com/projectile_simulator.html');
   await expect(page.locator('canvas').first()).toBeVisible();
 });

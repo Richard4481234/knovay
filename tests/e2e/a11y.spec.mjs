@@ -42,7 +42,7 @@ test('focus is always visible when tabbing through the homepage header', async (
   await page.goto('/');
   for (let i = 0; i < 14; i++) {
     await page.keyboard.press('Tab');
-    const ok = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return true; const cs = getComputedStyle(e); return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2 || cs.boxShadow !== 'none'; });
+    const ok = await page.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return true; const cs = getComputedStyle(e); const box = e.closest('.kv-search-box'); /* the search field shows focus on its whole box (focus-within) */ return cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2 || cs.boxShadow !== 'none' || !!(box && getComputedStyle(box).boxShadow !== 'none'); });
     expect(ok, `tab stop ${i + 1}`).toBe(true);
   }
 });
