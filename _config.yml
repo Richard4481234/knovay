@@ -14,3 +14,4 @@ exclude:
   - playwright-report
   - firebase
   - shared
+  - content
