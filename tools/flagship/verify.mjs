@@ -1,4 +1,4 @@
-// Numerical verification of the five flagship simulations, using the code the pages actually run.
+// Numerical verification of the five flagship simulations (plus the black hole page's exact readouts), using the code the pages actually run.
 // Each check lifts the simulation's own functions out of its HTML file and tests them against an independent
 // derivation or a known exact result. Run from the knovay checkout with the labs next to it:
 //   node tools/flagship/verify.mjs            prints a report; exit code 1 if any check fails
@@ -202,6 +202,33 @@ const fmt = (x, d = 3) => (Math.abs(x) < 1e-3 && x !== 0 ? x.toExponential(2) : 
   const ex = T.FNS.find((f) => f.name === 'e^x'); let okR = true;
   for (let n = 1; n <= 12; n++) { let s = 0; for (let k = 0; k <= n; k++) s += ex.coef(k, 0); const err = Math.abs(Math.E - s); let fct = 1; for (let i = 2; i <= n + 1; i++) fct *= i; if (err > Math.E / fct + 1e-15) okR = false; }
   check('Taylor approximation', 'e^x at x = 1 obeys the Lagrange remainder bound e/(n+1)! for n = 1…12', okR, '');
+}
+
+// ───────────────────────── 6. Black hole (Physica): the exact readouts ─────────────────────────
+// Only the numbers beside the picture are claimed to be exact; the picture itself is labelled on the page as a
+// schematic ("What is exact and what is drawn") and is not checked here.
+{
+  const src = read('physica/black_hole_simulator.html');
+  const T = {};
+  const el = (id) => (T[id] = T[id] || { textContent: '' });
+  const ctx = { Math, Number, Infinity, document: { getElementById: el }, st: { logM: 1, r: 3 } };
+  const code = 'const massM=()=>Math.pow(10,st.logM);\n' + between(src, 'function fmtRs(km){', '// "What is exact and what is drawn"') + '\n;({fmtRs, updateStats})';
+  const B = vm.runInNewContext(code, ctx);
+  const GMsun = 1.32712440018e20, c = 299792458, rsKm = 2 * GMsun / c / c / 1000;   // IAU nominal solar GM
+  let worst = 0, okRates = true;
+  for (const logM of [0, 1, 2.5, 4, 6]) {
+    ctx.st.logM = logM; B.updateStats();
+    const M = 10 ** logM, rs = rsKm * M;
+    const shown = (id) => { const t = T[id].textContent; const v = parseFloat(t.replace(/,/g, '')); return /AU/.test(t) ? v * 1.495978707e8 : v; };
+    for (const [id, k] of [['sRs', 1], ['sPh', 1.5], ['sIs', 3]]) worst = Math.max(worst, Math.abs(shown(id) / (k * rs) - 1));
+  }
+  for (const r of [1.02, 1.5, 3, 12]) {
+    ctx.st.r = r; B.updateStats();
+    const rate = Math.sqrt(1 - 1 / r);
+    okRates = okRates && Math.abs(parseFloat(T.sTd.textContent) - rate) <= 5e-4 && Math.abs(parseFloat(T.sZ.textContent) - 1 / rate) <= 5e-4;
+  }
+  check('Black hole', 'r_s, photon sphere (1.5 r_s) and ISCO (3 r_s) match 2GM/c² to the 3 figures shown (1 to 10⁶ solar masses)', worst < 5e-3, `largest relative difference ${fmt(worst, 4)} (r_s = ${rsKm.toFixed(4)} km per solar mass)`);
+  check('Black hole', 'clock rate √(1 − r_s/r) and redshift 1 + z = 1/√(1 − r_s/r) for a static clock', okRates, 'r = 1.02, 1.5, 3, 12 r_s, to the 3 decimals shown');
 }
 
 // ───────────────────────── report ─────────────────────────
