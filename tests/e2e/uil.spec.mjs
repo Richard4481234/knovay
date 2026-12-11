@@ -44,6 +44,17 @@ test.describe('UIL Practice start page', () => {
   });
 });
 
+test('UIL post-generation check: every Knovay change is in place and the first-paint cards match what the page draws', async ({}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one run is enough: the check opens its own browser');
+  const { execFileSync } = await import('node:child_process');
+  const path = await import('node:path');
+  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+  let out = '', code = 0;
+  try { out = execFileSync(process.execPath, [path.join(root, 'tools/uil/postgen.mjs'), path.join(root, '..', 'uil'), '--check'], { encoding: 'utf8', timeout: 60_000 }); }
+  catch (e) { out = (e.stdout || '') + (e.stderr || ''); code = e.status; }
+  expect(code, out).toBe(0);
+});
+
 test.describe('UIL Practice contest page', () => {
   test('practice by topic: an answer is graded and counted', async ({ page }) => {
     const errors = []; page.on('pageerror', (e) => errors.push(e.message));

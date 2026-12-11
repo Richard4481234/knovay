@@ -74,9 +74,54 @@ views opened from their addresses, and that loading shifts the page by no more t
 
 ## Important: the generator
 
-UIL Practice's pages are produced by `build_web.py`, which is not in the repository. These fixes were made directly
-in the generated pages, so **regenerating the site would undo them**. Before the next regeneration, port them to the
-generator:
+UIL Practice's pages are produced by `build_web.py`, which is not in any Knovay repository (searched: all five
+repositories and their full history, and the other repositories on the account). The fixes above were made directly in
+the generated pages, so **regenerating the site with an unchanged `build_web.py` would undo them**. Until they are
+ported into the generator, a post-generation script puts them back.
+
+### Regenerating UIL Practice (required procedure)
+
+1. Regenerate as usual with `build_web.py` into the `uil` checkout.
+2. From the `knovay` checkout next to it (after `npm ci`, with Chrome available: `npx playwright install chrome` or
+   `CHROME_PATH=/path/to/chrome`):
+
+   ```
+   node tools/uil/postgen.mjs ../uil          # puts every change back; changes nothing if they are already there
+   node tools/uil/postgen.mjs ../uil --check  # must report only "ok"
+   ```
+3. `git diff --stat` in `uil`: only the regenerated content and the lines marked `kv-cls` (plus the footer's
+   "About Knovay" link) should differ. If `build_web.py` also rewrote `knovay/*.js`, keep the repository versions of
+   those files (`git checkout -- knovay/`) unless the regeneration was meant to change them: the script reports
+   earlier Knovay 2.0 changes in them that it does not re-apply.
+4. `npm test` and `npx playwright test tests/e2e/uil.spec.mjs` here, then commit both repositories.
+
+What the script does, in each file it finds (each change marked `kv-cls` in the output):
+
+| Change | Files | How it is placed |
+|---|---|---|
+| Contest bar is a flex row; `main` keeps a screen's height | every page with the contest bar (39) | appended to the inline `<style>` that closes the `<head>` |
+| Starting view set before the first paint | contest pages (those that set `window.UIL_PAGE`; 36) | right after `<body>`; guide hashes per page as that page's router uses them (`#test-guide`; also `#shortcuts` on both Number Sense pages, `#list` on Music Memory, `#terms-2026-27` on Social Studies) |
+| First-paint copy of the contest cards | `index.html` `#cards`, `#cards-ap` | the start page is opened in headless Chrome with empty storage; the markup its own `render()` draws for a new visitor is copied in, so it follows whatever the generator produces (it is refreshed when the cards change) |
+| Remembered level before the first paint | `index.html` | the `kv-cls level` script, just before the offline section |
+| Offline box placeholder | `index.html` | the closed `<details>` box in place of the empty section |
+| "About Knovay" in the footer | `index.html` | before the Privacy link in "Part of the Knovay learning labs" |
+| Flex rule before the icons go in; same-size "Loading…" box | `knovay/uil-labs.js`, `knovay/uil-offline.js` | only if missing |
+
+It stops with "CANNOT PLACE" (and changes nothing in that spot) when a page no longer has the anchor it needs, and it
+warns about a contest page that did not exist in M1.6 or whose router no longer uses a listed guide hash.
+
+**Validation.** `tests/content/uil-postgen.test.mjs` (part of `npm test`, so it runs in every repository's CI,
+including `uil`'s) fails if any change is missing; the browser half, in `tests/e2e/uil.spec.mjs`, fails if the start
+page's first-paint cards differ from what the page draws.
+
+**Tested.** On a copy of the site with all 41 files rolled back to the generator's output from before the fixes
+(`916bc32^`), the script restored every change and the result was byte-for-byte identical to the committed pages;
+a second run changed nothing. With a contest's problem count changed in the generated data, the check failed and the
+apply refreshed the first-paint copy.
+
+### Porting to `build_web.py` (when it is available)
+
+Emit the same output directly, then the script finds nothing to do:
 
 1. Append to every page's inline `<style>`:
    `nav.contests{display:flex;align-items:stretch}nav.contests .wrap{flex:1;min-width:0}main.band{min-height:calc(100vh - 44px)}`
@@ -87,4 +132,5 @@ generator:
    produces with no saved progress), add the level script before the offline section, and emit the offline box's
    closed `<details>` placeholder.
 
-Each change is marked `kv-cls` in the generated files.
+The exact strings are in `tools/uil/postgen.mjs`; running `node tools/uil/postgen.mjs ../uil --check` after the
+port confirms the generator's output matches.
