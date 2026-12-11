@@ -18,7 +18,7 @@
     "scan:secrets": "node tools/scan-secrets.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.63",
+    "@playwright/test": "1.65",
     "axe-core": "^4.14.1"
   }
 }
