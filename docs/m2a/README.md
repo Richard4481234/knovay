@@ -60,7 +60,7 @@ package sent with this report.
 | axe (WCAG 2.0–2.2 A/AA), 10 URLs × 2 themes × 2 widths | 0 violations |
 | Lesson pages, phone with slow 4G and 4× slower CPU | LCP 0.68–0.71 s, CLS ≤ 0.003, TBT ≤ 3 ms |
 | Slider response inside lessons, same phone profile | median 18–19 ms, worst 38 ms |
-| CI on the pushed branch | see the branch's latest workflow run |
+| CI on the pushed branch (GitHub Actions run 48726757574) | all three jobs passed: 112 unit and content tests, 240 browser tests (198 skipped by design), 20 tests of the proposed Firestore rules in the emulator |
 
 ## Limitations
 

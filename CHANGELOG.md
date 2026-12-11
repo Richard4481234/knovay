@@ -24,6 +24,7 @@
 ### Changed
 - `tools/build.mjs` validates lessons and writes the lesson pages; `pageShell()` accepts module scripts (only the
   lesson pages use them, so other generated pages are byte-for-byte unchanged).
+- CI also runs on pushes to `knovay-2.1/**` development branches.
 
 ## Knovay 2.0 — Milestone 1 (branch `knovay-2.0/milestone-1`, not yet deployed)
 
