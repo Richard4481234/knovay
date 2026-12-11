@@ -28,7 +28,7 @@ The ad-free candidate is one commit per repository, so either decision can be re
 
 | Repo | Ad-free commit | To keep ads instead (before merging) |
 |---|---|---|
-| knovay | "Ad-free candidate: privacy page …" | `git revert <that commit>`, then set `"ads": true` under `site` in `data/curation.json`, `npm run build`, commit |
+| knovay | "Ad-free candidate: privacy page …" (`e5fd12d`) | `git apply docs/m1.6/restore-ads-privacy.patch` (the revert of `e5fd12d`, already reconciled with the later privacy-table correction, so it applies cleanly; `npm test` checks that it still does), update the "Last updated" date, then set `"ads": true` under `site` in `data/curation.json`, `npm run build`, commit |
 | geoproof, physica, calculo | "Ad-free candidate: hub page …" | `git revert <that commit>` |
 
 The exact commit hashes are in the Milestone 1.6 report.
@@ -56,8 +56,9 @@ Before merging (all must be true):
 - [ ] Manual accessibility checklist in `docs/m1.6/accessibility.md`, at least keyboard and one screen reader.
 - [ ] Firestore rules: **not part of this release.** Production rules stay unchanged until you approve a merged
       candidate (`docs/m1.6/firebase-owner-checklist.md`).
-- [ ] UIL Practice generator: the layout-shift changes were made in generated files; port them to `build_web.py`
-      before the next regeneration, or regenerating will undo them (`docs/m1.6/uil-cls.md`).
+- [x] UIL Practice generator: `build_web.py` is not in any repository. The layout-shift changes live in the generated
+      files; after any regeneration run `node tools/uil/postgen.mjs ../uil` (CI fails until it is run). Procedure and
+      porting notes: `docs/m1.6/uil-cls.md`.
 
 Release order (each step: merge, wait for "pages build and deployment", smoke-test):
 

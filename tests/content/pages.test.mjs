@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -79,6 +80,12 @@ test('ads follow the site switch (site.ads in data/curation.json)', () => {
   }
   for (const f of ['index.html', 'privacy.html', 'explore/index.html', 'subjects/index.html', 'about/index.html', 'about/technology/index.html']) assert.ok(!/googlesyndication|adsbygoogle/.test(read(f)), f);
   assert.match(read('index.html'), /http-equiv="Content-Security-Policy"/, 'the ad-free homepage has a CSP');
+});
+test('the advertising decision stays reversible: the restore patch for the privacy page still applies', (t) => {
+  let ok = true;
+  try { execFileSync('git', ['apply', '--check', 'docs/m1.6/restore-ads-privacy.patch'], { cwd: ROOT, stdio: 'pipe' }); }
+  catch (e) { if (e.code === 'ENOENT') return t.skip('git is not installed'); ok = false; }
+  assert.ok(ok, 'docs/m1.6/restore-ads-privacy.patch no longer applies to privacy.html: regenerate it (docs/DEPLOYMENT.md)');
 });
 test('/about/ stays unindexed and out of the sitemap until the owner approves it; it names no one', () => {
   const cur = JSON.parse(read('data/curation.json'));
