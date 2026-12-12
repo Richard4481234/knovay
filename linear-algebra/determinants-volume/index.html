@@ -21,7 +21,7 @@
 <link rel="preload" href="/assets/kv/fonts/source-sans-3-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/kv/fonts/source-serif-4-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
-<link rel="stylesheet" href="/assets/kv/la/la.css?v=746364aab4">
+<link rel="stylesheet" href="/assets/kv/la/la.css?v=12cce70648">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"Linearia","item":"https://knovay.com/linear-algebra/"},{"@type":"ListItem","position":3,"name":"Determinants and volume in three dimensions","item":"https://knovay.com/linear-algebra/determinants-volume/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Determinants and volume in three dimensions","description":"A 3 × 3 matrix turns the unit cube into a box spanned by its columns: det A is its signed volume. Move the columns and watch the box flip, flatten into a plane or collapse onto a line, with det A computed exactly three ways: the triple product, cofactors and elimination.","url":"https://knovay.com/linear-algebra/determinants-volume/","learningResourceType":"Interactive simulation","educationalLevel":"Intermediate","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Linearia","url":"https://knovay.com/linear-algebra/"},"about":"Linear algebra"}</script>
@@ -63,7 +63,7 @@
 
   <section class="la-panelcol" aria-labelledby="la-matrix-h">
     <h2 id="la-matrix-h" class="la-h2">The matrix A</h2>
-    <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Entries of A; its columns are a₁, a₂, a₃"><div class="la-rr-grid la-grid-cols3" id="la-grid"></div></div>
+    <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Entries of A; its columns are a₁, a₂, a₃"><div class="la-rr-grid la-grid-cols3 la-reserve" id="la-grid" style="--la-reserve: 138px"></div></div>
     <p class="la-help" id="la-grid-help">The columns of A are where e₁, e₂, e₃ go. Whole numbers, fractions and decimals are kept exact.</p>
     <p class="la-msg" id="la-msg" role="alert"></p>
     <fieldset class="la-colmove">
@@ -73,7 +73,7 @@
         <button type="button" class="la-chip" data-col="1" aria-pressed="false">a₂</button>
         <button type="button" class="la-chip" data-col="2" aria-pressed="true">a₃</button>
       </span>
-      <div class="la-colsliders" id="la-colsliders"></div>
+      <div class="la-colsliders la-reserve" id="la-colsliders" style="--la-reserve: 84px"></div>
     </fieldset>
     <fieldset class="la-presets">
       <legend>Start from</legend>

@@ -227,20 +227,23 @@ export function pinvApprox(A) {
 // For rational A and b. Full column rank: the unique x̂ from AᵀA·x̂ = Aᵀb (AᵀA is invertible exactly then; it is
 // never inverted when singular). Rank-deficient: every solution of the normal equations minimizes the error; the
 // minimum-norm one is A⁺b, with A⁺ = Fᵀ(FFᵀ)⁻¹(CᵀC)⁻¹Cᵀ from the full-rank factorization A = C·F.
+// Everything structural is read from the n × n matrix G = AᵀA, not from A itself, so A may have many rows (data
+// fits with up to 12 points): in exact arithmetic A·x = 0 exactly when G·x = 0, so G has the same rank, the same
+// pivot columns and the same null space as A. F is then the r × n matrix of coefficients (CᵀC)⁻¹CᵀA.
 export function lstsqExact(A, b) {
   const m = A.length, n = A[0].length;
   const At = L.transpose(A);
   const G = L.mmul(E, At, A), Atb = L.mvec(E, At, b);
-  const { R, pivots, rank } = L.rowReduce(E, A, { mode: 'rref' });
+  const { pivots, rank } = L.rowReduce(E, G, { mode: 'rref' });
   let x, unique = rank === n, general = null;
   if (unique) x = L.mvec(E, L.inverse(E, G), Atb);
-  else if (rank === 0) x = Array(n).fill(Q.ZERO);
+  else if (rank === 0) { x = Array(n).fill(Q.ZERO); general = L.nullspace(E, G).basis; }   // A = 0: every x fits equally badly
   else {
-    const C = A.map((row) => pivots.map((p) => row[p])), Fm = R.slice(0, rank);
-    const Ct = L.transpose(C), Ft = L.transpose(Fm);
-    const Ap = L.mmul(E, L.mmul(E, Ft, L.inverse(E, L.mmul(E, Fm, Ft))), L.mmul(E, L.inverse(E, L.mmul(E, Ct, C)), Ct));
+    const C = A.map((row) => pivots.map((p) => row[p])), Ct = L.transpose(C);
+    const CtCi = L.inverse(E, L.mmul(E, Ct, C)), Fm = L.mmul(E, CtCi, L.mmul(E, Ct, A)), Ft = L.transpose(Fm);
+    const Ap = L.mmul(E, L.mmul(E, Ft, L.inverse(E, L.mmul(E, Fm, Ft))), L.mmul(E, CtCi, Ct));
     x = L.mvec(E, Ap, b);
-    general = L.nullspace(E, A).basis;   // x̂ + any combination of these is also a least-squares solution
+    general = L.nullspace(E, G).basis;   // x̂ + any combination of these is also a least-squares solution
   }
   const fit = L.mvec(E, A, x), res = subQ(b, fit);
   return { x, fit, res, rss: dotQ(res, res), rank, unique, G, Atb, general, normalResidual: L.mvec(E, At, res) };

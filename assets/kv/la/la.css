@@ -117,7 +117,7 @@ html[data-dark] .la-entry.la-c1 { border-color: #F08A5D; } html[data-dark] .la-e
 .la-target { fill: none; stroke: #12305A; stroke-width: 2.5; }
 .la-target-hit { fill: rgba(28, 107, 67, .25); stroke: #1C6B43; }
 .la-label { font: 700 15px var(--kv-sans); fill: #1C2633; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
-.la-label-c1 { fill: #9A3412; } .la-label-c2 { fill: #1E40AF; } .la-label-v { fill: #6B21A8; } .la-label-c3 { fill: #115E59; }
+.la-label-c1 { fill: #7C2D12; } .la-label-c2 { fill: #1E40AF; } .la-label-v { fill: #6B21A8; } .la-label-c3 { fill: #115E59; }
 .la-label-image { fill: #3F570C; } .la-label-kernel { fill: #991B1B; } .la-label-sum { fill: #12305A; }
 .la-handle { cursor: grab; outline: none; }
 .la-handle-hit { fill: transparent; }
@@ -437,7 +437,7 @@ html[data-dark] .la-label-p { fill: #3F570C; } html[data-dark] .la-label-r { fil
 .la-wv path { stroke: var(--la-wv); } .la-wv polygon { fill: var(--la-wv); } .la-wv-now path { stroke-dasharray: 8 5; }
 .la-q path { stroke: var(--la-q); stroke-width: 5; } .la-q polygon { fill: var(--la-q); }
 .la-pr path { stroke: var(--la-pr); stroke-dasharray: 6 5; } .la-pr polygon { fill: var(--la-pr); }
-.la-label-a { fill: #475569; } .la-label-wv { fill: #1E40AF; } .la-label-q { fill: #3F570C; } .la-label-pr { fill: #9A3412; }
+.la-label-a { fill: #334155; } .la-label-wv { fill: #1E40AF; } .la-label-q { fill: #3F570C; } .la-label-pr { fill: #9A3412; }
 .la-key-a::before { border-color: var(--la-a); } .la-key-wv::before { border-color: var(--la-wv); } .la-key-q::before { border-color: var(--la-q); border-top-width: 5px; } .la-key-pr::before { border-color: var(--la-pr); border-top-style: dashed; }
 .la-h-a .la-handle-ring { stroke: var(--la-a); }
 .la-stepbar { flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -529,3 +529,5 @@ html[data-dark] .la-label-p { fill: #3F570C; } html[data-dark] .la-label-r { fil
 .la-qgroup li:first-child { border-top: 0; }
 .la-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--kv-lin-tint, #EEF5E0); color: var(--kv-lin-ink, #3F570C); vertical-align: 1px; }
 .la-resume { padding: 10px 14px; border-radius: 8px; background: var(--kv-lin-tint, #EEF5E0); font-weight: 600; }
+/* space kept for blocks that the page's script builds, so nothing below them jumps while it loads (Milestone 2D) */
+html:not(.la-ready) .la-reserve { min-height: var(--la-reserve); }

@@ -37,12 +37,12 @@
       <button type="button" class="la-chip" data-kind="2" aria-pressed="false">A plane</button>
       <button type="button" class="la-chip" data-kind="full" aria-pressed="false">All of ℝⁿ</button>
     </span>
-    <div class="la-vec-edit la-proj-edit" id="la-vecs"></div>
+    <div class="la-vec-edit la-proj-edit la-reserve" id="la-vecs" style="--la-reserve: 96px"></div>
     <p class="la-help" id="la-entry-help">W is spanned by s₁ (and s₂ for a plane). Exact entries are kept exact; expressions such as <code>sqrt(2)</code> make the results approximate (≈). In the plane, drag the tips of v and s₁.</p>
     <p class="la-msg" id="la-msg" role="alert"></p>
     <fieldset class="la-presets">
       <legend>Start from</legend>
-      <div class="la-preset-row" id="la-presets"></div>
+      <div class="la-preset-row" id="la-presets"><button type="button" class="la-chip" data-preset="slanted">A slanted line</button><button type="button" class="la-chip" data-preset="xaxis">Onto the x-axis</button><button type="button" class="la-chip" data-preset="onit">v already on the line</button><button type="button" class="la-chip" data-preset="zero">W = {0}</button><button type="button" class="la-chip" data-preset="full">W = ℝ²</button><button type="button" class="la-chip" data-preset="irr">Irrational direction</button></div>
       <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-reset">Reset</button>
     </fieldset>
     <h2 class="la-h2" id="la-facts-h">The projection</h2>

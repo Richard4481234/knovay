@@ -39,7 +39,7 @@
       <label class="la-inline" for="la-cols">Vectors (n) <select id="la-cols" class="kv-select la-select-sm"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
       <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-reset">Reset</button>
     </div>
-    <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Entries of A, one column per vector; scrolls sideways if needed"><div class="la-rr-grid" id="la-grid"></div></div>
+    <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Entries of A, one column per vector; scrolls sideways if needed"><div class="la-rr-grid la-reserve" id="la-grid" style="--la-reserve: 138px"></div></div>
     <p class="la-help" id="la-grid-help">Each column is one vector a<sub>j</sub>. Exact entries keep every step exact; expressions such as <code>sqrt(2)</code> make it approximate (≈).</p>
     <p class="la-msg" id="la-msg" role="alert"></p>
     <fieldset class="la-presets">

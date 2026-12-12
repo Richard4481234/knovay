@@ -512,7 +512,8 @@ function learnPages(reg, year) {
     const trail = [['Knovay', `${SITE}/`], ['Lessons', indexUrl], [l.title.replace(/\$/g, ''), url]];
     const related = (l.related || []).map((id) => reg.items.find((i) => i.id === id)).filter(Boolean);
     const body = `<div class="kl-page" data-accent="${LESSON_ACCENT[l.subject]}">${lessonHTML(l, { crumbs: crumbsHTML(trail), related })}</div>`;
-    out.push([`learn/${l.id}/index.html`, pageShell({ reg, year, title: `${l.title.replace(/\$/g, '')}: a guided lesson | Knovay`, description: l.summary.replace(/\$/g, '').slice(0, 300), canonical: url, current: 'subjects', body, styles: ['assets/kv/learn/learn.css', ...(LA_SIMS.has(l.sim) ? ['assets/kv/la/la.css'] : [])], modules: ['assets/kv/learn/runtime.js'],
+    out.push([`learn/${l.id}/index.html`, pageShell({ reg, year, title: `${l.title.replace(/\$/g, '')}: a guided lesson | Knovay`, description: l.summary.replace(/\$/g, '').slice(0, 300), canonical: url, current: 'subjects', body, styles: ['assets/kv/learn/learn.css', ...(LA_SIMS.has(l.sim) ? ['assets/kv/la/la.css'] : [])], modules: ['assets/kv/learn/runtime.js'], preloadFonts: LA_SIMS.has(l.sim),   // Linearia's guided activities are Linearia pages (Milestone 2D: fixes a font-swap layout shift)
+     
       jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'LearningResource', name: l.title.replace(/\$/g, ''), description: l.summary.replace(/\$/g, ''), url, learningResourceType: 'Guided lesson', educationalLevel: l.level, timeRequired: `PT${l.minutes}M`, isAccessibleForFree: true, teaches: l.objectives.map((o) => o.replace(/\$/g, '')), inLanguage: 'en' }] })]);
   }
   const trail = [['Knovay', `${SITE}/`], ['Lessons', indexUrl]];

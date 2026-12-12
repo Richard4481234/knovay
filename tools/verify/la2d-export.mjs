@@ -113,8 +113,8 @@ for (let k = 0; k < 200; k++) {
 for (let k = 0; k < 400; k++) {
   const kind = k % 5;
   let A, b;
-  if (kind <= 2) {   // general, planted rank deficiency, or a data fit with a line or parabola (repeated x allowed)
-    const m = int(1, 6), n = int(1, 3);
+  if (kind <= 2) {   // general, planted rank deficiency, or a data fit with a line or parabola (repeated x allowed; up to 12 points, as the page allows)
+    const m = int(1, kind === 2 ? 12 : 6), n = int(1, 3);
     A = Array.from({ length: m }, () => Array.from({ length: n }, frac));
     if (kind === 1 && n >= 2) { for (const row of A) row[n - 1] = row[0].mul(Q.of(int(-2, 2))).add(n > 2 ? row[1] : Q.ZERO); }
     if (kind === 2) { const p = int(2, 3), xs = Array.from({ length: m }, () => Q.of(int(-3, 3))); A = xs.map((x) => Array.from({ length: p }, (_, j) => x.pow(j))); }

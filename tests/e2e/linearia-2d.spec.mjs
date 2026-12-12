@@ -220,6 +220,12 @@ test.describe('Least squares', () => {
     await page.locator('#la-perp').check();
     await expect(page.locator('#la-chart .la-perpd')).toHaveCount(4);
     await expect(page.locator('#la-perp-out')).toContainText('total least squares');
+    // the most points the page allows, all exact (found by the 2D benchmark: 9 or more exact points used to fail)
+    for (let i = 0; i < 8; i++) await page.click('#la-add');
+    await expect(page.locator('#la-pts tr')).toHaveCount(12);
+    await expect(page.locator('#la-add')).toBeDisabled();
+    await page.click('[data-model="quad"]');
+    await expect(page.locator('#la-methodB')).toContainText('Exact fractions');
     expect(errors).toEqual([]);
   });
   test('non-unique fits are named and answered with the minimum-norm solution; a parabola never does worse', async ({ page, errors }, ti) => {
