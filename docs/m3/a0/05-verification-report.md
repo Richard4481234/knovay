@@ -1,7 +1,9 @@
 # 5. Mathematical verification report
 
-**Result: on seed 20261212, 65,043 exact and 101 floating-point comparisons with SymPy 1.14.0 and mpmath 1.3.0, 0
-failures; all 16 planted errors caught.** Updated after the corrections to sampling and contour refinement that your
+**Result: on seed 20261212, 66,417 exact and 101 floating-point comparisons with SymPy 1.14.0 and mpmath 1.3.0, 0
+failures; all 22 planted errors caught.** Since report 13, the check also covers the original x³⁰ contour case,
+oriented and improper integrals with their enclosures, and derivative existence from the definition (report 14
+§14.6 has the totals by kind). Updated after the corrections to sampling and contour refinement that your
 independent testing found (report 13): the check now also examines the geometry that is drawn, and it fails on the
 engine as it was before those corrections (115 failures).
 

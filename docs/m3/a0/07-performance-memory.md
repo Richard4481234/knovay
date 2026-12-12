@@ -89,6 +89,14 @@ The surface and the tangent plane meet the 8 ms target. The field is near it. Th
 each contour segment and tube triangle is sorted separately. Drawing contour lines in one pass after the surface, in
 the fallback only, is a 3A task.
 
+**Update (report 14 §14.8):** the Canvas backend was reworked. Measured again in one session, in this workspace, with
+the same profile:
+- JavaScript medians while turning: 0.4–6.6 ms.
+- Frame intervals: 16.6–18.1 ms.
+- The single full-resolution frame when a surface page settles: 8.0–9.9 ms.
+
+Data: `fallback-v2-results.json`.
+
 ## 7.5 The device test page in this workspace
 
 As a check that the device page works, it was run here, from a local file. Both WebGL libraries were "within budget"

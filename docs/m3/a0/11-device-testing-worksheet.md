@@ -20,10 +20,18 @@ device itself:
 4. **Checks:** eleven questions, each Works, Problem or Not tried, with notes.
 5. **Results to send:** a text summary with a Copy button. Nothing is sent anywhere by the page.
 
+Since report 14, the page also:
+- **classifies the graphics:** hardware acceleration, likely hardware (renderer name hidden), software rendering, WebGL
+  failed to start (with the browser's message), or unavailable (the browser, the device or the host);
+- **measures dragging:** a drag step (moving a point and drawing to the next frame);
+- **measures cleanup:** five create-draw-destroy cycles, with JS heap growth where the browser reports it.
+
+Its Canvas rows now draw as the pages draw without WebGL; its WebGL rows stay full-detail stress tests.
+
 Targets used on the page:
 - at least 30 frames per second;
 - at most 8 ms of JavaScript per frame (median);
-- picking within 100 ms;
+- picking, and each drag step, within 100 ms;
 - recovery from a graphics reset within 1.5 s.
 
 These come from the proposal's performance requirements (`../11-performance-accessibility.md`).

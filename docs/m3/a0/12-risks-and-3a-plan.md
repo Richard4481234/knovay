@@ -50,7 +50,18 @@ together with 3B after review.
 3B (differentiation) follows the same steps on the same groundwork. The combined 3A + 3B release waits for your
 review and the device results.
 
-## 12.3 Decisions for you now
+**Update after report 14:**
+- **Risk 1** (WebGL slow or unavailable on learners' devices) is still open and still the release gate. The Canvas
+  fallback is now much faster in this workspace (report 14 §14.8), but no device has been measured.
+- **Risk 11** (pictures mislead) is lower:
+  - contour vertices are certified;
+  - integrals report their sample gap;
+  - estimates are kept apart from bounds;
+  - derivative existence is kept apart from the derivative formula;
+  - the simplified fallback drawing states its occlusion limits.
+- **Risk 16** (no human review of the mathematics) is still open. Report 16 is a worksheet for one.
+
+## 12.3 Decisions for you now (3A.0; your answers came with the continuation brief)
 
 1. Approve the 3A.0 groundwork as built, or ask for changes.
 2. Confirm the rendering library (report 4 recommends one, with the condition that real devices confirm it).
