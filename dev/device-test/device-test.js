@@ -45,8 +45,10 @@ const device = {
   userAgent: navigator.userAgent, screen: `${screen.width} × ${screen.height} CSS px`, viewport: `${innerWidth} × ${innerHeight}`, pixelRatio: devicePixelRatio,
   cpuThreads: navigator.hardwareConcurrency || 'not reported', memoryGB: navigator.deviceMemory || 'not reported',
   pointer: matchMedia('(pointer: coarse)').matches ? 'touch (coarse)' : 'mouse or trackpad (fine)', reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
-  darkMode: matchMedia('(prefers-color-scheme: dark)').matches, ...webglFacts(),
+  darkMode: matchMedia('(prefers-color-scheme: dark)').matches, openedFrom: location.protocol === 'file:' ? 'a local file' : location.host, ...webglFacts(),
 };
+const noWebgl = device.webgl2 === 'not available' && device.webgl === 'not available';
+if (noWebgl) $('#no-webgl').hidden = false;
 $('#device').innerHTML = Object.entries(device).map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
 
 // ---------------------------------------------------------------- automatic tests

@@ -32,11 +32,15 @@ These come from the proposal's performance requirements (`../11-performance-acce
 
 - **Easiest:** the private claude.ai page made from `device-test.html` (link in the final report). Open it on each
   device while signed in to claude.ai; only you can see it. It runs inside claude.ai's sandboxed viewer, which can
-  make timings slightly worse than on a normal web page, never better.
+  make timings slightly worse than on a normal web page, never better. **Whether that viewer gives pages WebGL could
+  not be confirmed from here.** If the page shows a yellow "No WebGL here" note on a device that normally shows 3D web
+  pages, the host is the cause, not the device: use one of the two ways below on that device, and note which one.
+  The summary records where the page was opened ("openedFrom").
 - **Without claude.ai:** copy `device-test.html` to the device and open it in the browser. This works on laptops and
   Chromebooks. Phones may not run local files with scripts.
-- **From your computer:** run `python3 -m http.server 8000` in a copy of the repository on this branch, then open
-  `http://<your computer's address>:8000/dev/device-test/` from a device on the same Wi-Fi.
+- **From your computer:** run `python3 -m http.server 8000` in the review package's `preview/` folder (or a copy of the
+  repository on this branch), then open `http://<your computer's address>:8000/dev/device-test/` from a device on the
+  same Wi-Fi. This is the closest to how the real site will load, and works on phones and iPads.
 
 ## 11.3 Devices (your decision 6)
 

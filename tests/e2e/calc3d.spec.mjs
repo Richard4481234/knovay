@@ -205,3 +205,16 @@ test.describe('accessibility (axe-core, WCAG 2.2 A and AA)', () => {
     }
   }
 });
+
+test('device test page: loads without errors, lists the device, and warns when there is no WebGL at all', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto('/dev/device-test/');
+  await expect(page.locator('#device tr', { hasText: 'openedFrom' })).toHaveCount(1);
+  const hasGL = await page.evaluate(() => !!(document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl')));
+  await expect(page.locator('#no-webgl')).toBeVisible({ visible: !hasGL });
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return /webgl/.test(t) ? null : g.call(this, t, o); }; });
+  await page.goto('/dev/device-test/');
+  await expect(page.locator('#no-webgl')).toBeVisible();
+  expect(errs).toEqual([]);
+});

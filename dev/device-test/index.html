@@ -23,6 +23,8 @@ input[type=text],textarea{font:16px/1.4 inherit;padding:8px;border:1px solid var
 textarea{min-height:220px;font-family:ui-monospace,monospace;font-size:13px}
 .kv-visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.warn{border-left:4px solid #B7791F;background:#FFF8E6;color:#3D2A00;padding:.6rem .9rem;border-radius:4px}
+@media (prefers-color-scheme: dark){.warn{background:#3A2C0A;color:#FCEFD0}}
 </style>
 </head>
 <body>
@@ -35,6 +37,7 @@ textarea{min-height:220px;font-family:ui-monospace,monospace;font-size:13px}
 
 <h2>1. This device</h2>
 <div class="scroll"><table><tbody id="device"></tbody></table></div>
+<p id="no-webgl" class="warn" role="status" hidden><strong>No WebGL here.</strong> This browser, or the page hosting this test, gave no WebGL. If this device normally shows 3D web pages, this result may be about the host rather than the device: please also open the test from the standalone file <code>device-test.html</code> or the local preview, and note which one you used.</p>
 
 <h2>2. Automatic tests</h2>
 <p>About one to two minutes. Each test draws a scene with OGL, three.js and the Canvas 2D fallback, turns it once round in 90 frames, picks points, and (for WebGL) simulates a graphics reset. Keep this tab in front while it runs. Targets: at least 30 frames a second, at most 8 ms of JavaScript per frame, picking within 100 ms, recovery from a reset within 1.5 s.</p>
