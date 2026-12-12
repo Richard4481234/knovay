@@ -74,7 +74,10 @@ export function createSpace(svg, { R = 3.2, onChange } = {}) {
     const labels = items.filter((it) => it.tag).map((it, i) => `<text class="la-label ${it.tagCls || 'la-label-image'}" x="14" y="${26 + 22 * i}">${it.tag}</text>`).join('');
     const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const tid = (svg.getAttribute('aria-labelledby') || '').split(' ')[0], did = (svg.getAttribute('aria-describedby') || '').split(' ')[0];
-    svg.innerHTML = `${tid ? `<title id="${tid}">${esc(title)}</title>` : ''}${did ? `<desc id="${did}">${esc(desc)}</desc>` : ''}${base.join('')}${drawn.map((d) => d[1]).join('')}${origin}${labels}`;
+    // a description kept outside the drawing (a page paragraph the SVG points to) is updated in place, so its id stays unique
+    const outside = did && document.getElementById(did) && !svg.contains(document.getElementById(did)) ? document.getElementById(did) : null;
+    if (outside && desc) outside.textContent = desc;
+    svg.innerHTML = `${tid ? `<title id="${tid}">${esc(title)}</title>` : ''}${did && !outside ? `<desc id="${did}">${esc(desc)}</desc>` : ''}${base.join('')}${drawn.map((d) => d[1]).join('')}${origin}${labels}`;
   }
 
   // turning: drag or arrow keys; camera presets

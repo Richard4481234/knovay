@@ -376,7 +376,7 @@ html[data-dark] .la-chip[aria-pressed="true"] { background: #E7ECF3; color: #0E1
 .la-more > summary::-webkit-details-marker { display: none; }
 .la-more > summary::before { content: ""; width: 0.5em; height: 0.5em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.15s; flex: none; }
 .la-more[open] > summary::before { transform: rotate(45deg); }
-.la-more > summary:focus-visible { outline: 3px solid var(--kv-focus, #2563EB); outline-offset: 2px; border-radius: 4px; }
+.la-more > summary:focus-visible { outline: 3px solid var(--kv-gold); outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .la-more > summary::before { transition: none; } }
 .la-why-more > summary { font-size: var(--kv-fs-md); }
 .la-links:empty { display: none; }
@@ -399,3 +399,6 @@ html[data-dark] .la-chip[aria-pressed="true"] { background: #E7ECF3; color: #0E1
 /* the camera buttons of the subspaces explorer sit on the drawing's white panel, in both themes */
 .la-view .la-cams .kv-btn { color: #12305A; background: #fff; border-color: #94A3B8; }
 .la-view .la-cams .kv-btn:hover { background: #EEF2F7; }
+/* text on the drawing panels' white background keeps its light-theme colour in the dark theme */
+html[data-dark] .la-view .la-c-row { color: #1E40AF; } html[data-dark] .la-view .la-c-null { color: #991B1B; }
+html[data-dark] .la-view .la-c-col { color: #3F570C; } html[data-dark] .la-view .la-c-lnull { color: #6B21A8; }

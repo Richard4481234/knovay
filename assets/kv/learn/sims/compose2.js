@@ -41,10 +41,10 @@ export function mount(slotParent, init = {}) {
   const I = [[1, 0], [0, 1]];
   const mul = (X, Y) => [0, 1].map((i) => [0, 1].map((j) => X[i][0] * Y[0][j] + X[i][1] * Y[1][j]));
   function drawPanel({ P, svg }, first, second, firstName, secondName) {
-    P.set('grid0', gridMarkup(P, { cls: 'la-grid' }) + tickMarkup(P, 1));
+    P.set('grid0', gridMarkup(P, { cls: 'la-grid' }));
     const both = mul(second, first);
     P.set('fill', shape(P, I, 'la-shape la-shape-ghost') + shape(P, first, 'la-shape la-shape-mid') + shape(P, both, 'la-shape'));
-    P.set('labels', '');
+    P.set('labels', tickMarkup(P, 1));   // above the shapes, so the numbers keep their contrast
     svg.querySelector('desc').textContent = `The letter F, first moved by ${firstName}, then by ${secondName}. Result matrix: [[${both[0].map((x) => fmt(x, 0)).join(', ')}], [${both[1].map((x) => fmt(x, 0)).join(', ')}]].`;
   }
   function draw(st) {

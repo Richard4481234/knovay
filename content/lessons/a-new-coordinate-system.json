@@ -98,7 +98,7 @@
       "blocks": [
         {
           "type": "text",
-          "text": "The purple arrow $v = (3, 1)$ never moves. The orange and blue arrows are $b_1$ and $b_2$; drag their tips. The brown grid is the grid they make, and the dashed path walks $c_1$ steps along $b_1$, then $c_2$ along $b_2$."
+          "text": "The purple arrow $v = (3, 1)$ never moves. The orange and blue arrows are $b_1$ and $b_2$; drag their tips. The green grid is the grid they make, and the dashed path walks $c_1$ steps along $b_1$, then $c_2$ along $b_2$."
         },
         {
           "type": "sim",

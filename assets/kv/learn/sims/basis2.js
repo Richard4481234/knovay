@@ -33,7 +33,7 @@ export function mount(slotParent, init = {}) {
   function draw(st) {
     P.set('grid0', gridMarkup(P, { cls: 'la-grid la-grid-soft' }) + tickMarkup(P, 1));
     const b1 = [st.p, st.q], b2 = [st.r, st.s];
-    P.set('grid1', imageGridMarkup(P, b1, b2, { rank: st.indep ? 2 : (Math.hypot(...b1) + Math.hypot(...b2) > 0 ? 1 : 0), cls: 'la-b-grid' }).markup);
+    P.set('grid1', imageGridMarkup(P, b1, b2, { rank: st.indep ? 2 : (Math.hypot(...b1) + Math.hypot(...b2) > 0 ? 1 : 0), cls: 'la-bgrid' }).markup);
     const A = mapOf(st), vec = [], lab = [];
     if (st.indep) {
       const mid = [st.c1 * b1[0], st.c1 * b1[1]];

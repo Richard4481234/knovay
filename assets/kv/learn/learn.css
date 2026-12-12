@@ -48,7 +48,7 @@
 .kl-stage-kind { margin: 0 0 var(--kv-s1); color: var(--kl-accent-ink); font-weight: 700; font-size: var(--kv-fs-sm); }
 .kl-stage h2 { margin: 0 0 var(--kv-s4); font-family: var(--kv-serif); font-size: var(--kv-fs-2xl); line-height: var(--kv-lh-tight); }
 .kl-stage h2:focus { outline: none; }
-.kl-stage h2:focus-visible { outline: 3px solid var(--kv-focus); outline-offset: 4px; }
+.kl-stage h2:focus-visible { outline: 3px solid var(--kv-gold); outline-offset: 4px; }   /* was var(--kv-focus), a box-shadow value: invalid, so no outline (fixed in 2C) */
 .kl-stage > p, .kl-stage > ul, .kl-stage > ol { max-width: 70ch; line-height: var(--kv-lh); }
 .kl-stage-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--kv-s3); margin-top: var(--kv-s6); padding-top: var(--kv-s4); border-top: 1px solid var(--kv-line); }
 .kl-stage-nav .kv-btn--primary { margin-left: auto; }
@@ -93,7 +93,7 @@
 .kl-answer { display: grid; gap: 6px; max-width: 360px; }
 .kl-input { font: 400 var(--kv-fs-md) var(--kv-sans); padding: 10px 12px; border: 2px solid var(--kv-line-strong); border-radius: var(--kv-r-control); background: var(--kv-paper); color: var(--kv-text); min-height: 44px; box-sizing: border-box; }
 .kl-input--short { width: 10em; }
-.kl-input:focus-visible { outline: 3px solid var(--kv-focus); outline-offset: 1px; }
+.kl-input:focus-visible { outline: 3px solid var(--kv-gold); outline-offset: 1px; }
 .kl-help { margin: 0; font-size: var(--kv-fs-xs); color: var(--kv-text-3); }
 .kl-actions { display: flex; flex-wrap: wrap; gap: var(--kv-s2); margin-top: var(--kv-s3); }
 .kl-actions .kv-btn { min-height: 44px; padding: 0 16px; }
@@ -258,7 +258,6 @@
 .kl-sim .la-shape-mid { fill: rgba(29, 78, 216, .08); stroke: #1D4ED8; stroke-dasharray: 8 5; stroke-width: 1.5; }
 .kl-sim .la-label-small { font-size: 18px; fill: #4B5563; }
 .kl-sim .la-zero-dot { fill: #12305A; }
-.kl-sim .la-b-grid { stroke: #B45309; stroke-opacity: .55; stroke-width: 1.2; fill: none; }
 .kl-sim .la-path-b { stroke: #6B21A8; stroke-width: 2; stroke-dasharray: 6 5; fill: none; }
 .kl-sim--spaces, .kl-sim--compose { grid-template-columns: minmax(0, 1fr); }
 .kl-sim--spaces .kl-sim-panel, .kl-sim--compose .kl-sim-panel { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: start; }
@@ -269,3 +268,9 @@
 .kl-ctls--grid3 .kl-ctl label { grid-column: 1 / -1; font-size: var(--kv-fs-sm); }
 .kl-ctls--grid3 .kl-unit { display: none; }
 .kl-cp-wait { margin: 0; padding: var(--kv-s4); border: 2px dashed #B8C0CC; border-radius: var(--kv-r-control); color: var(--kv-text-2); background: #fff; aspect-ratio: 1; display: grid; place-items: center; text-align: center; }
+.kl-task-hint summary { min-height: 24px; display: inline-flex; align-items: center; }   /* WCAG 2.5.8 target size */
+.kl-cp-wait { color: #374151; }
+/* tick numbers and labels in the smaller lesson drawings stay readable (at least about 11 px on screen) */
+.kl-sim .la-tick { font-size: 18px; }
+.kl-sp-stage .la-tick, .kl-cp-stage .la-tick { font-size: 22px; }
+.kl-sp-stage .la-label, .kl-cp-stage .la-label { font-size: 24px; }
