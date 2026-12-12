@@ -98,6 +98,39 @@ test.describe('staging copy', () => {
     expect(offsite).toEqual([]);
   });
 
+  // Knovay 2.1 release (owner's option B): on narrow screens the strip's search link is a magnifying-glass icon named
+  // "Search all labs"; desktop is unchanged; the list scrolls sideways when the destinations do not fit.
+  test('the strip on phones: a search icon with its name, focus ring and touch area; scrolling when needed', async ({ page, offsite }) => {
+    for (const w of [320, 360, 390, 430, 768, 1280]) {
+      await page.setViewportSize({ width: w, height: 700 });
+      await page.goto(O['calculo.knovay.com'] + '/');
+      const a = page.locator('nav.kv-strip a.kv-strip-search');
+      await expect(a).toHaveAccessibleName('Search all labs');
+      const r = await page.evaluate(() => {
+        const ul = document.querySelector('.kv-strip ul'), a = document.querySelector('.kv-strip-search'), rc = a.getBoundingClientRect();
+        const shown = [...a.querySelectorAll('span')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.className);
+        return { over: ul.scrollWidth - ul.clientWidth, overflowX: getComputedStyle(ul).overflowX, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, shown, w: rc.width, h: rc.height, labs: [...document.querySelectorAll('.kv-strip li a')].length };
+      });
+      expect(r.labs, `${w}px`).toBe(7);                   // six labs and search
+      expect(r.page, `${w}px: the page itself never scrolls sideways`).toBeLessThanOrEqual(0);
+      expect(r.overflowX).toBe('auto');                   // the strip scrolls when it must
+      if (w <= 700) {
+        expect(r.shown).toEqual(['kv-s']);                // the icon, not the words
+        expect(r.w).toBeGreaterThanOrEqual(24); expect(r.h).toBeGreaterThanOrEqual(24);
+      } else expect(r.shown).toEqual(['kv-l']);            // desktop: "Search all labs" as before
+      if (w >= 390) expect(r.over, `${w}px: everything fits`).toBeLessThanOrEqual(0);
+      // keyboard: Tab reaches the search link, its ring is drawn, and it is scrolled into view
+      await page.focus('nav.kv-strip a.kv-strip-home');
+      for (let i = 0; i < 7; i++) await page.keyboard.press('Tab');
+      await expect(a).toBeFocused();
+      const f = await page.evaluate(() => { const a = document.activeElement, st = getComputedStyle(a), rc = a.getBoundingClientRect(), ul = a.closest('ul').getBoundingClientRect(); return { ring: st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) >= 2, inView: rc.left >= ul.left - 1 && rc.right <= ul.right + 1 }; });
+      expect(f, `${w}px`).toEqual({ ring: true, inView: true });
+      await a.click();
+      await expect(page).toHaveURL(O['knovay.com'] + '/explore/');
+    }
+    expect(offsite).toEqual([]);
+  });
+
   test('search opens a staged lab, not production', async ({ page, offsite }) => {
     await page.goto(O['knovay.com'] + '/explore/?q=law%20of%20cosines');
     const first = page.locator('[data-kv-results] .kv-card a').first();
