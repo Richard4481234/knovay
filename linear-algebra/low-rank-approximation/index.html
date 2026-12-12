@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6b+wf4R9SELCq5coaDPC5Z6HuSK/TcUKTxQ3hwwI1AY=' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low-rank approximation: interactive explorer | Linearia | Knovay</title>
+<meta name="description" content="Rebuild a picture (a built-in one, a noisy one, or your own, processed in your browser only) or a small matrix from its first k singular values. Errors in both norms against the Eckart–Young–Mirsky bounds, the energy kept, the singular value spectrum, and honest storage counts.">
+<link rel="canonical" href="https://knovay.com/linear-algebra/low-rank-approximation/">
+<meta name="theme-color" content="#12305A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knovay">
+<meta property="og:title" content="Low-rank approximation: interactive explorer | Linearia | Knovay">
+<meta property="og:description" content="Rebuild a picture (a built-in one, a noisy one, or your own, processed in your browser only) or a small matrix from its first k singular values. Errors in both norms against the Eckart–Young–Mirsky bounds, the energy kept, the singular value spectrum, and honest storage counts.">
+<meta property="og:url" content="https://knovay.com/linear-algebra/low-rank-approximation/">
+<meta property="og:image" content="https://knovay.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/kv/fonts/source-sans-3-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/kv/fonts/source-serif-4-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
+<link rel="stylesheet" href="/assets/kv/la/la.css?v=280804b1bb">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"Linearia","item":"https://knovay.com/linear-algebra/"},{"@type":"ListItem","position":3,"name":"Low-rank approximation","item":"https://knovay.com/linear-algebra/low-rank-approximation/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Low-rank approximation","description":"Rebuild a picture (a built-in one, a noisy one, or your own, processed in your browser only) or a small matrix from its first k singular values. Errors in both norms against the Eckart–Young–Mirsky bounds, the energy kept, the singular value spectrum, and honest storage counts.","url":"https://knovay.com/linear-algebra/low-rank-approximation/","learningResourceType":"Interactive simulation","educationalLevel":"Advanced","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Linearia","url":"https://knovay.com/linear-algebra/"},"about":"Linear algebra"}</script>
+</head>
+<body>
+<a class="kv-skip" href="#main">Skip to content</a>
+<header class="kv-header kv-header--platform"><div class="kv-wrap">
+<a class="kv-brand" href="/" aria-label="Knovay home"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg><b>Knovay</b></a>
+<nav class="kv-nav" id="kv-nav" aria-label="Main"><a href="/explore/">Explore</a><a href="/subjects/" aria-current="page">Subjects</a><a href="/#paths">Guided paths</a><a href="/#teachers">Teachers</a><div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="kv-labs-list" id="kv-labs-list" hidden><li><a href="https://geoproof.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg><span><b>GeoProof</b><small>Geometry explorers</small></span></a></li><li><a href="https://physica.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg><span><b>Physica</b><small>Physics experiments</small></span></a></li><li><a href="https://calculo.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Calculo</b><small>Calculus labs</small></span></a></li><li><a href="https://knovay.com/linear-algebra/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span><b>Linearia</b><small>Linear algebra laboratory</small></span></a></li><li><a href="https://uil.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg><span><b>UIL Practice</b><small>UIL contest practice</small></span></a></li><li><a href="https://knovay.com/games/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg><span><b>Math Games</b><small>Puzzles and games</small></span></a></li></ul></div><a href="/about/">About</a><a class="kv-show-xs" href="/settings/">Settings</a></nav>
+<div class="kv-tools">
+<a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
+<button class="kv-iconbtn" type="button" data-kv-theme title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
+<a class="kv-iconbtn kv-hide-xs" href="/settings/" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.23 4.61 10.43 1.52h3.14l.2 3.09 2.2.91 2.34-2.04 2.21 2.21-2.04 2.34.91 2.2 3.09.2v3.14l-3.09.2-.91 2.2 2.04 2.34-2.21 2.21-2.34-2.04-2.2.91-.2 3.09h-3.14l-.2-3.09-2.2-.91-2.34 2.04-2.21-2.21 2.04-2.34-.91-2.2-3.09-.2v-3.14l3.09-.2.91-2.2-2.04-2.34 2.21-2.21 2.34 2.04zM15.7 12a3.7 3.7 0 1 0-7.4 0 3.7 3.7 0 0 0 7.4 0z"/></svg><span class="kv-visually-hidden">Settings</span></a>
+<button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
+</div></div></header>
+<main id="main">
+<div class="la-page" data-explorer="low-rank-approximation" data-product="linear-algebra"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/linear-algebra/">Linearia</a></li><li><span aria-current="page">Low-rank approximation</span></li></ol></nav><p class="la-eyebrow">Linearia, advanced</p><h1>Low-rank approximation</h1><p class="kv-lede">Keep only the largest few pieces σᵢuᵢvᵢᵀ of a matrix and see how much survives. Slide the rank and watch a picture sharpen, its error shrink and the storage grow.</p></div></div>
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to compute and draw the approximations. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-stage-h">
+    <h2 id="la-stage-h" class="kv-visually-hidden">The approximation</h2>
+    <span class="la-seg la-dimtabs" role="group" aria-label="What to approximate">
+      <button type="button" class="la-chip" id="la-modeImg" aria-pressed="true">A picture</button>
+      <button type="button" class="la-chip" id="la-modeMat" aria-pressed="false">A small matrix</button>
+    </span>
+    <figure class="la-figure la-lr-figure" id="la-imgfig">
+      <div class="la-lr-grid">
+        <div><p class="la-svd-cap" id="la-cap-orig">Original</p><canvas id="la-orig" class="la-lr-canvas" role="img" aria-labelledby="la-cap-orig" aria-describedby="la-orig-desc"></canvas><p class="kv-visually-hidden" id="la-orig-desc"></p></div>
+        <div><p class="la-svd-cap" id="la-cap-rec">Rank k approximation</p><canvas id="la-rec" class="la-lr-canvas" role="img" aria-labelledby="la-cap-rec" aria-describedby="la-rec-desc"></canvas><p class="kv-visually-hidden" id="la-rec-desc"></p></div>
+        <div><p class="la-svd-cap" id="la-cap-err">The error A − Aₖ</p><canvas id="la-err" class="la-lr-canvas" role="img" aria-labelledby="la-cap-err" aria-describedby="la-err-desc"></canvas><p class="kv-visually-hidden" id="la-err-desc"></p></div>
+      </div>
+      <svg id="la-spec" class="la-spec" viewBox="0 0 600 220" role="img" aria-labelledby="la-spec-title la-spec-desc"><title id="la-spec-title">The singular values, largest first, on a logarithmic scale</title><desc id="la-spec-desc"></desc></svg>
+      <figcaption class="la-help" id="la-imgcap">Pixels are brightness values from 0 (black) to 1 (white). The error picture shows A − Aₖ with mid-grey for 0, brightened so that small errors are visible; values of Aₖ outside 0–1 are clipped for display only.</figcaption>
+    </figure>
+    <figure class="la-figure" id="la-matfig" hidden>
+      <div id="la-terms" class="la-terms"></div>
+      <svg id="la-mspec" class="la-spec" viewBox="0 0 600 220" role="img" aria-labelledby="la-mspec-title la-mspec-desc"><title id="la-mspec-title">The singular values of A</title><desc id="la-mspec-desc"></desc></svg>
+    </figure>
+    <div class="la-warning" id="la-warning" role="status" hidden></div>
+  </section>
+
+  <section class="la-panelcol">
+    <div id="la-panelImg">
+      <h2 class="la-h2" id="la-src-h">The picture</h2>
+      <span class="la-seg" role="group" aria-labelledby="la-src-h">
+        <button type="button" class="la-chip" id="la-builtin" aria-pressed="true">Built-in picture</button>
+        <button type="button" class="la-chip" id="la-noisy" aria-pressed="false">The same, with noise</button>
+      </span>
+      <div class="la-inline-row">
+        <input type="file" id="la-file" accept="image/*" class="kv-visually-hidden la-file-input" aria-describedby="la-file-help">
+        <label class="kv-btn kv-btn--quiet la-btn-sm la-file" for="la-file">Use an image of your own…</label>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-stop" hidden>Stop</button>
+      </div>
+      <p class="la-help" id="la-file-help">Your image is read and processed in this browser only; it is never uploaded or stored. It is turned grey and shrunk to at most 128 pixels on its longer side.</p>
+      <p class="la-msg" id="la-msgImg" role="alert"></p>
+      <p class="la-status" id="la-status" role="status"></p>
+    </div>
+    <div id="la-panelMat" hidden>
+      <h2 class="la-h2" id="la-matrix-h">The matrix A</h2>
+      <div class="la-inline-row">
+        <label class="la-inline" for="la-rows">Rows <select id="la-rows" class="kv-select la-select-sm"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+        <label class="la-inline" for="la-cols">Columns <select id="la-cols" class="kv-select la-select-sm"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+      </div>
+      <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Entries of A, scrolls sideways if needed"><div class="la-rr-grid" id="la-grid"></div></div>
+      <p class="la-help" id="la-grid-help">Exact or approximate entries, up to 4 × 4.</p>
+      <p class="la-msg" id="la-msgMat" role="alert"></p>
+      <fieldset class="la-presets">
+        <legend>Start from</legend>
+        <div class="la-preset-row">
+          <button type="button" class="la-chip" data-preset="nearly">Nearly rank 1</button>
+          <button type="button" class="la-chip" data-preset="table">A multiplication table</button>
+          <button type="button" class="la-chip" data-preset="ident">The identity</button>
+          <button type="button" class="la-chip" data-preset="zero">The zero matrix</button>
+          <button type="button" class="la-chip" data-preset="wide">2 × 4</button>
+        </div>
+      </fieldset>
+    </div>
+    <div class="la-ctl-rank">
+      <label for="la-k" id="la-k-label">Rank k</label>
+      <input type="range" id="la-k" min="0" max="3" step="1" value="1" aria-describedby="la-k-out">
+      <output id="la-k-out" for="la-k">1</output>
+    </div>
+    <h2 class="la-h2" id="la-facts-h">How good is Aₖ?</h2>
+    <dl class="la-facts" aria-labelledby="la-facts-h">
+      <div><dt>Error, largest stretch</dt><dd id="la-e2"></dd></div>
+      <div><dt>Error, all entries</dt><dd id="la-ef"></dd></div>
+      <div><dt>Energy kept</dt><dd id="la-energy"></dd></div>
+      <div><dt>Numbers to store</dt><dd id="la-store"></dd></div>
+    </dl>
+    <details class="la-more" id="la-more" data-collapse-phone open>
+      <summary>More: the best possible, and how it was computed</summary>
+      <dl class="la-facts" aria-label="More about the approximation">
+        <div><dt>The best possible</dt><dd id="la-ey"></dd></div>
+        <div><dt>How it was computed</dt><dd id="la-method"></dd></div>
+      </dl>
+    </details>
+    <p class="la-links" id="la-links"></p>
+    <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you choose and type, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="ninety"><b>Ninety per cent.</b> For the built-in picture, find the smallest k that keeps at least 90% of the energy. Does Aₖ look 90% right? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="noise"><b>Less is more.</b> With the noisy picture, find a k whose approximation is closer to the clean picture than the noisy picture itself is. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="exact"><b>No error.</b> In the matrix view, type a 3 × 3 matrix with no zero entry for which the rank 1 approximation is exact. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="costly"><b>Not always smaller.</b> Find a k for which storing the factors takes more numbers than storing A itself. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <details class="la-more la-why-more" data-collapse-phone open>
+  <summary>The explanation: a sum of rank-one pieces, the best approximation, and what it is used for</summary>
+  <h3>A sum of rank-one pieces</h3>
+  <p>The SVD writes any matrix as a sum of simple pieces, each the outer product of two unit vectors scaled by a singular value:</p>
+  <p class="la-display">A = σ₁u₁v₁ᵀ + σ₂u₂v₂ᵀ + … + σᵣuᵣvᵣᵀ.</p>
+  <p>Each piece σᵢuᵢvᵢᵀ has rank 1. Keeping the first k pieces gives Aₖ, a matrix of rank at most k. Because σ₁ ≥ σ₂ ≥ …, the pieces kept are the ones that matter most.</p>
+  <h3>The best possible (Eckart–Young–Mirsky)</h3>
+  <p>No matrix of rank at most k is closer to A than Aₖ, whichever of the two usual measures is used:</p>
+  <ul>
+    <li>the largest stretch of the difference (the spectral norm): ‖A − Aₖ‖₂ = σₖ₊₁;</li>
+    <li>the square root of the sum of the squares of all entries (the Frobenius norm): ‖A − Aₖ‖_F = √(σₖ₊₁² + … + σᵣ²).</li>
+  </ul>
+  <p>Both are 0 when k reaches the rank r, and both are 0 for every k when A is the zero matrix. The fraction of "energy" kept, (σ₁² + … + σₖ²)/(σ₁² + … + σᵣ²), is 1 minus the square of the relative Frobenius error.</p>
+  <h3>Energy is not how good a picture looks</h3>
+  <p>Keeping 99% of the energy can still blur edges and text that the eye cares about, and keeping less can look fine for smooth scenes. The numbers here measure squared differences in brightness, nothing more.</p>
+  <h3>Numbers to store, not file size</h3>
+  <p>Aₖ can be stored as k columns uᵢ (m numbers each), k rows vᵢᵀ (n each) and k singular values: k(m + n + 1) numbers instead of mn. That is a saving only while k is small. It is not the size of an image file: formats such as PNG and JPEG use other methods, compress the numbers themselves, and add metadata.</p>
+  <h3>Where low-rank approximation is used (an introduction)</h3>
+  <ul>
+    <li><b>Compression</b>: a matrix that is close to low rank can be stored and sent as factors.</li>
+    <li><b>Noise reduction</b>: random noise spreads over all the singular values, while structure sits in the first few; dropping the small ones removes more noise than signal.</li>
+    <li><b>Dimensionality reduction</b>: principal component analysis is an SVD of centered data; the first vᵢ are the directions in which the data vary most.</li>
+    <li><b>Recommender systems</b>: tables of ratings are often modeled as nearly low rank (a few tastes explain much); real systems must also handle the many missing ratings, which the plain SVD does not.</li>
+    <li><b>Numerical approximation</b>: large matrices from physics and engineering are often compressed into low-rank blocks to make computations faster.</li>
+    <li><b>Machine learning</b>: low-rank factors keep models and their updates small; for example, some methods fine-tune a large model by learning only low-rank changes to its weight matrices.</li>
+  </ul>
+  <h3>How the page computes it</h3>
+  <p>The SVD of the picture is computed in floating point in a separate background thread (a Web Worker), so the page stays responsive, with one-sided Jacobi rotations on the matrix itself. The errors and the energy are computed from the singular values, and the page checks them against the difference A − Aₖ computed directly.</p>
+  </details>
+</div></section>
+<section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
+<nav class="la-path-nav" aria-label="Linearia pathway"><p>Step 13 of 13 in the <a href="/linear-algebra/#la-path-h">Linearia pathway</a>: Low-rank approximation. Before it: <a href="/linear-algebra/singular-value-decomposition/">step 12, the singular value decomposition</a>. This is the last step for now.</p></nav><p>Guided lesson: <a href="/learn/which-directions-matter-most/">Which directions matter most?</a>.</p><ul class="kv-cards"><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/matrix-transformations.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/matrix-transformations/">Matrix transformations</a></h3><p>Drag where î and ĵ land and watch a 2×2 matrix move the whole plane: area scaling, orientation, rank, kernel, image and inverses.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/vectors-span.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/vectors-span/">Vectors, span and linear combinations</a></h3><p>Combine vectors with weights you control, in the plane and in space, and see why independent vectors span a plane while dependent ones span only a line.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/row-reduction.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/row-reduction/">Gaussian elimination and RREF</a></h3><p>Row reduce a matrix yourself with exact fractions: swap, scale and add rows, undo, see pivots and free variables, and read off the solutions.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/fundamental-subspaces.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/fundamental-subspaces/">The four fundamental subspaces</a></h3><p>Type any matrix up to 4 by 5 and see its row space and null space in the domain, its column space and left null space in the codomain, their dimensions, exact bases and right angles.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/eigenvalues-eigenvectors.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/eigenvalues-eigenvectors/">Eigenvalues and eigenvectors</a></h3><p>Turn a vector until A·v lands on its own line. Exact characteristic polynomials, eigenvalues (rational, with square roots, or complex), eigenspaces, multiplicities and diagonalizability for any real 2 × 2 matrix.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/composition-inverses.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/composition-inverses/">Composition and inverse transformations</a></h3><p>Watch first B, then A, side by side with first A, then B: why A·B is composition, why order matters, why determinants multiply, and how an inverse puts a shape back, unless the plane was flattened.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/change-of-basis.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/change-of-basis/">Change of basis and diagonalization</a></h3><p>Measure one vector against two grids: its coordinates change, the arrow does not. P, P⁻¹, [v]_B = P⁻¹v and [A]_B = P⁻¹AP exactly, and the eigenvector basis in which A becomes diagonal, with matrix powers.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/orthogonality-projections.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/orthogonality-projections/">Orthogonality and projections</a></h3><p>Project a vector onto a line or a plane, in 2D or 3D, and split it as v = p + r with r at a right angle. Exact dot products, lengths, angles and the projection matrix P = B(BᵀB)⁻¹Bᵀ, the closest point, and a projection that is not orthogonal.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/gram-schmidt-qr.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/gram-schmidt-qr/">Gram–Schmidt and QR</a></h3><p>Turn the columns of a matrix into perpendicular unit vectors one step at a time, with exact fractions and square roots, and read off A = QR. Dependent and zero columns, and a comparison of classical and modified Gram–Schmidt with Householder QR in floating point.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/least-squares.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/least-squares/">Least squares and data fitting</a></h3><p>Fit a line or a parabola to points you place and drag, with exact coefficients, residuals, SSR and RMSE, and see the same problem as projecting b onto the column space of A. Normal equations, non-unique fits with the minimum-norm answer, and why κ(AᵀA) = κ(A)² matters in floating point.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/singular-value-decomposition.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/singular-value-decomposition/">The singular value decomposition</a></h3><p>Watch any 2 × 2, 2 × 3, 3 × 2 or 3 × 3 matrix turn the unit circle or sphere into an ellipse: the semi-axes σᵢuᵢ come from the directions vᵢ. The three moves Vᵀ, Σ and U step by step, full and reduced SVD, the four subspaces, and honest numerics (never via AᵀA).</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li></ul>
+<p class="la-help">Twelve explorers along a thirteen-step pathway. Linearia is not complete: determinants as volume in three dimensions are still to come. <a href="/linear-algebra/">All Linearia explorers</a>.</p></div></section></div>
+</main>
+<footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
+<div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
+<nav aria-labelledby="kv-f-labs"><h2 id="kv-f-labs">Labs</h2><ul><li><a href="https://geoproof.knovay.com/">GeoProof</a></li><li><a href="https://physica.knovay.com/">Physica</a></li><li><a href="https://calculo.knovay.com/">Calculo</a></li><li><a href="https://knovay.com/linear-algebra/">Linearia</a></li><li><a href="https://uil.knovay.com/">UIL Practice</a></li><li><a href="https://knovay.com/games/">Math Games</a></li><li><a href="/explore/">Search all labs</a></li></ul></nav>
+<nav aria-labelledby="kv-f-subj"><h2 id="kv-f-subj">Subjects</h2><ul><li><a href="/subjects/geometry/">Geometry</a></li><li><a href="/subjects/trigonometry/">Trigonometry</a></li><li><a href="/subjects/calculus/">Calculus</a></li><li><a href="/subjects/number-and-algebra/">Number and algebra</a></li><li><a href="/subjects/logic-and-strategy/">Logic and strategy</a></li><li><a href="/subjects/probability-and-statistics/">Probability and statistics</a></li><li><a href="/subjects/">All subjects</a></li></ul></nav>
+<nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/#teachers">For teachers</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
+</div><div class="kv-legal">&copy; 2026 Knovay. Free to use, no account needed.</div></div></footer>
+<script src="/assets/kv/kv-analytics.js?v=8e5a12172d" defer></script>
+<script src="/assets/kv/kv-search.js?v=f486b335b9" defer></script>
+<script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
+<script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
+
+<script type="module" src="/assets/kv/la/lowrank.js?v=9401e5afdf"></script>
+</body>
+</html>

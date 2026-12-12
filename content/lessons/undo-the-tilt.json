@@ -12,6 +12,7 @@
   "linear-algebra/orthogonality-projections",
   "linear-algebra/least-squares"
  ],
+ "next": "which-directions-matter-most",
  "prerequisites": [
   "Dot products and lengths: $|v|^2 = v·v$, and $u·v = 0$ for perpendicular vectors.",
   "Projection onto a line: the part of $b$ along $u$ is $((b·u)/(u·u))·u$."

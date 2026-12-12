@@ -6,10 +6,9 @@
   "parent": "Knovay",
   "tagline": "See what matrices do. Understand why they work.",
   "path": "/linear-algebra/",
-  "status": "Ten explorers along an eleven-step pathway. Linearia is not complete: the singular value decomposition, low-rank approximation and determinants in three dimensions are still to come.",
+  "status": "Twelve explorers along a thirteen-step pathway. Linearia is not complete: determinants as volume in three dimensions are still to come.",
   "intro": "Vectors, matrices, subspaces and eigenvectors you can take apart with your hands. Every number is computed exactly, as a fraction, whenever what you type is exact, and every approximation is marked with ≈.",
   "planned": [
-    "The singular value decomposition and low-rank approximation",
     "Determinants as volume, and transformations in three dimensions"
   ],
   "explorers": [
@@ -302,6 +301,60 @@
         "matrices"
       ],
       "script": "assets/kv/la/lsq.js"
+    },
+    {
+      "slug": "singular-value-decomposition",
+      "title": "The singular value decomposition",
+      "section": "Numerical applications",
+      "level": "Advanced",
+      "flagship": true,
+      "description": "Watch any 2 × 2, 2 × 3, 3 × 2 or 3 × 3 matrix turn the unit circle or sphere into an ellipse: the semi-axes σᵢuᵢ come from the directions vᵢ. The three moves Vᵀ, Σ and U step by step, full and reduced SVD, the four subspaces, and honest numerics (never via AᵀA).",
+      "lede": "Every matrix, square or not, turns circles into ellipses. Find the directions it stretches most and least, and see A = UΣVᵀ as a turn, a stretch and another turn.",
+      "keywords": [
+        "singular value decomposition",
+        "SVD",
+        "singular values",
+        "singular vectors",
+        "left singular vectors",
+        "right singular vectors",
+        "UΣVᵀ",
+        "ellipse",
+        "unit circle",
+        "orthogonal matrix",
+        "condition number",
+        "rank",
+        "full SVD",
+        "reduced SVD",
+        "polar",
+        "matrices"
+      ],
+      "script": "assets/kv/la/svdx.js"
+    },
+    {
+      "slug": "low-rank-approximation",
+      "title": "Low-rank approximation",
+      "section": "Numerical applications",
+      "level": "Advanced",
+      "description": "Rebuild a picture (a built-in one, a noisy one, or your own, processed in your browser only) or a small matrix from its first k singular values. Errors in both norms against the Eckart–Young–Mirsky bounds, the energy kept, the singular value spectrum, and honest storage counts.",
+      "lede": "Keep only the largest few pieces σᵢuᵢvᵢᵀ of a matrix and see how much survives. Slide the rank and watch a picture sharpen, its error shrink and the storage grow.",
+      "keywords": [
+        "low-rank approximation",
+        "low rank approximation",
+        "image compression",
+        "Eckart-Young",
+        "Eckart–Young–Mirsky",
+        "truncated SVD",
+        "rank k approximation",
+        "singular values",
+        "noise reduction",
+        "principal component analysis",
+        "PCA",
+        "dimensionality reduction",
+        "Frobenius norm",
+        "spectral norm",
+        "matrices"
+      ],
+      "script": "assets/kv/la/lowrank.js"
     }
   ],
   "pathway": [
@@ -433,6 +486,28 @@
       "objectives": [
         "Find the least-squares solution x̂ from the normal equations AᵀA·x̂ = Aᵀb, and explain it as the projection of b onto the column space of A.",
         "Fit a line or a parabola to data, read residuals, SSR and RMSE, and recognize fits that are not unique or are badly conditioned."
+      ]
+    },
+    {
+      "title": "The singular value decomposition",
+      "explorer": "singular-value-decomposition",
+      "prerequisites": [
+        "Steps 3, 7 and 9."
+      ],
+      "objectives": [
+        "Read σ₁ ≥ σ₂ ≥ … ≥ 0 as the semi-axes of the image of the unit circle or sphere, and find vᵢ and uᵢ with A·vᵢ = σᵢuᵢ.",
+        "Explain A = UΣVᵀ as an orthogonal transformation, a stretch and another orthogonal transformation, and how it differs from diagonalization."
+      ]
+    },
+    {
+      "title": "Low-rank approximation",
+      "explorer": "low-rank-approximation",
+      "prerequisites": [
+        "Step 12."
+      ],
+      "objectives": [
+        "Build Aₖ from the first k terms σᵢuᵢvᵢᵀ, and give its errors σₖ₊₁ and √(σₖ₊₁² + …) in the two norms.",
+        "Choose a rank from the spectrum, the energy kept and the storage, and say why energy is not the same as how good a picture looks."
       ]
     }
   ]

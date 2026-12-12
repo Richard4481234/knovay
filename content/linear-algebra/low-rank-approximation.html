@@ -1,0 +1,127 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to compute and draw the approximations. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-stage-h">
+    <h2 id="la-stage-h" class="kv-visually-hidden">The approximation</h2>
+    <span class="la-seg la-dimtabs" role="group" aria-label="What to approximate">
+      <button type="button" class="la-chip" id="la-modeImg" aria-pressed="true">A picture</button>
+      <button type="button" class="la-chip" id="la-modeMat" aria-pressed="false">A small matrix</button>
+    </span>
+    <figure class="la-figure la-lr-figure" id="la-imgfig">
+      <div class="la-lr-grid">
+        <div><p class="la-svd-cap" id="la-cap-orig">Original</p><canvas id="la-orig" class="la-lr-canvas" role="img" aria-labelledby="la-cap-orig" aria-describedby="la-orig-desc"></canvas><p class="kv-visually-hidden" id="la-orig-desc"></p></div>
+        <div><p class="la-svd-cap" id="la-cap-rec">Rank k approximation</p><canvas id="la-rec" class="la-lr-canvas" role="img" aria-labelledby="la-cap-rec" aria-describedby="la-rec-desc"></canvas><p class="kv-visually-hidden" id="la-rec-desc"></p></div>
+        <div><p class="la-svd-cap" id="la-cap-err">The error A − Aₖ</p><canvas id="la-err" class="la-lr-canvas" role="img" aria-labelledby="la-cap-err" aria-describedby="la-err-desc"></canvas><p class="kv-visually-hidden" id="la-err-desc"></p></div>
+      </div>
+      <svg id="la-spec" class="la-spec" viewBox="0 0 600 220" role="img" aria-labelledby="la-spec-title la-spec-desc"><title id="la-spec-title">The singular values, largest first, on a logarithmic scale</title><desc id="la-spec-desc"></desc></svg>
+      <figcaption class="la-help" id="la-imgcap">Pixels are brightness values from 0 (black) to 1 (white). The error picture shows A − Aₖ with mid-grey for 0, brightened so that small errors are visible; values of Aₖ outside 0–1 are clipped for display only.</figcaption>
+    </figure>
+    <figure class="la-figure" id="la-matfig" hidden>
+      <div id="la-terms" class="la-terms"></div>
+      <svg id="la-mspec" class="la-spec" viewBox="0 0 600 220" role="img" aria-labelledby="la-mspec-title la-mspec-desc"><title id="la-mspec-title">The singular values of A</title><desc id="la-mspec-desc"></desc></svg>
+    </figure>
+    <div class="la-warning" id="la-warning" role="status" hidden></div>
+  </section>
+
+  <section class="la-panelcol">
+    <div id="la-panelImg">
+      <h2 class="la-h2" id="la-src-h">The picture</h2>
+      <span class="la-seg" role="group" aria-labelledby="la-src-h">
+        <button type="button" class="la-chip" id="la-builtin" aria-pressed="true">Built-in picture</button>
+        <button type="button" class="la-chip" id="la-noisy" aria-pressed="false">The same, with noise</button>
+      </span>
+      <div class="la-inline-row">
+        <input type="file" id="la-file" accept="image/*" class="kv-visually-hidden la-file-input" aria-describedby="la-file-help">
+        <label class="kv-btn kv-btn--quiet la-btn-sm la-file" for="la-file">Use an image of your own…</label>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-stop" hidden>Stop</button>
+      </div>
+      <p class="la-help" id="la-file-help">Your image is read and processed in this browser only; it is never uploaded or stored. It is turned grey and shrunk to at most 128 pixels on its longer side.</p>
+      <p class="la-msg" id="la-msgImg" role="alert"></p>
+      <p class="la-status" id="la-status" role="status"></p>
+    </div>
+    <div id="la-panelMat" hidden>
+      <h2 class="la-h2" id="la-matrix-h">The matrix A</h2>
+      <div class="la-inline-row">
+        <label class="la-inline" for="la-rows">Rows <select id="la-rows" class="kv-select la-select-sm"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+        <label class="la-inline" for="la-cols">Columns <select id="la-cols" class="kv-select la-select-sm"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+      </div>
+      <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Entries of A, scrolls sideways if needed"><div class="la-rr-grid" id="la-grid"></div></div>
+      <p class="la-help" id="la-grid-help">Exact or approximate entries, up to 4 × 4.</p>
+      <p class="la-msg" id="la-msgMat" role="alert"></p>
+      <fieldset class="la-presets">
+        <legend>Start from</legend>
+        <div class="la-preset-row">
+          <button type="button" class="la-chip" data-preset="nearly">Nearly rank 1</button>
+          <button type="button" class="la-chip" data-preset="table">A multiplication table</button>
+          <button type="button" class="la-chip" data-preset="ident">The identity</button>
+          <button type="button" class="la-chip" data-preset="zero">The zero matrix</button>
+          <button type="button" class="la-chip" data-preset="wide">2 × 4</button>
+        </div>
+      </fieldset>
+    </div>
+    <div class="la-ctl-rank">
+      <label for="la-k" id="la-k-label">Rank k</label>
+      <input type="range" id="la-k" min="0" max="3" step="1" value="1" aria-describedby="la-k-out">
+      <output id="la-k-out" for="la-k">1</output>
+    </div>
+    <h2 class="la-h2" id="la-facts-h">How good is Aₖ?</h2>
+    <dl class="la-facts" aria-labelledby="la-facts-h">
+      <div><dt>Error, largest stretch</dt><dd id="la-e2"></dd></div>
+      <div><dt>Error, all entries</dt><dd id="la-ef"></dd></div>
+      <div><dt>Energy kept</dt><dd id="la-energy"></dd></div>
+      <div><dt>Numbers to store</dt><dd id="la-store"></dd></div>
+    </dl>
+    <details class="la-more" id="la-more" data-collapse-phone open>
+      <summary>More: the best possible, and how it was computed</summary>
+      <dl class="la-facts" aria-label="More about the approximation">
+        <div><dt>The best possible</dt><dd id="la-ey"></dd></div>
+        <div><dt>How it was computed</dt><dd id="la-method"></dd></div>
+      </dl>
+    </details>
+    <p class="la-links" id="la-links"></p>
+    <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you choose and type, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="ninety"><b>Ninety per cent.</b> For the built-in picture, find the smallest k that keeps at least 90% of the energy. Does Aₖ look 90% right? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="noise"><b>Less is more.</b> With the noisy picture, find a k whose approximation is closer to the clean picture than the noisy picture itself is. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="exact"><b>No error.</b> In the matrix view, type a 3 × 3 matrix with no zero entry for which the rank 1 approximation is exact. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="costly"><b>Not always smaller.</b> Find a k for which storing the factors takes more numbers than storing A itself. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <details class="la-more la-why-more" data-collapse-phone open>
+  <summary>The explanation: a sum of rank-one pieces, the best approximation, and what it is used for</summary>
+  <h3>A sum of rank-one pieces</h3>
+  <p>The SVD writes any matrix as a sum of simple pieces, each the outer product of two unit vectors scaled by a singular value:</p>
+  <p class="la-display">A = σ₁u₁v₁ᵀ + σ₂u₂v₂ᵀ + … + σᵣuᵣvᵣᵀ.</p>
+  <p>Each piece σᵢuᵢvᵢᵀ has rank 1. Keeping the first k pieces gives Aₖ, a matrix of rank at most k. Because σ₁ ≥ σ₂ ≥ …, the pieces kept are the ones that matter most.</p>
+  <h3>The best possible (Eckart–Young–Mirsky)</h3>
+  <p>No matrix of rank at most k is closer to A than Aₖ, whichever of the two usual measures is used:</p>
+  <ul>
+    <li>the largest stretch of the difference (the spectral norm): ‖A − Aₖ‖₂ = σₖ₊₁;</li>
+    <li>the square root of the sum of the squares of all entries (the Frobenius norm): ‖A − Aₖ‖_F = √(σₖ₊₁² + … + σᵣ²).</li>
+  </ul>
+  <p>Both are 0 when k reaches the rank r, and both are 0 for every k when A is the zero matrix. The fraction of "energy" kept, (σ₁² + … + σₖ²)/(σ₁² + … + σᵣ²), is 1 minus the square of the relative Frobenius error.</p>
+  <h3>Energy is not how good a picture looks</h3>
+  <p>Keeping 99% of the energy can still blur edges and text that the eye cares about, and keeping less can look fine for smooth scenes. The numbers here measure squared differences in brightness, nothing more.</p>
+  <h3>Numbers to store, not file size</h3>
+  <p>Aₖ can be stored as k columns uᵢ (m numbers each), k rows vᵢᵀ (n each) and k singular values: k(m + n + 1) numbers instead of mn. That is a saving only while k is small. It is not the size of an image file: formats such as PNG and JPEG use other methods, compress the numbers themselves, and add metadata.</p>
+  <h3>Where low-rank approximation is used (an introduction)</h3>
+  <ul>
+    <li><b>Compression</b>: a matrix that is close to low rank can be stored and sent as factors.</li>
+    <li><b>Noise reduction</b>: random noise spreads over all the singular values, while structure sits in the first few; dropping the small ones removes more noise than signal.</li>
+    <li><b>Dimensionality reduction</b>: principal component analysis is an SVD of centered data; the first vᵢ are the directions in which the data vary most.</li>
+    <li><b>Recommender systems</b>: tables of ratings are often modeled as nearly low rank (a few tastes explain much); real systems must also handle the many missing ratings, which the plain SVD does not.</li>
+    <li><b>Numerical approximation</b>: large matrices from physics and engineering are often compressed into low-rank blocks to make computations faster.</li>
+    <li><b>Machine learning</b>: low-rank factors keep models and their updates small; for example, some methods fine-tune a large model by learning only low-rank changes to its weight matrices.</li>
+  </ul>
+  <h3>How the page computes it</h3>
+  <p>The SVD of the picture is computed in floating point in a separate background thread (a Web Worker), so the page stays responsive, with one-sided Jacobi rotations on the matrix itself. The errors and the energy are computed from the singular values, and the page checks them against the difference A − Aₖ computed directly.</p>
+  </details>
+</div></section>

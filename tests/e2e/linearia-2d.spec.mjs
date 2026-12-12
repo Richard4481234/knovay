@@ -6,13 +6,17 @@
 //          rank-deficient A never presented as having a unique full-column-rank QR, the floating-point comparison
 //   2D.2 • Least squares: exact fits, residuals, SSR and RMSE, non-unique fits with the minimum-norm answer, the
 //          conditioning comparison, perpendicular distances as a separate quantity, the geometry view, links
+//   2D.3 • SVD: exact σ where AᵀA is 2 × 2, exact rank, the ellipse's semi-axes are σᵢuᵢ in the drawing, non-unique
+//          directions flagged, Vᵀ/Σ/U steps (animated or stepped), rectangular sizes, links
+//        • Low-rank: the picture's SVD in a worker, rank slider, errors from σ agree with A − Aₖ, energy, storage,
+//          the learner's own image processed in the browser, matrix mode with Eckart–Young, the zero matrix
 //   every new page: no console errors, nothing scrolls sideways at 320–412 px, no serious axe issues (light and dark)
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const LA = 'https://knovay.com/linear-algebra/';
-const NEW = ['orthogonality-projections/', 'gram-schmidt-qr/', 'least-squares/'];
+const NEW = ['orthogonality-projections/', 'gram-schmidt-qr/', 'least-squares/', 'singular-value-decomposition/', 'low-rank-approximation/'];
 
 // tips of arrows of a class, in plane units relative to the origin (y up); [] when there is none
 const tips = (page, cls) => page.evaluate((cls) => {
@@ -278,6 +282,121 @@ test.describe('Least squares', () => {
   });
 });
 
+test.describe('The singular value decomposition', () => {
+  test('2 × 2: exact σ, the semi-axes drawn as σᵢuᵢ, and the three steps', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'singular-value-decomposition/');
+    await expect(page.locator('#la-sig')).toContainText('σ₁ = 3√5');
+    await expect(page.locator('#la-sig')).toContainText('σ₂ = √5');
+    await expect(page.locator('#la-rank')).toContainText('rank 2 (decided exactly');
+    // the drawn semi-axis tips lie on the drawn image ellipse, and the longest has length σ₁ in plane units
+    const geo = await page.evaluate(() => {
+      const svg = document.querySelector('#la-out2'), R = 8;   // the panel's range for σ₁ ≈ 6.7
+      const tips = [...svg.querySelectorAll('[data-layer="vectors"] .la-v polygon')].map((p) => p.getAttribute('points').split(' ')[0].split(',').map(Number));
+      return tips.map(([x, y]) => Math.hypot(x - 300, y - 300));
+    });
+    expect(geo.length).toBe(2);
+    expect(geo[0] / geo[1]).toBeGreaterThan(2.9); expect(geo[0] / geo[1]).toBeLessThan(3.1);   // σ₁/σ₂ = 3
+    await page.click('#la-viewSteps');
+    await expect(page.locator('#la-sno')).toHaveText('Step 0 of 3');
+    for (let i = 0; i < 3; i++) await page.click('#la-snext');
+    await expect(page.locator('#la-sno')).toHaveText('Step 3 of 3', { timeout: 5000 });
+    await expect(page.locator('#la-cap-step')).toContainText('this is A');
+    await expect(page.locator('#la-cams')).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+  test('rank, repeated σ, the zero matrix and rectangular sizes are reported honestly', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'singular-value-decomposition/');
+    await page.click('[data-preset="rank1"]');
+    await expect(page.locator('#la-sig')).toContainText('σ₂ = 0');
+    await expect(page.locator('#la-rank')).toContainText('= ∞');
+    await page.click('[data-preset="rot"]');
+    await expect(page.locator('#la-dirs')).toContainText('not determined');
+    await page.click('[data-preset="zero"]');
+    await expect(page.locator('#la-rank')).toContainText('rank 0');
+    await expect(page.locator('#la-checks')).not.toContainText('NaN');
+    await page.click('#la-reduced');
+    await expect(page.locator('#la-usv')).toContainText('the reduced SVD has no columns');
+    await page.click('#la-full');
+    await page.click('[data-preset="wide"]');
+    await expect(page.locator('#la-in3')).toBeVisible(); await expect(page.locator('#la-out2')).toBeVisible();
+    await expect(page.locator('#la-sig')).toContainText('AAᵀ');
+    await page.click('[data-preset="tall"]');
+    await expect(page.locator('#la-out3')).toBeVisible();
+    await page.click('[data-preset="three"]');
+    await expect(page.locator('#la-sig')).toContainText('≈');
+    await expect(page.locator('#la-sig')).not.toContainText('Exact');
+    // approximate entries are never called exact
+    await page.fill('#la-e-0-0', 'sqrt(2)'); await page.locator('#la-e-0-0').press('Tab');
+    await expect(page.locator('#la-rank')).toContainText('numerically');
+    // a link from the transformations page, and a bad link refused
+    await page.goto(LA + 'singular-value-decomposition/#matrix=2,1;1,2');
+    await expect(page.locator('#la-sig')).toContainText('σ₁ = 3');
+    await page.goto('about:blank');
+    await page.goto(LA + 'singular-value-decomposition/#matrix=1,2;3,x');
+    await expect(page.locator('#la-sig')).toContainText('3√5');
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Low-rank approximation', () => {
+  test('the picture: computed in a worker; errors from σ agree with A − Aₖ; storage; noise', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'low-rank-approximation/');
+    await expect(page.locator('#la-status')).toContainText('Computed in', { timeout: 15000 });
+    await expect(page.locator('#la-ef')).toContainText('computed directly');
+    const nums = await page.locator('#la-ef').innerText();
+    const [fromS, direct] = nums.match(/≈\s?([\d.]+)/g).map((t) => Number(t.replace(/[^\d.]/g, '')));
+    expect(Math.abs(fromS - direct)).toBeLessThan(1e-3);
+    await page.locator('#la-k').fill('96'); await page.locator('#la-k').dispatchEvent('input');
+    await expect(page.locator('#la-store')).toContainText('more');
+    await expect(page.locator('li[data-inv="costly"] .la-inv-status')).not.toContainText('Not done');
+    await page.click('#la-noisy');
+    await expect(page.locator('#la-status')).toContainText('Computed in', { timeout: 15000 });
+    await page.locator('#la-k').fill('8'); await page.locator('#la-k').dispatchEvent('input');
+    await expect(page.locator('#la-ey')).toContainText('closer to the clean picture');
+    await expect(page.locator('li[data-inv="noise"] .la-inv-status')).not.toContainText('Not done');
+    expect(errors).toEqual([]);
+  });
+  test('your own image is read in the browser only, and a non-image is refused', async ({ page, errors, blocked }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'low-rank-approximation/');
+    await expect(page.locator('#la-status')).toContainText('Computed in', { timeout: 15000 });
+    const requests = []; page.on('request', (r) => requests.push(r.url()));
+    // a 200 × 100 PNG made in the page, so the test needs no file on disk
+    const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 200; c.height = 100; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 200, 100); g.fillStyle = '#000'; g.fillRect(20, 20, 60, 60); return c.toDataURL('image/png').split(',')[1]; });
+    await page.setInputFiles('#la-file', { name: 'mine.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    await expect(page.locator('#la-status')).toContainText('Computed in', { timeout: 15000 });
+    await expect(page.locator('#la-orig-desc')).toContainText('64 by 128 pixels');
+    expect(requests.filter((u) => !u.startsWith('data:') && !u.startsWith('blob:'))).toEqual([]);
+    await page.setInputFiles('#la-file', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+    await expect(page.locator('#la-msgImg')).toContainText('not an image');
+    expect(errors).toEqual([]);
+  });
+  test('matrix mode: Eckart–Young errors checked directly, exact at the rank, the zero matrix, ties flagged', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'low-rank-approximation/');
+    await page.click('#la-modeMat');
+    await expect(page.locator('#la-e2')).toContainText('computed directly');
+    await page.locator('#la-k').fill('2'); await page.locator('#la-k').dispatchEvent('input');
+    await expect(page.locator('#la-terms')).toContainText('A exactly');
+    await page.click('[data-preset="zero"]');
+    await expect(page.locator('#la-terms')).toContainText('zero matrix');
+    await expect(page.locator('#la-ef')).toContainText('0');
+    await page.click('[data-preset="ident"]');
+    await page.locator('#la-k').fill('1'); await page.locator('#la-k').dispatchEvent('input');
+    await expect(page.locator('#la-terms')).toContainText('not unique');
+    // a learner-made rank-one 3 × 3 with no zero entry
+    for (const [i, j, v] of [[0, 0, 1], [0, 1, 2], [0, 2, 3], [1, 0, 2], [1, 1, 4], [1, 2, 6], [2, 0, -1], [2, 1, -2], [2, 2, -3]]) { await page.fill(`#la-e-${i}-${j}`, String(v)); }
+    await page.locator('#la-e-2-2').press('Tab');
+    await expect(page.locator('li[data-inv="exact"] .la-inv-status')).not.toContainText('Not done');
+    await page.goto(LA + 'low-rank-approximation/#matrix=1,2;3,4');
+    await expect(page.locator('#la-modeMat')).toHaveAttribute('aria-pressed', 'true');
+    expect(errors).toEqual([]);
+  });
+});
+
 // ---------------------------------------------------------------- the guided activities
 const setNum = async (page, key, value) => {
   const box = page.locator(`.kl-stage:not([hidden]) [data-ctl="${key}"] input[type=number]`).first();
@@ -363,12 +482,37 @@ test.describe('Linearia guided activities (Milestone 2D)', () => {
     }
     expect(errors).toEqual([]);
   });
+  test('Which directions matter most? Only the exact extreme directions count; eigen-directions are different; pictures rebuild', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'walk-throughs on desktop; phones are checked below');
+    await page.goto('https://knovay.com/learn/which-directions-matter-most/');
+    await go(page, 'explore');
+    await setNum(page, 'theta', 44); await notDone(page, 't-max');
+    await setNum(page, 'theta', 45); await taskDone(page, 't-max');
+    await setNum(page, 'theta', 135); await taskDone(page, 't-min');
+    await go(page, 'experiment');
+    await setNum(page, 'theta', 45); await record(page, 'r-dirs'); await notDone(page, 't-eig');
+    await setNum(page, 'theta', 90); await taskDone(page, 't-eig'); await record(page, 'r-dirs');
+    await setNum(page, 'theta', 135); await record(page, 'r-dirs');
+    await taskDone(page, 't-rec');
+    await here(page, 'experiment', 1);
+    await setNum(page, 'theta', 45); await taskDone(page, 't-sym');
+    await here(page, 'experiment', 2);
+    await notDone(page, 't-cross');
+    await setNum(page, 'k', 3); await notDone(page, 't-cross');
+    await setNum(page, 'k', 2); await taskDone(page, 't-cross');
+    await here(page, 'experiment', 3);
+    await setNum(page, 'k', 2); await taskDone(page, 't-face');
+    await go(page, 'observe');
+    await expect(page.locator('#observe .la-sv-line')).toHaveCount(2);
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('Milestone 2D pages on every screen', () => {
   test('no sideways scrolling on phones, 320 to 412 px', async ({ page, errors }, ti) => {
     test.skip(ti.project.name !== 'mobile', 'phone layout');
-    const urls = [...NEW.map((p) => LA + p), LA + 'gram-schmidt-qr/#matrix=1,2,3,4;5,6,7,8;1,0,1,0;2,1,0,3', ...['how-close-can-you-get/#explore', 'undo-the-tilt/#experiment'].map((p) => 'https://knovay.com/learn/' + p)];
+    test.setTimeout(120000);
+    const urls = [...NEW.map((p) => LA + p), LA + 'gram-schmidt-qr/#matrix=1,2,3,4;5,6,7,8;1,0,1,0;2,1,0,3', ...['how-close-can-you-get/#explore', 'undo-the-tilt/#experiment', 'which-directions-matter-most/#explore', 'which-directions-matter-most/#experiment'].map((p) => 'https://knovay.com/learn/' + p), LA + 'singular-value-decomposition/#matrix=1,0,1;0,1,1'];
     for (const width of [412, 360, 320]) {
       await page.setViewportSize({ width, height: 800 });
       for (const u of urls) {
@@ -384,8 +528,9 @@ test.describe('Milestone 2D pages: accessibility checks', () => {
   for (const scheme of ['light', 'dark']) {
     test(`axe: no serious or critical issues (${scheme})`, async ({ page, context }, ti) => {
       test.skip(ti.project.name === 'tablet', 'desktop and phone cover it');
+      test.setTimeout(150000);   // many pages, each with a full axe run
       if (scheme === 'dark') await context.addCookies([{ name: 'kv_look', value: 'dark', domain: '.knovay.com', path: '/', secure: true, sameSite: 'Lax' }]);
-      const urls = [...NEW.map((p) => LA + p), LA + 'orthogonality-projections/#v=1,2,3&s1=1,1,0&s2=1,0,1&kind=2', LA + 'gram-schmidt-qr/#matrix=1,2;2,4;0,1', LA + 'least-squares/#matrix=1,0;1,1;1,2&b=6,0,0', ...['how-close-can-you-get/#explore', 'how-close-can-you-get/#experiment', 'undo-the-tilt/#explore', 'undo-the-tilt/#experiment'].map((p) => 'https://knovay.com/learn/' + p)];
+      const urls = [...NEW.map((p) => LA + p), LA + 'orthogonality-projections/#v=1,2,3&s1=1,1,0&s2=1,0,1&kind=2', LA + 'gram-schmidt-qr/#matrix=1,2;2,4;0,1', LA + 'least-squares/#matrix=1,0;1,1;1,2&b=6,0,0', ...['how-close-can-you-get/#explore', 'how-close-can-you-get/#experiment', 'undo-the-tilt/#explore', 'undo-the-tilt/#experiment', 'which-directions-matter-most/#experiment'].map((p) => 'https://knovay.com/learn/' + p), LA + 'singular-value-decomposition/#matrix=1,0;1,1;0,1', LA + 'low-rank-approximation/#matrix=1,2;3,4'];
       for (const u of urls) {
         await page.goto(u); await page.waitForTimeout(300);
         await page.addScriptTag({ content: AXE });

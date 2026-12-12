@@ -8,7 +8,7 @@ import { validateLesson } from '../../assets/kv/learn/schema.js';
 import { compile } from '../../assets/kv/learn/expr.js';
 import { drawParams, fill, close } from '../../assets/kv/learn/check.js';
 import { SIMS } from '../../assets/kv/learn/sims/manifest.js';
-import { triangle, projectile, bestAngle, riemann, errorRatio, matrix2, subspaces23, eigen2, compose2, basis2, fit2, gs2 } from '../../assets/kv/learn/models.js';
+import { triangle, projectile, bestAngle, riemann, errorRatio, matrix2, subspaces23, eigen2, compose2, basis2, fit2, gs2, svd2 } from '../../assets/kv/learn/models.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/registry.json'), 'utf8'));
@@ -73,6 +73,7 @@ function stateFor(sim, v) {
   if (sim === 'basis2') return { ...basis2(v), changes: 0 };
   if (sim === 'fit2') return { ...fit2(v), view: v.view, changes: 0 };
   if (sim === 'gs2') return { ...gs2(v), view: v.view, changes: 0 };
+  if (sim === 'svd2') return { ...svd2(v), view: v.view, swept: 0, changes: 0 };
   const r = riemann(v.fn, v.n, v.method); return { fn: v.fn, method: v.method, n: r.n, approx: r.approx, exact: r.exact, error: r.error, absError: r.absError, ratio: errorRatio(v.fn, r.n, v.method), changes: 0 };
 }
 function holds(c, st) {
@@ -84,7 +85,8 @@ function holds(c, st) {
 test('no experiment task is already complete when its simulation is set up (each needs the learner to act)', () => {
   const defaults = { 'right-triangle': { a: 3, b: 4, C: 90 }, projectile: { v: 20, theta: 45, g: 9.81, h: 0 }, riemann: { fn: 'square', method: 'left', n: 4 }, matrix2: { a: 1, b: 0, c: 0, d: 1 },
     subspaces23: { a: 1, b: 0, c: 0, d: 0, e: 1, f: 0 }, eigen2: { a: 2, b: 1, c: 1, d: 2, theta: 0 }, compose2: { A: 'rot90', B: 'shear', both: false }, basis2: { p: 1, q: 0, r: 0, s: 1, map: 'sym' },
-    fit2: { view: 'line', t: 0, data: 'A', c0: 0, c1: 1, showRes: true, showBest: false }, gs2: { view: 'tilt', a1x: 2, a1y: 1, a2x: 1, a2y: 3, c: 0, s: 1, swap: false, eps: 'e2' } };
+    fit2: { view: 'line', t: 0, data: 'A', c0: 0, c1: 1, showRes: true, showBest: false }, gs2: { view: 'tilt', a1x: 2, a1y: 1, a2x: 1, a2y: 3, c: 0, s: 1, swap: false, eps: 'e2' },
+    svd2: { view: 'turn', a: 3, b: 0, c: 4, d: 5, theta: 0, showSV: false, showEig: false, pic: 'cross', k: 1 } };
   for (const l of lessons) for (const s of l.stages) {
     let v = { ...defaults[l.sim] };
     for (const b of s.blocks) {

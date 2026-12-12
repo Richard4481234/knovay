@@ -87,3 +87,32 @@ test('undo the tilt: the rounding part shows what its texts say (ε = 10⁻⁸: 
   // as ε shrinks, classical grows fastest, and Householder stays at rounding level
   for (const e of ['e2', 'e4', 'e6', 'e8', 'e10']) { const s = at(e); assert.ok(s.hh <= s.mgs && s.mgs <= s.cgs, e); assert.ok(s.hh < 1e-14, e); }
 });
+
+test('which directions matter most: the quoted singular and eigen-directions are the only whole-degree hits, and the picture facts hold', async () => {
+  const { svd2 } = await import('../../assets/kv/learn/models.js');
+  const base = { a: 3, b: 0, c: 4, d: 5, pic: 'cross', k: 1 };
+  const at = (theta, o = {}) => svd2({ ...base, ...o, theta });
+  const all = Array.from({ length: 360 }, (_, t) => t);
+  assert.deepEqual(all.filter((t) => at(t).isMax), [45, 225]);
+  assert.deepEqual(all.filter((t) => at(t).isMin), [135, 315]);
+  assert.deepEqual(all.filter((t) => at(t).eigdir), [90, 270]);
+  assert.ok(Math.abs(at(45).stretch - Math.sqrt(45)) < 1e-12 && Math.abs(at(135).stretch - Math.sqrt(5)) < 1e-12 && Math.abs(at(90).stretch - 5) < 1e-12);
+  // the explanation: AᵀA = [[25, 20], [20, 25]] has eigenvalues 45 and 5; (1, −2) is an eigenvector of A for 3
+  assert.deepEqual([3 * 3 + 4 * 4, 3 * 0 + 4 * 5, 0 + 25], [25, 20, 25]);
+  assert.deepEqual([3 * 1 + 0 * -2, 4 * 1 + 5 * -2], [3, -6]);
+  // symmetric [[2, 1], [1, 2]]: the most stretched directions are eigen-directions, σ₁ = 3
+  const sym = { a: 2, b: 1, c: 1, d: 2 };
+  assert.deepEqual(all.filter((t) => at(t, sym).isMax), [45, 225]);
+  assert.ok(at(45, sym).eigdir && Math.abs(at(45, sym).stretch - 3) < 1e-12);
+  // the reflection question: σ = 1, 1
+  const r = at(0, { a: 1, b: 0, c: 0, d: -1 }); assert.ok(Math.abs(r.s1 - 1) < 1e-12 && Math.abs(r.s2 - 1) < 1e-12);
+  // pictures: the plus sign has rank 2; the face has rank 3, k = 2 keeps about 90.5% and k = 1 about 63%
+  const pic = (p, k) => svd2({ ...base, theta: 0, pic: p, k });
+  assert.equal(pic('cross', 1).rank, 2); assert.equal(pic('cross', 1).exactK, 0); assert.equal(pic('cross', 2).exactK, 1);
+  assert.equal(pic('face', 1).rank, 3);
+  assert.ok(Math.abs(pic('face', 2).energy - 0.905) < 0.001 && Math.abs(pic('face', 1).energy - 0.63) < 0.001);
+  assert.equal(pic('face', 3).exactK, 1);
+  assert.equal(pic('stripes', 1).exactK, 1);
+  // the default settings complete nothing: θ = 0 is neither extreme nor an eigen-direction
+  assert.deepEqual([at(0).isMax, at(0).isMin, at(0).eigdir], [0, 0, 0]);
+});

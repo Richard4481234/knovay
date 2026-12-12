@@ -272,11 +272,49 @@ for i, c in enumerate(data['lsqApprox']):
     check(A_, 'approx', worst <= 100 * max(m, n) * EPS * float(s[0]) * (float(np.linalg.norm(b)) + float(s[0]) * nx) + (float(s[r_np]) if r_np < len(s) else 0.0) * float(np.linalg.norm(b)), f'{tag}: A^T r = 0 to rounding ({worst:.1e})')
     check(A_, 'approx', c['method'] == ('Householder QR' if r_np == n else 'SVD (minimum norm)'), f'{tag}: method')
 
+# ---------------------------------------------------------------- exact σ² (eigenvalues of a 2 × 2 Gram matrix)
+for i, c in enumerate(data['sigma2']):
+    tag = f'sigma2[{i}]'; A_ = 'singular values squared (exact)'
+    G = M(c['G']); tr = G[0][0] + G[1][1]; dt = G[0][0] * G[1][1] - G[0][1] * G[1][0]
+    vals = c['values']
+    if all('q' in v for v in vals):
+        lam = [F(v['q']) for v in vals] if len(vals) == 2 else [F(vals[0]['q'])] * 2
+        for l in lam: check(A_, 'exact', (G[0][0] - l) * (G[1][1] - l) - G[0][1] * G[1][0] == 0, f'{tag}: {l} is an eigenvalue of the Gram matrix')
+        check(A_, 'exact', sum(lam) == tr and lam[0] * lam[1] == dt and lam[0] >= lam[1] >= 0, f'{tag}: trace, determinant, order and sign')
+    else:
+        p, q, f = F(vals[0]['p']), F(vals[0]['qq']), F(vals[0]['f'])
+        check(A_, 'exact', 2 * p == tr and p * p - q * q * f == dt, f'{tag}: (p ± q√f) has the trace and determinant of the Gram matrix')
+        check(A_, 'exact', q > 0 and f > 1 and squarefree(int(f)) and p * p >= q * q * f, f'{tag}: irrational, ordered, and both ≥ 0')
+        lam = [float(p) + float(q) * math.sqrt(float(f)), float(p) - float(q) * math.sqrt(float(f))]
+    s_np = np.linalg.svd(np.array([[float(F(x)) for x in r] for r in c['A']]), compute_uv=False)
+    check('singular values squared, against LAPACK', 'approx', all(abs(math.sqrt(max(float(l), 0.0)) - float(s)) <= 1e-12 * max(1.0, float(s_np[0])) for l, s in zip(lam, s_np)), f'{tag}: √λ agrees with LAPACK σ')
+
+# ---------------------------------------------------------------- low-rank approximation (Eckart–Young–Mirsky)
+for i, c in enumerate(data['lowRank']):
+    tag = f'lowRank[{i}] ({c["kind"]})'; A_ = 'low-rank approximation in floating point'
+    Am = np.array(c['A'], dtype=float); m, n = Am.shape; K = min(m, n)
+    s = np.linalg.svd(Am, compute_uv=False); smax = float(s[0]) if len(s) else 0.0
+    Un, sn, Vn = np.linalg.svd(Am)
+    for a in c['approx']:
+        k = a['k']; Ak = np.array(a['Ak'], dtype=float).reshape(m, n); D = Am - Ak
+        n2 = float(np.linalg.norm(D, 2)) if D.size else 0.0; nF = float(np.linalg.norm(D))
+        sk1 = float(s[k]) if k < K else 0.0; sF = float(np.sqrt(np.sum(s[k:] ** 2))) if k < K else 0.0
+        tol = 50 * max(m, n) * EPS * max(smax, 1e-300)
+        check(A_, 'approx', abs(n2 - sk1) <= tol and abs(nF - sF) <= tol, f'{tag} k={k}: ‖A − A_k‖ = σ_k+1 and √(Σ σ²) (got {n2:.3e}, {nF:.3e} vs {sk1:.3e}, {sF:.3e})')
+        check(A_, 'approx', abs(a['e2'] - sk1) <= tol and abs(a['eF'] - sF) <= tol, f'{tag} k={k}: reported errors match LAPACK σ')
+        sa = np.linalg.svd(Ak, compute_uv=False) if Ak.size else np.array([])
+        check(A_, 'approx', int(sum(sa > tol)) <= k, f'{tag} k={k}: rank of A_k at most k')
+        if 0 < k < K and (float(sn[k - 1]) - float(sn[k])) > 1e-6 * smax:   # unique: compare with LAPACK's truncation
+            ref = (Un[:, :k] * sn[:k]) @ Vn[:k, :]
+            gap = (float(sn[k - 1]) - float(sn[k])) / smax
+            check(A_, 'approx', float(np.abs(Ak - ref).max()) <= (1e-12 / gap + 1e-12) * smax, f'{tag} k={k}: A_k agrees with LAPACK where it is unique')
+        elif 0 < k < K: skip(A_, 'approx')
+
 # ---------------------------------------------------------------- report
 total = sum(s['checks'] for s in stats.values()); failed = sum(s['failed'] for s in stats.values())
 for area, s in stats.items():
     extra = ''.join(f', {k} {v}' for k, v in s.items() if k not in ('kind', 'checks', 'failed', 'skipped'))
-    print(f"{area} [{s['kind']}]: {s['checks']} checks, {s['failed']} failed, {s['skipped']} cases skipped near a rank threshold{extra}")
+    print(f"{area} [{s['kind']}]: {s['checks']} checks, {s['failed']} failed, {s['skipped']} comparisons skipped (answer not determined: near a rank threshold, or equal singular values){extra}")
 print(f'seed {data["seed"]}: {total} checks, {failed} failed')
 for f in fails[:40]: print('FAIL', f)
 if '--summary' in sys.argv:

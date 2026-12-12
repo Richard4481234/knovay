@@ -112,4 +112,20 @@ export const SIMS = {
     },
     state: { view: 'choice', a1x: 'number', a1y: 'number', a2x: 'number', a2y: 'number', swap: 'number', c: 'number', s: 'number', w2x: 'number', w2y: 'number', dot: 'number', perp: 'number', cBest: 'number', len2: 'number', w2zero: 'number', firstLen2: 'number', slen2: 'number', unit: 'number', dep: 'number', eps: 'choice', epsv: 'number', cgs: 'number', mgs: 'number', hh: 'number', changes: 'number' },
   },
+  svd2: {
+    title: 'The directions a matrix stretches most and least, and a picture rebuilt from them',
+    controls: {
+      view: { type: 'choice', values: ['turn', 'rank'], label: 'What to look at' },
+      a: { type: 'number', min: -3, max: 5, step: 0.5, label: 'a (row 1, column 1)', unit: '' },
+      b: { type: 'number', min: -3, max: 5, step: 0.5, label: 'b (row 1, column 2)', unit: '' },
+      c: { type: 'number', min: -3, max: 5, step: 0.5, label: 'c (row 2, column 1)', unit: '' },
+      d: { type: 'number', min: -3, max: 5, step: 0.5, label: 'd (row 2, column 2)', unit: '' },
+      theta: { type: 'number', min: 0, max: 359, step: 1, label: 'Direction of v', unit: '°' },
+      showSV: { type: 'flag', label: 'Show the singular directions and the ellipse’s axes' },
+      showEig: { type: 'flag', label: 'Show the real eigen-directions' },
+      pic: { type: 'choice', values: ['cross', 'stripes', 'face'], label: 'Picture' },
+      k: { type: 'number', min: 0, max: 6, step: 1, label: 'Rank k', unit: '' },
+    },
+    state: { view: 'choice', a: 'number', b: 'number', c: 'number', d: 'number', theta: 'number', stretch: 'number', off: 'number', s1: 'number', s2: 'number', isMax: 'number', isMin: 'number', eigdir: 'number', realEig: 'number', ratio: 'number', pic: 'choice', k: 'number', rank: 'number', relErr: 'number', energy: 'number', exactK: 'number', store: 'number', full: 'number', sk1: 'number', swept: 'number', changes: 'number' },
+  },
 };

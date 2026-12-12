@@ -126,7 +126,7 @@ export function sci(x, digits = 3) {
 // their relative accuracy. U is completed to a full orthogonal m × m matrix and V is n × n (the full SVD); the first
 // r columns give the reduced SVD. Signs are fixed by a convention (the largest entry of each v is positive), which
 // the pages state, because singular vectors are never unique in sign, nor in direction for repeated σ.
-export function svd(M) {
+export function svd(M, { onSweep } = {}) {   // onSweep(k): called after each sweep (progress for long runs)
   const A0 = M.map((r) => r.map(Number)), m0 = A0.length, n0 = A0[0].length;
   const wide = n0 > m0;
   const A = wide ? A0[0].map((_, j) => A0.map((r) => r[j])) : A0.map((r) => r.slice());
@@ -149,6 +149,7 @@ export function svd(M) {
       for (let k = 0; k < m; k++) { const x = A[k][i], y = A[k][j]; A[k][i] = cs * x - sn * y; A[k][j] = sn * x + cs * y; }
       for (let k = 0; k < n; k++) { const x = V[k][i], y = V[k][j]; V[k][i] = cs * x - sn * y; V[k][j] = sn * x + cs * y; }
     }
+    if (onSweep) onSweep(sweeps + 1);
     if (!rotated) break;
   }
   const norms = Array.from({ length: n }, (_, j) => Math.hypot(...A.map((r) => r[j])));

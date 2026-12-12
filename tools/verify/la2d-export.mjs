@@ -8,7 +8,7 @@ import { Q } from '../../assets/kv/la/rational.js';
 import * as L from '../../assets/kv/la/linalg.js';
 import * as O from '../../assets/kv/la/ortho.js';
 import { svd, svdChecks } from '../../assets/kv/la/numeric.js';
-import { squareSplit } from '../../assets/kv/la/eig2.js';
+import { squareSplit, eig2 } from '../../assets/kv/la/eig2.js';
 
 const SEED = 20261211;
 let seed = SEED;
@@ -21,7 +21,7 @@ const SV = (v) => v.map(S);
 const SM = (M) => M.map(SV);
 const RAD = (t) => [S(t.r), String(t.f), t.complete !== false];
 const E = L.EXACT;
-const out = { seed: SEED, squares: [], proj: [], gs: [], qrFloat: [], svd: [], projApprox: [], lsq: [], lsqApprox: [] };
+const out = { seed: SEED, squares: [], proj: [], gs: [], qrFloat: [], svd: [], projApprox: [], lsq: [], lsqApprox: [], sigma2: [], lowRank: [] };
 
 // ------------------------------------------------------------------ square-free parts (bounded, partial results flagged)
 const P = [2, 3, 5, 7, 11, 13, 999983, 1000003, 1000033, 2147483647];
@@ -137,6 +137,30 @@ for (let k = 0; k < 200; k++) {
   const b = Array.from({ length: m }, gauss);
   const r = O.lstsqApprox(A, b);
   out.lsqApprox.push({ kind: ['random', 'rank-deficient', 'far-from-zero', 'nearly-dependent'][kind], A, b, x: r.x, res: r.res, rank: r.rank, method: r.method, unique: r.unique });
+}
+// ------------------------------------------------------------------ exact σ² for 2 × 2 Gram matrices (2D.3)
+for (let k = 0; k < 300; k++) {
+  const m = 2, n = k % 3 === 0 ? 3 : 2;
+  const A = Array.from({ length: m }, () => Array.from({ length: n }, frac));
+  if (k % 5 === 1) A[1] = A[0].map((x) => x.mul(Q.of(int(-3, 3))));   // rank ≤ 1
+  const At = L.transpose(A), G = n <= m ? L.mmul(E, At, A) : L.mmul(E, A, At);
+  const e = eig2(E, G);
+  out.sigma2.push({ A: SM(A), G: SM(G), kind: e.kind, values: e.values.map((v) => (v.q ? { q: S(v.q) } : { p: S(v.sym.p), qq: S(v.sym.q), f: String(v.sym.f), pm: v.sym.pm })), floatS: svd(A.map((r) => r.map((x) => x.toNumber()))).S });
+}
+// ------------------------------------------------------------------ low-rank approximations (2D.3)
+for (let k = 0; k < 120; k++) {
+  const kind = k % 4, m = int(1, 8), n = int(1, 8);
+  let A = Array.from({ length: m }, () => Array.from({ length: n }, gauss));
+  if (kind === 1) { const r = int(1, Math.min(m, n)); const B = Array.from({ length: m }, () => Array.from({ length: r }, gauss)), C = Array.from({ length: r }, () => Array.from({ length: n }, gauss)); A = B.map((row) => C[0].map((_, j) => row.reduce((s, b, t) => s + b * C[t][j], 0))); }
+  if (kind === 2) { const s = 10 ** int(-100, 100); A = A.map((r) => r.map((x) => x * s)); }
+  if (kind === 3 && m >= 2 && n >= 2) { A = Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))); }   // identity-like: σ all equal
+  const d = svd(A), K = Math.min(m, n), approx = [];
+  for (let kk = 0; kk <= K; kk++) {
+    const Ak = A.map((_, i) => A[0].map((_, j) => { let s = 0; for (let t = 0; t < kk; t++) s += d.S[t] * d.U[i][t] * d.V[j][t]; return s; }));
+    const left = d.S.slice(kk, K);
+    approx.push({ k: kk, Ak, e2: left[0] || 0, eF: Math.sqrt(left.reduce((s, x) => s + x * x, 0)) });
+  }
+  out.lowRank.push({ kind: ['random', 'planted-rank', 'scaled', 'equal-sigma'][kind], A, S: d.S.slice(0, K), approx });
 }
 
 process.stdout.write(JSON.stringify(out));

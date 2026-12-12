@@ -7,6 +7,8 @@ import { EXACT, describe2x2 } from '../la/linalg.js';
 import { fourSubspaces, coordinates, inBasis } from '../la/spaces.js';
 import { eig2 } from '../la/eig2.js';
 import { cgs, mgs, householder, qrErrors } from '../la/ortho.js';
+import { svd2 as svd2x2, svd as svdN } from '../la/numeric.js';
+import { rank as rankOf } from '../la/linalg.js';
 
 const DEG = Math.PI / 180;
 
@@ -241,4 +243,29 @@ export function gs2({ a1x, a1y, a2x, a2y, c, s, swap, eps }) {
     Object.assign(out, { eps, epsv: e, cgs: err(cgs(cols)), mgs: err(mgs(cols)), hh: err(householder(cols)) });
   }
   return out;
+}
+
+// "Which directions matter most?": (1) a 2 × 2 matrix (halves) and a unit vector v at a whole-degree angle; the learner
+// looks for the directions stretched most and least (the right singular vectors) and compares them with the
+// eigen-directions. (2) a small 0/1 picture and its rank k approximation (errors from the singular values; the rank
+// is exact). Singular values in floating point, compared with a tolerance far below the drawing's resolution.
+export const SVD_PICS = {
+  cross: { name: 'a plus sign', rows: ['001100', '001100', '111111', '111111', '001100', '001100'] },
+  stripes: { name: 'stripes', rows: ['101101', '101101', '101101', '101101', '101101', '101101'] },
+  face: { name: 'a face', rows: ['011110', '100001', '101101', '100001', '101101', '010010'] },
+};
+export function svd2({ a, b, c, d, theta, pic, k }) {
+  const A = [[a, b], [c, d]].map((r) => r.map(halves)), [[pa, pb], [pc, pd]] = A.map((r) => r.map((x) => x.toNumber()));
+  const det = A[0][0].mul(A[1][1]).sub(A[0][1].mul(A[1][0])).toNumber();
+  const sv = svd2x2(pa, pb, pc, pd, { det });
+  const th = Math.round(theta), rad = (th * Math.PI) / 180, v = [Math.cos(rad), Math.sin(rad)];
+  const Av = [pa * v[0] + pb * v[1], pc * v[0] + pd * v[1]], stretch = Math.hypot(...Av), off = Math.abs(v[0] * Av[1] - v[1] * Av[0]);
+  const E = eig2(EXACT, A), real = E.kind !== 'complex';
+  const tol = 1e-9 * Math.max(1, sv.s[0]);
+  const out = { a: pa, b: pb, c: pc, d: pd, theta: th, stretch, off, s1: sv.s[0], s2: sv.s[1], isMax: stretch >= sv.s[0] - tol ? 1 : 0, isMin: stretch <= sv.s[1] + tol ? 1 : 0, eigdir: off <= 1e-9 * Math.max(1, stretch) ? 1 : 0, realEig: real ? 1 : 0, ratio: Av[0] * v[0] + Av[1] * v[1] };
+  const P = SVD_PICS[pic] || SVD_PICS.cross, M = P.rows.map((r) => [...r].map(Number));
+  const m = M.length, n = M[0].length, r = rankOf(EXACT, M.map((row) => row.map((x) => Q.of(x))));
+  const S = svdN(M).S.slice(0, Math.min(m, n)).map((s, i) => (i >= r ? 0 : s));
+  const kk = Math.max(0, Math.min(Math.round(k), Math.min(m, n))), tot = S.reduce((s, x) => s + x * x, 0), left = S.slice(kk).reduce((s, x) => s + x * x, 0);
+  return { ...out, pic, k: kk, rank: r, relErr: tot ? Math.sqrt(left / tot) : 0, energy: tot ? 1 - left / tot : 1, exactK: kk >= r ? 1 : 0, store: kk * (m + n + 1), full: m * n, sk1: S[kk] || 0 };
 }
