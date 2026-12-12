@@ -6,11 +6,9 @@
   "parent": "Knovay",
   "tagline": "See what matrices do. Understand why they work.",
   "path": "/linear-algebra/",
-  "status": "Seven explorers along an eight-step pathway. Linearia is not complete: orthogonality, least squares and the singular value decomposition are still to come.",
+  "status": "Nine explorers along a ten-step pathway. Linearia is not complete: least squares, the singular value decomposition and determinants in three dimensions are still to come.",
   "intro": "Vectors, matrices, subspaces and eigenvectors you can take apart with your hands. Every number is computed exactly, as a fraction, whenever what you type is exact, and every approximation is marked with ≈.",
   "planned": [
-    "Orthogonality and orthogonal projections",
-    "The Gram–Schmidt process and QR factorization",
     "Least squares: the best answer when there is no exact one",
     "The singular value decomposition and low-rank approximation",
     "Determinants as volume, and transformations in three dimensions"
@@ -219,6 +217,62 @@
         "matrices"
       ],
       "script": "assets/kv/la/basis.js"
+    },
+    {
+      "slug": "orthogonality-projections",
+      "title": "Orthogonality and projections",
+      "section": "Orthogonality",
+      "level": "Intermediate",
+      "description": "Project a vector onto a line or a plane, in 2D or 3D, and split it as v = p + r with r at a right angle. Exact dot products, lengths, angles and the projection matrix P = B(BᵀB)⁻¹Bᵀ, the closest point, and a projection that is not orthogonal.",
+      "lede": "Drop a vector onto a line or a plane and see the right angle that makes it the closest point. Every dot product, length and projection matrix is exact when your entries are.",
+      "keywords": [
+        "orthogonality",
+        "orthogonal",
+        "perpendicular",
+        "dot product",
+        "inner product",
+        "length",
+        "norm",
+        "angle between vectors",
+        "orthogonal projection",
+        "projection",
+        "projection matrix",
+        "orthogonal complement",
+        "orthogonal decomposition",
+        "closest point",
+        "distance to a subspace",
+        "idempotent",
+        "oblique projection",
+        "matrices"
+      ],
+      "script": "assets/kv/la/proj.js"
+    },
+    {
+      "slug": "gram-schmidt-qr",
+      "title": "Gram–Schmidt and QR",
+      "section": "Orthogonality",
+      "level": "Advanced",
+      "description": "Turn the columns of a matrix into perpendicular unit vectors one step at a time, with exact fractions and square roots, and read off A = QR. Dependent and zero columns, and a comparison of classical and modified Gram–Schmidt with Householder QR in floating point.",
+      "lede": "Subtract what each new vector shares with the earlier ones, keep what is left, and scale it to length 1. Step through it by hand or play it, and see A = QR appear.",
+      "keywords": [
+        "Gram-Schmidt",
+        "Gram–Schmidt",
+        "orthogonalization",
+        "orthonormal basis",
+        "orthonormal",
+        "QR factorization",
+        "QR decomposition",
+        "Householder",
+        "modified Gram-Schmidt",
+        "classical Gram-Schmidt",
+        "loss of orthogonality",
+        "numerical stability",
+        "upper triangular",
+        "normalize",
+        "unit vector",
+        "matrices"
+      ],
+      "script": "assets/kv/la/gs.js"
     }
   ],
   "pathway": [
@@ -316,6 +370,29 @@
       "objectives": [
         "Convert between standard coordinates and coordinates in a basis B, with P and P⁻¹.",
         "Write A = PDP⁻¹ when A has a basis of eigenvectors, and explain why some matrices cannot be diagonalized."
+      ]
+    },
+    {
+      "title": "Orthogonality and projections",
+      "explorer": "orthogonality-projections",
+      "prerequisites": [
+        "Steps 2 and 5.",
+        "Pythagoras' theorem."
+      ],
+      "objectives": [
+        "Use dot products for lengths, angles and right angles, and split a vector as v = p + r with p in a subspace W and r perpendicular to W.",
+        "Build the projection matrix P = B(BᵀB)⁻¹Bᵀ, check P² = P and Pᵀ = P, and explain why p is the closest point of W to v."
+      ]
+    },
+    {
+      "title": "Gram–Schmidt and QR",
+      "explorer": "gram-schmidt-qr",
+      "prerequisites": [
+        "Step 9."
+      ],
+      "objectives": [
+        "Turn independent vectors into an orthonormal basis of the same span by subtracting projections and normalizing.",
+        "Read A = QR from the steps, say when it is unique, and explain why modified Gram–Schmidt and Householder QR are preferred with rounding."
       ]
     }
   ]

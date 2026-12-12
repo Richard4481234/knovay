@@ -17,10 +17,13 @@ test('the example searches from the brief find the right resource first', () => 
   assert.equal(first('UIL Number Sense'), 'uil/number-sense');
 });
 test('topics with no content yet say so instead of returning noise', () => {
+  // Milestone 2D: Gram–Schmidt is an explorer now; topics still to come are announced exactly while their explorer is missing
   const gs = idx.search('Gram Schmidt process');
-  assert.equal(gs.results.length, 0);
-  assert.deepEqual(gs.planned.map((p) => p.label), ['More linear algebra (orthogonality, least squares, the SVD)']);
-  assert.ok(idx.search('singular value decomposition').planned.length === 1);
+  assert.equal(gs.results[0].item.id, 'linear-algebra/gram-schmidt-qr');
+  assert.equal(gs.planned.length, 0);
+  const has = (id) => reg.items.some((i) => i.id === id);
+  assert.equal(idx.search('singular value decomposition').planned.length, has('linear-algebra/singular-value-decomposition') ? 0 : 1);
+  assert.equal(idx.search('least squares').planned.length, has('linear-algebra/least-squares') ? 0 : 1);
   assert.equal(idx.search('eigenvectors').planned.length, 0, 'eigenvectors are no longer planned (Milestone 2C)');
   const clt = idx.search('Central limit theorem');
   assert.ok(clt.planned.some((p) => p.label === 'A statistics module'));
@@ -103,7 +106,8 @@ test('the linear algebra lab and the guided lessons are found, simulations befor
   assert.equal(first('span'), 'linear-algebra/vectors-span');
   assert.equal(first('matrix transformation'), 'linear-algebra/matrix-transformations');
   assert.equal(first('determinant'), 'linear-algebra/matrix-transformations');
-  assert.ok(top('matrices', 8).includes('learn/matrices-as-transformations'), 'the lesson is among the first results (seven explorers match too)');
+  const nLA = reg.items.filter((i) => i.product === 'linear-algebra').length;
+  assert.ok(top('matrices', nLA + 2).includes('learn/matrices-as-transformations'), 'the lesson comes right after the explorers, which match too');
   assert.ok(top('matrices as transformations', 2).includes('learn/matrices-as-transformations'));
   assert.deepEqual(top('Riemann sums', 2), ['calculo/area-riemann', 'learn/riemann-sums'], 'the lab first, then the lesson built on it');
   assert.ok(top('guided lesson', 4).every((id) => id.startsWith('learn/')));

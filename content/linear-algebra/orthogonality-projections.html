@@ -1,0 +1,106 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to compute and draw the projections. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-plane-h">
+    <h2 id="la-plane-h" class="kv-visually-hidden">The vector, the subspace and the projection</h2>
+    <span class="la-seg la-dimtabs" role="group" aria-label="Where the vectors live">
+      <button type="button" class="la-chip" id="la-dim2" aria-pressed="true">In the plane, ℝ²</button>
+      <button type="button" class="la-chip" id="la-dim3" aria-pressed="false">In space, ℝ³</button>
+    </span>
+    <figure class="la-figure">
+      <svg id="la-plane" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-plane-title" aria-describedby="la-plane-desc">
+        <title id="la-plane-title">Projecting v onto a subspace</title>
+        <desc id="la-plane-desc">v, its projection p onto the subspace, and the residual r = v − p.</desc>
+      </svg>
+      <svg id="la-space" class="la-space" viewBox="0 0 600 600" role="application" tabindex="0" aria-labelledby="la-space-title" aria-describedby="la-space-desc la-space-keys" hidden>
+        <title id="la-space-title">Projecting v onto a subspace of space</title>
+      </svg>
+      <p class="kv-visually-hidden" id="la-space-desc">v, its projection p and the residual r.</p>
+      <figcaption class="la-legend">
+        <span class="la-key la-key-col">The subspace W</span>
+        <span class="la-key la-key-v">v</span>
+        <span class="la-key la-key-p">p, the projection (in W)</span>
+        <span class="la-key la-key-r">r = v − p (perpendicular to W)</span>
+        <span class="la-key la-key-c1">s₁</span>
+        <span class="la-key la-key-c2">s₂</span>
+      </figcaption>
+    </figure>
+    <div class="la-cams" id="la-cams" hidden></div>
+    <p class="la-help" id="la-space-keys" hidden>Turn the view by dragging it, or focus it and use the arrow keys; the buttons give a front, side or top view.</p>
+    <div class="la-warning" id="la-warning" role="status" hidden></div>
+  </section>
+
+  <section class="la-panelcol" aria-labelledby="la-in-h">
+    <h2 id="la-in-h" class="la-h2">The subspace W and the vector v</h2>
+    <span class="la-seg" role="group" aria-label="The subspace W">
+      <button type="button" class="la-chip" data-kind="0" aria-pressed="false">Only 0</button>
+      <button type="button" class="la-chip" data-kind="1" aria-pressed="true">A line</button>
+      <button type="button" class="la-chip" data-kind="2" aria-pressed="false">A plane</button>
+      <button type="button" class="la-chip" data-kind="full" aria-pressed="false">All of ℝⁿ</button>
+    </span>
+    <div class="la-vec-edit la-proj-edit" id="la-vecs"></div>
+    <p class="la-help" id="la-entry-help">W is spanned by s₁ (and s₂ for a plane). Exact entries are kept exact; expressions such as <code>sqrt(2)</code> make the results approximate (≈). In the plane, drag the tips of v and s₁.</p>
+    <p class="la-msg" id="la-msg" role="alert"></p>
+    <fieldset class="la-presets">
+      <legend>Start from</legend>
+      <div class="la-preset-row" id="la-presets"></div>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-reset">Reset</button>
+    </fieldset>
+    <h2 class="la-h2" id="la-facts-h">The projection</h2>
+    <dl class="la-facts" aria-labelledby="la-facts-h">
+      <div><dt>W</dt><dd id="la-w"></dd></div>
+      <div><dt>Projection p</dt><dd id="la-p"></dd></div>
+      <div><dt>Residual r</dt><dd id="la-r"></dd></div>
+      <div><dt>Right angles</dt><dd id="la-dots"></dd></div>
+      <div><dt>Lengths</dt><dd id="la-len"></dd></div>
+    </dl>
+    <details class="la-more" id="la-more" data-collapse-phone open>
+      <summary>More: angle, projection matrix, the closest point, a projection that is not orthogonal</summary>
+      <dl class="la-facts" aria-label="More about the projection">
+        <div><dt>Angle between v and s₁</dt><dd id="la-angle"></dd></div>
+        <div><dt>Projection matrix</dt><dd id="la-pm"></dd></div>
+        <div><dt>Closest point</dt><dd id="la-closest">
+          <label class="la-inline" for="la-t">Try another point w of W: <input type="range" id="la-t" min="-30" max="30" step="1" value="5"></label>
+          <span id="la-closest-out"></span></dd></div>
+        <div><dt>Not orthogonal</dt><dd id="la-oblique">
+          <label class="kv-toggle"><input type="checkbox" id="la-obl"><span>Project onto the line along another direction d</span></label>
+          <span class="la-vecrow" id="la-d-row" role="group" aria-label="The direction d" hidden></span>
+          <div id="la-obl-out"></div></dd></div>
+      </dl>
+    </details>
+    <p class="la-links" id="la-links"></p>
+    <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you type and do, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="perp"><b>Nothing to project.</b> Make v perpendicular to the line W. What is p? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="inside"><b>Already there.</b> Put v inside W. What is r? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="dependent"><b>Two vectors, one line.</b> Choose s₁ and s₂ for a plane in space so that they span only a line. Does the projection change if you drop s₂? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="oblique"><b>Straighten it.</b> Turn on the projection along d, then choose d so that the projection becomes orthogonal again. Which d work? <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <details class="la-more la-why-more" data-collapse-phone open>
+  <summary>The explanation: dot products, projections and why the projection is the closest point</summary>
+  <h3>Dot products, lengths and angles</h3>
+  <p>The dot product u·v = u₁v₁ + u₂v₂ (+ u₃v₃) measures how much two vectors point the same way. A vector's length is |v| = √(v·v), and the angle θ between nonzero u and v satisfies cos θ = (u·v)/(|u| |v|). So u and v are <b>orthogonal</b> (at a right angle) exactly when u·v = 0. The zero vector is orthogonal to every vector.</p>
+  <h3>Projecting onto a line</h3>
+  <p>The projection of v onto the line through a nonzero s is p = ((v·s)/(s·s))·s. The residual r = v − p is perpendicular to s, because r·s = v·s − ((v·s)/(s·s))(s·s) = 0. So v = p + r with p on the line and r at a right angle to it.</p>
+  <h3>Projecting onto a subspace</h3>
+  <p>For a subspace W with an independent basis b₁, …, b<sub>k</sub> (the columns of B), the projection is p = B·c, where c solves the <b>normal equations</b> (BᵀB)·c = Bᵀv. They say exactly that r = v − B·c is perpendicular to every bᵢ. BᵀB is invertible because the columns are independent, so</p>
+  <p class="la-display">P = B(BᵀB)⁻¹Bᵀ, &nbsp; p = P·v.</p>
+  <p>The formula needs independent columns. If the spanning vectors are dependent, BᵀB is singular; this page then keeps an independent subset with the same span (the result is the same), and in approximate mode it uses the singular value decomposition instead, which handles any spanning set.</p>
+  <h3>The orthogonal complement</h3>
+  <p>W<sup>⊥</sup> is the set of vectors perpendicular to everything in W. Every v splits in exactly one way as v = p + r with p in W and r in W<sup>⊥</sup>, and dim W + dim W<sup>⊥</sup> = n. In ℝ³ the complement of a line is a plane and the complement of a plane is a line; the complement of {0} is everything, and the complement of everything is {0}.</p>
+  <h3>Why p is the closest point of W to v</h3>
+  <p>Take any w in W. Then v − w = (v − p) + (p − w) = r + (p − w), and p − w lies in W while r is perpendicular to W. By Pythagoras, |v − w|² = |r|² + |p − w|², which is smallest, and equal to |r|², exactly when w = p. Move "Try another point w" above to watch the distance never drop below |r|.</p>
+  <h3>Projection matrices</h3>
+  <p>An orthogonal projection matrix satisfies P² = P (projecting twice changes nothing) and Pᵀ = P (it is symmetric). Every matrix with P² = P is a projection of some kind, but only the symmetric ones project at right angles. The option "along another direction d" builds an <b>oblique</b> projection: P² = P still holds, but Pᵀ ≠ P, the residual is not perpendicular to W, and the point it finds is not the closest one.</p>
+  <p>Exact entries give exact projections, residuals, dot products and matrices; lengths are written with square roots when they are irrational. With approximate entries the page uses an orthonormal basis from the SVD, says how independent the spanning vectors are, and marks every value with ≈.</p>
+  </details>
+</div></section>

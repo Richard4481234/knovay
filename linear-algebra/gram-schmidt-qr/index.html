@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6b+wf4R9SELCq5coaDPC5Z6HuSK/TcUKTxQ3hwwI1AY=' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gram–Schmidt and QR: interactive explorer | Linearia | Knovay</title>
+<meta name="description" content="Turn the columns of a matrix into perpendicular unit vectors one step at a time, with exact fractions and square roots, and read off A = QR. Dependent and zero columns, and a comparison of classical and modified Gram–Schmidt with Householder QR in floating point.">
+<link rel="canonical" href="https://knovay.com/linear-algebra/gram-schmidt-qr/">
+<meta name="theme-color" content="#12305A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knovay">
+<meta property="og:title" content="Gram–Schmidt and QR: interactive explorer | Linearia | Knovay">
+<meta property="og:description" content="Turn the columns of a matrix into perpendicular unit vectors one step at a time, with exact fractions and square roots, and read off A = QR. Dependent and zero columns, and a comparison of classical and modified Gram–Schmidt with Householder QR in floating point.">
+<meta property="og:url" content="https://knovay.com/linear-algebra/gram-schmidt-qr/">
+<meta property="og:image" content="https://knovay.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/kv/fonts/source-sans-3-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/kv/fonts/source-serif-4-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
+<link rel="stylesheet" href="/assets/kv/la/la.css?v=a01db6e285">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"Linearia","item":"https://knovay.com/linear-algebra/"},{"@type":"ListItem","position":3,"name":"Gram–Schmidt and QR","item":"https://knovay.com/linear-algebra/gram-schmidt-qr/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Gram–Schmidt and QR","description":"Turn the columns of a matrix into perpendicular unit vectors one step at a time, with exact fractions and square roots, and read off A = QR. Dependent and zero columns, and a comparison of classical and modified Gram–Schmidt with Householder QR in floating point.","url":"https://knovay.com/linear-algebra/gram-schmidt-qr/","learningResourceType":"Interactive simulation","educationalLevel":"Advanced","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Linearia","url":"https://knovay.com/linear-algebra/"},"about":"Linear algebra"}</script>
+</head>
+<body>
+<a class="kv-skip" href="#main">Skip to content</a>
+<header class="kv-header kv-header--platform"><div class="kv-wrap">
+<a class="kv-brand" href="/" aria-label="Knovay home"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg><b>Knovay</b></a>
+<nav class="kv-nav" id="kv-nav" aria-label="Main"><a href="/explore/">Explore</a><a href="/subjects/" aria-current="page">Subjects</a><a href="/#paths">Guided paths</a><a href="/#teachers">Teachers</a><div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="kv-labs-list" id="kv-labs-list" hidden><li><a href="https://geoproof.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg><span><b>GeoProof</b><small>Geometry explorers</small></span></a></li><li><a href="https://physica.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg><span><b>Physica</b><small>Physics experiments</small></span></a></li><li><a href="https://calculo.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Calculo</b><small>Calculus labs</small></span></a></li><li><a href="https://knovay.com/linear-algebra/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span><b>Linearia</b><small>Linear algebra laboratory</small></span></a></li><li><a href="https://uil.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg><span><b>UIL Practice</b><small>UIL contest practice</small></span></a></li><li><a href="https://knovay.com/games/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg><span><b>Math Games</b><small>Puzzles and games</small></span></a></li></ul></div><a href="/about/">About</a><a class="kv-show-xs" href="/settings/">Settings</a></nav>
+<div class="kv-tools">
+<a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
+<button class="kv-iconbtn" type="button" data-kv-theme title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
+<a class="kv-iconbtn kv-hide-xs" href="/settings/" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.23 4.61 10.43 1.52h3.14l.2 3.09 2.2.91 2.34-2.04 2.21 2.21-2.04 2.34.91 2.2 3.09.2v3.14l-3.09.2-.91 2.2 2.04 2.34-2.21 2.21-2.34-2.04-2.2.91-.2 3.09h-3.14l-.2-3.09-2.2-.91-2.34 2.04-2.21-2.21 2.04-2.34-.91-2.2-3.09-.2v-3.14l3.09-.2.91-2.2-2.04-2.34 2.21-2.21 2.34 2.04zM15.7 12a3.7 3.7 0 1 0-7.4 0 3.7 3.7 0 0 0 7.4 0z"/></svg><span class="kv-visually-hidden">Settings</span></a>
+<button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
+</div></div></header>
+<main id="main">
+<div class="la-page" data-explorer="gram-schmidt-qr" data-product="linear-algebra"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/linear-algebra/">Linearia</a></li><li><span aria-current="page">Gram–Schmidt and QR</span></li></ol></nav><p class="la-eyebrow">Linearia, advanced</p><h1>Gram–Schmidt and QR</h1><p class="kv-lede">Subtract what each new vector shares with the earlier ones, keep what is left, and scale it to length 1. Step through it by hand or play it, and see A = QR appear.</p></div></div>
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to run Gram–Schmidt and draw the vectors. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-plane-h">
+    <h2 id="la-plane-h" class="kv-visually-hidden">The vectors, step by step</h2>
+    <figure class="la-figure">
+      <svg id="la-plane" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-plane-title" aria-describedby="la-plane-desc">
+        <title id="la-plane-title">Gram–Schmidt, step by step</title>
+        <desc id="la-plane-desc">The columns of A and the orthogonal vectors built from them.</desc>
+      </svg>
+      <svg id="la-space" class="la-space" viewBox="0 0 600 600" role="application" tabindex="0" aria-labelledby="la-space-title" aria-describedby="la-space-desc la-space-keys" hidden>
+        <title id="la-space-title">Gram–Schmidt in space</title>
+      </svg>
+      <p class="kv-visually-hidden" id="la-space-desc">The columns of A and the orthogonal vectors built from them.</p>
+      <div class="la-alg la-gs-alg" id="la-nodraw" hidden><p>Vectors with four entries cannot be drawn honestly in a flat picture; the steps and the factorization are shown algebraically on the right.</p></div>
+      <figcaption class="la-legend">
+        <span class="la-key la-key-a">columns aⱼ of A</span>
+        <span class="la-key la-key-wv">wⱼ: orthogonal, not yet unit length</span>
+        <span class="la-key la-key-pr">projection being subtracted</span>
+        <span class="la-key la-key-q">qⱼ: unit length</span>
+      </figcaption>
+    </figure>
+    <div class="la-cams" id="la-cams" hidden></div>
+    <p class="la-help" id="la-space-keys" hidden>Turn the view by dragging it, or focus it and use the arrow keys.</p>
+    <div class="la-viewbar la-stepbar" role="group" aria-label="Steps">
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-prev">Previous step</button>
+      <button type="button" class="kv-btn kv-btn--primary la-btn-sm" id="la-next">Next step</button>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-play">Play all steps</button>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-end">Show the result</button>
+      <span class="la-help" id="la-stepno" aria-live="off"></span>
+    </div>
+    <h3 class="la-h3" id="la-steps-h">The algebra so far</h3>
+    <ol class="la-steps" id="la-steps" aria-labelledby="la-steps-h" tabindex="0"></ol>
+  </section>
+
+  <section class="la-panelcol" aria-labelledby="la-matrix-h">
+    <h2 id="la-matrix-h" class="la-h2">The columns of A</h2>
+    <div class="la-inline-row">
+      <label class="la-inline" for="la-rows">Entries per vector (m) <select id="la-rows" class="kv-select la-select-sm"><option>2</option><option selected>3</option><option>4</option></select></label>
+      <label class="la-inline" for="la-cols">Vectors (n) <select id="la-cols" class="kv-select la-select-sm"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-reset">Reset</button>
+    </div>
+    <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Entries of A, one column per vector; scrolls sideways if needed"><div class="la-rr-grid" id="la-grid"></div></div>
+    <p class="la-help" id="la-grid-help">Each column is one vector a<sub>j</sub>. Exact entries keep every step exact; expressions such as <code>sqrt(2)</code> make it approximate (≈).</p>
+    <p class="la-msg" id="la-msg" role="alert"></p>
+    <fieldset class="la-presets">
+      <legend>Start from</legend>
+      <div class="la-preset-row">
+        <button type="button" class="la-chip" data-preset="three">Three vectors in space</button>
+        <button type="button" class="la-chip" data-preset="plane">Two vectors in the plane</button>
+        <button type="button" class="la-chip" data-preset="wide">Three vectors in the plane</button>
+        <button type="button" class="la-chip" data-preset="dependent">A dependent column</button>
+        <button type="button" class="la-chip" data-preset="tall">Four entries, two vectors</button>
+        <button type="button" class="la-chip" data-preset="zero">A zero column</button>
+        <button type="button" class="la-chip" data-preset="approx">Approximate entries</button>
+      </div>
+    </fieldset>
+    <h2 class="la-h2" id="la-qr-h">A = QR</h2>
+    <div id="la-qr" class="la-qr"></div>
+    <details class="la-more" data-collapse-phone open>
+      <summary>Without square roots: A = W·R̃, with W orthogonal but not unit length</summary>
+      <div id="la-wr"></div>
+    </details>
+    <p class="la-links" id="la-links"></p>
+    <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="kv-section" aria-labelledby="la-stab-h"><div class="kv-wrap">
+  <h2 id="la-stab-h">Three ways to compute QR with rounding errors</h2>
+  <p class="la-hub-intro">With exact numbers, every version of Gram–Schmidt gives the same answer. With floating-point numbers they do not. The columns below are the Läuchli example: three columns (1, ε, 0, 0), (1, 0, ε, 0), (1, 0, 0, ε), nearly dependent when ε is small.</p>
+  <div class="la-inline-row">
+    <label class="la-inline" for="la-eps">ε = <select id="la-eps" class="kv-select la-select-sm">
+      <option value="1e-2">10⁻²</option><option value="1e-4">10⁻⁴</option><option value="1e-6" selected>10⁻⁶</option><option value="1e-8">10⁻⁸</option><option value="1e-10">10⁻¹⁰</option></select></label>
+    <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-stab-mine">Use my matrix instead</button>
+    <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-stab-lauchli">Back to the Läuchli example</button>
+  </div>
+  <div class="la-stab" id="la-stab"></div>
+</div></section>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you type and do, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="already"><b>Nothing to subtract.</b> Type columns that are already orthogonal. What does Gram–Schmidt do, and what does R look like? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="dependent"><b>No new direction.</b> Make one column a combination of earlier ones. What happens at that step, and what shape do Q and R have? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="rational"><b>No square roots.</b> Find columns (not already unit vectors) for which every entry of Q is a fraction. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="unstable"><b>Rounding wins.</b> In the comparison, choose an ε at which classical Gram–Schmidt loses orthogonality badly. Do the other two? <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <details class="la-more la-why-more" data-collapse-phone open>
+  <summary>The explanation: subtracting projections, normalizing, and what Q and R are</summary>
+  <h3>Subtract what is already there</h3>
+  <p>Gram–Schmidt turns independent vectors a₁, a₂, … into perpendicular vectors with the same spans. Keep w₁ = a₁. For each later a<sub>j</sub>, subtract its projection onto every w<sub>i</sub> built so far:</p>
+  <p class="la-display">w<sub>j</sub> = a<sub>j</sub> − Σ<sub>i&lt;j</sub> ((a<sub>j</sub>·w<sub>i</sub>)/(w<sub>i</sub>·w<sub>i</sub>)) w<sub>i</sub>.</p>
+  <p>What is left is perpendicular to every earlier w<sub>i</sub>, and span(w₁, …, w<sub>j</sub>) = span(a₁, …, a<sub>j</sub>). Then normalize: q<sub>j</sub> = w<sub>j</sub>/|w<sub>j</sub>|. If a<sub>j</sub> depends on the earlier columns, nothing is left: w<sub>j</sub> = 0, there is no new direction, and the page skips it instead of dividing by zero.</p>
+  <h3>Exact, and where square roots come in</h3>
+  <p>With exact entries the w<sub>j</sub> and their squared lengths w<sub>j</sub>·w<sub>j</sub> are fractions, so every step before normalizing is exact. Normalizing divides by |w<sub>j</sub>| = √(w<sub>j</sub>·w<sub>j</sub>), which is usually irrational: the page writes q<sub>j</sub> with that square root (for example √6/6) rather than rounding it. Each column of Q, and each row of R, needs only one square root, so no general algebra of radicals is needed.</p>
+  <h3>A = QR</h3>
+  <p>Reading the steps backwards, each a<sub>j</sub> is a combination of q₁, …, q<sub>j</sub>: a<sub>j</sub> = Σ<sub>i≤j</sub> r<sub>ij</sub> q<sub>i</sub> with r<sub>ij</sub> = a<sub>j</sub>·q<sub>i</sub>. In matrices, A = QR. When A has independent columns (full column rank):</p>
+  <ul>
+    <li>Q has orthonormal columns (QᵀQ = I), and they are an orthonormal basis of the column space of A;</li>
+    <li>R is square and upper triangular, with positive numbers on its diagonal (the lengths |w<sub>j</sub>|);</li>
+    <li>the factorization is unique once the diagonal of R is required to be positive. Without that rule, any column of Q can change sign together with the matching row of R.</li>
+  </ul>
+  <p>When the columns are dependent, Q has only as many columns as the rank, and R is a wider "staircase" matrix. A = QR still holds, but it is not the unique full-column-rank QR factorization, and the page says so.</p>
+  <h3>Why the three methods differ with rounding</h3>
+  <p>Classical Gram–Schmidt projects the original a<sub>j</sub> onto each q<sub>i</sub>; modified Gram–Schmidt projects the vector as it is being reduced, which catches the rounding errors of earlier subtractions. Householder QR does not subtract projections at all: it reflects A into triangular form, one column at a time, with orthogonal reflections that rounding barely disturbs. For nearly dependent columns, classical Gram–Schmidt can lose orthogonality completely, modified Gram–Schmidt loses about as much as the condition number times the rounding unit, and Householder keeps Q orthogonal to rounding level. All three still reproduce A = QR closely: the trouble is in QᵀQ, not in the product.</p>
+  </details>
+</div></section>
+<section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
+<nav class="la-path-nav" aria-label="Linearia pathway"><p>Step 10 of 10 in the <a href="/linear-algebra/#la-path-h">Linearia pathway</a>: Gram–Schmidt and QR. Before it: <a href="/linear-algebra/orthogonality-projections/">step 9, orthogonality and projections</a>. This is the last step for now.</p></nav><ul class="kv-cards"><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/matrix-transformations.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/matrix-transformations/">Matrix transformations</a></h3><p>Drag where î and ĵ land and watch a 2×2 matrix move the whole plane: area scaling, orientation, rank, kernel, image and inverses.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/vectors-span.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/vectors-span/">Vectors, span and linear combinations</a></h3><p>Combine vectors with weights you control, in the plane and in space, and see why independent vectors span a plane while dependent ones span only a line.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/row-reduction.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/row-reduction/">Gaussian elimination and RREF</a></h3><p>Row reduce a matrix yourself with exact fractions: swap, scale and add rows, undo, see pivots and free variables, and read off the solutions.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/fundamental-subspaces.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/fundamental-subspaces/">The four fundamental subspaces</a></h3><p>Type any matrix up to 4 by 5 and see its row space and null space in the domain, its column space and left null space in the codomain, their dimensions, exact bases and right angles.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/eigenvalues-eigenvectors.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/eigenvalues-eigenvectors/">Eigenvalues and eigenvectors</a></h3><p>Turn a vector until A·v lands on its own line. Exact characteristic polynomials, eigenvalues (rational, with square roots, or complex), eigenspaces, multiplicities and diagonalizability for any real 2 × 2 matrix.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/composition-inverses.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/composition-inverses/">Composition and inverse transformations</a></h3><p>Watch first B, then A, side by side with first A, then B: why A·B is composition, why order matters, why determinants multiply, and how an inverse puts a shape back, unless the plane was flattened.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/change-of-basis.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/change-of-basis/">Change of basis and diagonalization</a></h3><p>Measure one vector against two grids: its coordinates change, the arrow does not. P, P⁻¹, [v]_B = P⁻¹v and [A]_B = P⁻¹AP exactly, and the eigenvector basis in which A becomes diagonal, with matrix powers.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/orthogonality-projections.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/orthogonality-projections/">Orthogonality and projections</a></h3><p>Project a vector onto a line or a plane, in 2D or 3D, and split it as v = p + r with r at a right angle. Exact dot products, lengths, angles and the projection matrix P = B(BᵀB)⁻¹Bᵀ, the closest point, and a projection that is not orthogonal.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li></ul>
+<p class="la-help">Nine explorers along a ten-step pathway. Linearia is not complete: least squares, the singular value decomposition and determinants in three dimensions are still to come. <a href="/linear-algebra/">All Linearia explorers</a>.</p></div></section></div>
+</main>
+<footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
+<div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
+<nav aria-labelledby="kv-f-labs"><h2 id="kv-f-labs">Labs</h2><ul><li><a href="https://geoproof.knovay.com/">GeoProof</a></li><li><a href="https://physica.knovay.com/">Physica</a></li><li><a href="https://calculo.knovay.com/">Calculo</a></li><li><a href="https://knovay.com/linear-algebra/">Linearia</a></li><li><a href="https://uil.knovay.com/">UIL Practice</a></li><li><a href="https://knovay.com/games/">Math Games</a></li><li><a href="/explore/">Search all labs</a></li></ul></nav>
+<nav aria-labelledby="kv-f-subj"><h2 id="kv-f-subj">Subjects</h2><ul><li><a href="/subjects/geometry/">Geometry</a></li><li><a href="/subjects/trigonometry/">Trigonometry</a></li><li><a href="/subjects/calculus/">Calculus</a></li><li><a href="/subjects/number-and-algebra/">Number and algebra</a></li><li><a href="/subjects/logic-and-strategy/">Logic and strategy</a></li><li><a href="/subjects/probability-and-statistics/">Probability and statistics</a></li><li><a href="/subjects/">All subjects</a></li></ul></nav>
+<nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/#teachers">For teachers</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
+</div><div class="kv-legal">&copy; 2026 Knovay. Free to use, no account needed.</div></div></footer>
+<script src="/assets/kv/kv-analytics.js?v=8e5a12172d" defer></script>
+<script src="/assets/kv/kv-search.js?v=f486b335b9" defer></script>
+<script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
+<script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
+
+<script type="module" src="/assets/kv/la/gs.js?v=dbdef104b2"></script>
+</body>
+</html>

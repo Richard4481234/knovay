@@ -9,6 +9,9 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const LA = 'https://knovay.com/linear-algebra/';
+const LAB = JSON.parse(fs.readFileSync(new URL('../../content/linear-algebra/lab.json', import.meta.url), 'utf8'));
+const REG = JSON.parse(fs.readFileSync(new URL('../../data/registry.json', import.meta.url), 'utf8'));
+const LESSONS = REG.items.filter((i) => i.type !== 'simulation' && (i.subjects || []).includes('linear-algebra')).length;
 
 // SVG polygon points of an element, converted back to world coordinates for a plane of range R (viewBox 600).
 const worldPoints = (pts, R) => pts.trim().split(/\s+/).map((p) => p.split(',').map(Number)).map(([x, y]) => [(x / 600) * 2 * R - R, R - (y / 600) * 2 * R]);
@@ -300,13 +303,13 @@ test.describe('Lab pages on every screen', () => {
   test('the hub lists the explorers, says the lab is not complete, and the Labs menu names Linearia', async ({ page, errors }, ti) => {
     test.skip(ti.project.name !== 'desktop', 'content');
     await page.goto(LA);
-    await expect(page.locator('.la-card')).toHaveCount(7);   // Milestone 2C: seven explorers (pathway checks in linearia-2c.spec.mjs)
+    await expect(page.locator('.la-card')).toHaveCount(LAB.explorers.length);   // pathway checks in linearia-2c.spec.mjs and linearia-2d.spec.mjs
     await expect(page.locator('main')).toContainText('Linearia is not complete');
     await expect(page.locator('main')).toContainText('singular value decomposition');
     await page.goto('https://knovay.com/');
     await page.click('.kv-labsmenu-btn');
     await expect(page.locator('#kv-labs-list')).toContainText('Linearia');
-    await expect(page.locator('.kv-labpanel[data-product="linear-algebra"]')).toContainText('7 explorers');
+    await expect(page.locator('.kv-labpanel[data-product="linear-algebra"]')).toContainText(`${LAB.explorers.length} explorers`);
     expect(errors).toEqual([]);
   });
 });

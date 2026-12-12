@@ -1,0 +1,244 @@
+"""Milestone 2D independent verification, step 2 of 2.
+
+Reads the engine's answers (from la2d-export.mjs) and checks them with code that shares nothing with the engine:
+
+  EXACT answers (fractions and radicals) are checked exactly with Python's fractions module: identities such as
+  P^2 = P, P^T = P, Q^T Q = I and A = QR hold with no tolerance at all, and the projection matrix is recomputed
+  from a basis this script chooses itself.
+
+  FLOATING-POINT answers are checked two ways: (1) their residuals (A - U S V^T, Q^T Q - I, ...) are computed
+  EXACTLY from the doubles the engine returned, so the check itself adds no rounding; (2) reference values come
+  from NumPy/LAPACK, a development-only dependency that is never shipped. Singular vectors are not compared one by
+  one (they are not unique); the subspaces they span are compared through projectors, only across clear gaps in
+  the singular values. Ranks are not compared when a singular value sits within a factor 2 of the tolerance.
+
+Passing these checks is evidence, not a proof. Exit status is non-zero on any failure. With --summary FILE, a JSON
+summary (counts per area, exact and approximate separately) is written for the docs.
+"""
+import json, sys, math
+from fractions import Fraction as Fr
+import numpy as np
+
+EPS = 2.0 ** -52
+
+def F(s): return Fr(str(s).replace('−', '-'))
+def V(v): return [F(x) for x in v]
+def M(rows): return [[F(x) for x in r] for r in rows]
+def T(A): return [list(c) for c in zip(*A)]
+def mul(A, B): return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
+def mv(A, v): return [sum(a * x for a, x in zip(r, v)) for r in A]
+def dot(u, v): return sum(a * b for a, b in zip(u, v))
+
+def rref(A):
+    A = [r[:] for r in A]; piv = []; rk = 0
+    if not A: return A, piv
+    for c in range(len(A[0])):
+        p = next((i for i in range(rk, len(A)) if A[i][c] != 0), None)
+        if p is None: continue
+        A[rk], A[p] = A[p], A[rk]
+        A[rk] = [x / A[rk][c] for x in A[rk]]
+        for i in range(len(A)):
+            if i != rk and A[i][c] != 0:
+                f = A[i][c]; A[i] = [x - f * y for x, y in zip(A[i], A[rk])]
+        piv.append(c); rk += 1
+        if rk == len(A): break
+    return A, piv
+def rank(rows): return len(rref(rows)[1]) if rows and rows[0] else 0
+def inverse(A):
+    n = len(A); R, piv = rref([r + [Fr(int(i == j)) for j in range(n)] for i, r in enumerate(A)])
+    return [r[n:] for r in R] if piv[:n] == list(range(n)) else None
+
+def squarefree(f):
+    f = int(f); p = 2
+    while p * p <= f:
+        if f % (p * p) == 0: return False
+        if f % p == 0: f //= p
+        p += 1 if p == 2 else 2
+    return True
+
+# exact value of a double as a fraction, and exact norms of residuals
+def X(x): return Fr(x)
+def fro2(A): return sum(x * x for r in A for x in r)
+def exact_sqrt_ratio(num2, den2): return math.sqrt(float(num2 / den2)) if den2 else math.sqrt(float(num2))
+
+stats = {}
+fails = []
+def check(area, kind, cond, what):
+    s = stats.setdefault(area, {'kind': kind, 'checks': 0, 'failed': 0, 'skipped': 0})
+    s['checks'] += 1
+    if not cond: s['failed'] += 1; fails.append(f'{area}: {what}')
+def skip(area, kind):
+    stats.setdefault(area, {'kind': kind, 'checks': 0, 'failed': 0, 'skipped': 0})['skipped'] += 1
+
+data = json.load(open(sys.argv[1]))
+
+# ---------------------------------------------------------------- square-free parts (exact)
+partial = 0
+for i, c in enumerate(data['squares']):
+    N, s, f = int(c['N']), int(c['s']), int(c['f'])
+    check('square-free radicals', 'exact', s * s * f == N, f'squares[{i}]: s^2 f = N')
+    if c['complete']: check('square-free radicals', 'exact', squarefree(f), f'squares[{i}]: complete but {f} is not square-free')
+    else: partial += 1
+stats['square-free radicals']['partialFlagged'] = partial
+
+# ---------------------------------------------------------------- exact projections
+for i, c in enumerate(data['proj']):
+    tag = f'proj[{i}]'; A = 'projections (exact)'
+    vecs = [V(v) for v in c['vectors']]; x = V(c['x']); n = len(x)
+    Pm, p, r = M(c['P']), V(c['p']), V(c['r'])
+    rk = rank(vecs) if vecs else 0
+    check(A, 'exact', c['dim'] == rk, f'{tag}: dim {c["dim"]} vs rank {rk}')
+    check(A, 'exact', Pm == T(Pm), f'{tag}: P symmetric')
+    check(A, 'exact', mul(Pm, Pm) == Pm, f'{tag}: P^2 = P')
+    check(A, 'exact', mv(Pm, x) == p and [a - b for a, b in zip(x, p)] == r, f'{tag}: p = Px, r = x - p')
+    check(A, 'exact', all(dot(r, v) == 0 for v in vecs), f'{tag}: r perpendicular to every spanning vector')
+    check(A, 'exact', (rank(vecs + [p]) if vecs else (0 if all(t == 0 for t in p) else 1)) == rk, f'{tag}: p in the span')
+    check(A, 'exact', rank(Pm) == rk if rk else all(t == 0 for row in Pm for t in row), f'{tag}: rank P = dim W')
+    check(A, 'exact', c['dependent'] == (len(vecs) > rk), f'{tag}: dependent flag')
+    # P recomputed from a basis chosen here: pivot columns of [v1 ... vk]
+    if rk:
+        cols = T(vecs); piv = rref(cols)[1]; B = [[row[j] for j in piv] for row in cols]
+        Pref = mul(mul(B, inverse(mul(T(B), B))), T(B))
+        check(A, 'exact', Pref == Pm, f'{tag}: P = B(B^T B)^-1 B^T from an independent basis')
+
+# ---------------------------------------------------------------- exact Gram–Schmidt and QR
+for i, c in enumerate(data['gs']):
+    tag = f'gs[{i}]'; A = 'Gram-Schmidt and QR (exact)'
+    cols = [V(v) for v in c['cols']]; m, n = c['m'], c['n']
+    Am = T(cols); rk = rank(cols)
+    check(A, 'exact', c['rank'] == rk, f'{tag}: rank')
+    for j in range(n):
+        before = rank(cols[:j]) if j else 0
+        check(A, 'exact', c['zero'][j] == (rank(cols[:j + 1]) == before), f'{tag}: column {j} skipped exactly when dependent')
+    W = [V(w['w']) for w in c['W']]; idx = [w['index'] for w in c['W']]
+    check(A, 'exact', all(dot(W[a], W[b]) == 0 for a in range(len(W)) for b in range(len(W)) if a != b), f'{tag}: w orthogonal')
+    for j in range(n):
+        ws = [W[t] for t in range(len(W)) if idx[t] <= j]
+        rj = rank(cols[:j + 1])
+        check(A, 'exact', len(ws) == rj and (rank(cols[:j + 1] + ws) == rj if ws else rj == 0), f'{tag}: span(w_1..) = span(a_1..a_{j+1})')
+    Rt = M(c['Rtilde']) if c['Rtilde'] else []
+    if W:
+        check(A, 'exact', mul(T(W), Rt) == Am, f'{tag}: A = W Rtilde')
+        check(A, 'exact', all(Rt[t][idx[t]] == 1 and all(Rt[t][j] == 0 for j in range(idx[t])) for t in range(len(W))), f'{tag}: Rtilde staircase with unit pivots')
+        Qc = [[(F(r), int(f), ok) for r, f, ok in col] for col in c['Q']]
+        Rr = [[(F(r), int(f), ok) for r, f, ok in row] for row in c['R']]
+        fq = [next((f for r, f, _ in col if r != 0), 1) for col in Qc]
+        check(A, 'exact', all(f == fq[t] or r == 0 for t, col in enumerate(Qc) for r, f, _ in col), f'{tag}: one square root per column of Q')
+        check(A, 'exact', all(f == fq[t] or r == 0 for t, row in enumerate(Rr) for r, f, _ in row), f'{tag}: the same square root along the row of R')
+        for a in range(len(Qc)):
+            for b in range(len(Qc)):
+                s = sum(x[0] * y[0] for x, y in zip(Qc[a], Qc[b]))   # q_a . q_b = sqrt(f_a f_b) * s
+                if a == b: check(A, 'exact', s * fq[a] == 1, f'{tag}: |q_{a}| = 1')
+                else: check(A, 'exact', s == 0, f'{tag}: q_{a} . q_{b} = 0')
+        QR = [[sum(Qc[t][k][0] * Rr[t][j][0] * fq[t] for t in range(len(Qc))) for j in range(n)] for k in range(m)]
+        check(A, 'exact', QR == Am, f'{tag}: A = QR exactly')
+        check(A, 'exact', all(Rr[t][idx[t]][0] > 0 and all(Rr[t][j][0] == 0 for j in range(idx[t])) for t in range(len(Rr))), f'{tag}: R upper trapezoidal, positive pivots')
+        for t, f in enumerate(fq):
+            if c['complete']: check(A, 'exact', squarefree(f), f'{tag}: sqrt({f}) fully simplified')
+    else:
+        check(A, 'exact', all(x == 0 for x in sum(cols, [])), f'{tag}: rank 0 only for the zero matrix')
+
+# ---------------------------------------------------------------- floating-point QR
+for i, c in enumerate(data['qrFloat']):
+    tag = f'qrFloat[{i}] ({c["kind"]})'; A = 'QR in floating point (CGS, MGS, Householder)'
+    cols = c['cols']; Am = np.array(cols, dtype=float).T; m, n = Am.shape
+    kappa = np.linalg.cond(Am) if min(m, n) else 1.0
+    Ae = [[X(x) for x in row] for row in Am.tolist()]
+    for name in ('cgs', 'mgs', 'householder'):
+        f = c[name]
+        Qe = [[X(x) for x in q] for q in f['Q']]                 # rows are q's
+        Re = [[X(x) for x in r] for r in f['R']]
+        k = len(Qe)
+        orth = max([abs(float(dot(Qe[a], Qe[b]) - (1 if a == b else 0))) for a in range(k) for b in range(k)] or [0.0])
+        if k:
+            QR = [[sum(Qe[t][r] * Re[t][j] for t in range(k)) for j in range(n)] for r in range(m)]
+            resid2 = sum((Ae[r][j] - QR[r][j]) ** 2 for r in range(m) for j in range(n))
+        else: resid2 = fro2(Ae)
+        recon = exact_sqrt_ratio(resid2, fro2(Ae))
+        e = f['errors']
+        check(A, 'approx', abs(e['orth'] - orth) <= 1e-6 * orth + 4 * EPS, f'{tag} {name}: reported orthogonality {e["orth"]} vs exact {orth}')
+        check(A, 'approx', abs(e['recon'] - recon) <= 1e-6 * recon + 4 * EPS, f'{tag} {name}: reported reconstruction {e["recon"]} vs exact {recon}')
+        check(A, 'approx', recon <= 50 * max(m, n) * EPS, f'{tag} {name}: A = QR to rounding level ({recon:.2e})')
+        if name == 'householder': check(A, 'approx', orth <= 50 * max(m, n) * EPS, f'{tag} householder: orthogonal to rounding level ({orth:.2e})')
+        if name == 'mgs' and not f['dependent']: check(A, 'approx', orth <= 50 * n * n * kappa * EPS, f'{tag} mgs: loss of orthogonality {orth:.2e} within c*kappa*u (kappa {kappa:.1e})')
+        if name == 'cgs': c['_cgs'] = orth
+        if name == 'mgs': c['_mgs'] = orth
+        if name == 'householder': c['_hh'] = orth
+    if c['kind'] == 'lauchli' and c['eps'] <= 1e-6:
+        check(A, 'approx', c['_hh'] <= c['_mgs'] <= c['_cgs'], f'{tag}: Householder <= MGS <= CGS in loss of orthogonality')
+
+# ---------------------------------------------------------------- floating-point SVD
+near = 0
+for i, c in enumerate(data['svd']):
+    tag = f'svd[{i}] ({c["kind"]})'; A = 'SVD in floating point'
+    Am = np.array(c['A'], dtype=float); m, n = Am.shape; k = min(m, n)
+    S = c['S']; U = c['U']; Vt = c['V']
+    s_np = np.linalg.svd(Am, compute_uv=False) if Am.size else np.array([])
+    smax = float(s_np[0]) if len(s_np) else 0.0
+    check(A, 'approx', all(S[t] >= S[t + 1] for t in range(len(S) - 1)) and all(s >= 0 for s in S), f'{tag}: singular values ordered and >= 0')
+    check(A, 'approx', len(U) == m and len(U[0]) == m and len(Vt) == n and len(Vt[0]) == n, f'{tag}: full U (m x m) and V (n x n)')
+    check(A, 'approx', all(abs(S[t] - float(s_np[t])) <= 20 * max(m, n) * EPS * smax for t in range(k)), f'{tag}: sigma agrees with LAPACK to c*u*sigma_max')
+    # exact residuals of the doubles returned
+    Ae = [[X(x) for x in r] for r in Am.tolist()]
+    Ue = [[X(x) for x in r] for r in U]; Ve = [[X(x) for x in r] for r in Vt]; Se = [X(s) for s in S]
+    R2 = sum((Ae[a][b] - sum(Ue[a][t] * Se[t] * Ve[b][t] for t in range(k))) ** 2 for a in range(m) for b in range(n))
+    A2 = fro2(Ae)
+    recon = exact_sqrt_ratio(R2, A2)
+    check(A, 'approx', (recon <= 20 * max(m, n) * EPS) if A2 else R2 == 0, f'{tag}: A = U S V^T ({recon:.2e})')
+    oU = max(abs(float(sum(Ue[r][a] * Ue[r][b] for r in range(m)) - (1 if a == b else 0))) for a in range(m) for b in range(m))
+    oV = max(abs(float(sum(Ve[r][a] * Ve[r][b] for r in range(n)) - (1 if a == b else 0))) for a in range(n) for b in range(n))
+    check(A, 'approx', oU <= 20 * max(m, n) * EPS and oV <= 20 * max(m, n) * EPS, f'{tag}: U and V orthogonal ({oU:.1e}, {oV:.1e})')
+    ch = c['checks']
+    check(A, 'approx', abs(ch['recon'] - recon) <= 1e-6 * recon + 8 * EPS, f'{tag}: reported reconstruction {ch["recon"]} vs exact {recon}')
+    # numerical rank against LAPACK's singular values with the same rule, unless a sigma sits near the threshold
+    tol = max(m, n) * EPS * smax
+    if any(0.5 * tol <= s <= 2 * tol for s in s_np): skip(A, 'approx'); near += 1
+    else: check(A, 'approx', c['rank'] == int(sum(s > tol for s in s_np)), f'{tag}: numerical rank {c["rank"]} vs {int(sum(s > tol for s in s_np))}')
+    # subspaces across clear gaps: projectors onto the leading right (and left) singular vectors
+    if smax > 0:
+        Un, sn, Vn = np.linalg.svd(Am)
+        Vn = Vn.T
+        Vf = np.array(Vt); Uf = np.array(U)
+        for g in range(1, k + 1):
+            gap = (float(sn[g - 1]) - (float(sn[g]) if g < k else 0.0)) / smax
+            if gap < 1e-6: continue
+            tolg = 1e-13 * max(m, n) / gap + 1e-12
+            Pv = Vf[:, :g] @ Vf[:, :g].T - Vn[:, :g] @ Vn[:, :g].T
+            Pu = Uf[:, :g] @ Uf[:, :g].T - Un[:, :g] @ Un[:, :g].T
+            check(A, 'approx', np.abs(Pv).max() <= tolg and np.abs(Pu).max() <= tolg, f'{tag}: leading {g}-dimensional singular subspaces agree (gap {gap:.1e})')
+stats['SVD in floating point']['nearThreshold'] = near
+
+# ---------------------------------------------------------------- floating-point projections
+for i, c in enumerate(data['projApprox']):
+    tag = f'projApprox[{i}]'; A = 'projections in floating point'
+    B = np.array(c['vectors'], dtype=float).T; x = np.array(c['x'], dtype=float); n, kk = B.shape
+    Ub, sb, _ = np.linalg.svd(B)
+    tol = max(n, kk) * EPS * sb[0]
+    if any(0.5 * tol <= s <= 2 * tol for s in sb): skip(A, 'approx'); continue
+    r_np = int(sum(s > tol for s in sb))
+    check(A, 'approx', c['dim'] == r_np, f'{tag}: dimension {c["dim"]} vs {r_np}')
+    cond = float(sb[0] / sb[r_np - 1]) if r_np else 1.0
+    p_np = Ub[:, :r_np] @ (Ub[:, :r_np].T @ x)
+    nx = float(np.linalg.norm(x))
+    check(A, 'approx', float(np.linalg.norm(np.array(c['p']) - p_np)) <= (1e-12 + 1e-15 * cond) * nx * 10, f'{tag}: p agrees with LAPACK (cond {cond:.1e})')
+    Pe = [[X(v) for v in r] for r in c['P']]
+    idem = max(abs(float(sum(Pe[a][t] * Pe[t][b] for t in range(n)) - Pe[a][b])) for a in range(n) for b in range(n))
+    sym = max(abs(float(Pe[a][b] - Pe[b][a])) for a in range(n) for b in range(n))
+    check(A, 'approx', idem <= 50 * n * EPS and sym <= 50 * n * EPS, f'{tag}: P^2 = P and P^T = P to rounding ({idem:.1e}, {sym:.1e})')
+    re = [X(v) for v in c['r']]; Be = [[X(v) for v in row] for row in c['vectors']]
+    sigma_next = float(sb[r_np]) if r_np < len(sb) else 0.0
+    worst = max(abs(float(dot(v, re))) for v in Be)
+    check(A, 'approx', worst <= 100 * max(n, kk) * EPS * float(sb[0]) * nx + sigma_next * nx, f'{tag}: r perpendicular to the spanning vectors ({worst:.1e})')
+    check(A, 'approx', c['dependent'] == (r_np < kk), f'{tag}: dependent flag')
+    check(A, 'approx', c['nearly'] == (r_np == kk and cond > 1e8), f'{tag}: nearly-dependent flag')
+
+# ---------------------------------------------------------------- report
+total = sum(s['checks'] for s in stats.values()); failed = sum(s['failed'] for s in stats.values())
+for area, s in stats.items():
+    extra = ''.join(f', {k} {v}' for k, v in s.items() if k not in ('kind', 'checks', 'failed', 'skipped'))
+    print(f"{area} [{s['kind']}]: {s['checks']} checks, {s['failed']} failed, {s['skipped']} cases skipped near a rank threshold{extra}")
+print(f'seed {data["seed"]}: {total} checks, {failed} failed')
+for f in fails[:40]: print('FAIL', f)
+if '--summary' in sys.argv:
+    json.dump({'seed': data['seed'], 'areas': stats, 'total': total, 'failed': failed, 'numpy': np.__version__}, open(sys.argv[sys.argv.index('--summary') + 1], 'w'), indent=1)
+sys.exit(1 if failed else 0)

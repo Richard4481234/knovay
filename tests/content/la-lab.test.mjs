@@ -11,7 +11,7 @@ const J = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const lab = J('content/linear-algebra/lab.json'), reg = J('data/registry.json'), cur = J('data/curation.json');
 
-test('the seven explorers are in the registry, under the available linear algebra subject, counted like other simulations', () => {
+test('every explorer is in the registry, under the available linear algebra subject, counted like other simulations', () => {
   const items = reg.items.filter((i) => i.product === 'linear-algebra');
   assert.deepEqual(items.map((i) => i.id), lab.explorers.map((e) => `linear-algebra/${e.slug}`));
   for (const it of items) {
@@ -20,9 +20,10 @@ test('the seven explorers are in the registry, under the available linear algebr
     assert.ok(fs.existsSync(path.join(ROOT, it.thumbnail)));
     assert.equal(it.source.repo, 'knovay');
   }
-  assert.equal(lab.explorers.length, 7);
-  assert.equal(reg.counts.byProduct['linear-algebra'], 7);
-  assert.equal(reg.counts.bySubject['linear-algebra'], 7);
+  assert.ok(lab.explorers.length >= 9, 'Milestone 2D adds explorers; none are removed');
+  assert.equal(reg.counts.byProduct['linear-algebra'], lab.explorers.length);
+  assert.equal(reg.counts.bySubject['linear-algebra'], lab.explorers.length);
+  for (const s of ['vectors-span', 'matrix-transformations', 'row-reduction', 'fundamental-subspaces', 'eigenvalues-eigenvectors', 'composition-inverses', 'change-of-basis']) assert.ok(lab.explorers.some((e) => e.slug === s), `${s} is still there`);
   assert.equal(reg.subjects.find((s) => s.slug === 'linear-algebra').status, 'available');
   assert.equal(reg.products['linear-algebra'].name, lab.name, 'the name agrees between the lab and the product entry');
   assert.equal(lab.name, 'Linearia');
@@ -35,8 +36,10 @@ test('the lab says plainly that it is not complete', () => {
   for (const p of lab.planned) assert.ok(hub.includes(p.replace(/&/g, '&amp;')), p);
   assert.match(reg.subjects.find((s) => s.slug === 'linear-algebra').intro, /not complete/);
   const planned = reg.planned.find((p) => p.subject === 'linear-algebra');
-  for (const t of ['singular value decomposition', 'gram schmidt', 'least squares', 'qr decomposition', 'low rank approximation', 'three dimensional determinant']) assert.ok(planned && planned.terms.includes(t), `${t} is still announced as planned (Milestone 2D)`);
-  for (const t of ['matrix', 'determinant', 'rref', 'row reduction', 'linear independence', 'null space', 'eigenvector', 'eigenvalue', 'change of basis', 'diagonalization']) assert.ok(!planned.terms.includes(t), `${t} is covered now`);
+  const has = (slug) => lab.explorers.some((e) => e.slug === slug);
+  const PLANNED = { 'least-squares': ['least squares', 'normal equations'], 'singular-value-decomposition': ['singular value decomposition', 'svd'], 'low-rank-approximation': ['low rank approximation'], 'determinants-volume': ['three dimensional determinant', '3x3 determinant'] };
+  for (const [slug, terms] of Object.entries(PLANNED)) for (const t of terms) assert.equal(!!(planned && planned.terms.includes(t)), !has(slug), `${t}: announced as planned exactly while its explorer is missing`);
+  for (const t of ['matrix', 'determinant', 'rref', 'row reduction', 'linear independence', 'null space', 'eigenvector', 'eigenvalue', 'change of basis', 'diagonalization', 'gram schmidt', 'orthogonal projection', 'orthonormal basis', 'qr decomposition', 'qr factorization']) assert.ok(!planned || !planned.terms.includes(t), `${t} is covered now`);
 });
 test('pages: hub and explorers have canonical URLs, structured data, the lab script as a module, and no inline scripts', () => {
   for (const e of lab.explorers) {

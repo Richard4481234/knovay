@@ -160,14 +160,17 @@ export function householder(cols) {
   const R = Array.from({ length: p }, (_, i) => A[i].map((x, j) => (j < i ? 0 : x)));
   return { Q: Array.from({ length: p }, (_, j) => Qm.map((r) => r[j])), R, dependent: [] };
 }
-// How good a factorization is: ‖QᵀQ − I‖_max and ‖A − QR‖_F / ‖A‖_F.
+// How good a factorization is: ‖QᵀQ − I‖_max and ‖A − QR‖_F / ‖A‖_F (entries divided by the largest |a_ij| before
+// squaring, so very small or very large matrices give an honest relative error, not an underflowed 0 or NaN).
 export function qrErrors(cols, f) {
   const r = f.Q.length;
   let oe = 0;
   for (let a = 0; a < r; a++) for (let b = 0; b < r; b++) oe = Math.max(oe, Math.abs(fdot(f.Q[a], f.Q[b]) - (a === b ? 1 : 0)));
   const m = cols[0].length;
+  let w = 0; for (const c of cols) for (const x of c) w = Math.max(w, Math.abs(x));
+  if (!(w > 0)) w = 1;
   let num = 0, den = 0;
-  cols.forEach((col, j) => { for (let i = 0; i < m; i++) { let s = 0; for (let t = 0; t < r; t++) s += f.Q[t][i] * f.R[t][j]; num += (col[i] - s) ** 2; den += col[i] ** 2; } });
+  cols.forEach((col, j) => { for (let i = 0; i < m; i++) { let s = 0; for (let t = 0; t < r; t++) s += f.Q[t][i] * (f.R[t][j] / w); num += (col[i] / w - s) ** 2; den += (col[i] / w) ** 2; } });
   return { orth: oe, recon: den > 0 ? Math.sqrt(num / den) : Math.sqrt(num) };
 }
 

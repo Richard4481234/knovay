@@ -32,6 +32,7 @@ export function createSpace(svg, { R = 3.2, onChange } = {}) {
   };
 
   // items: { kind: 'plane', basis: [u, v], cls, label } | { kind: 'line', dir, cls, label } | { kind: 'space', cls, label }
+  //        | { kind: 'poly', pts, closed?, cls, depth? }
   //        | { kind: 'arrow', to, from?, cls, label, labelCls } | { kind: 'point', at, cls }
   function render(items, { title = '', desc = '' } = {}) {
     const drawn = [];   // [depth, markup]
@@ -63,6 +64,9 @@ export function createSpace(svg, { R = 3.2, onChange } = {}) {
         const at = it.labelAt === 'mid' ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : b, dirv = it.labelAt === 'mid' ? [-(b[1] - a[1]), b[0] - a[0]] : b;
         const lab = it.label ? labelMarkup(P3, at, it.label, it.labelCls || 'la-label', dirv[0] || dirv[1] ? dirv : [1, 1]) : '';
         drawn.push([depth, `<g opacity="${fade(depth).toFixed(2)}">${mk}${lab}</g>`]);
+      } else if (it.kind === 'poly') {   // Milestone 2D: a polyline or polygon in space (right-angle marks, faces)
+        const pts = it.pts.map(proj), depth = it.depth !== undefined ? it.depth : pts.reduce((s2, p) => s2 + p[2], 0) / pts.length;
+        drawn.push([depth, `<${it.closed ? 'polygon' : 'polyline'} class="${it.cls || 'la-right'}" points="${pts.map(P3.pt).join(' ')}"${it.closed ? '' : ' fill="none"'}/>`]);
       } else if (it.kind === 'point') {
         const p = proj(it.at);
         drawn.push([p[2], `<circle class="${it.cls || 'la-dot'}" cx="${fmtSvg(P3.x(p[0]))}" cy="${fmtSvg(P3.y(p[1]))}" r="5" opacity="${fade(p[2]).toFixed(2)}"/>`]);

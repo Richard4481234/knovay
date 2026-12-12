@@ -183,11 +183,15 @@ export function svd(M) {
   const out = wide ? { U: Vm, S, V: Um } : { U: Um, S, V: Vm };
   return { ...out, m: m0, n: n0, rank, tol, cond: rank === Math.min(m0, n0) && smax > 0 ? smax / S[Math.min(m0, n0) - 1] : Infinity, sweeps, transposed: wide };
 }
-// Checks for an SVD: ‖A − UΣVᵀ‖_F / ‖A‖_F, ‖UᵀU − I‖_max, ‖VᵀV − I‖_max (0 for the zero matrix's reconstruction).
+// Checks for an SVD: ‖A − UΣVᵀ‖_F / ‖A‖_F, ‖UᵀU − I‖_max, ‖VᵀV − I‖_max. Everything is divided by the largest entry of A
+// before squaring, so a matrix of size 10⁻²⁰⁰ or 10²⁰⁰ does not underflow to a misleading 0 or overflow to NaN; for
+// the zero matrix the reconstruction error is the size of UΣVᵀ itself (0 when every σ is 0).
 export function svdChecks(M, d) {
   const A = M.map((r) => r.map(Number)), m = A.length, n = A[0].length, k = Math.min(m, n);
+  let sc = 0; for (const r of A) for (const x of r) sc = Math.max(sc, Math.abs(x));
+  const w = sc > 0 ? sc : 1;
   let num = 0, den = 0;
-  for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { let s = 0; for (let t = 0; t < k; t++) s += d.U[i][t] * d.S[t] * d.V[j][t]; num += (A[i][j] - s) ** 2; den += A[i][j] ** 2; }
+  for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { let s = 0; for (let t = 0; t < k; t++) s += d.U[i][t] * (d.S[t] / w) * d.V[j][t]; num += (A[i][j] / w - s) ** 2; den += (A[i][j] / w) ** 2; }
   const oerr = (X) => { const c = X[0].length; let e = 0; for (let a = 0; a < c; a++) for (let b = 0; b < c; b++) { let s = 0; for (let i = 0; i < X.length; i++) s += X[i][a] * X[i][b]; e = Math.max(e, Math.abs(s - (a === b ? 1 : 0))); } return e; };
   return { recon: den > 0 ? Math.sqrt(num / den) : Math.sqrt(num), orthU: oerr(d.U), orthV: oerr(d.V) };
 }

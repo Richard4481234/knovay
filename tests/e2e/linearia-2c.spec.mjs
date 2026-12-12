@@ -9,6 +9,9 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const LA = 'https://knovay.com/linear-algebra/';
+const LAB = JSON.parse(fs.readFileSync(new URL('../../content/linear-algebra/lab.json', import.meta.url), 'utf8'));
+const REG = JSON.parse(fs.readFileSync(new URL('../../data/registry.json', import.meta.url), 'utf8'));
+const LESSONS = REG.items.filter((i) => i.type !== 'simulation' && (i.subjects || []).includes('linear-algebra')).length;
 const NEW = ['fundamental-subspaces/', 'eigenvalues-eigenvectors/', 'composition-inverses/', 'change-of-basis/'];
 
 // The tip of the first arrow of a class in a plane, in SVG units relative to the origin (y up).
@@ -144,18 +147,18 @@ test.describe('Links, the pathway and the interface', () => {
     await expect(page.locator('#la-links')).toContainText(/exact/);
     expect(errors).toEqual([]);
   });
-  test('the hub shows the eight-step pathway and seven explorers, and still says Linearia is not complete', async ({ page, errors }, ti) => {
+  test('the hub shows the whole pathway and every explorer, and still says Linearia is not complete', async ({ page, errors }, ti) => {
     test.skip(ti.project.name !== 'desktop', 'content');
     await page.goto(LA);
-    await expect(page.locator('.la-path > li')).toHaveCount(8);
-    await expect(page.locator('.la-card')).toHaveCount(7);
+    await expect(page.locator('.la-path > li')).toHaveCount(LAB.pathway.length);
+    await expect(page.locator('.la-card')).toHaveCount(LAB.explorers.length);
     await expect(page.locator('main')).toContainText('Linearia is not complete');
     await expect(page.locator('.la-path')).toContainText('Change of basis and diagonalization');
     for (const id of ['where-does-the-dimension-go', 'does-order-matter', 'discover-an-eigenvector', 'a-new-coordinate-system']) await expect(page.locator(`.la-path a[href="/learn/${id}/"]`)).toHaveCount(1);
     await page.goto(LA + 'row-reduction/');
-    await expect(page.locator('.la-path-nav')).toContainText('Step 4 of 8');
+    await expect(page.locator('.la-path-nav')).toContainText(`Step ${LAB.pathway.findIndex((s) => s.explorer === 'row-reduction') + 1} of ${LAB.pathway.length}`);
     await page.goto('https://knovay.com/subjects/linear-algebra/');
-    await expect(page.locator('main .kv-card')).toHaveCount(12);   // seven explorers and five guided lessons
+    await expect(page.locator('main .kv-card')).toHaveCount(LAB.explorers.length + LESSONS);   // every explorer and every Linearia lesson
     expect(errors).toEqual([]);
   });
   test('secondary readouts collapse on phones but stay open on desktop; Reset restores the start', async ({ page, errors }, ti) => {
