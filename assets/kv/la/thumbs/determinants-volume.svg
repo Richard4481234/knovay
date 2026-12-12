@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" role="img" aria-label="A unit cube and the slanted box a matrix turns it into">
+<rect width="320" height="160" fill="#fff"/>
+<g fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"><path d="M40 120h50v-50h-50z"/><path d="M40 70l20-16h50l-20 16"/><path d="M90 120l20-16v-50"/></g>
+<g stroke="#12305A" stroke-width="2" stroke-linejoin="round">
+<path d="M150 130L250 118L262 70L162 82Z" fill="rgba(18,48,90,.18)"/>
+<path d="M162 82L200 40L300 28L262 70Z" fill="rgba(18,48,90,.10)"/>
+<path d="M250 118L288 76L300 28L262 70Z" fill="rgba(18,48,90,.24)"/></g>
+<path d="M150 130L250 118" stroke="#C2410C" stroke-width="4"/><path d="M150 130L162 82" stroke="#1D4ED8" stroke-width="4"/><path d="M150 130L188 88" stroke="#0F766E" stroke-width="4" stroke-dasharray="6 4"/>
+</svg>

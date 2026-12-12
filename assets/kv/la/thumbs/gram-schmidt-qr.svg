@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" role="img" aria-label="Two slanted vectors become two perpendicular unit vectors">
+<rect width="320" height="160" fill="#fff"/>
+<g stroke="#E3E8EF" stroke-width="1"><path d="M20 0V160"/><path d="M50 0V160"/><path d="M80 0V160"/><path d="M110 0V160"/><path d="M140 0V160"/><path d="M170 0V160"/><path d="M200 0V160"/><path d="M230 0V160"/><path d="M260 0V160"/><path d="M290 0V160"/><path d="M0 10H320"/><path d="M0 40H320"/><path d="M0 70H320"/><path d="M0 100H320"/><path d="M0 130H320"/></g>
+<path d="M50 140L200 110" stroke="#64748B" stroke-width="3"/><polygon points="207,109 195,104 197,116" fill="#64748B"/>
+<path d="M50 140L150 40" stroke="#64748B" stroke-width="3"/><polygon points="155,35 142,40 150,48" fill="#64748B"/>
+<path d="M50 140L122 126" stroke="#3F570C" stroke-width="6"/><polygon points="130,124 117,119 120,132" fill="#3F570C"/>
+<path d="M50 140L36 68" stroke="#3F570C" stroke-width="6"/><polygon points="35,60 29,73 42,71" fill="#3F570C"/>
+<path d="M150 40L131 125" stroke="#9A3412" stroke-width="3" stroke-dasharray="6 5"/>
+<polyline points="62,138 60,127 49,129" fill="none" stroke="#1C2633" stroke-width="1.5"/>
+</svg>

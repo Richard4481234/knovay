@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6b+wf4R9SELCq5coaDPC5Z6HuSK/TcUKTxQ3hwwI1AY=' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaussian elimination and RREF: interactive explorer | Linearia | Knovay</title>
+<meta name="description" content="Row reduce a matrix yourself with exact fractions: swap, scale and add rows, undo, see pivots and free variables, and read off the solutions.">
+<link rel="canonical" href="https://knovay.com/linear-algebra/row-reduction/">
+<meta name="theme-color" content="#12305A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knovay">
+<meta property="og:title" content="Gaussian elimination and RREF: interactive explorer | Linearia | Knovay">
+<meta property="og:description" content="Row reduce a matrix yourself with exact fractions: swap, scale and add rows, undo, see pivots and free variables, and read off the solutions.">
+<meta property="og:url" content="https://knovay.com/linear-algebra/row-reduction/">
+<meta property="og:image" content="https://knovay.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/kv/fonts/source-sans-3-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/kv/fonts/source-serif-4-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
+<link rel="stylesheet" href="/assets/kv/la/la.css?v=90a49b2adc">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"Linearia","item":"https://knovay.com/linear-algebra/"},{"@type":"ListItem","position":3,"name":"Gaussian elimination and RREF","item":"https://knovay.com/linear-algebra/row-reduction/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Gaussian elimination and RREF","description":"Row reduce a matrix yourself with exact fractions: swap, scale and add rows, undo, see pivots and free variables, and read off the solutions.","url":"https://knovay.com/linear-algebra/row-reduction/","learningResourceType":"Interactive simulation","educationalLevel":"Intermediate","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Linearia","url":"https://knovay.com/linear-algebra/"},"about":"Linear algebra"}</script>
+</head>
+<body>
+<a class="kv-skip" href="#main">Skip to content</a>
+<header class="kv-header kv-header--platform"><div class="kv-wrap">
+<a class="kv-brand" href="/" aria-label="Knovay home"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg><b>Knovay</b></a>
+<nav class="kv-nav" id="kv-nav" aria-label="Main"><a href="/explore/">Explore</a><a href="/subjects/" aria-current="page">Subjects</a><a href="/#paths">Guided paths</a><a href="/#teachers">Teachers</a><div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="kv-labs-list" id="kv-labs-list" hidden><li><a href="https://geoproof.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg><span><b>GeoProof</b><small>Geometry explorers</small></span></a></li><li><a href="https://physica.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg><span><b>Physica</b><small>Physics experiments</small></span></a></li><li><a href="https://calculo.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Calculo</b><small>Calculus labs</small></span></a></li><li><a href="https://knovay.com/linear-algebra/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span><b>Linearia</b><small>Linear algebra laboratory</small></span></a></li><li><a href="https://uil.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg><span><b>UIL Practice</b><small>UIL contest practice</small></span></a></li><li><a href="https://knovay.com/games/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg><span><b>Math Games</b><small>Puzzles and games</small></span></a></li></ul></div><a href="/about/">About</a><a class="kv-show-xs" href="/settings/">Settings</a></nav>
+<div class="kv-tools">
+<a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
+<button class="kv-iconbtn" type="button" data-kv-theme title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
+<a class="kv-iconbtn kv-hide-xs" href="/settings/" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.23 4.61 10.43 1.52h3.14l.2 3.09 2.2.91 2.34-2.04 2.21 2.21-2.04 2.34.91 2.2 3.09.2v3.14l-3.09.2-.91 2.2 2.04 2.34-2.21 2.21-2.34-2.04-2.2.91-.2 3.09h-3.14l-.2-3.09-2.2-.91-2.34 2.04-2.21-2.21 2.04-2.34-.91-2.2-3.09-.2v-3.14l3.09-.2.91-2.2-2.04-2.34 2.21-2.21 2.34 2.04zM15.7 12a3.7 3.7 0 1 0-7.4 0 3.7 3.7 0 0 0 7.4 0z"/></svg><span class="kv-visually-hidden">Settings</span></a>
+<button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
+</div></div></header>
+<main id="main">
+<div class="la-page" data-explorer="row-reduction" data-product="linear-algebra"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/linear-algebra/">Linearia</a></li><li><span aria-current="page">Gaussian elimination and RREF</span></li></ol></nav><p class="la-eyebrow">Linearia, intermediate</p><h1>Gaussian elimination and RREF</h1><p class="kv-lede">Do the row operations yourself, with every number kept as an exact fraction. The lab checks when you reach row echelon and reduced row echelon form, explains what each step does, and shows what the matrix tells you about the solutions.</p></div></div>
+<noscript><div class="kv-wrap"><p class="kv-notice">This lab needs JavaScript to carry out row operations. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-rr">
+  <section class="la-rr-setup" aria-labelledby="la-setup-h">
+    <h2 id="la-setup-h" class="la-h2">1. The starting matrix</h2>
+    <div class="la-preset-row" role="group" aria-label="Examples">
+      <button type="button" class="la-chip" data-rr-preset="unique">A system with one solution</button>
+      <button type="button" class="la-chip" data-rr-preset="infinite">Infinitely many solutions</button>
+      <button type="button" class="la-chip" data-rr-preset="none">No solution</button>
+      <button type="button" class="la-chip" data-rr-preset="null">A matrix and its null space</button>
+      <button type="button" class="la-chip" data-rr-preset="inverse">Find an inverse: [A | I]</button>
+      <button type="button" class="la-chip" data-rr-preset="decimals">Decimals, kept exact</button>
+    </div>
+    <div class="la-rr-size">
+      <label class="la-inline" for="la-rows">Rows <select id="la-rows" class="kv-select la-select-sm"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label class="la-inline" for="la-cols">Columns <select id="la-cols" class="kv-select la-select-sm"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></label>
+      <label class="la-inline" for="la-rhs">Right-hand side <select id="la-rhs" class="kv-select la-select-sm"><option value="0">none (just a matrix)</option><option value="1" selected>last column: a system A·x = b</option><option value="2">last 2 columns</option><option value="3">last 3 columns</option></select></label>
+    </div>
+    <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Starting matrix entries, scrolls sideways">
+      <div class="la-rr-grid" id="la-rr-grid"></div>
+    </div>
+    <p class="la-help" id="la-rr-help">Entries are exact: whole numbers, fractions such as <code>-2/3</code>, or decimals such as <code>0.25</code>. Changing the starting matrix starts the row reduction over.</p>
+    <p class="la-msg" id="la-rr-msg" role="alert"></p>
+  </section>
+
+  <section class="la-rr-work" aria-labelledby="la-work-h">
+    <h2 id="la-work-h" class="la-h2">2. Row reduce it yourself</h2>
+    <div class="la-rr-state">
+      <div class="la-rr-scroll" tabindex="0" role="group" aria-label="The current matrix, scrolls sideways"><div id="la-rr-current" class="la-rr-current"></div></div>
+      <ul class="la-rr-badges" aria-label="Echelon forms">
+        <li id="la-badge-ref"><b>Row echelon form:</b> <span>not yet</span></li>
+        <li id="la-badge-rref"><b>Reduced row echelon form:</b> <span>not yet</span></li>
+      </ul>
+      <p class="la-help" id="la-rr-why"></p>
+    </div>
+
+    <div class="la-rr-ops">
+      <form class="la-rr-op" data-op="swap">
+        <fieldset><legend>Swap two rows</legend>
+          <label class="kv-visually-hidden" for="la-swap-i">First row</label><select id="la-swap-i" class="kv-select la-select-sm la-rowsel"></select>
+          <span aria-hidden="true">↔</span>
+          <label class="kv-visually-hidden" for="la-swap-j">Second row</label><select id="la-swap-j" class="kv-select la-select-sm la-rowsel"></select>
+          <button type="submit" class="kv-btn kv-btn--quiet la-btn-sm">Swap</button></fieldset>
+      </form>
+      <form class="la-rr-op" data-op="scale">
+        <fieldset><legend>Multiply a row by a nonzero number</legend>
+          <label class="kv-visually-hidden" for="la-scale-i">Row</label><select id="la-scale-i" class="kv-select la-select-sm la-rowsel"></select>
+          <span aria-hidden="true">→</span>
+          <label class="kv-visually-hidden" for="la-scale-c">Multiply by</label><input id="la-scale-c" class="la-entry la-entry-sm" value="1/2" autocomplete="off" spellcheck="false">
+          <span aria-hidden="true">× the same row</span>
+          <button type="submit" class="kv-btn kv-btn--quiet la-btn-sm">Multiply</button></fieldset>
+      </form>
+      <form class="la-rr-op" data-op="add">
+        <fieldset><legend>Add a multiple of one row to another</legend>
+          <label class="kv-visually-hidden" for="la-add-i">Row to change</label><select id="la-add-i" class="kv-select la-select-sm la-rowsel"></select>
+          <span aria-hidden="true">→ itself +</span>
+          <label class="kv-visually-hidden" for="la-add-c">Multiple</label><input id="la-add-c" class="la-entry la-entry-sm" value="-1" autocomplete="off" spellcheck="false">
+          <span aria-hidden="true">×</span>
+          <label class="kv-visually-hidden" for="la-add-j">Row to add</label><select id="la-add-j" class="kv-select la-select-sm la-rowsel"></select>
+          <button type="submit" class="kv-btn kv-btn--quiet la-btn-sm">Add</button></fieldset>
+      </form>
+      <p class="la-msg" id="la-op-msg" role="alert"></p>
+      <div class="la-rr-actions">
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-undo" disabled>Undo</button>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-redo" disabled>Redo</button>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-restart" disabled>Start over</button>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-hint">Suggest a next step</button>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-step" hidden>Do the suggested step</button>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-finish">Finish automatically</button>
+      </div>
+      <p class="la-rr-hint" id="la-hint-text" aria-live="polite"></p>
+    </div>
+
+    <h3 class="la-h3">Steps so far</h3>
+    <ol class="la-rr-history" id="la-history" tabindex="0" aria-label="Steps so far"><li class="la-muted-li">No row operations yet.</li></ol>
+  </section>
+
+  <section class="la-rr-read" aria-labelledby="la-read-h">
+    <h2 id="la-read-h" class="la-h2">3. What the matrix tells you</h2>
+    <div id="la-read" class="la-rr-readout"></div>
+    <h3 class="la-h3">Row operations versus the transformation</h3>
+    <div id="la-compare" class="la-rr-readout"></div>
+      <p class="la-links" id="la-links"></p>
+  </section>
+</div>
+
+<p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">These count only row operations you choose yourself: a suggested or automatic step since the last start over means the goal is not counted. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="ref-by-hand"><b>Echelon form by hand.</b> Bring any matrix with at least two rows into row echelon form. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="rref-by-hand"><b>All the way.</b> Reach reduced row echelon form of a 3 × 4 or larger matrix. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="spot-inconsistent"><b>A contradiction.</b> Starting from the "No solution" example, reach a row that says 0 = a nonzero number. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="free-variable"><b>Free to choose.</b> Reduce a consistent system with a free variable to reduced row echelon form, and read off its solutions. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="inverse-by-hand"><b>An inverse by hand.</b> Turn [A | I] into [I | A⁻¹]. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <details class="la-more la-why-more" data-collapse-phone open>
+  <summary>The explanation: why the explorer works the way it does</summary>
+  <h3>Three operations that never change the solutions</h3>
+  <p>A row of an augmented matrix is an equation. <b>Swapping</b> two rows lists the same equations in another order. <b>Multiplying</b> a row by a nonzero number multiplies both sides of an equation, which keeps exactly the same solutions (by zero would not: it erases the equation, and it cannot be undone). <b>Adding</b> a multiple of one row to another adds a multiple of a true equation to another true equation: every solution of the old system still solves the new one, and because the step can be undone by subtracting the same multiple, no new solutions appear.</p>
+  <h3>Row equivalence</h3>
+  <p>Two matrices are <b>row equivalent</b> when one can be turned into the other by these operations. Each operation is multiplication on the left by an invertible <i>elementary matrix</i> E, so after many steps the current matrix is E·A for one invertible matrix E (the lab shows it). Row equivalent matrices have the same solutions to A·x = b, the same null space, the same row space and the same rank. Every matrix is row equivalent to exactly one matrix in reduced row echelon form, which is why the RREF can be trusted to answer questions about A.</p>
+  <h3>What row operations do not keep</h3>
+  <p>The matrix A also describes a <b>linear transformation</b>, x ↦ A·x. Row operations can change that transformation: E·A sends x to E·(A·x), which is often a different point. In particular the <b>column space</b> (the set of all A·x) can change; it stays the same in some cases, for example when the rows of A are independent, since the column space is then the whole space both before and after. That is why a basis for the column space is read from the <i>pivot columns of the original matrix</i>, not from the columns of its RREF. The pivots tell you <i>which</i> columns to take; the original matrix tells you <i>what</i> they are.</p>
+  <h3>Reading the reduced form</h3>
+  <p>A row of zeros on the left with a nonzero number on the right says 0 = that number: the system has <b>no solution</b>. In echelon form that row's leading entry sits in the right-hand column, so a system is inconsistent exactly when the right-hand column of [A | b] is a pivot column. (Fully reduced, that row becomes 0 … 0 | 1 and the rest of the right-hand column is cleared; this page reduces the whole augmented matrix, as most textbooks and software do.) Otherwise, each column without a pivot belongs to a <b>free variable</b>, which can take any value; the pivot variables are then determined. No free variables means <b>one solution</b>; one or more means <b>infinitely many</b>, a line, a plane or a higher-dimensional flat. The <b>rank</b> is the number of pivots, and rank + number of free variables = number of unknowns.</p>
+  <h3>Exactly, not approximately</h3>
+  <p>Every entry here is an exact fraction, so a zero is really zero and the lab never mistakes a tiny rounding error for a pivot. Sizes are limited to 6 rows and 7 columns, and numbers that grow past about 1,200 digits stop the computation with a message rather than freezing the page.</p>
+  </details>
+</div></section>
+<section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
+<nav class="la-path-nav" aria-label="Linearia pathway"><p>Step 5 of 14 in the <a href="/linear-algebra/#la-path-h">Linearia pathway</a>: Gaussian elimination and RREF. Before it: <a href="/linear-algebra/determinants-volume/">step 4, determinants and volume</a>. Next: <a href="/linear-algebra/fundamental-subspaces/">step 6, the four fundamental subspaces</a>.</p></nav><p>Guided lesson: <a href="/learn/where-does-the-dimension-go/">Where does the dimension go?</a>.</p><ul class="kv-cards"><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/matrix-transformations.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/matrix-transformations/">Matrix transformations</a></h3><p>Drag where î and ĵ land and watch a 2×2 matrix move the whole plane: area scaling, orientation, rank, kernel, image and inverses.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/vectors-span.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/vectors-span/">Vectors, span and linear combinations</a></h3><p>Combine vectors with weights you control, in the plane and in space, and see why independent vectors span a plane while dependent ones span only a line.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/fundamental-subspaces.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/fundamental-subspaces/">The four fundamental subspaces</a></h3><p>Type any matrix up to 4 by 5 and see its row space and null space in the domain, its column space and left null space in the codomain, their dimensions, exact bases and right angles.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/eigenvalues-eigenvectors.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/eigenvalues-eigenvectors/">Eigenvalues and eigenvectors</a></h3><p>Turn a vector until A·v lands on its own line. Exact characteristic polynomials, eigenvalues (rational, with square roots, or complex), eigenspaces, multiplicities and diagonalizability for any real 2 × 2 matrix.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/composition-inverses.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/composition-inverses/">Composition and inverse transformations</a></h3><p>Watch first B, then A, side by side with first A, then B: why A·B is composition, why order matters, why determinants multiply, and how an inverse puts a shape back, unless the plane was flattened.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/change-of-basis.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/change-of-basis/">Change of basis and diagonalization</a></h3><p>Measure one vector against two grids: its coordinates change, the arrow does not. P, P⁻¹, [v]_B = P⁻¹v and [A]_B = P⁻¹AP exactly, and the eigenvector basis in which A becomes diagonal, with matrix powers.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/orthogonality-projections.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/orthogonality-projections/">Orthogonality and projections</a></h3><p>Project a vector onto a line or a plane, in 2D or 3D, and split it as v = p + r with r at a right angle. Exact dot products, lengths, angles and the projection matrix P = B(BᵀB)⁻¹Bᵀ, the closest point, and a projection that is not orthogonal.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/gram-schmidt-qr.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/gram-schmidt-qr/">Gram–Schmidt and QR</a></h3><p>Turn the columns of a matrix into perpendicular unit vectors one step at a time, with exact fractions and square roots, and read off A = QR. Dependent and zero columns, and a comparison of classical and modified Gram–Schmidt with Householder QR in floating point.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/least-squares.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/least-squares/">Least squares and data fitting</a></h3><p>Fit a line or a parabola to points you place and drag, with exact coefficients, residuals, SSR and RMSE, and see the same problem as projecting b onto the column space of A. Normal equations, non-unique fits with the minimum-norm answer, and why κ(AᵀA) = κ(A)² matters in floating point.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/singular-value-decomposition.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/singular-value-decomposition/">The singular value decomposition</a></h3><p>Watch any 2 × 2, 2 × 3, 3 × 2 or 3 × 3 matrix turn the unit circle or sphere into an ellipse: the semi-axes σᵢuᵢ come from the directions vᵢ. The three moves Vᵀ, Σ and U step by step, full and reduced SVD, the four subspaces, and honest numerics (never via AᵀA).</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/low-rank-approximation.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/low-rank-approximation/">Low-rank approximation</a></h3><p>Rebuild a picture (a built-in one, a noisy one, or your own, processed in your browser only) or a small matrix from its first k singular values. Errors in both norms against the Eckart–Young–Mirsky bounds, the energy kept, the singular value spectrum, and honest storage counts.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/determinants-volume.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/determinants-volume/">Determinants and volume in three dimensions</a></h3><p>A 3 × 3 matrix turns the unit cube into a box spanned by its columns: det A is its signed volume. Move the columns and watch the box flip, flatten into a plane or collapse onto a line, with det A computed exactly three ways: the triple product, cofactors and elimination.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li></ul>
+<p class="la-help">Linearia is in public beta: a developing interactive learning laboratory, not a complete course. <a href="/linear-algebra/">All Linearia explorers</a>.</p></div></section></div>
+</main>
+<footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
+<div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
+<nav aria-labelledby="kv-f-labs"><h2 id="kv-f-labs">Labs</h2><ul><li><a href="https://geoproof.knovay.com/">GeoProof</a></li><li><a href="https://physica.knovay.com/">Physica</a></li><li><a href="https://calculo.knovay.com/">Calculo</a></li><li><a href="https://knovay.com/linear-algebra/">Linearia</a></li><li><a href="https://uil.knovay.com/">UIL Practice</a></li><li><a href="https://knovay.com/games/">Math Games</a></li><li><a href="/explore/">Search all labs</a></li></ul></nav>
+<nav aria-labelledby="kv-f-subj"><h2 id="kv-f-subj">Subjects</h2><ul><li><a href="/subjects/geometry/">Geometry</a></li><li><a href="/subjects/trigonometry/">Trigonometry</a></li><li><a href="/subjects/calculus/">Calculus</a></li><li><a href="/subjects/number-and-algebra/">Number and algebra</a></li><li><a href="/subjects/logic-and-strategy/">Logic and strategy</a></li><li><a href="/subjects/probability-and-statistics/">Probability and statistics</a></li><li><a href="/subjects/">All subjects</a></li></ul></nav>
+<nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/#teachers">For teachers</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
+</div><div class="kv-legal">&copy; 2026 Knovay. Free to use, no account needed.</div></div></footer>
+<script src="/assets/kv/kv-analytics.js?v=8e5a12172d" defer></script>
+<script src="/assets/kv/kv-search.js?v=f486b335b9" defer></script>
+<script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
+<script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
+
+<script type="module" src="/assets/kv/la/rref.js?v=d8ae131835"></script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+[
+ {
+  "page": "learn-index",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "pythagoras-explore",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 13
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-experiment",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 10
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-practice",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 4
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-mastery",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 4
+   }
+  ]
+ },
+ {
+  "page": "projectile-experiment",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 23
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "projectile-explain",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "riemann-explore",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 11
+   }
+  ]
+ },
+ {
+  "page": "riemann-explain",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 14
+   }
+  ]
+ },
+ {
+  "page": "riemann-practice",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "learn-index",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "pythagoras-explore",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 13
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-experiment",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 10
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-practice",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 4
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-mastery",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 4
+   }
+  ]
+ },
+ {
+  "page": "projectile-experiment",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 23
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "projectile-explain",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "riemann-explore",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 11
+   }
+  ]
+ },
+ {
+  "page": "riemann-explain",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 14
+   }
+  ]
+ },
+ {
+  "page": "riemann-practice",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "learn-index",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "pythagoras-explore",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 16
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-experiment",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 15
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-practice",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-mastery",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "projectile-experiment",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 32
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "projectile-explain",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 15
+   }
+  ]
+ },
+ {
+  "page": "riemann-explore",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 20
+   }
+  ]
+ },
+ {
+  "page": "riemann-explain",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 14
+   }
+  ]
+ },
+ {
+  "page": "riemann-practice",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "learn-index",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "pythagoras-explore",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 16
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-experiment",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 15
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-practice",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "pythagoras-mastery",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "projectile-experiment",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 32
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "projectile-explain",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 15
+   }
+  ]
+ },
+ {
+  "page": "riemann-explore",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 20
+   }
+  ]
+ },
+ {
+  "page": "riemann-explain",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 14
+   }
+  ]
+ },
+ {
+  "page": "riemann-practice",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ }
+]

@@ -1,0 +1,13 @@
+{ "port": 8443, "runs": 3, "schemes": ["light", "dark"], "viewports": ["desktop", "mobile"], "pages": [
+  {"name":"la-hub","url":"https://knovay.com/linear-algebra/"},
+  {"name":"la-projections","url":"https://knovay.com/linear-algebra/orthogonality-projections/","interact":"#la-dim3"},
+  {"name":"la-gram-schmidt","url":"https://knovay.com/linear-algebra/gram-schmidt-qr/","interact":"#la-end"},
+  {"name":"la-least-squares","url":"https://knovay.com/linear-algebra/least-squares/","interact":"[data-preset=curve]"},
+  {"name":"la-svd","url":"https://knovay.com/linear-algebra/singular-value-decomposition/","interact":"[data-preset=three]"},
+  {"name":"la-low-rank","url":"https://knovay.com/linear-algebra/low-rank-approximation/","interact":"#la-noisy"},
+  {"name":"la-determinants","url":"https://knovay.com/linear-algebra/determinants-volume/","interact":"[data-preset=plane]"},
+  {"name":"learn-how-close-can-you-get","url":"https://knovay.com/learn/how-close-can-you-get/","interact":".kl-stepper li:nth-child(3) a"},
+  {"name":"learn-undo-the-tilt","url":"https://knovay.com/learn/undo-the-tilt/","interact":".kl-stepper li:nth-child(3) a"},
+  {"name":"learn-which-directions-matter-most","url":"https://knovay.com/learn/which-directions-matter-most/","interact":".kl-stepper li:nth-child(3) a"},
+  {"name":"learn-when-volume-disappears","url":"https://knovay.com/learn/when-volume-disappears/","interact":".kl-stepper li:nth-child(3) a"}
+]}

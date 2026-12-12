@@ -1,0 +1,92 @@
+{
+ "seed": 20261211,
+ "cases": 3312,
+ "areas": {
+  "square-free radicals": {
+   "kind": "exact",
+   "checks": 496,
+   "failed": 0,
+   "skipped": 0,
+   "partialFlagged": 104
+  },
+  "projections (exact)": {
+   "kind": "exact",
+   "checks": 3520,
+   "failed": 0,
+   "skipped": 0
+  },
+  "Gram-Schmidt and QR (exact)": {
+   "kind": "exact",
+   "checks": 7851,
+   "failed": 0,
+   "skipped": 0
+  },
+  "QR in floating point (CGS, MGS, Householder)": {
+   "kind": "approx",
+   "checks": 1390,
+   "failed": 0,
+   "skipped": 0
+  },
+  "SVD in floating point": {
+   "kind": "approx",
+   "checks": 3210,
+   "failed": 0,
+   "skipped": 266,
+   "skipReasons": {
+    "rank not determined: a singular value lies within a factor 2 of the rank threshold max(m, n)\u00b72^-52\u00b7\u03c31": 24,
+    "singular subspace not determined: the gap between consecutive singular values is below 1e-6\u00b7\u03c31": 242
+   },
+   "nearThreshold": 24
+  },
+  "projections in floating point": {
+   "kind": "approx",
+   "checks": 1200,
+   "failed": 0,
+   "skipped": 0
+  },
+  "least squares (exact)": {
+   "kind": "exact",
+   "checks": 2185,
+   "failed": 0,
+   "skipped": 0
+  },
+  "least squares in floating point": {
+   "kind": "approx",
+   "checks": 800,
+   "failed": 0,
+   "skipped": 0
+  },
+  "singular values squared (exact)": {
+   "kind": "exact",
+   "checks": 623,
+   "failed": 0,
+   "skipped": 0
+  },
+  "singular values squared, against LAPACK": {
+   "kind": "approx",
+   "checks": 300,
+   "failed": 0,
+   "skipped": 0
+  },
+  "low-rank approximation in floating point": {
+   "kind": "approx",
+   "checks": 3390,
+   "failed": 0,
+   "skipped": 95,
+   "skipReasons": {
+    "best rank-k approximation not unique: \u03c3_k and \u03c3_k+1 equal to within 1e-6\u00b7\u03c31": 95
+   }
+  },
+  "3 \u00d7 3 determinants (exact)": {
+   "kind": "exact",
+   "checks": 2000,
+   "failed": 0,
+   "skipped": 0
+  }
+ },
+ "total": 26965,
+ "failed": 0,
+ "skipped": 361,
+ "numpy": "2.5.3",
+ "python": "3.13.18"
+}

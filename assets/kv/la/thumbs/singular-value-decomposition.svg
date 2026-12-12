@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" role="img" aria-label="A unit circle and the tilted ellipse it becomes, with its two semi-axes">
+<rect width="320" height="160" fill="#fff"/>
+<g stroke="#E3E8EF" stroke-width="1"><path d="M20 0V160"/><path d="M50 0V160"/><path d="M80 0V160"/><path d="M110 0V160"/><path d="M140 0V160"/><path d="M170 0V160"/><path d="M200 0V160"/><path d="M230 0V160"/><path d="M260 0V160"/><path d="M290 0V160"/><path d="M0 10H320"/><path d="M0 40H320"/><path d="M0 70H320"/><path d="M0 100H320"/><path d="M0 130H320"/></g>
+<circle cx="70" cy="80" r="34" fill="none" stroke="#748093" stroke-width="2"/>
+<path d="M70 80L94 56" stroke="#C2410C" stroke-width="4"/><path d="M70 80L46 56" stroke="#1D4ED8" stroke-width="4"/>
+<path d="M130 80H158" stroke="#12305A" stroke-width="2"/><polygon points="164,80 154,74 154,86" fill="#12305A"/>
+<ellipse cx="238" cy="80" rx="66" ry="24" transform="rotate(-35 238 80)" fill="rgba(18,48,90,.1)" stroke="#12305A" stroke-width="3"/>
+<path d="M238 80L292 42" stroke="#7E22CE" stroke-width="4"/><path d="M238 80L252 100" stroke="#7E22CE" stroke-width="4"/>
+</svg>

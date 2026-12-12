@@ -1,0 +1,9 @@
+{ "port": 8443, "runs": 3, "schemes": ["light", "dark"], "viewports": ["desktop", "mobile"], "pages": [
+  {"name":"la-hub","url":"https://knovay.com/linear-algebra/"},
+  {"name":"la-transformations","url":"https://knovay.com/linear-algebra/matrix-transformations/","interact":"[data-preset=shear]"},
+  {"name":"la-span","url":"https://knovay.com/linear-algebra/vectors-span/","interact":"#la-tab-3d"},
+  {"name":"la-row-reduction","url":"https://knovay.com/linear-algebra/row-reduction/","interact":"[data-rr-preset=inverse]"},
+  {"name":"learn-matrices-as-transformations","url":"https://knovay.com/learn/matrices-as-transformations/","interact":".kl-stepper li:nth-child(2) a"},
+  {"name":"subject-linear-algebra","url":"https://knovay.com/subjects/linear-algebra/"},
+  {"name":"subject-calculus","url":"https://knovay.com/subjects/calculus/"}
+]}

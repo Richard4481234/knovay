@@ -1,0 +1,116 @@
+{
+  "$comment": "Guided lesson. Validated by assets/kv/learn/schema.js; rendered by tools/build.mjs to /learn/riemann-sums/.",
+  "id": "riemann-sums",
+  "title": "Riemann sums and the definite integral",
+  "summary": "Approximate the area under a curve with rectangles and trapezoids, measure how fast each method’s error shrinks, and see how finite sums become the definite integral.",
+  "subject": "calculus",
+  "level": "Intermediate",
+  "minutes": 40,
+  "sim": "riemann",
+  "related": ["calculo/area-riemann", "calculo/area-between"],
+  "next": "matrices-as-transformations",
+  "prerequisites": [
+    "Reading the graph of a function, and the area of a rectangle and of a trapezoid.",
+    "Sigma notation helps but is explained here.",
+    "For the explanation stage: what it means for a function to be increasing, and concave up or down."
+  ],
+  "objectives": [
+    "Compute left, right, midpoint and trapezoid approximations of an area, by hand for small $n$.",
+    "Predict whether an approximation is too big or too small from whether the function is increasing or decreasing, and concave up or down.",
+    "Measure how the error shrinks as $n$ grows: for most functions about twice as small per doubling for left and right sums and four times for midpoint and trapezoid, and recognise functions where that changes.",
+    "Explain the definite integral as the limit of Riemann sums as the pieces get thinner."
+  ],
+  "misconceptions": [
+    { "belief": "“The left sum always underestimates.”", "correction": "Only for an increasing function. For a decreasing function the left sum overestimates, and if the function rises and falls the errors can partly cancel." },
+    { "belief": "“The trapezoid rule is always better than the midpoint rule.”", "correction": "For smooth functions the midpoint error is usually about half the trapezoid error, and of the opposite sign. Which is better depends on the function." },
+    { "belief": "“More pieces always means a proportionally smaller error.”", "correction": "How fast the error shrinks depends on the method: roughly like $1/n$ for left and right sums, like $1/n^2$ for midpoint and trapezoid, and the function can change even that (see the explanation stage)." },
+    { "belief": "“The integral is the sum with a huge $n$.”", "correction": "Every finite sum is an approximation. The integral is the **limit** the sums approach as $n$ grows without bound; for nice functions all four methods approach the same limit." }
+  ],
+  "stages": [
+    {
+      "id": "intro", "kind": "intro", "title": "Area under a curve",
+      "blocks": [
+        { "type": "text", "text": "How much area lies between the curve $y = x^2$ and the $x$-axis, from $x = 0$ to $x = 2$? There is no simple shape to measure. Instead, cut the interval into $n$ equal pieces of width $Δx = (b − a)/n$ and stand a rectangle on each piece." },
+        { "type": "math", "display": "area ≈ f(x_1)Δx + f(x_2)Δx + … + f(x_n)Δx", "label": "area is approximately f of x 1 times delta x plus up to f of x n times delta x" },
+        { "type": "text", "text": "The only question is where in each piece you measure the height: at the **left** end, the **right** end or the **midpoint**. A fourth method joins the two ends with a sloping top: **trapezoids**. This lesson compares all four." }
+      ]
+    },
+    {
+      "id": "predict", "kind": "predict", "title": "Make a prediction",
+      "blocks": [
+        { "type": "predict", "id": "p-left", "kind": "choice", "prompt": "For $y = x^2$ from 0 to 2 with 4 rectangles, will the **left-endpoint** sum be too small, too big, or exactly right?", "options": ["Too small", "Too big", "Exactly right", "It could be either"] },
+        { "type": "predict", "id": "p-mid", "kind": "number", "prompt": "With the midpoint rule, if you double the number of pieces, by about what factor do you think the error shrinks?" }
+      ]
+    },
+    {
+      "id": "explore", "kind": "explore", "title": "Explore the four methods",
+      "blocks": [
+        { "type": "text", "text": "Change the method and the number of pieces. **Double n** and **Halve n** make comparisons easy. The table shows the exact area, from an antiderivative, and the error." },
+        { "type": "sim", "config": { "set": { "fn": "square", "method": "left", "n": 4, "compare": false } } },
+        { "type": "task", "id": "t-trap", "text": "Switch to trapezoids and use at least 16 pieces.", "when": { "all": [ { "choice": "fn", "equals": "square" }, { "choice": "method", "equals": "trap" }, { "expr": "n", "op": ">=", "value": 16 } ] }, "done": "With 16 trapezoids the error on $x^2$ is about 0.005. Keep that number in mind for the next task." },
+        { "type": "task", "id": "t-compare", "text": "Turn on **Compare all four methods**, choose the left sum, and make its error smaller than 0.01.", "when": { "all": [ { "choice": "fn", "equals": "square" }, { "choice": "method", "equals": "left" }, { "expr": "absError", "op": "<", "value": 0.01 } ] }, "hint": "The slider stops at 200; type a larger $n$ in the box next to it (up to 1000).", "done": "The left sum needs $n = 400$ to get below 0.01. Look at the comparison table: midpoint gets there with 9 pieces and trapezoids with 12." }
+      ]
+    },
+    {
+      "id": "experiment", "kind": "experiment", "title": "Measure how the error shrinks",
+      "blocks": [
+        { "type": "text", "text": "Keep $y = x^2$. For the left sum and for the midpoint sum, record $n = 4$, 8 and 16." },
+        { "type": "sim", "config": { "set": { "fn": "square", "method": "left", "n": 4, "compare": false }, "lock": ["fn"] } },
+        { "type": "record", "id": "r-err", "text": "Each row saves the method, $n$, the approximation and the error.", "min": 6, "columns": [ { "key": "method", "label": "Method", "choice": "method" }, { "key": "n", "label": "$n$", "expr": "n", "digits": 0 }, { "key": "approx", "label": "Approximation", "expr": "approx", "digits": 6 }, { "key": "error", "label": "Error", "expr": "error", "digits": 6 } ] },
+        { "type": "task", "id": "t-rows", "text": "Record at least six measurements, covering three different values of $n$.", "when": { "all": [ { "records": "r-err", "min": 6 }, { "records": "r-err", "min": 3, "distinct": "n" } ] }, "done": "Compare errors down each method. Left: each doubling roughly halves the error. Midpoint: each doubling divides it by 4." },
+        { "type": "text", "text": "**Does the shape of the function matter?** Switch to $sqrt(x)$, which is increasing but curves the other way (concave down)." },
+        { "type": "sim", "config": { "set": { "fn": "square", "method": "trap", "n": 4, "compare": true } } },
+        { "type": "task", "id": "t-concave", "text": "Choose $√x$ on [0, 4] with trapezoids, and look at the sign of the error.", "when": { "all": [ { "choice": "fn", "equals": "sqrt" }, { "choice": "method", "equals": "trap" } ] }, "done": "For $x^2$ the trapezoids were too big (positive error); for $√x$ they are too small. Trapezoids lie above a curve that bends up and below one that bends down." },
+        { "type": "task", "id": "t-decreasing", "text": "Now choose $1/x$ on [1, 3] with the left sum.", "when": { "all": [ { "choice": "fn", "equals": "recip" }, { "choice": "method", "equals": "left" } ] }, "done": "For a decreasing function the left sum is too **big**. “Left underestimates” was only true because $x^2$ is increasing." }
+      ]
+    },
+    {
+      "id": "observe", "kind": "observe", "title": "What the measurements show",
+      "blocks": [
+        { "type": "reveal", "prediction": "p-left", "text": "$x^2$ is increasing on [0, 2], so the left end of each piece is its lowest point: every left rectangle sits under the curve and the left sum is too small ($1.75$ instead of $8/3 ≈ 2.667$ with 4 pieces)." },
+        { "type": "reveal", "prediction": "p-mid", "after": ["t-rows"], "text": "Doubling $n$ divided the midpoint error by about **4**, and the left-sum error by about **2**." },
+        { "type": "question", "question": { "id": "q-ratio", "kind": "choice", "type": "concept", "prompt": "The left-sum error for a smooth, increasing function is 0.08 with $n = 10$. About what will it be with $n = 40$?", "options": ["0.04", "0.02", "0.005", "0.0013"], "correct": 1, "feedback": ["That would be one doubling. 10 to 40 is two doublings.", "Right: the left-sum error shrinks roughly like $1/n$, so four times as many pieces gives about a quarter of the error.", "That is the $1/n^2$ behaviour of the midpoint and trapezoid rules, not the left sum.", "Far too small for a left sum."] } }
+      ]
+    },
+    {
+      "id": "explain", "kind": "explain", "title": "From sums to the integral",
+      "blocks": [
+        { "type": "figure", "figure": "riemann-methods", "caption": "Four ways to sample the same increasing, concave-up function with four pieces." },
+        { "type": "text", "text": "With $Δx = (b − a)/n$ and $x_i = a + iΔx$, the four approximations are" },
+        { "type": "list", "items": [
+          "**Left:** $L_n = Δx [f(x_0) + f(x_1) + … + f(x_{n−1})]$",
+          "**Right:** $R_n = Δx [f(x_1) + f(x_2) + … + f(x_n)]$",
+          "**Midpoint:** $M_n = Δx [f(m_1) + … + f(m_n)]$, where $m_i$ is the middle of the $i$-th piece",
+          "**Trapezoid:** $T_n = (L_n + R_n)/2$"
+        ] },
+        { "type": "text", "text": "**Too big or too small?** If $f$ is increasing, $L_n$ is too small and $R_n$ too big (the other way round if decreasing). If $f$ is concave up, $T_n$ is too big and $M_n$ too small (the other way round if concave down). When the function changes direction or concavity, as $x^3 − 3x + 3$ does on [−1, 2], errors from different pieces partly cancel, and the simple rules no longer tell you the sign." },
+        { "type": "text", "text": "**How fast?** For a function with a continuous second derivative, the left and right errors shrink roughly in proportion to $1/n$, and the midpoint and trapezoid errors in proportion to $1/n^2$. That is why doubling $n$ halved one and quartered the other in your table. For a straight line the midpoint and trapezoid rules are exact." },
+        { "type": "callout", "kind": "note", "title": "When the pattern changes", "text": "The rates depend on the function, not only on the method. If $f(a) = f(b)$, as for $sin x$ on [0, π] and $x^3 − 3x + 3$ on [−1, 2], the left and right sums equal the trapezoid sum, so their errors also shrink like $1/n^2$. And $√x$ on [0, 4] has no second derivative at 0, where its graph is vertical, so its midpoint and trapezoid errors shrink more slowly than $1/n^2$: about 2.8 times per doubling instead of 4. Try both in the simulation; the last readout row shows the ratio." },
+        { "type": "math", "display": "∫_{a}^{b} f(x) dx = lim (n → ∞) of the Riemann sums", "label": "the integral from a to b of f of x d x equals the limit of the Riemann sums as n goes to infinity" },
+        { "type": "callout", "kind": "note", "title": "Exact, and checked", "text": "The exact areas in the simulation come from antiderivatives, for example $∫_0^2 x^2 dx = 8/3$, so every error you see is the true error, up to computer rounding in the last digits. Each sum is a finite calculation; the integral is the limit those sums approach." }
+      ]
+    },
+    {
+      "id": "practice", "kind": "practice", "title": "Practise",
+      "blocks": [
+        { "type": "question", "question": { "id": "q-dx", "kind": "number", "type": "computation", "prompt": "The interval [{a}, {b}] is cut into {n} equal pieces. What is $Δx$?", "params": { "a": { "int": [-3, 2] }, "w": { "int": [2, 9] }, "b": { "expr": "a + w" }, "n": { "pick": [4, 5, 8, 10] } }, "reject": "1 - min(abs(a), 1)", "answer": "(b - a) / n", "tol": { "rel": 0.001 }, "misconceptions": [ { "answer": "b / n", "feedback": "Use the length of the interval, $b − a$, not $b$." } ], "solution": "$Δx = ({b} − {a}) / {n} = {=(b-a)/n}$." } },
+        { "type": "question", "question": { "id": "q-left", "kind": "number", "type": "computation", "prompt": "Compute the left-endpoint sum for $f(x) = x^2$ on [0, {b}] with $n = {n}$.", "params": { "b": { "pick": [2, 3, 4] }, "n": { "pick": [2, 3, 4] } }, "answer": "(b / n)^3 * (n - 1) * n * (2 * n - 1) / 6", "tol": { "rel": 0.001 }, "misconceptions": [ { "answer": "(b / n)^3 * n * (n + 1) * (2 * n + 1) / 6", "feedback": "That is the right-endpoint sum. Left endpoints are $x_0$ to $x_{n−1}$: start at 0." }, { "answer": "b^3 / 3", "feedback": "That is the exact area. The question asks for the left-endpoint approximation." } ], "hints": ["$Δx = {b}/{n}$. The left endpoints are $0, Δx, 2Δx, …$, stopping one short of {b}.", "Add $f$ at those points and multiply by $Δx$."], "solution": "With $Δx = {=b/n:4}$, the left endpoints are $0, Δx, …, ({n} − 1)Δx$, and the sum is $Δx^3 (0^2 + 1^2 + … + ({n}−1)^2) ≈ {=(b/n)^3*(n-1)*n*(2*n-1)/6:4}$." } },
+        { "type": "question", "question": { "id": "q-trap", "kind": "number", "type": "computation", "prompt": "A left sum is {L} and the right sum with the same pieces is {R}. What is the trapezoid approximation?", "params": { "L": { "step": [1, 5, 0.25] }, "d": { "step": [0.5, 2, 0.25] }, "R": { "expr": "L + d" } }, "answer": "(L + R) / 2", "tol": { "rel": 0.001 }, "solution": "$T_n = (L_n + R_n)/2 = ({L} + {R})/2 = {=(L+R)/2}$." } },
+        { "type": "question", "question": { "id": "q-sign", "kind": "choice", "type": "concept", "prompt": "On [0, 2] a function is decreasing and concave up. Which statement is true?", "options": ["The left sum and the trapezoid sum are both too big.", "The left sum is too small and the trapezoid sum too big.", "The midpoint sum is too big.", "The right sum is too big."], "correct": 0, "feedback": ["Right: decreasing makes the left sum too big; concave up makes trapezoids too big.", "Decreasing means the left end of each piece is its highest point, so the left sum is too big.", "Concave up makes the midpoint sum too small.", "Decreasing makes the right sum too small."] } }
+      ]
+    },
+    {
+      "id": "mastery", "kind": "mastery", "title": "Mastery check",
+      "blocks": [
+        { "type": "mastery", "id": "m-riemann", "text": "Five questions with new numbers each time.", "items": 5, "pass": 4, "pool": [
+          { "id": "m-dx", "kind": "number", "type": "computation", "prompt": "[{a}, {b}] is cut into {n} equal pieces. Find $Δx$.", "params": { "a": { "int": [-4, 3] }, "w": { "int": [1, 10] }, "b": { "expr": "a + w" }, "n": { "pick": [4, 5, 8, 10, 20] } }, "answer": "(b - a) / n", "tol": { "rel": 0.001 } },
+          { "id": "m-right", "kind": "number", "type": "computation", "prompt": "Right-endpoint sum for $f(x) = x^2$ on [0, {b}] with $n = {n}$?", "params": { "b": { "pick": [2, 3, 4] }, "n": { "pick": [2, 3, 4] } }, "answer": "(b / n)^3 * n * (n + 1) * (2 * n + 1) / 6", "tol": { "rel": 0.001 } },
+          { "id": "m-mid", "kind": "number", "type": "computation", "prompt": "Midpoint sum for $f(x) = x^2$ on [0, {b}] with $n = {n}$?", "params": { "b": { "pick": [2, 4] }, "n": { "pick": [2, 4] } }, "answer": "(b / n)^3 * (4 * n^3 - n) / 12", "tol": { "rel": 0.001 } },
+          { "id": "m-scale", "kind": "number", "type": "concept", "prompt": "The midpoint error for a smooth function is {e} with $n = 10$. Estimate it with $n = 30$, assuming the midpoint rule behaves as it usually does.", "params": { "e": { "pick": [0.009, 0.018, 0.027, 0.045] } }, "answer": "e / 9", "tol": { "rel": 0.05 } },
+          { "id": "m-left-big", "kind": "choice", "type": "concept", "prompt": "For which function, on the given interval, is the left-endpoint sum too big?", "options": ["$x^2$ on [0, 2]", "$e^x$ on [0, 1]", "$1/x$ on [1, 3]", "$√x$ on [0, 4]"], "correct": 2 },
+          { "id": "m-limit", "kind": "choice", "type": "concept", "prompt": "Which statement about the definite integral of a continuous function is correct?", "options": ["It equals the trapezoid sum with $n = 1000$.", "It is the limit the Riemann sums approach as the pieces get thinner.", "It depends on which of the four methods you use.", "It is always larger than the left sum."], "correct": 1 }
+        ] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,592 @@
+{
+  "$comment": "Linearia, the linear algebra laboratory, hosted on knovay.com under /linear-algebra/. Name chosen by the owner in Milestone 2C (docs/m2c/branding.md); a name-availability and trademark review is still to be completed before public adoption. The name appears here, in the product entry in data/curation.json and in the Labs menu in tools/build.mjs; URLs and ids do not contain it. Each explorer's page body is content/linear-algebra/<slug>.html; tools/build.mjs wraps it in the site shell, adds it to the registry, the sitemap and the subject page. The pathway (Milestone 2C) orders the explorers for a learner; each step names its explorer, an optional guided lesson (linked only once it exists), prerequisites and objectives. It is a suggested order, not a course: every explorer stays open to everyone.",
+  "product": "linear-algebra",
+  "name": "Linearia",
+  "subtitle": "An interactive linear algebra laboratory",
+  "parent": "Knovay",
+  "tagline": "See what matrices do. Understand why they work.",
+  "path": "/linear-algebra/",
+  "stage": "Public beta",
+  "note": "Linearia is in public beta: a developing interactive learning laboratory, not a complete course.",
+  "status": "Public beta: thirteen explorers along a fourteen-step pathway, with nine guided activities. Linearia is not complete, and it is not a whole university course: the topics below are not covered.",
+  "intro": "Vectors, matrices, subspaces, eigenvectors, projections and the SVD you can take apart with your hands. When what you type is exact, results stay exact (fractions, and square roots where they appear) wherever the method allows; anything computed approximately is marked with ≈.",
+  "planned": [
+    "Abstract vector spaces, linear maps between them, and proofs",
+    "Complex numbers in linear algebra: complex eigenvectors, inner products and the spectral theorem",
+    "Large matrices: iterative methods and the eigenvalue algorithms used in practice"
+  ],
+  "explorers": [
+    {
+      "slug": "matrix-transformations",
+      "title": "Matrix transformations",
+      "section": "Linear maps",
+      "level": "Intermediate",
+      "flagship": true,
+      "description": "Drag where î and ĵ land and watch a 2×2 matrix move the whole plane: area scaling, orientation, rank, kernel, image and inverses.",
+      "lede": "A 2×2 matrix moves every point of the plane at once. Drag where the two basis vectors land, or type the entries, and see what happens to the grid, to areas and to orientation, and when the plane collapses onto a line.",
+      "keywords": [
+        "linear transformation",
+        "linear map",
+        "2x2 matrix",
+        "determinant",
+        "area scaling",
+        "orientation",
+        "rotation matrix",
+        "reflection matrix",
+        "shear",
+        "projection",
+        "kernel",
+        "image",
+        "rank",
+        "invertible",
+        "inverse matrix",
+        "one-to-one",
+        "onto",
+        "basis vectors",
+        "singular matrix",
+        "matrices",
+        "nullspace"
+      ],
+      "script": "assets/kv/la/transform.js",
+      "group": "Transformations"
+    },
+    {
+      "slug": "vectors-span",
+      "title": "Vectors, span and linear combinations",
+      "section": "Vectors and span",
+      "level": "Intermediate",
+      "description": "Combine vectors with weights you control, in the plane and in space, and see why independent vectors span a plane while dependent ones span only a line.",
+      "lede": "Drag two or three vectors and change the weights on them. Watch the combination walk tip to tail, see the whole span fill in, and find out exactly when a direction is wasted.",
+      "keywords": [
+        "vector",
+        "vectors",
+        "linear combination",
+        "span",
+        "spanning set",
+        "linear independence",
+        "linearly independent",
+        "linearly dependent",
+        "basis",
+        "dimension",
+        "subspace",
+        "vector addition",
+        "scalar multiplication",
+        "r2",
+        "r3",
+        "cross product",
+        "plane through the origin"
+      ],
+      "script": "assets/kv/la/span.js",
+      "group": "Foundations"
+    },
+    {
+      "slug": "row-reduction",
+      "title": "Gaussian elimination and RREF",
+      "section": "Systems of equations",
+      "level": "Intermediate",
+      "description": "Row reduce a matrix yourself with exact fractions: swap, scale and add rows, undo, see pivots and free variables, and read off the solutions.",
+      "lede": "Do the row operations yourself, with every number kept as an exact fraction. The lab checks when you reach row echelon and reduced row echelon form, explains what each step does, and shows what the matrix tells you about the solutions.",
+      "keywords": [
+        "gaussian elimination",
+        "gauss jordan",
+        "row reduction",
+        "row reduce",
+        "rref",
+        "reduced row echelon form",
+        "row echelon form",
+        "elementary row operations",
+        "pivot",
+        "free variable",
+        "augmented matrix",
+        "system of linear equations",
+        "inconsistent system",
+        "infinitely many solutions",
+        "rank",
+        "null space",
+        "column space",
+        "row space",
+        "inverse matrix",
+        "row equivalent",
+        "nullspace",
+        "kernel",
+        "matrices"
+      ],
+      "script": "assets/kv/la/rref.js",
+      "group": "Foundations"
+    },
+    {
+      "slug": "fundamental-subspaces",
+      "title": "The four fundamental subspaces",
+      "section": "Subspaces",
+      "level": "Advanced",
+      "description": "Type any matrix up to 4 by 5 and see its row space and null space in the domain, its column space and left null space in the codomain, their dimensions, exact bases and right angles.",
+      "lede": "Every matrix has four subspaces, two where its inputs live and two where its outputs land. Type a matrix and see all four, with their dimensions and the right angles between them.",
+      "keywords": [
+        "fundamental subspaces",
+        "four subspaces",
+        "row space",
+        "column space",
+        "null space",
+        "left null space",
+        "kernel",
+        "image",
+        "rank",
+        "nullity",
+        "rank nullity theorem",
+        "orthogonal complement",
+        "pivot columns",
+        "basis",
+        "dimension",
+        "domain",
+        "codomain",
+        "rectangular matrix",
+        "matrices"
+      ],
+      "script": "assets/kv/la/four.js",
+      "group": "Foundations"
+    },
+    {
+      "slug": "eigenvalues-eigenvectors",
+      "title": "Eigenvalues and eigenvectors",
+      "section": "Linear maps",
+      "level": "Advanced",
+      "flagship": true,
+      "description": "Turn a vector until A·v lands on its own line. Exact characteristic polynomials, eigenvalues (rational, with square roots, or complex), eigenspaces, multiplicities and diagonalizability for any real 2 × 2 matrix.",
+      "lede": "Turn a vector round the circle and find the directions a matrix keeps: stretched, reversed or sent to 0. No eigenvector is invented when there is none.",
+      "keywords": [
+        "eigenvalue",
+        "eigenvalues",
+        "eigenvector",
+        "eigenvectors",
+        "characteristic polynomial",
+        "eigenspace",
+        "algebraic multiplicity",
+        "geometric multiplicity",
+        "diagonalizable",
+        "defective matrix",
+        "complex eigenvalues",
+        "invariant line",
+        "rotation matrix",
+        "symmetric matrix",
+        "trace",
+        "determinant",
+        "matrices"
+      ],
+      "script": "assets/kv/la/eigen.js",
+      "group": "Transformations"
+    },
+    {
+      "slug": "composition-inverses",
+      "title": "Composition and inverse transformations",
+      "section": "Linear maps",
+      "level": "Intermediate",
+      "description": "Watch first B, then A, side by side with first A, then B: why A·B is composition, why order matters, why determinants multiply, and how an inverse puts a shape back, unless the plane was flattened.",
+      "lede": "Do one transformation after another, in both orders. See when the order matters, how determinants multiply, and why some maps can never be undone.",
+      "keywords": [
+        "matrix multiplication",
+        "composition",
+        "composite transformation",
+        "product of matrices",
+        "noncommutative",
+        "commute",
+        "inverse matrix",
+        "inverse transformation",
+        "rotation",
+        "shear",
+        "projection",
+        "singular matrix",
+        "matrices"
+      ],
+      "script": "assets/kv/la/compose.js",
+      "group": "Transformations"
+    },
+    {
+      "slug": "change-of-basis",
+      "title": "Change of basis and diagonalization",
+      "section": "Coordinates",
+      "level": "Advanced",
+      "description": "Measure one vector against two grids: its coordinates change, the arrow does not. P, P⁻¹, [v]_B = P⁻¹v and [A]_B = P⁻¹AP exactly, and the eigenvector basis in which A becomes diagonal, with matrix powers.",
+      "lede": "The same arrow has different coordinates in different grids. Choose a basis, keep the vector where it is, and find the grid in which a matrix only stretches.",
+      "keywords": [
+        "change of basis",
+        "basis",
+        "coordinates",
+        "coordinate vector",
+        "change of coordinates matrix",
+        "similar matrices",
+        "similarity",
+        "diagonalization",
+        "diagonalisation",
+        "diagonalizable",
+        "eigenvector basis",
+        "matrix powers",
+        "PDP inverse",
+        "defective matrix",
+        "matrices"
+      ],
+      "script": "assets/kv/la/basis.js",
+      "group": "Transformations"
+    },
+    {
+      "slug": "orthogonality-projections",
+      "title": "Orthogonality and projections",
+      "section": "Orthogonality",
+      "level": "Intermediate",
+      "description": "Project a vector onto a line or a plane, in 2D or 3D, and split it as v = p + r with r at a right angle. Exact dot products, lengths, angles and the projection matrix P = B(BᵀB)⁻¹Bᵀ, the closest point, and a projection that is not orthogonal.",
+      "lede": "Drop a vector onto a line or a plane and see the right angle that makes it the closest point. Every dot product, length and projection matrix is exact when your entries are.",
+      "keywords": [
+        "orthogonality",
+        "orthogonal",
+        "perpendicular",
+        "dot product",
+        "inner product",
+        "length",
+        "norm",
+        "angle between vectors",
+        "orthogonal projection",
+        "projection",
+        "projection matrix",
+        "orthogonal complement",
+        "orthogonal decomposition",
+        "closest point",
+        "distance to a subspace",
+        "idempotent",
+        "oblique projection",
+        "matrices"
+      ],
+      "script": "assets/kv/la/proj.js",
+      "group": "Orthogonality"
+    },
+    {
+      "slug": "gram-schmidt-qr",
+      "title": "Gram–Schmidt and QR",
+      "section": "Orthogonality",
+      "level": "Advanced",
+      "description": "Turn the columns of a matrix into perpendicular unit vectors one step at a time, with exact fractions and square roots, and read off A = QR. Dependent and zero columns, and a comparison of classical and modified Gram–Schmidt with Householder QR in floating point.",
+      "lede": "Subtract what each new vector shares with the earlier ones, keep what is left, and scale it to length 1. Step through it by hand or play it, and see A = QR appear.",
+      "keywords": [
+        "Gram-Schmidt",
+        "Gram–Schmidt",
+        "orthogonalization",
+        "orthonormal basis",
+        "orthonormal",
+        "QR factorization",
+        "QR decomposition",
+        "Householder",
+        "modified Gram-Schmidt",
+        "classical Gram-Schmidt",
+        "loss of orthogonality",
+        "numerical stability",
+        "upper triangular",
+        "normalize",
+        "unit vector",
+        "matrices"
+      ],
+      "script": "assets/kv/la/gs.js",
+      "group": "Orthogonality"
+    },
+    {
+      "slug": "least-squares",
+      "title": "Least squares and data fitting",
+      "section": "Orthogonality",
+      "level": "Intermediate",
+      "description": "Fit a line or a parabola to points you place and drag, with exact coefficients, residuals, SSR and RMSE, and see the same problem as projecting b onto the column space of A. Normal equations, non-unique fits with the minimum-norm answer, and why κ(AᵀA) = κ(A)² matters in floating point.",
+      "lede": "When A·x = b has no solution, find the x̂ that comes closest. Drag data points and watch the best line or parabola, or look at the same problem as a right angle in space.",
+      "keywords": [
+        "least squares",
+        "linear regression",
+        "regression line",
+        "line of best fit",
+        "best fit line",
+        "curve fitting",
+        "quadratic fit",
+        "normal equations",
+        "residual",
+        "residuals",
+        "sum of squared residuals",
+        "RMSE",
+        "overdetermined system",
+        "design matrix",
+        "pseudoinverse",
+        "minimum norm solution",
+        "condition number",
+        "total least squares",
+        "matrices"
+      ],
+      "script": "assets/kv/la/lsq.js",
+      "group": "Orthogonality"
+    },
+    {
+      "slug": "singular-value-decomposition",
+      "title": "The singular value decomposition",
+      "section": "Numerical applications",
+      "level": "Advanced",
+      "flagship": true,
+      "description": "Watch any 2 × 2, 2 × 3, 3 × 2 or 3 × 3 matrix turn the unit circle or sphere into an ellipse: the semi-axes σᵢuᵢ come from the directions vᵢ. The three moves Vᵀ, Σ and U step by step, full and reduced SVD, the four subspaces, and honest numerics (never via AᵀA).",
+      "lede": "Every matrix, square or not, turns circles into ellipses. Find the directions it stretches most and least, and see A = UΣVᵀ as a turn, a stretch and another turn.",
+      "keywords": [
+        "singular value decomposition",
+        "SVD",
+        "singular values",
+        "singular vectors",
+        "left singular vectors",
+        "right singular vectors",
+        "UΣVᵀ",
+        "ellipse",
+        "unit circle",
+        "orthogonal matrix",
+        "condition number",
+        "rank",
+        "full SVD",
+        "reduced SVD",
+        "polar",
+        "matrices"
+      ],
+      "script": "assets/kv/la/svdx.js",
+      "group": "Numerical applications"
+    },
+    {
+      "slug": "low-rank-approximation",
+      "application": "rebuild a picture from its largest singular values, the SVD used for compression",
+      "title": "Low-rank approximation",
+      "section": "Numerical applications",
+      "level": "Advanced",
+      "description": "Rebuild a picture (a built-in one, a noisy one, or your own, processed in your browser only) or a small matrix from its first k singular values. Errors in both norms against the Eckart–Young–Mirsky bounds, the energy kept, the singular value spectrum, and honest storage counts.",
+      "lede": "Keep only the largest few pieces σᵢuᵢvᵢᵀ of a matrix and see how much survives. Slide the rank and watch a picture sharpen, its error shrink and the storage grow.",
+      "keywords": [
+        "low-rank approximation",
+        "low rank approximation",
+        "image compression",
+        "Eckart-Young",
+        "Eckart–Young–Mirsky",
+        "truncated SVD",
+        "rank k approximation",
+        "singular values",
+        "noise reduction",
+        "principal component analysis",
+        "PCA",
+        "dimensionality reduction",
+        "Frobenius norm",
+        "spectral norm",
+        "matrices"
+      ],
+      "script": "assets/kv/la/lowrank.js",
+      "group": "Numerical applications"
+    },
+    {
+      "slug": "determinants-volume",
+      "title": "Determinants and volume in three dimensions",
+      "section": "Linear maps",
+      "level": "Intermediate",
+      "description": "A 3 × 3 matrix turns the unit cube into a box spanned by its columns: det A is its signed volume. Move the columns and watch the box flip, flatten into a plane or collapse onto a line, with det A computed exactly three ways: the triple product, cofactors and elimination.",
+      "lede": "See the determinant as the volume of a box in space, positive or mirrored, and watch the volume disappear when the columns stop spanning space.",
+      "keywords": [
+        "determinant",
+        "3x3 determinant",
+        "three dimensional determinant",
+        "volume",
+        "volume scaling",
+        "parallelepiped",
+        "orientation",
+        "right-handed",
+        "scalar triple product",
+        "cross product",
+        "cofactor expansion",
+        "Laplace expansion",
+        "rank",
+        "singular matrix",
+        "matrices"
+      ],
+      "script": "assets/kv/la/det3.js",
+      "group": "Transformations"
+    }
+  ],
+  "pathway": [
+    {
+      "title": "Vectors and linear combinations",
+      "explorer": "vectors-span",
+      "prerequisites": [
+        "Coordinates in the plane, and adding and multiplying numbers, including fractions and negative numbers."
+      ],
+      "objectives": [
+        "Write a vector as a combination a·u + b·v and find the weights.",
+        "Read a combination as a walk: so far along u, then so far along v."
+      ]
+    },
+    {
+      "title": "Span and linear independence",
+      "explorer": "vectors-span",
+      "prerequisites": [
+        "Step 1."
+      ],
+      "objectives": [
+        "Decide whether a vector is in the span of given vectors, in the plane and in space.",
+        "Tell independent vectors from dependent ones, and say what a dependent vector adds (nothing new)."
+      ]
+    },
+    {
+      "title": "Matrices as transformations",
+      "explorer": "matrix-transformations",
+      "lesson": "matrices-as-transformations",
+      "prerequisites": [
+        "Step 1.",
+        "The area of a parallelogram."
+      ],
+      "objectives": [
+        "Read the columns of a matrix as where î and ĵ land, and compute A·v from them.",
+        "Use the determinant for area scaling and orientation, and recognize a singular matrix."
+      ]
+    },
+    {
+      "title": "Determinants and volume",
+      "explorer": "determinants-volume",
+      "lesson": "when-volume-disappears",
+      "prerequisites": [
+        "Step 3.",
+        "The volume of a box, and the cross product (it is explained on the page)."
+      ],
+      "objectives": [
+        "Read det A of a 3 × 3 matrix as the signed volume of the box spanned by its columns, and its sign as orientation.",
+        "Recognize from the rank whether the cube collapses into a plane, a line or a point, and compute det A by cofactors, elimination or the triple product."
+      ]
+    },
+    {
+      "title": "Gaussian elimination and RREF",
+      "explorer": "row-reduction",
+      "prerequisites": [
+        "Steps 2 and 3.",
+        "Solving two linear equations by elimination."
+      ],
+      "objectives": [
+        "Reduce a matrix to reduced row echelon form with the three row operations, step by step.",
+        "Read pivots, free variables and the solution set of a system from the RREF."
+      ]
+    },
+    {
+      "title": "The four fundamental subspaces",
+      "explorer": "fundamental-subspaces",
+      "lesson": "where-does-the-dimension-go",
+      "prerequisites": [
+        "Steps 2 and 5."
+      ],
+      "objectives": [
+        "Find bases and dimensions of the row space, column space, null space and left null space.",
+        "Use rank + nullity = number of columns, and see which spaces meet at right angles."
+      ]
+    },
+    {
+      "title": "Composition and inverses",
+      "explorer": "composition-inverses",
+      "lesson": "does-order-matter",
+      "prerequisites": [
+        "Step 3."
+      ],
+      "objectives": [
+        "Compose two maps as a matrix product, in the right order, and see when the order matters.",
+        "Explain why det(AB) = det A · det B and why a map that flattens the plane has no inverse."
+      ]
+    },
+    {
+      "title": "Eigenvalues and eigenvectors",
+      "explorer": "eigenvalues-eigenvectors",
+      "lesson": "discover-an-eigenvector",
+      "prerequisites": [
+        "Steps 3 and 7.",
+        "Solving a quadratic equation."
+      ],
+      "objectives": [
+        "Find the directions a matrix keeps, and their eigenvalues, including negative and zero ones.",
+        "Use the characteristic polynomial, and recognize matrices with no real eigenvectors or too few of them."
+      ]
+    },
+    {
+      "title": "Change of basis and diagonalization",
+      "explorer": "change-of-basis",
+      "lesson": "a-new-coordinate-system",
+      "prerequisites": [
+        "Steps 6 and 8."
+      ],
+      "objectives": [
+        "Convert between standard coordinates and coordinates in a basis B, with P and P⁻¹.",
+        "Write A = PDP⁻¹ when A has a basis of eigenvectors, and explain why some matrices cannot be diagonalized."
+      ]
+    },
+    {
+      "title": "Orthogonality and projections",
+      "explorer": "orthogonality-projections",
+      "prerequisites": [
+        "Steps 2 and 6.",
+        "Pythagoras' theorem."
+      ],
+      "objectives": [
+        "Use dot products for lengths, angles and right angles, and split a vector as v = p + r with p in a subspace W and r perpendicular to W.",
+        "Build the projection matrix P = B(BᵀB)⁻¹Bᵀ, check P² = P and Pᵀ = P, and explain why p is the closest point of W to v."
+      ]
+    },
+    {
+      "title": "Gram–Schmidt and QR",
+      "explorer": "gram-schmidt-qr",
+      "prerequisites": [
+        "Step 10."
+      ],
+      "objectives": [
+        "Turn independent vectors into an orthonormal basis of the same span by subtracting projections and normalizing.",
+        "Read A = QR from the steps, say when it is unique, and explain why modified Gram–Schmidt and Householder QR are preferred with rounding."
+      ],
+      "lesson": "undo-the-tilt"
+    },
+    {
+      "title": "Least squares",
+      "explorer": "least-squares",
+      "prerequisites": [
+        "Steps 10 and 11."
+      ],
+      "objectives": [
+        "Find the least-squares solution x̂ from the normal equations AᵀA·x̂ = Aᵀb, and explain it as the projection of b onto the column space of A.",
+        "Fit a line or a parabola to data, read residuals, SSR and RMSE, and recognize fits that are not unique or are badly conditioned."
+      ],
+      "lesson": "how-close-can-you-get"
+    },
+    {
+      "title": "The singular value decomposition",
+      "explorer": "singular-value-decomposition",
+      "prerequisites": [
+        "Steps 3, 8 and 10."
+      ],
+      "objectives": [
+        "Read σ₁ ≥ σ₂ ≥ … ≥ 0 as the semi-axes of the image of the unit circle or sphere, and find vᵢ and uᵢ with A·vᵢ = σᵢuᵢ.",
+        "Explain A = UΣVᵀ as an orthogonal transformation, a stretch and another orthogonal transformation, and how it differs from diagonalization."
+      ],
+      "lesson": "which-directions-matter-most"
+    },
+    {
+      "title": "Low-rank approximation",
+      "explorer": "low-rank-approximation",
+      "prerequisites": [
+        "Step 13."
+      ],
+      "objectives": [
+        "Build Aₖ from the first k terms σᵢuᵢvᵢᵀ, and give its errors σₖ₊₁ and √(σₖ₊₁² + …) in the two norms.",
+        "Choose a rank from the spectrum, the energy kept and the storage, and say why energy is not the same as how good a picture looks."
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "name": "Foundations",
+      "blurb": "Vectors, span, solving systems and the four subspaces."
+    },
+    {
+      "name": "Transformations",
+      "blurb": "Matrices as maps: area and volume, composition, eigenvectors, new coordinates."
+    },
+    {
+      "name": "Orthogonality",
+      "blurb": "Right angles: projections, orthonormal bases and least squares."
+    },
+    {
+      "name": "Numerical applications",
+      "blurb": "The SVD and approximating matrices and pictures by low rank."
+    }
+  ]
+}

@@ -4,6 +4,8 @@
   "products": {
     "geoproof": { "name": "GeoProof", "home": "https://geoproof.knovay.com/", "noun": ["explorer", "explorers"], "color": "#1F6FB2", "blurb": "Drag a figure and watch each classic theorem hold, live." },
     "physica":  { "name": "Physica", "home": "https://physica.knovay.com/", "noun": ["experiment", "experiments"], "color": "#6C46D6", "blurb": "Launch an experiment, tune the numbers and watch the governing equations play out." },
+    "linear-algebra": { "name": "Linearia", "home": "https://knovay.com/linear-algebra/", "noun": ["explorer", "explorers"], "color": "#5A7A0A", "blurb": "Public beta. Transform the plane, find eigenvectors, project, fit data and take matrices apart with the SVD, with numbers kept exact wherever they can be." },
+    "learn":    { "name": "Guided lessons", "home": "https://knovay.com/learn/", "noun": ["lesson", "lessons"], "color": "#12305A", "blurb": "Short investigations built on Knovay simulations: predict, experiment, explain, practise." },
     "calculo":  { "name": "Calculo", "home": "https://calculo.knovay.com/", "noun": ["lab", "labs"], "color": "#0E8A67", "blurb": "Slide a point along a curve, add rectangles under a graph, and see change move." },
     "games":    { "name": "Math Games", "home": "https://knovay.com/games/", "noun": ["game", "games"], "color": "#A63D3D", "blurb": "Number puzzles, logic puzzles, strategy and chance, with the math behind every game." },
     "uil":      { "name": "UIL Practice", "home": "https://uil.knovay.com/", "noun": ["contest category", "contest categories"], "color": "#8A6500", "blurb": "Practice for UIL academic contests from past tests, graded by UIL's rules." }
@@ -28,8 +30,9 @@
     { "slug": "probability-and-statistics", "color": "#A6409C", "name": "Probability and statistics", "group": "Mathematics", "status": "available",
       "intro": "Games of chance where the probability is the point: when to stop rolling, whether to switch doors, and what real randomness looks like.",
       "rules": [{ "product": "games", "section": "Chance and probability" }] },
-    { "slug": "linear-algebra", "color": "#64748B", "name": "Linear algebra", "group": "Mathematics", "status": "planned",
-      "intro": "Vectors, matrices, transformations and eigenvectors. Not available yet." },
+    { "slug": "linear-algebra", "color": "#5A7A0A", "name": "Linear algebra", "group": "Mathematics", "status": "available",
+      "intro": "Vectors and span, transformations, row reduction, eigenvectors, orthogonality, least squares and the singular value decomposition, computed exactly wherever possible. Linearia, Knovay's linear algebra laboratory, is in public beta and is not complete.",
+      "rules": [{ "product": "linear-algebra", "type": "simulation" }] },
     { "slug": "multivariable-calculus", "color": "#64748B", "name": "Multivariable calculus", "group": "Mathematics", "status": "planned",
       "intro": "Surfaces, gradients, multiple integrals and vector fields in three dimensions. Not available yet." },
 
@@ -176,6 +179,7 @@
   },
 
   "synonyms": {
+    "matrices": ["matrix"], "matrix": ["matrices"], "rref": ["reduced row echelon form", "row reduction"], "gauss jordan": ["gaussian elimination"], "linear map": ["linear transformation"], "linearia": ["linear algebra"], "linear algebra lab": ["linear algebra"], "eigenvector": ["eigenvalue", "eigenvectors"], "eigenvalue": ["eigenvector", "eigenvalues"], "four subspaces": ["fundamental subspaces"], "change of basis": ["coordinates"], "diagonalisation": ["diagonalization"], "matrix multiplication": ["composition"],
     "$comment": "Query term -> extra terms searched with it. Keys and values are matched after normalisation (lower case, no accents).",
     "pythagoras": ["pythagorean"],
     "pythag": ["pythagorean"],
@@ -220,7 +224,6 @@
 
   "plannedTopics": [
     { "$comment": "Searches that match these words say plainly that the topic is planned, instead of pretending to have content." },
-    { "label": "Linear algebra", "subject": "linear-algebra", "terms": ["eigenvector", "eigenvectors", "eigenvalue", "eigenvalues", "matrix", "matrices", "linear algebra", "gaussian elimination", "row reduction", "rref", "null space", "determinant", "svd", "singular value", "linear transformation", "linear independence", "gram schmidt"] },
     { "label": "Multivariable calculus", "subject": "multivariable-calculus", "terms": ["gradient", "partial derivative", "partial derivatives", "double integral", "triple integral", "stokes theorem", "divergence theorem", "greens theorem", "curl", "lagrange multiplier", "lagrange multipliers", "jacobian", "multivariable", "vector field", "flux", "line integral", "surface integral"] },
     { "label": "A statistics module", "subject": null, "terms": ["central limit theorem", "normal distribution", "standard deviation", "hypothesis test", "hypothesis testing", "confidence interval", "regression", "correlation", "chi square", "sampling distribution", "binomial distribution", "bayes", "bayes theorem", "box plot", "histogram"] }
   ],
@@ -245,6 +248,7 @@
     "geoproof": ["geoproof/pythagorean-theorem", "geoproof/inscribed-angle", "geoproof/euler-line"],
     "physica": ["physica/projectile", "physica/double-slit", "physica/circuit"],
     "calculo": ["calculo/area-riemann", "calculo/derivative-tangent", "calculo/taylor-series"],
+    "linear-algebra": ["linear-algebra/matrix-transformations"],
     "games": ["games/24", "games/doors", "games/hanoi"],
     "uil": ["uil/number-sense", "uil/mathematics", "uil/calculator-applications"]
   },

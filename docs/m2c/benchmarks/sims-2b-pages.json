@@ -1,0 +1,74 @@
+[
+ {
+  "explorer": "matrix-transformations",
+  "arrowKeysOnColumnHandle": {
+   "n": 30,
+   "medianMs": 25,
+   "p95Ms": 31,
+   "maxMs": 35
+  },
+  "touchDragOfHandle": {
+   "n": 30,
+   "medianMs": 29,
+   "p95Ms": 39,
+   "maxMs": 44
+  },
+  "presetAnimation": {
+   "fps": 60,
+   "p95FrameMs": 16.8
+  },
+  "zoomedOutNearSingular": {
+   "n": 20,
+   "medianMs": 30,
+   "p95Ms": 36,
+   "maxMs": 36,
+   "svgNodes": 196
+  }
+ },
+ {
+  "explorer": "vectors-span",
+  "arrowKeysOnVector2D": {
+   "n": 30,
+   "medianMs": 23,
+   "p95Ms": 34,
+   "maxMs": 35
+  },
+  "arrowKeyRotation3D": {
+   "n": 30,
+   "medianMs": 12,
+   "p95Ms": 23,
+   "maxMs": 30
+  },
+  "dragRotation3D": {
+   "n": 30,
+   "medianMs": 12,
+   "p95Ms": 25,
+   "maxMs": 25
+  }
+ },
+ {
+  "explorer": "row-reduction",
+  "matrix": "6 x 7, fractional entries",
+  "suggestedStepClickToFrame": {
+   "n": 12,
+   "medianMs": 51,
+   "p95Ms": 58,
+   "maxMs": 58
+  },
+  "finishAutomaticallyMs": 79,
+  "undoMs": 70,
+  "after": {
+   "steps": 36,
+   "longestEntry": 14
+  }
+ },
+ {
+  "explorer": "lesson matrices-as-transformations (sim matrix2)",
+  "arrowKeysOnSlider": {
+   "n": 30,
+   "medianMs": 16,
+   "p95Ms": 21,
+   "maxMs": 25
+  }
+ }
+]

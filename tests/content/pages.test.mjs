@@ -66,10 +66,10 @@ test('Proposal C homepage: sections in the agreed order, every flagship has a pr
     assert.ok(reg.items.some((i) => i.id === f.id), f.id);
   }
   assert.equal((h.match(/class="kv-flagship"/g) || []).length, cur.flagships.length);
-  assert.equal((h.match(/class="kv-labpanel"/g) || []).length, 5, 'five lab panels');
+  assert.equal((h.match(/class="kv-labpanel"/g) || []).length, 6, 'six lab panels, the linear algebra lab included');
   assert.ok(!/class="kv-table"/.test(h), 'the count table is gone from the homepage');
   assert.ok(!/class="kv-tile kv-tile--planned"/.test(h), 'planned subjects are not shown as tiles');
-  assert.match(h, /Coming next:<\/b> Linear algebra/);
+  assert.match(h, /Coming next:<\/b> Multivariable calculus/);
 });
 test('ads follow the site switch (site.ads in data/curation.json)', () => {
   const cur = JSON.parse(read('data/curation.json'));

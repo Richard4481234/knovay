@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" role="img" aria-label="A vector, its projection onto a line, and the perpendicular residual">
+<rect width="320" height="160" fill="#fff"/>
+<g stroke="#E3E8EF" stroke-width="1"><path d="M20 0V160"/><path d="M50 0V160"/><path d="M80 0V160"/><path d="M110 0V160"/><path d="M140 0V160"/><path d="M170 0V160"/><path d="M200 0V160"/><path d="M230 0V160"/><path d="M260 0V160"/><path d="M290 0V160"/><path d="M0 10H320"/><path d="M0 40H320"/><path d="M0 70H320"/><path d="M0 100H320"/><path d="M0 130H320"/></g>
+<path d="M30 150L300 40" stroke="#4A6610" stroke-width="9" stroke-opacity=".35" stroke-linecap="round"/>
+<path d="M60 138L206 78" stroke="#3F570C" stroke-width="5"/><polygon points="212,75 199,74 204,86" fill="#3F570C"/>
+<path d="M60 138L172 18" stroke="#7E22CE" stroke-width="5"/><polygon points="177,12 163,18 173,27" fill="#7E22CE"/>
+<path d="M206 78L176 16" stroke="#B91C1C" stroke-width="4" stroke-dasharray="9 6"/>
+<polyline points="197,82 193,73 202,69" fill="none" stroke="#1C2633" stroke-width="1.5"/>
+</svg>

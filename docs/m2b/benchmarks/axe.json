@@ -1,0 +1,538 @@
+[
+ {
+  "page": "la-hub",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-subject",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-transformations",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 23
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "la-span",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 22
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "la-row-reduction",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "la-row-reduction-system",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-explore",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 17
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-experiment",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 22
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-explain",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-practice",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 6
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-mastery",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 6
+   }
+  ]
+ },
+ {
+  "page": "la-hub",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-subject",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-transformations",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 23
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "la-span",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 22
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "la-row-reduction",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "la-row-reduction-system",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-explore",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 17
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-experiment",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 22
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-explain",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-practice",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 6
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-mastery",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 6
+   }
+  ]
+ },
+ {
+  "page": "la-hub",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-subject",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-transformations",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 23
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "la-span",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 22
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "la-row-reduction",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "la-row-reduction-system",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-explore",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 24
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-experiment",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 25
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-explain",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 10
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-practice",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-mastery",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "la-hub",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-subject",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-transformations",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 23
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "la-span",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 22
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 2
+   }
+  ]
+ },
+ {
+  "page": "la-row-reduction",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "la-row-reduction-system",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-explore",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 24
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-experiment",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 25
+   },
+   {
+    "id": "th-has-data-cells",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-explain",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 10
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-practice",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "lesson-matrices-mastery",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ }
+]
