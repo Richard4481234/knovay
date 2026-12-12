@@ -154,5 +154,5 @@ ${sections}
 ${related.length ? `<section class="kl-related" aria-labelledby="kl-rel-h"><h2 id="kl-rel-h">Keep exploring</h2><ul>${related.map((r) => `<li><a href="${esc(r.url)}">${esc(r.title)}</a> <span class="kl-muted">${esc(r.productName)}</span></li>`).join('')}</ul></section>` : ''}
 </div>
 </div>
-<script type="application/json" id="kl-lesson">${JSON.stringify(lesson).replace(/</g, '\\u003c')}</script>`;
+<script type="application/json" id="kl-lesson">${JSON.stringify(lesson, (k, v) => (k.startsWith('$') ? undefined : v)).replace(/</g, '\\u003c')}</script>`;   // authoring notes ($comment) stay out of the page
 }
