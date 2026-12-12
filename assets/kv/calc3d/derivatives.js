@@ -64,5 +64,5 @@ existence();
 function existence() {
   const cases = [['sqrt(x^4)', '0'], ['abs(x)', '0'], ['abs(x)^(3/2)', '0'], ['sqrt(x)', '0'], ['x^(3/2)', '0'], ['cbrt(x)', '0'], ['cbrt(x^3)', '0'], ['x*abs(x)', '0'], ['1/x', '0'], ['abs(sin(x))', '0']];
   const label = { 'function-undefined': 'f undefined', exists: 'exists', 'one-sided': 'one-sided', nonexistent: 'proved not to exist', unresolved: 'not decided' };
-  $('#c3-exist').innerHTML = cases.map(([src, x0]) => { const G = S.fromText(src, ['x']), r = derivativeAt(G, 'x', { x: x0 }); return `<tr><th scope="row">${esc(S.pretty(G.expr))} at x = ${x0}</th><td>${esc(r.formulaApplies ? 'yes' : 'no')}</td><td data-kind="${r.existence}">${esc(label[r.existence])}</td><td>${esc(describeDerivativeAt(r))}</td></tr>`; }).join('');
+  $('#c3-exist').innerHTML = cases.map(([src, x0]) => { const G = S.fromText(src, ['x']), r = derivativeAt(G, 'x', { x: x0 }); return `<tr><th scope="row">${esc(S.pretty(G.expr))} at x = ${x0}</th><td>${esc(r.existence === 'function-undefined' ? '—' : r.formulaApplies ? 'yes' : 'no')}</td><td data-kind="${r.existence}">${esc(label[r.existence])}</td><td>${esc(describeDerivativeAt(r))}</td></tr>`; }).join('');
 }
