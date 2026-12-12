@@ -396,3 +396,6 @@ html[data-dark] .la-chip[aria-pressed="true"] { background: #E7ECF3; color: #0E1
 .la-path-nav { border-left: 4px solid var(--kv-lin); padding: var(--kv-s2) var(--kv-s4); margin: 0 0 var(--kv-s4); background: var(--kv-paper); }
 .la-path-nav p { margin: 0; }
 @media (max-width: 480px) { .la-step { margin-left: 0.9rem; padding-left: 1.8rem; } .la-step-n { left: -0.95rem; width: 1.9rem; height: 1.9rem; } }
+/* the camera buttons of the subspaces explorer sit on the drawing's white panel, in both themes */
+.la-view .la-cams .kv-btn { color: #12305A; background: #fff; border-color: #94A3B8; }
+.la-view .la-cams .kv-btn:hover { background: #EEF2F7; }

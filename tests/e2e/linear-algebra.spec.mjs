@@ -297,18 +297,16 @@ test.describe('Lab pages on every screen', () => {
       await ctx.close();
     });
   }
-  test('the hub lists three explorers, says the lab is not complete, and the subject page links it', async ({ page, errors }, ti) => {
+  test('the hub lists the explorers, says the lab is not complete, and the Labs menu names Linearia', async ({ page, errors }, ti) => {
     test.skip(ti.project.name !== 'desktop', 'content');
     await page.goto(LA);
-    await expect(page.locator('.la-card')).toHaveCount(3);
-    await expect(page.locator('main')).toContainText('The first three explorers. More are planned; the lab is not complete.');
-    await expect(page.locator('main')).toContainText('Eigenvectors and eigenvalues');
-    await page.goto('https://knovay.com/subjects/linear-algebra/');
-    await expect(page.locator('main .kv-card')).toHaveCount(4);   // three explorers and the guided lesson
+    await expect(page.locator('.la-card')).toHaveCount(7);   // Milestone 2C: seven explorers (pathway checks in linearia-2c.spec.mjs)
+    await expect(page.locator('main')).toContainText('Linearia is not complete');
+    await expect(page.locator('main')).toContainText('singular value decomposition');
     await page.goto('https://knovay.com/');
     await page.click('.kv-labsmenu-btn');
     await expect(page.locator('#kv-labs-list')).toContainText('Linearia');
-    await expect(page.locator('.kv-labpanel[data-product="linear-algebra"]')).toContainText('3 explorers');
+    await expect(page.locator('.kv-labpanel[data-product="linear-algebra"]')).toContainText('7 explorers');
     expect(errors).toEqual([]);
   });
 });
