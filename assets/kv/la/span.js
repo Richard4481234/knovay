@@ -4,6 +4,7 @@
 import { Q } from './rational.js';
 import * as L from './linalg.js';
 import { createPlane, gridMarkup, tickMarkup, arrowMarkup, labelMarkup, lineMarkup, addHandle, fmtSvg } from './plane.js';
+import { createSpace } from './space3.js';
 import { $, $$, h, readEntry, numText, numHTML, numSpeech, matrixHTML, announcer, labProgress, investigations } from './ui.js';
 
 const F = L.EXACT;
@@ -21,7 +22,6 @@ const st = {
   mode: '2d', third: false, lattice: true, targetOn: true, range: 5,
   d2: { V: [vq(2, 1), vq(-1, 2), vq(1, 1)], w: vq(1, 1, 1), T: vq(3, 4) },
   d3: { V: S3.plane.V.map((v) => v.slice()), w: vq('1/2', '1/2', '1/2'), third: false },
-  yaw: -0.6, pitch: 0.45,
 };
 const live = announcer($('#la-live'));
 let checkInv = () => {};
@@ -178,71 +178,27 @@ function draw2(f) {
   handles.forEach((hd) => hd.place());
 }
 
-// ------------------------------------------------------------------ 3D drawing (orthographic, turnable)
+// ------------------------------------------------------------------ 3D drawing (shared turnable view, space3.js)
 
-const R3 = 3.2;
-function proj(p) {
-  const [x, y, z] = p, cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
-  const x1 = cy * x - sy * y, y1 = sy * x + cy * y;           // turn about the vertical z axis
-  return [x1, cp * z - sp * y1, sp * z + cp * y1];          // tilt: screen x, screen y (up), depth (towards the viewer is smaller)
-}
-const P3 = { R: R3 * 1.45, x: (x) => ((x + R3 * 1.45) / (2 * R3 * 1.45)) * 600, y: (y) => ((R3 * 1.45 - y) / (2 * R3 * 1.45)) * 600 };
-P3.pt = (p) => `${fmtSvg(P3.x(p[0]))},${fmtSvg(P3.y(p[1]))}`;
+const VIEW3 = createSpace(svg3, { R: 3.2, onChange: () => draw3(facts) });
+VIEW3.cameraButtons($('#la-cams'));
 function draw3(f) {
-  const out = [];
-  // floor grid (z = 0) and axes
-  const fl = [];
-  for (let t = -3; t <= 3; t++) { const a = proj([t, -3, 0]), b = proj([t, 3, 0]), c = proj([-3, t, 0]), d = proj([3, t, 0]); fl.push(`M${P3.pt(a)}L${P3.pt(b)}M${P3.pt(c)}L${P3.pt(d)}`); }
-  out.push(`<path class="la-grid" d="${fl.join('')}"/>`);
-  for (const [ax, name] of [[[1, 0, 0], 'x'], [[0, 1, 0], 'y'], [[0, 0, 1], 'z']]) {
-    const a = proj(ax.map((c) => -c * R3)), b = proj(ax.map((c) => c * R3));
-    out.push(`<path class="la-grid-axis" d="M${P3.pt(a)}L${P3.pt(b)}"/>`, `<text class="la-label" x="${fmtSvg(P3.x(b[0]) + 6)}" y="${fmtSvg(P3.y(b[1]) - 6)}">${name}</text>`);
-  }
-  // the span
+  const items = [];
   const bv = f.basis.basis.map((v) => v.map(num));
-  if (f.rank === 3) out.push(cubeMarkup(), `<text class="la-label la-label-image" x="14" y="26">span: all of space</text>`);
-  else if (f.rank === 2) {
-    const [e1, e2] = orthonormal(bv[0], bv[1]), s = R3 * 0.95;
-    const corners = [[s, s], [s, -s], [-s, -s], [-s, s]].map(([a, b]) => proj([0, 1, 2].map((i) => a * e1[i] + b * e2[i])));
-    out.push(`<polygon class="la-span-fill la-span-plane" points="${corners.map(P3.pt).join(' ')}"/>`, `<text class="la-label la-label-image" x="14" y="26">span: a plane</text>`);
-  } else if (f.rank === 1) {
-    const d = bv[0], n = Math.hypot(...d), a = proj(d.map((c) => (-c / n) * R3 * 1.3)), b = proj(d.map((c) => (c / n) * R3 * 1.3));
-    out.push(`<path class="la-span-line" d="M${P3.pt(a)}L${P3.pt(b)}"/>`, `<text class="la-label la-label-image" x="14" y="26">span: a line</text>`);
-  }
+  if (f.rank === 3) items.push({ kind: 'space', tag: 'span: all of space' });
+  else if (f.rank === 2) items.push({ kind: 'plane', basis: [bv[0], bv[1]], tag: 'span: a plane' });
+  else if (f.rank === 1) items.push({ kind: 'line', dir: bv[0], tag: 'span: a line' });
   // vectors, tip to tail, then the combination
   let at = [0, 0, 0];
   weights().forEach((wv, i) => {
     const step = f.V[i].map((x) => num(x) * num(wv)), to = at.map((c, j) => c + step[j]);
-    if (Math.hypot(...step) > 1e-9) out.push(arrowMarkup(P3, proj(at), proj(to), `la-arrow la-ghost ${CLS[i]}`, { head: 10, width: 5 }));
+    if (Math.hypot(...step) > 1e-9) items.push({ kind: 'arrow', from: at, to, cls: `la-arrow la-ghost ${CLS[i]}`, head: 10, width: 5 });
     at = to;
   });
-  f.V.forEach((v, i) => { const t = proj(v.map(num)); out.push(arrowMarkup(P3, [0, 0], t, `la-arrow ${CLS[i]}`), labelMarkup(P3, t, NAMES[i], `la-label la-label-${['c1', 'c2', 'c3'][i]}`, t[0] || t[1] ? t : [1, 1])); });
-  const c3 = proj(f.comb.map(num));
-  out.push(arrowMarkup(P3, [0, 0], c3, 'la-arrow la-sum'), labelMarkup(P3, c3, weights().map((_, i) => `${WEIGHTS[i]}${NAMES[i]}`).join('+'), 'la-label la-label-sum', [c3[0] || -1, c3[1] || -1]));
-  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  svg3.innerHTML = `<title id="la-space-title">Vectors in space</title><desc id="la-space-desc">${esc($('#la-fig-desc').textContent)}</desc>` + out.join('');
+  f.V.forEach((v, i) => items.push({ kind: 'arrow', to: v.map(num), cls: `la-arrow ${CLS[i]}`, label: NAMES[i], labelCls: `la-label la-label-${['c1', 'c2', 'c3'][i]}` }));
+  items.push({ kind: 'arrow', to: f.comb.map(num), cls: 'la-arrow la-sum', label: weights().map((_, i) => `${WEIGHTS[i]}${NAMES[i]}`).join('+'), labelCls: 'la-label la-label-sum' });
+  VIEW3.render(items, { title: 'Vectors in space', desc: $('#la-fig-desc').textContent });
 }
-function orthonormal(a, b) {
-  const na = Math.hypot(...a), e1 = a.map((x) => x / na);
-  const d = b.reduce((s, x, i) => s + x * e1[i], 0), r = b.map((x, i) => x - d * e1[i]), nr = Math.hypot(...r);
-  return [e1, r.map((x) => x / nr)];
-}
-function cubeMarkup() {
-  const s = R3 * 0.95, v = [];
-  for (const x of [-s, s]) for (const y of [-s, s]) for (const z of [-s, s]) v.push([x, y, z]);
-  const edges = [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]];
-  return `<path class="la-span-cube" d="${edges.map(([a, b]) => `M${P3.pt(proj(v[a]))}L${P3.pt(proj(v[b]))}`).join('')}"/>`;
-}
-// turning the view
-let drag = null;
-svg3.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: st.yaw, pitch: st.pitch }; svg3.setPointerCapture(e.pointerId); });
-svg3.addEventListener('pointermove', (e) => { if (!drag) return; st.yaw = drag.yaw + (e.clientX - drag.x) * 0.01; st.pitch = Math.max(-1.45, Math.min(1.45, drag.pitch + (e.clientY - drag.y) * 0.01)); draw3(facts); });
-svg3.addEventListener('pointerup', () => { drag = null; });
-svg3.addEventListener('keydown', (e) => {
-  const d = { ArrowLeft: [-0.17, 0], ArrowRight: [0.17, 0], ArrowUp: [0, -0.17], ArrowDown: [0, 0.17] }[e.key];
-  if (!d) return; e.preventDefault();
-  st.yaw += d[0]; st.pitch = Math.max(-1.45, Math.min(1.45, st.pitch + d[1])); draw3(facts);
-});
 
 // ------------------------------------------------------------------ handles (2D)
 
@@ -279,7 +235,7 @@ function setMode(mode) {
   $('#la-tab-2d').setAttribute('aria-selected', String(is2)); $('#la-tab-3d').setAttribute('aria-selected', String(!is2));
   $('#la-tab-2d').tabIndex = is2 ? 0 : -1; $('#la-tab-3d').tabIndex = is2 ? -1 : 0;
   $('#la-panel-fig').setAttribute('aria-labelledby', is2 ? 'la-tab-2d' : 'la-tab-3d');
-  svg2.toggleAttribute('hidden', !is2); svg3.toggleAttribute('hidden', is2); $('#la-space-keys').hidden = is2;   // SVG elements have no .hidden property
+  svg2.toggleAttribute('hidden', !is2); svg3.toggleAttribute('hidden', is2); $('#la-space-keys').hidden = is2; $('#la-cams').hidden = is2;   // SVG elements have no .hidden property
   $('#la-presets3').hidden = is2; $('#la-target-toggle').hidden = !is2; $('.la-zoom').hidden = !is2;
   $('#la-lattice').closest('label').hidden = !is2;
   $('#la-third').checked = is2 ? st.third : st.d3.third;

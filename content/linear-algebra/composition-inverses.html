@@ -1,0 +1,95 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the transformations. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-comp">
+  <section class="la-comp-rows" aria-labelledby="la-rows-h">
+    <h2 id="la-rows-h" class="kv-visually-hidden">The two orders</h2>
+    <div class="la-comp-row" id="la-row-ab">
+      <p class="la-comp-title"><b>A·B</b>: first B, then A. <span id="la-ab-sum"></span></p>
+      <div class="la-panels" tabindex="0" role="group" aria-label="A·B in three steps; scrolls sideways on small screens">
+        <figure class="la-panel"><figcaption>Start: x</figcaption><svg id="la-p-ab0" class="la-plane" viewBox="0 0 600 600" role="img" aria-labelledby="la-p-ab0-t"><title id="la-p-ab0-t">The starting shape</title></svg></figure>
+        <figure class="la-panel"><figcaption>After B: B·x</figcaption><svg id="la-p-ab1" class="la-plane" viewBox="0 0 600 600" role="img" aria-labelledby="la-p-ab1-t"><title id="la-p-ab1-t">After B</title></svg></figure>
+        <figure class="la-panel"><figcaption>Then A: A·(B·x) = (AB)·x</figcaption><svg id="la-p-ab2" class="la-plane" viewBox="0 0 600 600" role="img" aria-labelledby="la-p-ab2-t"><title id="la-p-ab2-t">After B, then A</title></svg></figure>
+      </div>
+    </div>
+    <div class="la-comp-row" id="la-row-ba">
+      <p class="la-comp-title"><b>B·A</b>: first A, then B. <span id="la-ba-sum"></span></p>
+      <div class="la-panels" tabindex="0" role="group" aria-label="B·A in three steps; scrolls sideways on small screens">
+        <figure class="la-panel"><figcaption>Start: x</figcaption><svg id="la-p-ba0" class="la-plane" viewBox="0 0 600 600" role="img" aria-labelledby="la-p-ba0-t"><title id="la-p-ba0-t">The starting shape</title></svg></figure>
+        <figure class="la-panel"><figcaption>After A: A·x</figcaption><svg id="la-p-ba1" class="la-plane" viewBox="0 0 600 600" role="img" aria-labelledby="la-p-ba1-t"><title id="la-p-ba1-t">After A</title></svg></figure>
+        <figure class="la-panel"><figcaption>Then B: B·(A·x) = (BA)·x</figcaption><svg id="la-p-ba2" class="la-plane" viewBox="0 0 600 600" role="img" aria-labelledby="la-p-ba2-t"><title id="la-p-ba2-t">After A, then B</title></svg></figure>
+      </div>
+    </div>
+    <div class="la-viewbar">
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-play">Play both, step by step</button>
+      <label class="la-inline" for="la-shape">Shape <select id="la-shape" class="kv-select la-select-sm"><option value="letter" selected>Letter F</option><option value="square">Unit square</option><option value="circle">Unit circle</option></select></label>
+      <span class="la-help" id="la-stage" aria-live="off"></span>
+    </div>
+    <p class="la-help la-legend-line"><span class="la-key la-key-grid">Grid after the step</span> <span class="la-key la-key-grid0">Grid before</span> <span class="la-key la-key-c1">Where î goes</span> <span class="la-key la-key-c2">Where ĵ goes</span> <span class="la-key la-key-shape">Shape</span></p>
+  </section>
+
+  <section class="la-comp-panel" aria-labelledby="la-mats-h">
+    <h2 id="la-mats-h" class="la-h2">The matrices A and B</h2>
+    <div class="la-two-mats">
+      <div><p class="la-cap" id="la-A-h">A</p><div class="la-matrix-edit" role="group" aria-labelledby="la-A-h"><span class="la-bracket" aria-hidden="true"></span><div class="la-entries" id="la-A"></div><span class="la-bracket la-bracket-r" aria-hidden="true"></span></div></div>
+      <div><p class="la-cap" id="la-B-h">B</p><div class="la-matrix-edit" role="group" aria-labelledby="la-B-h"><span class="la-bracket" aria-hidden="true"></span><div class="la-entries" id="la-B"></div><span class="la-bracket la-bracket-r" aria-hidden="true"></span></div></div>
+    </div>
+    <p class="la-help" id="la-entry-help">Exact entries are kept exact; expressions such as <code>cos(30°)</code> make the results approximate (≈).</p>
+    <p class="la-msg" id="la-msg" role="alert"></p>
+    <fieldset class="la-presets">
+      <legend>Start from</legend>
+      <div class="la-preset-row">
+        <button type="button" class="la-chip" data-preset="rotshear">Rotate, then shear</button>
+        <button type="button" class="la-chip" data-preset="shearrot">Shear, then rotate</button>
+        <button type="button" class="la-chip" data-preset="rotations">Two rotations</button>
+        <button type="button" class="la-chip" data-preset="diag">Two stretches (they commute)</button>
+        <button type="button" class="la-chip" data-preset="inverse">A and its inverse</button>
+        <button type="button" class="la-chip" data-preset="collapse">Projection, then rotation</button>
+        <button type="button" class="la-chip" data-preset="identity">B is the identity</button>
+      </div>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-swap">Swap A and B</button>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-reset">Reset</button>
+    </fieldset>
+  </section>
+</div>
+
+<section class="kv-section la-comp-read" aria-labelledby="la-read-h"><div class="kv-wrap">
+  <h2 id="la-read-h">What the products say</h2>
+  <div class="la-four-mats" id="la-prods"></div>
+  <dl class="la-facts la-four-nums" id="la-nums"></dl>
+  <h3 id="la-undo-h">Undo it</h3>
+  <div class="la-undo">
+    <div class="la-undo-ctrl">
+      <label class="la-inline" for="la-undo-what">Undo <select id="la-undo-what" class="kv-select la-select-sm"><option value="AB">A·B</option><option value="A">A</option><option value="B">B</option></select></label>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-undo-go">Apply the inverse</button>
+      <div id="la-undo-text" class="la-undo-text"></div>
+    </div>
+    <figure class="la-panel"><figcaption id="la-undo-cap">After the matrix</figcaption><svg id="la-p-undo0" class="la-plane" viewBox="0 0 600 600" role="img" aria-labelledby="la-p-undo0-t"><title id="la-p-undo0-t">After the matrix</title></svg></figure>
+    <figure class="la-panel"><figcaption id="la-undo-cap2">Then its inverse</figcaption><svg id="la-p-undo1" class="la-plane" viewBox="0 0 600 600" role="img" aria-labelledby="la-p-undo1-t"><title id="la-p-undo1-t">After the inverse</title></svg></figure>
+  </div>
+  <p class="la-links" id="la-links"></p>
+  <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+</div></section>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you type and do, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="noncommute"><b>Order matters.</b> Type two matrices with A·B ≠ B·A. Which step of the pictures first looks different? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="commute"><b>Order does not matter.</b> Type two matrices with A·B = B·A where neither is a multiple of the identity. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="restore"><b>Put it back.</b> Undo A·B and get the starting shape back exactly. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="collapse"><b>Lost for good.</b> Make A invertible but A·B singular. Which matrix is to blame, and can anything undo A·B? <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <h3>Composition is multiplication</h3>
+  <p>Applying B to x and then A to the result gives A·(B·x). Because both maps are linear, this is again a linear map, and its matrix is the product A·B: (A·B)·x = A·(B·x) for every x. Its columns say where î and ĵ end up: column <var>j</var> of A·B is A·(column <var>j</var> of B). The matrix written on the left acts <i>last</i>, which is why A·B means "first B, then A".</p>
+  <h3>Order usually matters</h3>
+  <p>A·B and B·A are usually different. A rotation followed by a shear moves the letter F somewhere else than the same shear followed by the same rotation; the pictures above show both. Some pairs do commute: two rotations of the plane, two stretches along the same axes, a matrix and its own inverse, and any matrix with the identity or with a multiple of it.</p>
+  <h3>Determinants multiply</h3>
+  <p>A·B scales areas by the factor of B and then by the factor of A, so det(A·B) = det(A)·det(B), with signs: two reflections make a rotation, since (−1)·(−1) = 1. In particular det(A·B) = det(B·A), even when the matrices differ.</p>
+  <h3>Inverses, and why a collapse cannot be undone</h3>
+  <p>If det A ≠ 0, the inverse A⁻¹ undoes A: A⁻¹·(A·x) = x for every x, and A·A⁻¹ = A⁻¹·A = I. To undo "first B, then A" you undo A first and then B: (A·B)⁻¹ = B⁻¹·A⁻¹, again in reverse order.</p>
+  <p>If det(A·B) = 0, the plane is flattened. Then two different points x and x + k (with k in the kernel) land on the same point, and no matrix C can send that one point back to two places, so no C has C·(A·B) = I. A projection followed by a rotation is the simplest example: whatever the rotation does, the projection has already lost the information.</p>
+  <p>Exact entries give exact products, determinants and inverses here, so "restores exactly" means every point comes back to exactly where it started.</p>
+</div></section>

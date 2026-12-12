@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6b+wf4R9SELCq5coaDPC5Z6HuSK/TcUKTxQ3hwwI1AY=' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eigenvalues and eigenvectors: interactive explorer | Linearia | Knovay</title>
+<meta name="description" content="Turn a vector until A·v lands on its own line. Exact characteristic polynomials, eigenvalues (rational, with square roots, or complex), eigenspaces, multiplicities and diagonalizability for any real 2 × 2 matrix.">
+<link rel="canonical" href="https://knovay.com/linear-algebra/eigenvalues-eigenvectors/">
+<meta name="theme-color" content="#12305A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knovay">
+<meta property="og:title" content="Eigenvalues and eigenvectors: interactive explorer | Linearia | Knovay">
+<meta property="og:description" content="Turn a vector until A·v lands on its own line. Exact characteristic polynomials, eigenvalues (rational, with square roots, or complex), eigenspaces, multiplicities and diagonalizability for any real 2 × 2 matrix.">
+<meta property="og:url" content="https://knovay.com/linear-algebra/eigenvalues-eigenvectors/">
+<meta property="og:image" content="https://knovay.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
+<link rel="stylesheet" href="/assets/kv/la/la.css?v=9a17456658">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"Linearia","item":"https://knovay.com/linear-algebra/"},{"@type":"ListItem","position":3,"name":"Eigenvalues and eigenvectors","item":"https://knovay.com/linear-algebra/eigenvalues-eigenvectors/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Eigenvalues and eigenvectors","description":"Turn a vector until A·v lands on its own line. Exact characteristic polynomials, eigenvalues (rational, with square roots, or complex), eigenspaces, multiplicities and diagonalizability for any real 2 × 2 matrix.","url":"https://knovay.com/linear-algebra/eigenvalues-eigenvectors/","learningResourceType":"Interactive simulation","educationalLevel":"Advanced","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Linearia","url":"https://knovay.com/linear-algebra/"},"about":"Linear algebra"}</script>
+</head>
+<body>
+<a class="kv-skip" href="#main">Skip to content</a>
+<header class="kv-header kv-header--platform"><div class="kv-wrap">
+<a class="kv-brand" href="/" aria-label="Knovay home"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg><b>Knovay</b></a>
+<nav class="kv-nav" id="kv-nav" aria-label="Main"><a href="/explore/">Explore</a><a href="/subjects/" aria-current="page">Subjects</a><a href="/#paths">Guided paths</a><a href="/#teachers">Teachers</a><div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="kv-labs-list" id="kv-labs-list" hidden><li><a href="https://geoproof.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg><span><b>GeoProof</b><small>Geometry explorers</small></span></a></li><li><a href="https://physica.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg><span><b>Physica</b><small>Physics experiments</small></span></a></li><li><a href="https://calculo.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Calculo</b><small>Calculus labs</small></span></a></li><li><a href="https://knovay.com/linear-algebra/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span><b>Linearia</b><small>Linear algebra laboratory</small></span></a></li><li><a href="https://uil.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg><span><b>UIL Practice</b><small>UIL contest practice</small></span></a></li><li><a href="https://knovay.com/games/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg><span><b>Math Games</b><small>Puzzles and games</small></span></a></li></ul></div><a href="/about/">About</a><a class="kv-show-xs" href="/settings/">Settings</a></nav>
+<div class="kv-tools">
+<a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
+<button class="kv-iconbtn" type="button" data-kv-theme title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
+<a class="kv-iconbtn kv-hide-xs" href="/settings/" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.23 4.61 10.43 1.52h3.14l.2 3.09 2.2.91 2.34-2.04 2.21 2.21-2.04 2.34.91 2.2 3.09.2v3.14l-3.09.2-.91 2.2 2.04 2.34-2.21 2.21-2.34-2.04-2.2.91-.2 3.09h-3.14l-.2-3.09-2.2-.91-2.34 2.04-2.21-2.21 2.04-2.34-.91-2.2-3.09-.2v-3.14l3.09-.2.91-2.2-2.04-2.34 2.21-2.21 2.34 2.04zM15.7 12a3.7 3.7 0 1 0-7.4 0 3.7 3.7 0 0 0 7.4 0z"/></svg><span class="kv-visually-hidden">Settings</span></a>
+<button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
+</div></div></header>
+<main id="main">
+<div class="la-page" data-explorer="eigenvalues-eigenvectors" data-product="linear-algebra"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/linear-algebra/">Linearia</a></li><li><span aria-current="page">Eigenvalues and eigenvectors</span></li></ol></nav><p class="la-eyebrow">Linearia, advanced</p><h1>Eigenvalues and eigenvectors</h1><p class="kv-lede">Most vectors change direction when a matrix acts on them. Turn v round the circle, or drag it, and find the lines that A keeps: stretched, shrunk, reversed or sent to 0. Every answer is exact when the matrix is, and no eigenvector is invented when there is none.</p></div></div>
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw and move the vectors. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-plane-h">
+    <h2 id="la-plane-h" class="kv-visually-hidden">The plane</h2>
+    <figure class="la-figure">
+      <svg id="la-plane" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-plane-title" aria-describedby="la-plane-desc">
+        <title id="la-plane-title">A vector v and A·v</title>
+        <desc id="la-plane-desc">A vector v and where A sends it.</desc>
+      </svg>
+      <figcaption class="la-legend">
+        <span class="la-key la-key-v">v</span>
+        <span class="la-key la-key-ax">A·v</span>
+        <span class="la-key la-key-eig">Eigenvector lines</span>
+        <span class="la-key la-key-c1">A·î</span>
+        <span class="la-key la-key-c2">A·ĵ</span>
+      </figcaption>
+    </figure>
+    <div class="la-status" id="la-status" role="status"></div>
+    <div class="la-viewbar">
+      <fieldset class="la-opts">
+        <legend class="kv-visually-hidden">Mode and display</legend>
+        <span class="la-seg" role="group" aria-label="How v moves">
+          <button type="button" class="la-chip" id="la-mode-free" aria-pressed="true">Move v freely</button>
+          <button type="button" class="la-chip" id="la-mode-circle" aria-pressed="false">v on the unit circle</button>
+        </span>
+        <label class="kv-toggle"><input type="checkbox" id="la-show-grid"><span>Transformed grid</span></label>
+        <label class="kv-toggle"><input type="checkbox" id="la-show-eig" checked><span>Eigenvector lines</span></label>
+        <span class="la-zoom" role="group" aria-label="Zoom"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-zoom-out" aria-label="Zoom out">−</button><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-zoom-in" aria-label="Zoom in">+</button></span>
+      </fieldset>
+      <div class="la-rot">
+        <label for="la-theta">Direction of v</label>
+        <input type="range" id="la-theta" class="kv-range" min="0" max="359" step="1" value="27">
+        <span class="la-rot-btns"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-rot-m" aria-label="Turn v 1 degree clockwise">−1°</button><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-rot-p" aria-label="Turn v 1 degree counterclockwise">+1°</button></span>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-sweep">Sweep v around the circle</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="la-panelcol" aria-labelledby="la-matrix-h">
+    <h2 id="la-matrix-h" class="la-h2">The matrix A</h2>
+    <div class="la-matrix-edit" role="group" aria-labelledby="la-matrix-h">
+      <span class="la-bracket" aria-hidden="true"></span>
+      <div class="la-entries">
+        <label class="kv-visually-hidden" for="la-a">Row 1, column 1</label><input class="la-entry la-c1" id="la-a" inputmode="text" autocomplete="off" spellcheck="false" value="2">
+        <label class="kv-visually-hidden" for="la-b">Row 1, column 2</label><input class="la-entry la-c2" id="la-b" inputmode="text" autocomplete="off" spellcheck="false" value="1">
+        <label class="kv-visually-hidden" for="la-c">Row 2, column 1</label><input class="la-entry la-c1" id="la-c" inputmode="text" autocomplete="off" spellcheck="false" value="1">
+        <label class="kv-visually-hidden" for="la-d">Row 2, column 2</label><input class="la-entry la-c2" id="la-d" inputmode="text" autocomplete="off" spellcheck="false" value="2">
+      </div>
+      <span class="la-bracket la-bracket-r" aria-hidden="true"></span>
+    </div>
+    <p class="la-help" id="la-entry-help">Exact entries (whole numbers, fractions, decimals) give exact answers. Expressions such as <code>cos(30°)</code> are allowed and make the answers approximate (≈). You can also drag the two column tips.</p>
+    <p class="la-msg" id="la-entry-msg" role="alert"></p>
+    <div class="la-vec-edit">
+      <span id="la-v-h">v =</span>
+      <span class="la-vecrow" role="group" aria-labelledby="la-v-h">
+        <label class="kv-visually-hidden" for="la-vx">v, first entry</label><input class="la-entry la-entry-sm la-v" id="la-vx" autocomplete="off" spellcheck="false" value="1">
+        <label class="kv-visually-hidden" for="la-vy">v, second entry</label><input class="la-entry la-entry-sm la-v" id="la-vy" autocomplete="off" spellcheck="false" value="1/2">
+      </span>
+    </div>
+    <p class="la-msg" id="la-v-msg" role="alert"></p>
+    <fieldset class="la-presets">
+      <legend>Start from</legend>
+      <div class="la-preset-row">
+        <button type="button" class="la-chip" data-preset="symmetric">Symmetric</button>
+        <button type="button" class="la-chip" data-preset="diagonal">Diagonal</button>
+        <button type="button" class="la-chip" data-preset="posneg">Positive and negative</button>
+        <button type="button" class="la-chip" data-preset="golden">Irrational eigenvalues</button>
+        <button type="button" class="la-chip" data-preset="reflection">Reflection</button>
+        <button type="button" class="la-chip" data-preset="projection">Projection</button>
+        <button type="button" class="la-chip" data-preset="shear">Shear</button>
+        <button type="button" class="la-chip" data-preset="jordan">Defective (Jordan block)</button>
+        <button type="button" class="la-chip" data-preset="scalar">Repeated, 2D eigenspace</button>
+        <button type="button" class="la-chip" data-preset="near">Nearly repeated</button>
+        <button type="button" class="la-chip" data-preset="rot90">Rotation by 90°</button>
+        <button type="button" class="la-chip" data-preset="rot30">Rotation by 30°</button>
+        <button type="button" class="la-chip" data-preset="identity">Identity</button>
+        <button type="button" class="la-chip" data-preset="zero">Zero matrix</button>
+      </div>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-reset">Reset</button>
+    </fieldset>
+
+    <h2 class="la-h2" id="la-facts-h">Eigenvalues of A</h2>
+    <dl class="la-facts" aria-labelledby="la-facts-h">
+      <div><dt>Characteristic polynomial</dt><dd id="la-poly"></dd></div>
+      <div><dt>Discriminant</dt><dd id="la-disc"></dd></div>
+      <div><dt>Eigenvalues</dt><dd id="la-vals"></dd></div>
+      <div><dt>Eigenvectors</dt><dd id="la-vecs"></dd></div>
+      <div><dt>Multiplicities</dt><dd id="la-mult"></dd></div>
+      <div><dt>Diagonalizable</dt><dd id="la-diag"></dd></div>
+      <div><dt>Your v</dt><dd id="la-vfact"></dd></div>
+    </dl>
+    <div class="la-mode" id="la-mode" hidden></div>
+    <p class="la-links" id="la-links"></p>
+    <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you do, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="find-direction"><b>Find an invariant line.</b> Turn v until A·v lies on the line through v. What is the eigenvalue? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="negative"><b>Turn around.</b> Make a matrix with a negative eigenvalue, and find an eigenvector that A flips. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="zero-eig"><b>Sent to zero.</b> Make a matrix that is not the zero matrix but has eigenvalue 0. Where do its eigenvectors go? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="no-real"><b>No real direction.</b> Type a matrix, other than a rotation from the examples, that has no real eigenvectors. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="defective"><b>One line only.</b> Type a matrix with a repeated eigenvalue but only one line of eigenvectors. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <h3>A·v = λv: a line that A keeps</h3>
+  <p>Most vectors change direction when A acts on them. An <b>eigenvector</b> is a nonzero vector v that A sends to a multiple of itself: A·v = λv. The number λ is its <b>eigenvalue</b>. Every multiple of v (except 0) is then an eigenvector too, so what A really keeps is the <i>line</i> through v. If λ &gt; 1 the line is stretched, if 0 &lt; λ &lt; 1 it is shrunk, if λ &lt; 0 every vector on it is turned around (its direction reversed while the line stays the same), and if λ = 0 it is sent to 0: the eigenvectors for 0 are exactly the kernel.</p>
+  <p>The zero vector is never called an eigenvector: A·0 = 0 = λ·0 for every number λ, so it would say nothing.</p>
+  <h3>Where the eigenvalues come from</h3>
+  <p>A·v = λv with v ≠ 0 means (A − λI)·v = 0 has a nonzero solution, so A − λI is singular: det(A − λI) = 0. For A = [[<var>a</var>, <var>b</var>], [<var>c</var>, <var>d</var>]] this is the <b>characteristic polynomial</b></p>
+  <p class="la-display kv-math">det(A − λI) = λ² − (<var>a</var> + <var>d</var>)λ + (<var>a d</var> − <var>b c</var>) = λ² − (trace)λ + det.</p>
+  <p>Its roots are λ = (trace ± √Δ)/2 with Δ = (trace)² − 4·det = (<var>a</var> − <var>d</var>)² + 4<var>b c</var>. Three things can happen:</p>
+  <ul>
+    <li><b>Δ &gt; 0:</b> two different real eigenvalues, each with a line of eigenvectors. Even with whole-number entries they can be irrational: [[2, 1], [1, 1]] has eigenvalues (3 ± √5)/2, which the page writes exactly.</li>
+    <li><b>Δ = 0:</b> one repeated eigenvalue. Either every vector is an eigenvector (A is that number times I), or there is only one line of them, and A is called <b>defective</b>: its algebraic multiplicity (2, as a root) is bigger than its geometric multiplicity (1, the dimension of the eigenspace).</li>
+    <li><b>Δ &lt; 0:</b> two complex eigenvalues, a conjugate pair. No real nonzero vector satisfies A·v = λv for a real λ, because there is no real λ: as v goes round the circle, A·v never lies on the line of v. A rotation by 90° is the clearest case.</li>
+  </ul>
+  <h3>Diagonalizable or not</h3>
+  <p>If A has two independent eigenvectors, they form a basis in which A only stretches: A = PDP⁻¹ with the eigenvectors as the columns of P and the eigenvalues on the diagonal of D (the change of basis explorer shows this). Over the real numbers that happens exactly when Δ &gt; 0, or when A is a multiple of I. A defective matrix is not diagonalizable at all. A matrix with Δ &lt; 0 is not diagonalizable over ℝ, but it is over the complex numbers, since its two complex eigenvalues are different.</p>
+  <h3>Exact, symbolic and approximate</h3>
+  <p>With exact entries the polynomial and Δ are exact. A rational eigenvalue is shown as a fraction; an irrational one is written exactly with a square root, and also as a decimal marked ≈. With approximate entries (such as cos 30°) everything is computed in double precision: the eigenvalues use a formula that avoids cancellation, and every eigenvector is shown with its <b>residual</b> ‖A·v − λv‖ relative to the sizes of A and v, which is about 10⁻¹⁶ when the pair is right. In that mode a discriminant that is zero to within rounding is reported as such, since the page cannot tell a repeated eigenvalue from two very close ones.</p>
+</div></section>
+<section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
+<ul class="kv-cards"><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/matrix-transformations.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/matrix-transformations/">Matrix transformations</a></h3><p>Drag where î and ĵ land and watch a 2×2 matrix move the whole plane: area scaling, orientation, rank, kernel, image and inverses.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/vectors-span.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/vectors-span/">Vectors, span and linear combinations</a></h3><p>Combine vectors with weights you control, in the plane and in space, and see why independent vectors span a plane while dependent ones span only a line.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/row-reduction.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/row-reduction/">Gaussian elimination and RREF</a></h3><p>Row reduce a matrix yourself with exact fractions: swap, scale and add rows, undo, see pivots and free variables, and read off the solutions.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/fundamental-subspaces.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/fundamental-subspaces/">The four fundamental subspaces</a></h3><p>Type any matrix up to 4 by 5 and see its row space and null space in the domain, its column space and left null space in the codomain, their dimensions, exact bases and right angles.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/composition-inverses.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/composition-inverses/">Composition and inverse transformations</a></h3><p>Watch first B, then A, side by side with first A, then B: why A·B is composition, why order matters, why determinants multiply, and how an inverse puts a shape back, unless the plane was flattened.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/change-of-basis.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/change-of-basis/">Change of basis and diagonalization</a></h3><p>Measure one vector against two grids: its coordinates change, the arrow does not. P, P⁻¹, [v]_B = P⁻¹v and [A]_B = P⁻¹AP exactly, and the eigenvector basis in which A becomes diagonal, with matrix powers.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li></ul>
+<p class="la-help">The first three explorers. More are planned; the lab is not complete. <a href="/linear-algebra/">All Linearia explorers</a>.</p></div></section></div>
+</main>
+<footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
+<div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
+<nav aria-labelledby="kv-f-labs"><h2 id="kv-f-labs">Labs</h2><ul><li><a href="https://geoproof.knovay.com/">GeoProof</a></li><li><a href="https://physica.knovay.com/">Physica</a></li><li><a href="https://calculo.knovay.com/">Calculo</a></li><li><a href="https://knovay.com/linear-algebra/">Linearia</a></li><li><a href="https://uil.knovay.com/">UIL Practice</a></li><li><a href="https://knovay.com/games/">Math Games</a></li><li><a href="/explore/">Search all labs</a></li></ul></nav>
+<nav aria-labelledby="kv-f-subj"><h2 id="kv-f-subj">Subjects</h2><ul><li><a href="/subjects/geometry/">Geometry</a></li><li><a href="/subjects/trigonometry/">Trigonometry</a></li><li><a href="/subjects/calculus/">Calculus</a></li><li><a href="/subjects/number-and-algebra/">Number and algebra</a></li><li><a href="/subjects/logic-and-strategy/">Logic and strategy</a></li><li><a href="/subjects/probability-and-statistics/">Probability and statistics</a></li><li><a href="/subjects/">All subjects</a></li></ul></nav>
+<nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/#teachers">For teachers</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
+</div><div class="kv-legal">&copy; 2026 Knovay. Free to use, no account needed.</div></div></footer>
+<script src="/assets/kv/kv-analytics.js?v=8e5a12172d" defer></script>
+<script src="/assets/kv/kv-search.js?v=f486b335b9" defer></script>
+<script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
+<script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
+
+<script type="module" src="/assets/kv/la/eigen.js?v=beb7b891d7"></script>
+</body>
+</html>

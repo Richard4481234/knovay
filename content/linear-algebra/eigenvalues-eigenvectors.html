@@ -1,0 +1,128 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw and move the vectors. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-plane-h">
+    <h2 id="la-plane-h" class="kv-visually-hidden">The plane</h2>
+    <figure class="la-figure">
+      <svg id="la-plane" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-plane-title" aria-describedby="la-plane-desc">
+        <title id="la-plane-title">A vector v and A·v</title>
+        <desc id="la-plane-desc">A vector v and where A sends it.</desc>
+      </svg>
+      <figcaption class="la-legend">
+        <span class="la-key la-key-v">v</span>
+        <span class="la-key la-key-ax">A·v</span>
+        <span class="la-key la-key-eig">Eigenvector lines</span>
+        <span class="la-key la-key-c1">A·î</span>
+        <span class="la-key la-key-c2">A·ĵ</span>
+      </figcaption>
+    </figure>
+    <div class="la-status" id="la-status" role="status"></div>
+    <div class="la-viewbar">
+      <fieldset class="la-opts">
+        <legend class="kv-visually-hidden">Mode and display</legend>
+        <span class="la-seg" role="group" aria-label="How v moves">
+          <button type="button" class="la-chip" id="la-mode-free" aria-pressed="true">Move v freely</button>
+          <button type="button" class="la-chip" id="la-mode-circle" aria-pressed="false">v on the unit circle</button>
+        </span>
+        <label class="kv-toggle"><input type="checkbox" id="la-show-grid"><span>Transformed grid</span></label>
+        <label class="kv-toggle"><input type="checkbox" id="la-show-eig" checked><span>Eigenvector lines</span></label>
+        <span class="la-zoom" role="group" aria-label="Zoom"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-zoom-out" aria-label="Zoom out">−</button><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-zoom-in" aria-label="Zoom in">+</button></span>
+      </fieldset>
+      <div class="la-rot">
+        <label for="la-theta">Direction of v</label>
+        <input type="range" id="la-theta" class="kv-range" min="0" max="359" step="1" value="27">
+        <span class="la-rot-btns"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-rot-m" aria-label="Turn v 1 degree clockwise">−1°</button><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-rot-p" aria-label="Turn v 1 degree counterclockwise">+1°</button></span>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-sweep">Sweep v around the circle</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="la-panelcol" aria-labelledby="la-matrix-h">
+    <h2 id="la-matrix-h" class="la-h2">The matrix A</h2>
+    <div class="la-matrix-edit" role="group" aria-labelledby="la-matrix-h">
+      <span class="la-bracket" aria-hidden="true"></span>
+      <div class="la-entries">
+        <label class="kv-visually-hidden" for="la-a">Row 1, column 1</label><input class="la-entry la-c1" id="la-a" inputmode="text" autocomplete="off" spellcheck="false" value="2">
+        <label class="kv-visually-hidden" for="la-b">Row 1, column 2</label><input class="la-entry la-c2" id="la-b" inputmode="text" autocomplete="off" spellcheck="false" value="1">
+        <label class="kv-visually-hidden" for="la-c">Row 2, column 1</label><input class="la-entry la-c1" id="la-c" inputmode="text" autocomplete="off" spellcheck="false" value="1">
+        <label class="kv-visually-hidden" for="la-d">Row 2, column 2</label><input class="la-entry la-c2" id="la-d" inputmode="text" autocomplete="off" spellcheck="false" value="2">
+      </div>
+      <span class="la-bracket la-bracket-r" aria-hidden="true"></span>
+    </div>
+    <p class="la-help" id="la-entry-help">Exact entries (whole numbers, fractions, decimals) give exact answers. Expressions such as <code>cos(30°)</code> are allowed and make the answers approximate (≈). You can also drag the two column tips.</p>
+    <p class="la-msg" id="la-entry-msg" role="alert"></p>
+    <div class="la-vec-edit">
+      <span id="la-v-h">v =</span>
+      <span class="la-vecrow" role="group" aria-labelledby="la-v-h">
+        <label class="kv-visually-hidden" for="la-vx">v, first entry</label><input class="la-entry la-entry-sm la-v" id="la-vx" autocomplete="off" spellcheck="false" value="1">
+        <label class="kv-visually-hidden" for="la-vy">v, second entry</label><input class="la-entry la-entry-sm la-v" id="la-vy" autocomplete="off" spellcheck="false" value="1/2">
+      </span>
+    </div>
+    <p class="la-msg" id="la-v-msg" role="alert"></p>
+    <fieldset class="la-presets">
+      <legend>Start from</legend>
+      <div class="la-preset-row">
+        <button type="button" class="la-chip" data-preset="symmetric">Symmetric</button>
+        <button type="button" class="la-chip" data-preset="diagonal">Diagonal</button>
+        <button type="button" class="la-chip" data-preset="posneg">Positive and negative</button>
+        <button type="button" class="la-chip" data-preset="golden">Irrational eigenvalues</button>
+        <button type="button" class="la-chip" data-preset="reflection">Reflection</button>
+        <button type="button" class="la-chip" data-preset="projection">Projection</button>
+        <button type="button" class="la-chip" data-preset="shear">Shear</button>
+        <button type="button" class="la-chip" data-preset="jordan">Defective (Jordan block)</button>
+        <button type="button" class="la-chip" data-preset="scalar">Repeated, 2D eigenspace</button>
+        <button type="button" class="la-chip" data-preset="near">Nearly repeated</button>
+        <button type="button" class="la-chip" data-preset="rot90">Rotation by 90°</button>
+        <button type="button" class="la-chip" data-preset="rot30">Rotation by 30°</button>
+        <button type="button" class="la-chip" data-preset="identity">Identity</button>
+        <button type="button" class="la-chip" data-preset="zero">Zero matrix</button>
+      </div>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-reset">Reset</button>
+    </fieldset>
+
+    <h2 class="la-h2" id="la-facts-h">Eigenvalues of A</h2>
+    <dl class="la-facts" aria-labelledby="la-facts-h">
+      <div><dt>Characteristic polynomial</dt><dd id="la-poly"></dd></div>
+      <div><dt>Discriminant</dt><dd id="la-disc"></dd></div>
+      <div><dt>Eigenvalues</dt><dd id="la-vals"></dd></div>
+      <div><dt>Eigenvectors</dt><dd id="la-vecs"></dd></div>
+      <div><dt>Multiplicities</dt><dd id="la-mult"></dd></div>
+      <div><dt>Diagonalizable</dt><dd id="la-diag"></dd></div>
+      <div><dt>Your v</dt><dd id="la-vfact"></dd></div>
+    </dl>
+    <div class="la-mode" id="la-mode" hidden></div>
+    <p class="la-links" id="la-links"></p>
+    <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you do, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="find-direction"><b>Find an invariant line.</b> Turn v until A·v lies on the line through v. What is the eigenvalue? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="negative"><b>Turn around.</b> Make a matrix with a negative eigenvalue, and find an eigenvector that A flips. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="zero-eig"><b>Sent to zero.</b> Make a matrix that is not the zero matrix but has eigenvalue 0. Where do its eigenvectors go? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="no-real"><b>No real direction.</b> Type a matrix, other than a rotation from the examples, that has no real eigenvectors. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="defective"><b>One line only.</b> Type a matrix with a repeated eigenvalue but only one line of eigenvectors. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <h3>A·v = λv: a line that A keeps</h3>
+  <p>Most vectors change direction when A acts on them. An <b>eigenvector</b> is a nonzero vector v that A sends to a multiple of itself: A·v = λv. The number λ is its <b>eigenvalue</b>. Every multiple of v (except 0) is then an eigenvector too, so what A really keeps is the <i>line</i> through v. If λ &gt; 1 the line is stretched, if 0 &lt; λ &lt; 1 it is shrunk, if λ &lt; 0 every vector on it is turned around (its direction reversed while the line stays the same), and if λ = 0 it is sent to 0: the eigenvectors for 0 are exactly the kernel.</p>
+  <p>The zero vector is never called an eigenvector: A·0 = 0 = λ·0 for every number λ, so it would say nothing.</p>
+  <h3>Where the eigenvalues come from</h3>
+  <p>A·v = λv with v ≠ 0 means (A − λI)·v = 0 has a nonzero solution, so A − λI is singular: det(A − λI) = 0. For A = [[<var>a</var>, <var>b</var>], [<var>c</var>, <var>d</var>]] this is the <b>characteristic polynomial</b></p>
+  <p class="la-display kv-math">det(A − λI) = λ² − (<var>a</var> + <var>d</var>)λ + (<var>a d</var> − <var>b c</var>) = λ² − (trace)λ + det.</p>
+  <p>Its roots are λ = (trace ± √Δ)/2 with Δ = (trace)² − 4·det = (<var>a</var> − <var>d</var>)² + 4<var>b c</var>. Three things can happen:</p>
+  <ul>
+    <li><b>Δ &gt; 0:</b> two different real eigenvalues, each with a line of eigenvectors. Even with whole-number entries they can be irrational: [[2, 1], [1, 1]] has eigenvalues (3 ± √5)/2, which the page writes exactly.</li>
+    <li><b>Δ = 0:</b> one repeated eigenvalue. Either every vector is an eigenvector (A is that number times I), or there is only one line of them, and A is called <b>defective</b>: its algebraic multiplicity (2, as a root) is bigger than its geometric multiplicity (1, the dimension of the eigenspace).</li>
+    <li><b>Δ &lt; 0:</b> two complex eigenvalues, a conjugate pair. No real nonzero vector satisfies A·v = λv for a real λ, because there is no real λ: as v goes round the circle, A·v never lies on the line of v. A rotation by 90° is the clearest case.</li>
+  </ul>
+  <h3>Diagonalizable or not</h3>
+  <p>If A has two independent eigenvectors, they form a basis in which A only stretches: A = PDP⁻¹ with the eigenvectors as the columns of P and the eigenvalues on the diagonal of D (the change of basis explorer shows this). Over the real numbers that happens exactly when Δ &gt; 0, or when A is a multiple of I. A defective matrix is not diagonalizable at all. A matrix with Δ &lt; 0 is not diagonalizable over ℝ, but it is over the complex numbers, since its two complex eigenvalues are different.</p>
+  <h3>Exact, symbolic and approximate</h3>
+  <p>With exact entries the polynomial and Δ are exact. A rational eigenvalue is shown as a fraction; an irrational one is written exactly with a square root, and also as a decimal marked ≈. With approximate entries (such as cos 30°) everything is computed in double precision: the eigenvalues use a formula that avoids cancellation, and every eigenvector is shown with its <b>residual</b> ‖A·v − λv‖ relative to the sizes of A and v, which is about 10⁻¹⁶ when the pair is right. In that mode a discriminant that is zero to within rounding is reported as such, since the page cannot tell a repeated eigenvalue from two very close ones.</p>
+</div></section>
