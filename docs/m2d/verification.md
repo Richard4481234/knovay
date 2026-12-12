@@ -63,7 +63,8 @@ one, a projection entry off by 10⁻⁶, an R̃ entry off by 10⁻⁶, a least-s
 relative 10⁻⁹, a determinant off by 1). The checker reported every one, 10 failures in all, and exited with an error
 (`benchmarks/cross-check-planted-errors.txt`).
 
-The 2C cross-check (`la2c_check.py`, 1800 cases) still passes on the 2D branch.
+The 2C cross-check (`la2c_check.py`, 1800 cases) still passes on the 2D branch. Both cross-checks run locally
+(`npm run verify:linearia`, with Python 3 and NumPy installed); CI does not run them.
 
 ## 3. Unit and content tests (`tests/unit/`, `tests/content/`)
 
@@ -87,7 +88,8 @@ activities (only the exact answers complete the tasks; mastery needs right answe
 only from the learner's actions, links (exact values out, bad links refused), the hub, unique ids and resolvable
 aria references, no sideways scrolling from 320 to 412 px, and axe in light and dark.
 
-`npx playwright test` on desktop, tablet and phone profiles: see `README.md` for the final count.
+`npx playwright test` on desktop, tablet and phone profiles: **316 passed, 329 skipped, 0 failed** on the final code (skips are
+tests that run on one screen size only).
 
 ## 5. Release-candidate checks (`tools/release-check.mjs`, §19)
 

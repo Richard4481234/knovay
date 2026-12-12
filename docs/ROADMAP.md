@@ -19,12 +19,13 @@ Simulation-page standard (equations panel, reset, full screen, share links that 
 
 ### Status in Knovay 2.1 (December 2026)
 
-Milestones 2A (lesson framework, three pilots) and 2B (the linear algebra lab's first three explorers and a lesson)
-are built and approved; **2C** (Linearia: four more explorers, four guided activities, an eight-step pathway, the
-numerical stability review) is on branch `knovay-2.1/milestone-2c`, awaiting review (`docs/m2c/README.md`). The
-proposed **2D** (orthogonality, projections, Gram–Schmidt and QR, least squares, the SVD and low-rank approximation,
-3D determinants) is in `docs/m2c/milestone-2d-proposal.md` and will not start before approval. Nothing from 2A–2C is
-deployed yet. Linear algebra from Milestone 4 below has in effect begun early, as Linearia.
+Milestones 2A (lesson framework, three pilots), 2B (the linear algebra lab's first three explorers and a lesson) and
+2C (Linearia: four explorers, four activities, the numerical stability review) are built and approved. **2D**
+(orthogonality and projections, Gram–Schmidt and QR, least squares, the SVD, low-rank approximation, 3D determinants,
+four activities, the fourteen-step pathway) and the **public beta release candidate** are on branch
+`knovay-2.1/milestone-2d`, awaiting review (`docs/m2d/README.md`). Nothing from 2A–2D is deployed yet; the release
+order and checklist are in `docs/m2d/integration-plan.md` and `docs/m2d/public-beta-checklist.md`. Linear algebra from
+Milestone 4 below has in effect begun early, as Linearia.
 
 ## Milestone 3: learning pathways
 

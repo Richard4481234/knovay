@@ -197,4 +197,18 @@ build (`LA_SIMS` in `tools/build.mjs`).
 | `compose2` | `A`, `B` (choices: `rot90`, `shear`, `scale`, `stretch`, `reflect`, `proj`), `both` | `same`, `distinct`, `detA`, `detB`, `detAB`, `detBA`, `rankAB`, `rankBA`, `shown` | the second order (B·A) is drawn only when `both` is on: lock it off for a prediction first |
 | `basis2` | `p`, `q` (b₁), `r`, `s` (b₂), halves −3 to 3; `map` (`sym`, `upper`, `shear`) | `detP`, `indep`, `c1`, `c2` ([v]_B for v = (3, 1)), `m11`…`m22` ([A]_B), `off`, `diag` | b₁ and b₂ can be dragged; a dependent pair reports `indep` 0 and no coordinates |
 
+### The four Linearia activity simulations (Milestone 2D)
+
+The same rules as the 2C simulations (exact models in `models.js`, fact tests in
+`tests/unit/learn-la-activities-2d.test.mjs`, listed in `LA_SIMS` so the build adds `la.css` and preloads the fonts).
+Every control moves on a grid (quarters, halves, whole degrees) and every task's answer lies on that grid, so tasks
+are decided exactly, not to a tolerance. The fact tests check that each quoted answer is the *only* one on the grid.
+
+| Simulation | Controls | State names | Notes |
+|---|---|---|---|
+| `fit2` | `view` (`line`, `fit`); `t` (−2 to 3, quarters); `data` (`A`, `B`, `C`); `c0`, `c1` (quarters); `showRes`, `showBest` | `dist2`, `dot`, `tBest`, `near` (1 at the closest point), `ssr`, `ssrBest`, `gap`, `best` (1 at the least-squares line), `b0`, `b1`, `sumRes`, `sumXRes`, `onLine`, `n`, `mx`, `my`, `changes` | everything is a fraction; lock `showBest` off until the learner has searched |
+| `gs2` | `view` (`tilt`, `rounding`); `a1x`…`a2y` (halves); `c` (quarters); `s` (0 to 1, steps of 0.05); `swap`; `eps` (`e2`…`e10`, ε = 10⁻² to 10⁻¹⁰) | `w2x`, `w2y`, `dot`, `perp`, `cBest`, `len2`, `w2zero`, `firstLen2`, `slen2`, `unit`, `dep`, `epsv`, `cgs`, `mgs`, `hh` (each method's loss of orthogonality as a power of 10), `changes` | the rounding view computes in floating point on purpose, and says so |
+| `svd2` | `view` (`turn`, `rank`); `a`…`d` (halves); `theta` (whole degrees); `showSV`, `showEig`; `pic` (`cross`, `stripes`, `face`); `k` (0 to 6) | `stretch`, `off`, `s1`, `s2`, `isMax`, `isMin`, `eigdir`, `realEig`, `ratio`, `rank`, `relErr`, `energy`, `exactK`, `store`, `full`, `sk1`, `swept`, `changes` | `isMax`/`isMin` are 1 only at the whole-degree directions closest to the true singular directions (checked by the fact tests) |
+| `vol3` | `box` (`A`, `B`, `C`: the first two columns); `x`, `y`, `z` (a₃, halves); `s` (a₁ is multiplied by s) | `det`, `det1` (det at s = 1), `vol`, `sign`, `rank`, `a3zero`, `par` (a₃ on the line of a₁ or a₂), `changes` | drawn with `cubeImage`, so a flat box is drawn as its outline |
+
 Feedback for a misconception may now use the question's placeholders (`{n}`), like prompts and hints.

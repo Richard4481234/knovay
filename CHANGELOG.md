@@ -1,5 +1,57 @@
 # Changelog
 
+## Knovay 2.1 — Milestone 2D: Linearia completion and public beta candidate (branch `knovay-2.1/milestone-2d`, not yet deployed)
+
+### Added
+- Six explorers: **Orthogonality and projections** (ℝ² and ℝ³; exact P = B(BᵀB)⁻¹Bᵀ; residual at a right angle;
+  closest point; an oblique projection for contrast), **Gram–Schmidt and QR** (one step at a time or played; exact
+  square roots; dependent and zero columns skipped, never divided by; classical and modified Gram–Schmidt and
+  Householder compared in floating point), **Least squares** (fitting up to 12 data points with a line or parabola,
+  exact residuals, SSR and RMSE, non-unique fits with the minimum-norm answer, κ(AᵀA) = κ(A)²; a geometry view with
+  the column space), **The singular value decomposition** (third flagship; 2 × 2 to 3 × 3; before and after; the steps
+  Vᵀ, Σ, U; exact σ where AᵀA or AAᵀ is 2 × 2; non-uniqueness stated), **Low-rank approximation** (an original
+  built-in picture, a noisy version, or the learner's own image processed in the browser only; the SVD in a Web
+  Worker with progress and Stop; Eckart–Young errors checked directly; matrix mode), and **Determinants and volume in
+  three dimensions** (det three ways, orientation, the cube flattened to a plane, a line or a point).
+- Four guided activities: "How close can you get?", "Undo the tilt", "Which directions matter most?" and "When volume
+  disappears".
+- The **Linearia pathway** grows to fourteen steps, in the order of the brief; the hub gains a grouped quick-launch
+  (Foundations, Transformations, Orthogonality, Numerical applications) with the three flagships marked and a
+  "continue" line read from this browser only.
+- Links between explorers: subspaces → projections and least squares; projections → Gram–Schmidt and least squares;
+  Gram–Schmidt → least squares; transformations → SVD and 3D determinants; SVD → low-rank approximation. Exact values
+  only; expressions in links are refused.
+- Engine: `ortho.js` (projections, Gram–Schmidt, QR with radicals, three floating-point QR methods, least squares,
+  pseudoinverse), the SVD with U and V (one-sided Jacobi, never via AᵀA), `det3math.js`, `cubeimage.js`,
+  `lowrankmath.js`, `svd-worker.js`; complete square-free parts in a stated range; spoken forms of symbolic values.
+- An independent 2D cross-check (`npm run verify:linearia-2d`): exact identities in Python fractions and floating-point
+  results against NumPy/LAPACK (development only), reported separately.
+- **Public beta candidate**: Linearia is labelled "Public beta" (hub, explorer pages, homepage panel, subject page);
+  `npm run release:check` compares the release candidate with production (deep links, sitemap, canonical URLs, outside
+  hosts, registry, navigation order, storage keys); Linearia is added to the shared lab strip and the five lab
+  switchers (prepared on same-named branches in the four lab repositories, not merged).
+- Docs: `docs/m2d/` (review package, numerical stability report, math specs, verification, accessibility, benchmarks,
+  usability protocol, integration plan, public beta checklist, rollback, known limitations).
+
+### Changed
+- One rank rule per kind of number on every page (exact elimination, or the SVD-based numerical rank).
+- Approximate projections use an orthonormal basis from the SVD, never the normal equations.
+- The 10⁻¹⁵ example in `docs/m2c/numerics.md` now says the value is rounded, not lost, and separates rounding, loss of
+  significance, cancellation and underflow. `docs/m2c/math-specs.md`: the subspaces explorer accepts exact entries only.
+- The hub's sentence on exactness now says results stay exact wherever the method allows; the linear algebra subject
+  intro no longer says orthogonality and the SVD are still to come.
+- Darker SVG label colours (lowest measured contrast 4.77 : 1).
+
+### Fixed
+- Exact least squares failed for more than 8 exact data points (it row-reduced A itself; it now uses AᵀA).
+- In low-rank approximation, a picture's SVD that finished after switching to matrix mode overwrote matrix mode's
+  numbers.
+- The 3D view repeated the id of a title kept outside the drawing (duplicate id on "When volume disappears").
+- The projection drawing's spoken description said "about ≈2.214".
+- Floating-point checks of QR and the SVD gave NaN or 0 for matrices with entries near 10²⁰⁰ or 10⁻²⁰⁰ (they now scale
+  first).
+- Layout shift on the new pages before their scripts ran (space reserved; fonts preloaded on Linearia activities).
+
 ## Knovay 2.1 — Milestone 2C: Linearia (branch `knovay-2.1/milestone-2c`, not yet deployed)
 
 ### Added
