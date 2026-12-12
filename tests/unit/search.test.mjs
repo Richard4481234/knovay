@@ -17,9 +17,11 @@ test('the example searches from the brief find the right resource first', () => 
   assert.equal(first('UIL Number Sense'), 'uil/number-sense');
 });
 test('topics with no content yet say so instead of returning noise', () => {
-  const eig = idx.search('Why eigenvectors work');
-  assert.equal(eig.results.length, 0);
-  assert.deepEqual(eig.planned.map((p) => p.label), ['More linear algebra (eigenvectors, orthogonality, least squares)']);
+  const gs = idx.search('Gram Schmidt process');
+  assert.equal(gs.results.length, 0);
+  assert.deepEqual(gs.planned.map((p) => p.label), ['More linear algebra (orthogonality, least squares, the SVD)']);
+  assert.ok(idx.search('singular value decomposition').planned.length === 1);
+  assert.equal(idx.search('eigenvectors').planned.length, 0, 'eigenvectors are no longer planned (Milestone 2C)');
   const clt = idx.search('Central limit theorem');
   assert.ok(clt.planned.some((p) => p.label === 'A statistics module'));
   assert.ok(clt.results.length <= 3, 'at most a few loose matches');
@@ -101,8 +103,17 @@ test('the linear algebra lab and the guided lessons are found, simulations befor
   assert.equal(first('span'), 'linear-algebra/vectors-span');
   assert.equal(first('matrix transformation'), 'linear-algebra/matrix-transformations');
   assert.equal(first('determinant'), 'linear-algebra/matrix-transformations');
-  assert.ok(top('matrices').includes('learn/matrices-as-transformations'), 'the lesson is among the first results');
+  assert.ok(top('matrices', 8).includes('learn/matrices-as-transformations'), 'the lesson is among the first results (seven explorers match too)');
+  assert.ok(top('matrices as transformations', 2).includes('learn/matrices-as-transformations'));
   assert.deepEqual(top('Riemann sums', 2), ['calculo/area-riemann', 'learn/riemann-sums'], 'the lab first, then the lesson built on it');
   assert.ok(top('guided lesson', 4).every((id) => id.startsWith('learn/')));
   assert.equal(idx.search('determinant').planned.length, 0, 'determinants are no longer "planned"');
+  // Milestone 2C explorers
+  assert.equal(first('eigenvector'), 'linear-algebra/eigenvalues-eigenvectors');
+  assert.equal(first('fundamental subspaces'), 'linear-algebra/fundamental-subspaces');
+  assert.equal(first('left null space'), 'linear-algebra/fundamental-subspaces');
+  assert.equal(first('matrix multiplication'), 'linear-algebra/composition-inverses');
+  assert.equal(first('change of basis'), 'linear-algebra/change-of-basis');
+  assert.equal(first('diagonalization'), 'linear-algebra/change-of-basis');
+  assert.equal(first('linearia'), first('linear algebra'), 'the name finds the lab');
 });
