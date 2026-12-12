@@ -133,7 +133,13 @@ export function sci(x, digits = 3) {
 // `finite` is false when an entry is not a finite number or a singular value exceeds the largest double (about
 // 1.8 × 10³⁰⁸); then no decomposition is claimed.
 export const MAX_SWEEPS = 80;
+// svdSteps: the same computation as a generator that yields after every sweep, so a page without Web Workers can run
+// it in slices (a few milliseconds each) and stay responsive. svd() runs it to the end in one go.
 export function svd(M, { onSweep, maxSweeps = MAX_SWEEPS } = {}) {   // onSweep(k): called after each sweep (progress)
+  const g = svdSteps(M, { maxSweeps });
+  for (;;) { const r = g.next(); if (r.done) return r.value; if (onSweep) onSweep(r.value); }
+}
+export function* svdSteps(M, { maxSweeps = MAX_SWEEPS } = {}) {
   const A0 = M.map((r) => r.map(Number)), m0 = A0.length, n0 = A0[0].length;
   const wide = n0 > m0;
   const A = wide ? A0[0].map((_, j) => A0.map((r) => r[j])) : A0.map((r) => r.slice());
@@ -167,8 +173,8 @@ export function svd(M, { onSweep, maxSweeps = MAX_SWEEPS } = {}) {   // onSweep(
       for (let k = 0; k < n; k++) { const x = V[k][i], y = V[k][j]; V[k][i] = cs * x - sn * y; V[k][j] = sn * x + cs * y; }
       if (changed) rotated = true;
     }
-    if (onSweep) onSweep(sweeps + 1);
     if (!rotated) { converged = true; sweeps++; break; }
+    yield sweeps + 1;
   }
   const norms = Array.from({ length: n }, (_, j) => Math.hypot(...A.map((r) => r[j])));
   const order = norms.map((s, j) => [s, j]).sort((x, y) => y[0] - x[0]).map(([, j]) => j);

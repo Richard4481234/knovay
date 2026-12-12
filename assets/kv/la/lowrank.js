@@ -8,18 +8,23 @@ import { Q } from './rational.js';
 import * as L from './linalg.js';
 import { $, $$, h, readEntry, numText, isExact, matrixHTML, announcer, labProgress, investigations, collapseOnPhones } from './ui.js';
 import { readHash, decodeMatrix, link } from './share.js';
-import { svd } from './numeric.js';
+import { svd, svdSteps } from './numeric.js';
 import { errorFacts } from './lowrankmath.js';
 
 const E = L.EXACT;
 const num = (x) => (isExact(x) ? x.toNumber() : x);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const MAXSIDE = 128;
+// Release review (image safety): limits checked before a picture is decoded, and a smaller picture when the SVD has
+// to run on the page's own thread (no Web Workers, or the worker failed), so the page never freezes on a big job.
+const FALLBACK_SIDE = 64;                 // without a worker: at most 64 × 64 (about 16 ms here, well under 0.1 s on a slow phone)
+const MAX_FILE_BYTES = 40 * 1024 * 1024;  // larger files are refused before reading
+const MAX_PIXELS = 50e6;                  // larger images are refused from their header, before decoding
 const PRESETS = {
   nearly: [['1', '2', '3'], ['2', '4', '6'], ['3', '6', '9.5']], table: [['1', '2', '3'], ['2', '4', '6'], ['3', '6', '9']],
   ident: [['1', '0', '0'], ['0', '1', '0'], ['0', '0', '1']], zero: [['0', '0', '0'], ['0', '0', '0'], ['0', '0', '0']], wide: [['1', '2', '0', '1'], ['2', '1', '1', '0']],
 };
-const st = { mode: 'img', src: 'builtin', k: 8, A: clone(PRESETS.nearly), kMat: 1, origin: 'preset', job: 0 };
+const st = { mode: 'img', src: 'builtin', k: 8, A: clone(PRESETS.nearly), kMat: 1, origin: 'preset', job: 0, upload: 0, running: null };
 const cache = {};   // src → { m, n, data (Float64Array), svd: { U, S, V, rank, tol, sweeps, ms } }
 let IMG = null, MAT = null, checkInv = () => {};
 const live = announcer($('#la-live'));
@@ -58,11 +63,11 @@ const rowsOf = (P) => Array.from({ length: P.m }, (_, i) => Array.from(P.data.su
 let worker = null;
 function newWorker() { try { worker = new Worker(new URL('./svd-worker.js', import.meta.url), { type: 'module' }); } catch { worker = null; } }
 function computeSVD(src, P) {
-  const job = ++st.job;
+  const job = ++st.job; st.running = src;
   $('#la-stop').hidden = false;
   $('#la-status').textContent = `Computing the SVD of a ${P.m} × ${P.n} picture…`;
-  const done = (d) => { if (job !== st.job) return; cache[src].svd = d; $('#la-stop').hidden = true; $('#la-status').textContent = `Computed in ${Math.round(d.ms)} ms (${d.sweeps} sweeps).${d.converged === false ? ` The iteration did not settle within ${d.maxSweeps} sweeps, so the decomposition is unconfirmed; the errors below are computed directly from A − Aₖ.` : ''}`; st.k = Math.min(st.k, Math.min(P.m, P.n)); if (st.mode === 'img' && st.src === src) updateImg(false); };   // a result that arrives after the learner switched to matrix mode (or to another picture) is kept, not shown
-  const fail = (msg) => { if (job !== st.job) return; $('#la-stop').hidden = true; $('#la-status').textContent = ''; $('#la-msgImg').textContent = msg; };
+  const done = (d) => { if (job !== st.job) return; st.running = null; cache[src].svd = d; $('#la-stop').hidden = true; $('#la-status').textContent = `Computed in ${Math.round(d.ms)} ms (${d.sweeps} sweeps)${d.here ? ` on this page, at the reduced size ${cache[src].m} × ${cache[src].n}, because background computation is not available` : ''}.${d.converged === false ? ` The iteration did not settle within ${d.maxSweeps} sweeps, so the decomposition is unconfirmed; the errors below are computed directly from A − Aₖ.` : ''}`; st.k = Math.min(st.k, Math.min(P.m, P.n)); if (st.mode === 'img' && st.src === src) updateImg(false); };   // a result that arrives after the learner switched to matrix mode (or to another picture) is kept, not shown
+  const fail = (msg) => { if (job !== st.job) return; st.running = null; $('#la-stop').hidden = true; $('#la-status').textContent = ''; $('#la-msgImg').textContent = msg; };
   if (!worker) newWorker();
   if (worker) {
     worker.onmessage = (e) => {
@@ -75,11 +80,35 @@ function computeSVD(src, P) {
     worker.postMessage({ id: job, rows: rowsOf(P) });
   } else computeHere(src, P, job, done);
 }
-function computeHere(src, P, job, done) {   // fallback: on this thread, after the status has been painted
-  $('#la-status').textContent = `Computing the SVD of a ${P.m} × ${P.n} picture here (background threads are not available)…`;
-  setTimeout(() => { if (job !== st.job) return; const t0 = performance.now(); const d = svd(rowsOf(P)); done({ ...d, ms: performance.now() - t0 }); }, 30);
+// Fallback when no worker can run: the picture is reduced to at most FALLBACK_SIDE pixels on its longer side (box
+// averages), replaces the cached one so every drawing and number refers to the same picture, and the page says so.
+function shrink(P, side) {
+  const f = Math.max(P.m, P.n) / side;
+  if (f <= 1) return P;
+  const m = Math.max(2, Math.round(P.m / f)), n = Math.max(2, Math.round(P.n / f));
+  const avg = (src) => { const out = new Float64Array(m * n); for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
+    const i0 = Math.floor(i * P.m / m), i1 = Math.max(i0 + 1, Math.floor((i + 1) * P.m / m)), j0 = Math.floor(j * P.n / n), j1 = Math.max(j0 + 1, Math.floor((j + 1) * P.n / n));
+    let t = 0; for (let a = i0; a < i1; a++) for (let b = j0; b < j1; b++) t += src[a * P.n + b]; out[i * n + j] = t / ((i1 - i0) * (j1 - j0)); } return out; };
+  return { m, n, data: avg(P.data), ...(P.clean ? { clean: avg(P.clean) } : {}), reduced: { from: [P.m, P.n] } };
 }
-function stopJob() { st.job++; if (worker) { worker.terminate(); worker = null; } $('#la-stop').hidden = true; $('#la-status').textContent = 'Stopped. Choose a picture to start again.'; }
+function computeHere(src, P, job, done) {
+  const R = shrink(P, FALLBACK_SIDE);
+  if (R !== P) cache[src] = R;
+  $('#la-status').textContent = `Background computation is not available in this browser, so the picture is reduced to ${R.m} × ${R.n} pixels and computed here…`;
+  // in slices of about 8 ms (at least one sweep each), yielding to the browser in between: Stop and every other
+  // control keep working while it runs
+  const g = svdSteps(rowsOf(R)), t0 = performance.now();
+  const slice = () => {
+    if (job !== st.job) return;
+    const t = performance.now(); let r;
+    do r = g.next(); while (!r.done && performance.now() - t < 8);
+    if (r.done) return done({ ...r.value, ms: performance.now() - t0, here: true });
+    $('#la-status').textContent = `Computing here at the reduced size ${R.m} × ${R.n} (background computation is not available)… sweep ${r.value}`;
+    setTimeout(slice, 0);
+  };
+  setTimeout(slice, 30);
+}
+function stopJob() { st.job++; st.running = null; if (worker) { worker.terminate(); worker = null; } $('#la-stop').hidden = true; $('#la-status').textContent = 'Stopped. Choose a picture to start again.'; }
 
 // ------------------------------------------------------------------ the picture's numbers and drawings
 
@@ -157,17 +186,58 @@ function loadSource(src) {
   st.src = src; $('#la-msgImg').textContent = '';
   $('#la-builtin').setAttribute('aria-pressed', String(src === 'builtin')); $('#la-noisy').setAttribute('aria-pressed', String(src === 'noisy'));
   if (!cache[src]) cache[src] = src === 'noisy' ? noisyPicture() : builtinPicture();
-  if (cache[src].svd) updateImg(false); else computeSVD(src, cache[src]);
+  if (cache[src].svd) updateImg(false);
+  else if (st.running !== src) computeSVD(src, cache[src]);   // already being computed: let that job finish
+}
+// Width and height from the file's header (PNG, GIF, JPEG, WebP), read from its first bytes only, so that a huge image
+// can be refused before it is decoded. null when the format is not recognized (the browser then decides).
+async function imageSize(file) {
+  const b = new Uint8Array(await file.slice(0, 512 * 1024).arrayBuffer()), u16 = (i) => (b[i] << 8) | b[i + 1], le16 = (i) => b[i] | (b[i + 1] << 8);
+  const u32 = (i) => ((b[i] << 24) >>> 0) + (b[i + 1] << 16) + (b[i + 2] << 8) + b[i + 3], le24 = (i) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
+  if (b.length >= 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { w: u32(16), h: u32(20) };
+  if (b.length >= 10 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return { w: le16(6), h: le16(8) };
+  if (b.length >= 30 && String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP') {
+    const kind = String.fromCharCode(...b.slice(12, 16));
+    if (kind === 'VP8X') return { w: le24(24) + 1, h: le24(27) + 1 };
+    if (kind === 'VP8L') { const v = b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24); return { w: (v & 0x3fff) + 1, h: ((v >>> 14) & 0x3fff) + 1 }; }
+    if (kind === 'VP8 ') return { w: le16(26) & 0x3fff, h: le16(28) & 0x3fff };
+  }
+  if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i + 9 < b.length;) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const mk = b[i + 1];
+      if (mk === 0xd8 || mk === 0x01 || (mk >= 0xd0 && mk <= 0xd7) || mk === 0xff) { i += mk === 0xff ? 1 : 2; continue; }
+      if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc) return { w: u16(i + 7), h: u16(i + 5) };
+      i += 2 + u16(i + 2);
+    }
+  }
+  return null;
 }
 async function loadFile(file) {
   $('#la-msgImg').textContent = '';
   if (!file) return;
-  if (!/^image\//.test(file.type)) { $('#la-msgImg').textContent = 'That file is not an image. Choose a PNG, JPEG, GIF or WebP picture.'; return; }
+  const token = ++st.upload;   // a newer choice wins over one still being read
+  const msg = (t) => { if (token === st.upload) $('#la-msgImg').textContent = t; };
+  if (!/^image\//.test(file.type)) return msg('That file is not an image. Choose a PNG, JPEG, GIF or WebP picture.');
+  if (file.size > MAX_FILE_BYTES) return msg(`That file is ${Math.round(file.size / 1048576)} MB; files up to 40 MB can be read here. A smaller copy of the picture works just as well, since it is shrunk to ${MAXSIDE} pixels anyway.`);
+  if (typeof createImageBitmap !== 'function') return msg('This browser cannot read pictures for this page. The built-in picture and the noisy one still work.');
+  let size = null;
+  try { size = await imageSize(file); } catch { size = null; }
+  if (token !== st.upload) return;
+  if (size && (!(size.w > 0) || !(size.h > 0))) return msg('That image file looks damaged: its size could not be read.');
+  if (size && size.w * size.h > MAX_PIXELS) return msg(`That image has ${Math.round(size.w * size.h / 1e6)} million pixels; up to 50 million can be read safely here. A smaller copy works just as well.`);
+  const fit = (w, h) => { const sc = Math.min(1, MAXSIDE / Math.max(w, h)); return [Math.max(2, Math.round(w * sc)), Math.max(2, Math.round(h * sc))]; };
   let bmp;
-  try { bmp = await createImageBitmap(file); } catch { $('#la-msgImg').textContent = 'This browser could not read that image. Try another file or format.'; return; }
-  const sc = Math.min(1, MAXSIDE / Math.max(bmp.width, bmp.height)), n = Math.max(2, Math.round(bmp.width * sc)), m = Math.max(2, Math.round(bmp.height * sc));
+  try {
+    // with the size known, ask the browser to decode straight to the small size (less memory); else decode, then check
+    if (size) { const [n0, m0] = fit(size.w, size.h); try { bmp = await createImageBitmap(file, { resizeWidth: n0, resizeHeight: m0, resizeQuality: 'high' }); } catch { bmp = await createImageBitmap(file); } }
+    else bmp = await createImageBitmap(file);
+  } catch { return msg('This browser could not read that image. Try another file or format (PNG, JPEG, GIF or WebP).'); }
+  if (token !== st.upload) { if (bmp.close) bmp.close(); return; }
+  if (!size && bmp.width * bmp.height > MAX_PIXELS) { if (bmp.close) bmp.close(); return msg('That image is too large to process safely here. A smaller copy works just as well.'); }
+  const [n, m] = fit(bmp.width, bmp.height);
   const cv = document.createElement('canvas'); cv.width = n; cv.height = m;
-  const ctx = cv.getContext('2d'); ctx.drawImage(bmp, 0, 0, n, m); bmp.close && bmp.close();
+  const ctx = cv.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bmp, 0, 0, n, m); if (bmp.close) bmp.close();
   const px = ctx.getImageData(0, 0, n, m).data, data = new Float64Array(m * n);
   for (let p = 0; p < m * n; p++) data[p] = (0.2126 * px[4 * p] + 0.7152 * px[4 * p + 1] + 0.0722 * px[4 * p + 2]) / 255;   // brightness from the stored values
   cache.file = { m, n, data };
@@ -241,7 +311,7 @@ $('#la-modeImg').addEventListener('click', () => setMode('img'));
 $('#la-modeMat').addEventListener('click', () => setMode('mat'));
 $('#la-builtin').addEventListener('click', () => loadSource('builtin'));
 $('#la-noisy').addEventListener('click', () => loadSource('noisy'));
-$('#la-file').addEventListener('change', (e) => loadFile(e.target.files && e.target.files[0]));
+$('#la-file').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; loadFile(f); });   // cleared, so the same file can be chosen again
 $('#la-stop').addEventListener('click', stopJob);
 $('#la-k').addEventListener('input', (e) => { const k = +e.target.value; if (st.mode === 'img') { st.k = k; updateImg(true); } else { st.kMat = k; updateMat(true); } });
 $('#la-rows').addEventListener('change', (e) => { const r = +e.target.value; st.A = Array.from({ length: r }, (_, i) => Array.from({ length: nn() }, (_, j) => (st.A[i] && st.A[i][j] !== undefined ? st.A[i][j] : '0'))); st.origin = 'learner'; buildGrid(); updateMat(true); });

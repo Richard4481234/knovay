@@ -383,6 +383,57 @@ test.describe('Low-rank approximation', () => {
     await expect(page.locator('#la-msgImg')).toContainText('not an image');
     expect(errors).toEqual([]);
   });
+  test('image safety: huge, damaged and repeated files, rapid switching, Stop (release review)', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'low-rank-approximation/');
+    await expect(page.locator('#la-status')).toContainText('Computed in', { timeout: 15000 });
+    const requests = []; page.on('request', (r) => requests.push(r.url()));
+    // a PNG header that claims 20000 × 20000 pixels: refused from the header, before any decoding
+    const ihdr = (w, h) => { const b = Buffer.alloc(33); Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b, 0); b.writeUInt32BE(13, 8); b.write('IHDR', 12, 'latin1'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); b[24] = 8; b[25] = 2; return b; };
+    await page.setInputFiles('#la-file', { name: 'huge.png', mimeType: 'image/png', buffer: ihdr(20000, 20000) });
+    await expect(page.locator('#la-msgImg')).toContainText('400 million pixels');
+    // a damaged file with a plausible header: the browser cannot decode it, and the page says so
+    await page.setInputFiles('#la-file', { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.concat([ihdr(10, 10), Buffer.from('not really an image')]) });
+    await expect(page.locator('#la-msgImg')).toContainText('could not read');
+    await expect(page.locator('#la-builtin')).toBeEnabled();
+    // the same real file twice in a row: both are read (the file input is cleared after each choice)
+    const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 60; c.height = 40; const g = c.getContext('2d'); g.fillStyle = '#888'; g.fillRect(0, 0, 60, 40); g.fillStyle = '#000'; g.fillRect(10, 10, 20, 20); return c.toDataURL('image/png').split(',')[1]; });
+    for (let i = 0; i < 2; i++) {
+      await page.setInputFiles('#la-file', { name: 'same.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+      await expect(page.locator('#la-orig-desc')).toContainText('40 by 60 pixels', { timeout: 15000 });
+      await expect(page.locator('#la-status')).toContainText('Computed in', { timeout: 15000 });
+    }
+    // rapid switching between pictures and modes ends on the last choice, computed once, with no stale result shown
+    await page.click('#la-noisy'); await page.click('#la-builtin'); await page.click('#la-modeMat'); await page.click('#la-modeImg');
+    await expect(page.locator('#la-status')).toContainText('Computed in', { timeout: 15000 });
+    await expect(page.locator('#la-orig-desc')).toContainText('the built-in picture, 96 by 96 pixels');
+    // Stop, then start again
+    await page.click('#la-noisy');
+    if (await page.locator('#la-stop').isVisible()) { await page.click('#la-stop'); await expect(page.locator('#la-status')).toContainText('Stopped'); }
+    await page.click('#la-noisy');
+    await expect(page.locator('#la-status')).toContainText('Computed in', { timeout: 15000 });
+    expect(requests.filter((u) => !u.startsWith('data:') && !u.startsWith('blob:'))).toEqual([]);   // nothing is sent anywhere
+    expect(errors).toEqual([]);
+  });
+  for (const how of ['no Web Workers', 'a worker that fails']) {
+    test(`without a working background thread (${how}) the picture is reduced and the page stays usable`, async ({ page, errors }, ti) => {
+      test.skip(ti.project.name !== 'desktop', 'once');
+      await page.addInitScript((h) => {
+        window.__long = []; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__long.push(e.duration); }).observe({ type: 'longtask', buffered: true }); } catch {}
+        if (h === 'no Web Workers') { delete window.Worker; return; }
+        window.Worker = class { constructor() { setTimeout(() => this.onerror && this.onerror(new Event('error')), 10); } postMessage() {} terminate() {} };
+      }, how);
+      await page.goto(LA + 'low-rank-approximation/');
+      await expect(page.locator('#la-status')).toContainText('reduced size 64 × 64', { timeout: 15000 });
+      await expect(page.locator('#la-orig-desc')).toContainText('64 by 64 pixels');
+      await page.locator('#la-k').fill('5'); await page.locator('#la-k').dispatchEvent('input');
+      await expect(page.locator('#la-rec-desc')).toContainText('rank 5');
+      // the main thread was never blocked for long: the computation runs in slices between which the page can respond
+      const longest = await page.evaluate(() => Math.max(0, ...window.__long));
+      expect(longest).toBeLessThan(200);
+      expect(errors).toEqual([]);
+    });
+  }
   test('matrix mode: Eckart–Young errors checked directly, exact at the rank, the zero matrix, ties flagged', async ({ page, errors }, ti) => {
     test.skip(ti.project.name !== 'desktop', 'once');
     await page.goto(LA + 'low-rank-approximation/');
