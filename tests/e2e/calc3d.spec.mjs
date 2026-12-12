@@ -125,6 +125,15 @@ test('no WebGL at all: Canvas 2D from the start, with the note', async ({ page }
   await expect(page.locator('.v3d-note')).toContainText('could not start WebGL');
 });
 
+test('WebGL 1 only: OGL still draws with WebGL; three.js 0.187 cannot and the view falls back to Canvas 2D', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return t === 'webgl2' ? null : g.call(this, t, o); }; });
+  await page.goto(url('surface', 'ogl')); const i = await ready(page);
+  test.skip(i.backend === 'canvas', 'WebGL is not available in this browser at all');
+  expect(i).toMatchObject({ backend: 'ogl', webgl: 1 });
+  await page.goto(url('surface', 'three')); expect((await ready(page)).backend).toBe('canvas');
+});
+
 test('a hidden tab draws nothing, and draws once when shown again', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto(url('surface')); await ready(page);
@@ -167,6 +176,17 @@ test('shared links: a valid link is used; an invalid or hostile one is refused w
     await expect(page.locator('#c3-f-msg')).toContainText('link');
     await expect(page.locator('#c3-f')).toHaveValue(/sin\(x\) cos\(y\)|^(?!alert)/);
   }
+  expect(errors).toEqual([]);
+});
+
+test('derivatives page: every table filled, every kind of result shown, no page errors', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/dev/calculo-3d/derivatives/');
+  await expect(page.locator('#c3-rows tr')).toHaveCount(4);
+  await expect(page.locator('#c3-rows tr').first().locator('td').last()).toHaveText('ln(5) + 5/2');
+  const kinds = await page.locator('#c3-kinds tr td:nth-child(2)').allTextContents();
+  for (const k of ['exact', 'approx (estimate)', 'undefined', 'indeterminate', 'divergent', 'unresolved', 'refused', 'bound']) expect(kinds, k).toContain(k);
+  await expect(page.locator('#c3-f-read')).toHaveText('Read as x²y + √x·z + ln(x² + y²)');
   expect(errors).toEqual([]);
 });
 

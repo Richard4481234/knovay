@@ -530,7 +530,8 @@ function pp(x, prec) {   // prec: 0 sum, 1 product, 2 power base
       const { c, top, bottom } = fraction(x);
       const sign = c.sign() < 0 ? '−' : '', ac = c.abs();
       const cn = new Q(ac.n), cd = new Q(ac.d);
-      const joinF = (fs, coef) => { const parts = fs.map((f) => pp(f, 1)); let s = coef && !coef.isOne() ? coef.toString() : ''; for (const p of parts) s += s && (/^[\d(]/.test(p) || /\d$/.test(s) && /^\d/.test(p)) ? '·' + p : (s && /^[a-zA-Zα-ω√]/.test(p) && /[a-zA-Zα-ωπ)²³⁴]$/.test(s) && p.length > 1 && !/^[a-zα-ω][²³⁴⁵-⁹]*$/.test(p) ? ' ' + p : p); return s || '1'; };
+      // juxtaposed factors: "·" before a digit or bracket and after a bare radical (√x·z, never √xz, which reads as √(xz))
+      const joinF = (fs, coef) => { const parts = fs.map((f) => pp(f, 1)); let s = coef && !coef.isOne() ? coef.toString() : ''; for (const p of parts) s += s && (/^[\d(]/.test(p) || /\d$/.test(s) && /^\d/.test(p) || /[√∛][a-zA-Zα-ω0-9]+$/.test(s)) ? '·' + p : (s && /^[a-zA-Zα-ω√]/.test(p) && /[a-zA-Zα-ωπ)²³⁴]$/.test(s) && p.length > 1 && !/^[a-zα-ω][²³⁴⁵-⁹]*$/.test(p) ? ' ' + p : p); return s || '1'; };
       let s;
       if (!bottom.length && cd.isOne()) s = sign + joinF(top, ac);
       else {

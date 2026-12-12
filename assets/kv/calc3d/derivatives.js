@@ -31,17 +31,19 @@ function kinds() {
     ['ln(x) at x = −1', valueAt(T('ln(x)'), { x: -1 })],
     ['(x² − 1)/(x − 1) at x = 1', valueAt(T('(x^2 - 1)/(x - 1)'), { x: 1 })],
     ['x⁰ at x = 0', valueAt(T('x^0'), { x: 0 })],
-    ['1/(sin²x + cos²x − 1) at x = 1', valueAt(T('1/(sin(x)^2 + cos(x)^2 - 1)'), { x: 1 })],
+    ['1/(x − 0.1) at the floating-point number 0.1, which is not exactly 1/10', valueAt(T('1/(x - 0.1)'), { x: 0.1 })],
     ['eˣ at x = 1000', valueAt(T('e^x'), { x: 1000 })],
     ['∫₀¹ x^(−1/2) dx, exactly', integratePower('-1/2', 0, 1)],
     ['∫₀¹ x^(−1) dx, exactly', integratePower(-1, 0, 1)],
     ['∫₀^π sin t dt, by quadrature', quad(Math.sin, 0, Math.PI)],
     ['∫₀¹ dt/t, by quadrature', quad((t) => 1 / t, 0, 1)],
   ];
+  // an expression that is defined nowhere is refused when it is read, with the reason
+  try { T('1/(sin(x)^2 + cos(x)^2 - 1)'); } catch (e) { rows.push(['1/(sin²x + cos²x − 1), whose denominator is identically 0', { kind: 'refused', describe: e.message }]); }
   const H = curve(['cos(t)', 'sin(t)', 't/4']), L = length(H, 0, 4 * Math.PI);
   rows.push(['Length of the helix (cos t, sin t, t/4), 0 ≤ t ≤ 4π (exactly √17·π)', L]);
   rows.push(['… its inscribed polygon with 256 chords', { kind: 'bound', describe: `at least ${L.lowerBound.value.toPrecision(6)} (a lower bound: no chord is longer than its arc)` }]);
-  $('#c3-kinds').innerHTML = rows.map(([what, r]) => `<tr><th scope="row">${esc(what)}</th><td>${r.kind === 'bound' ? 'bound' : r.kind}${r.kind === 'approx' && r.error ? ` (${r.error.kind})` : ''}</td><td data-kind="${r.kind}">${esc(r.describe || describeResult(r))}</td></tr>`).join('');
+  $('#c3-kinds').innerHTML = rows.map(([what, r]) => `<tr><th scope="row">${esc(what)}</th><td>${r.kind}${r.kind === 'approx' && r.error ? ` (${r.error.kind})` : ''}</td><td data-kind="${r.kind}">${esc(r.describe || describeResult(r))}</td></tr>`).join('');
 }
 for (const id of ['#c3-px', '#c3-py', '#c3-pz']) $(id).addEventListener('change', table);
 expressionInput($('#c3-f'), { variables: V, msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), conditions: $('#c3-f-cond'), onChange: (G) => { F = G; table(); } });
