@@ -112,7 +112,7 @@ function analyse() {
   } else {
     const vn = v.map(num), sn = span.map((s) => s.map(num));
     const pr = O.projectApprox(sn, vn);
-    f = { exact, n, kind, v: vn, span: sn, dim: pr.dim, basis: null, p: pr.p, r: pr.r, P: pr.P, coeffs: pr.coeffs, dependent: pr.dependent && kind !== 'full', nearly: pr.nearlyDependent, cond: pr.cond, S: pr.S,
+    f = { exact, n, kind, v: vn, span: sn, dim: pr.dim, basis: null, p: pr.p, r: pr.r, P: pr.P, coeffs: pr.coeffs, dependent: pr.dependent && kind !== 'full', nearly: pr.nearlyDependent, cond: pr.cond, converged: pr.converged, S: pr.S,
       vv: vn.reduce((s, x) => s + x * x, 0), pp: pr.p.reduce((s, x) => s + x * x, 0), rr: pr.r.reduce((s, x) => s + x * x, 0) };
     f.dots = sn.map((s) => s.reduce((acc, x, i) => acc + x * pr.r[i], 0));
     const Pm = pr.P; let e1 = 0, e2 = 0;
@@ -163,7 +163,8 @@ function readouts(f) {
   const n = f.n, wName = f.kind === 'full' ? `all of ℝ${n === 2 ? '²' : '³'}` : f.dim === 0 ? 'only the zero vector' : f.dim === 1 ? 'a line through 0' : f.dim === 2 && n === 3 ? 'a plane through 0' : `all of ℝ${n === 2 ? '²' : '³'}`;
   let w = `W is ${wName} (dimension ${f.dim})`;
   if (f.dependent) w += f.exact ? `: the spanning vectors are dependent, so W is spanned by ${f.basis.length ? f.basis.map(vecH).join(' and ') : 'nothing'} alone, and the projection is the same` : `: the spanning vectors are numerically dependent (estimated rank ${f.dim}); the page projects onto the span they actually have`;
-  if (f.nearly) w += `. Warning: s₁ and s₂ are nearly dependent (condition number ${numText(f.cond)}), so the plane they span is sensitive to tiny changes in them`;
+  if (f.converged === false) w += '. The singular value decomposition behind this approximate projection did not settle, so treat the numbers as unconfirmed';
+  if (f.nearly) w += `. Warning: s₁ and s₂ are nearly dependent (σ₁/σ₂ of the matrix [s₁ s₂], its condition number as a basis of W, is ${numText(f.cond)}), so the plane they span is sensitive to tiny changes in them`;
   w += `. W<sup>⊥</sup> has dimension ${n - f.dim}.`;
   $('#la-w').innerHTML = w;
   const coeffs = f.dim && f.kind !== 'full' && f.exact ? ` = ${f.coeffs.map((c, i) => `${numHTML(c)}·${f.basis.length === f.span.length ? ['s₁', 's₂'][i] : `b${['₁', '₂'][i]}`}`).join(' + ')}` : '';

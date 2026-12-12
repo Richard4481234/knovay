@@ -126,31 +126,49 @@ export function sci(x, digits = 3) {
 // their relative accuracy. U is completed to a full orthogonal m × m matrix and V is n × n (the full SVD); the first
 // r columns give the reduced SVD. Signs are fixed by a convention (the largest entry of each v is positive), which
 // the pages state, because singular vectors are never unique in sign, nor in direction for repeated σ.
-export function svd(M, { onSweep } = {}) {   // onSweep(k): called after each sweep (progress for long runs)
+// Reliability (Milestone 2D release review): at most MAX_SWEEPS sweeps; `converged` is false when the last sweep still
+// had to rotate, and the pages then say the result is unconfirmed. Each pair of columns is compared after dividing
+// each by its own largest entry, so squares of very small or very different entries do not underflow to 0 (which
+// made rotations vanish and the loop spin to its limit, and could leave a tiny σ wrong by orders of magnitude).
+// `finite` is false when an entry is not a finite number or a singular value exceeds the largest double (about
+// 1.8 × 10³⁰⁸); then no decomposition is claimed.
+export const MAX_SWEEPS = 80;
+export function svd(M, { onSweep, maxSweeps = MAX_SWEEPS } = {}) {   // onSweep(k): called after each sweep (progress)
   const A0 = M.map((r) => r.map(Number)), m0 = A0.length, n0 = A0[0].length;
   const wide = n0 > m0;
   const A = wide ? A0[0].map((_, j) => A0.map((r) => r[j])) : A0.map((r) => r.slice());
   const m = A.length, n = A[0].length;
-  let big = 0; for (const r of A) for (const x of r) if (finite(x)) big = Math.max(big, Math.abs(x));
+  const inputFinite = A.every((r) => r.every((x) => Number.isFinite(x)));
+  let big = 0; if (inputFinite) for (const r of A) for (const x of r) big = Math.max(big, Math.abs(x));
   const V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
-  const sc = big > 0 ? 2 ** Math.round(Math.log2(big)) : 1;
+  // a power of two near the largest entry, kept inside the range of doubles (2^1024 would overflow to ∞)
+  const sc = big > 0 ? 2 ** Math.max(-1074, Math.min(1023, Math.floor(Math.log2(big)))) : 1;
   for (const r of A) for (let j = 0; j < n; j++) r[j] /= sc;
-  let sweeps = 0;
-  for (; sweeps < 80 && big > 0; sweeps++) {
+  let sweeps = 0, converged = inputFinite && big === 0;
+  for (; sweeps < maxSweeps && big > 0 && inputFinite; sweeps++) {
     let rotated = false;
     for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) {
-      let alpha = 0, beta = 0, gamma = 0;
-      for (let k = 0; k < m; k++) { const x = A[k][i], y = A[k][j]; alpha += x * x; beta += y * y; gamma += x * y; }
-      if (gamma === 0 || Math.abs(gamma) <= EPS * Math.sqrt(alpha * beta)) continue;
-      rotated = true;
-      const zeta = (beta - alpha) / (2 * gamma);
-      const t = Math.sign(zeta || 1) / (Math.abs(zeta) + Math.sqrt(1 + zeta * zeta));
+      let si = 0, sj = 0;
+      for (let k = 0; k < m; k++) { si = Math.max(si, Math.abs(A[k][i])); sj = Math.max(sj, Math.abs(A[k][j])); }
+      if (si === 0 || sj === 0) continue;
+      let a = 0, b = 0, g = 0;   // α/si², β/sj², γ/(si·sj): each column at unit scale
+      for (let k = 0; k < m; k++) { const x = A[k][i] / si, y = A[k][j] / sj; a += x * x; b += y * y; g += x * y; }
+      if (g === 0 || Math.abs(g) <= EPS * Math.sqrt(a * b)) continue;
+      const r = sj / si, zeta = (r * b - a / r) / (2 * g);   // (β − α)/(2γ) without forming α, β, γ themselves
+      const t = Number.isFinite(zeta) ? Math.sign(zeta || 1) / (Math.abs(zeta) + Math.hypot(1, zeta)) : 0;
+      if (t === 0) continue;   // the rotation is the identity in floating point: nothing left to improve for this pair
       const cs = 1 / Math.sqrt(1 + t * t), sn = cs * t;
-      for (let k = 0; k < m; k++) { const x = A[k][i], y = A[k][j]; A[k][i] = cs * x - sn * y; A[k][j] = sn * x + cs * y; }
+      let changed = false;
+      for (let k = 0; k < m; k++) {
+        const x = A[k][i], y = A[k][j], x2 = cs * x - sn * y, y2 = sn * x + cs * y;
+        if (x2 !== x || y2 !== y) changed = true;
+        A[k][i] = x2; A[k][j] = y2;
+      }
       for (let k = 0; k < n; k++) { const x = V[k][i], y = V[k][j]; V[k][i] = cs * x - sn * y; V[k][j] = sn * x + cs * y; }
+      if (changed) rotated = true;
     }
     if (onSweep) onSweep(sweeps + 1);
-    if (!rotated) break;
+    if (!rotated) { converged = true; sweeps++; break; }
   }
   const norms = Array.from({ length: n }, (_, j) => Math.hypot(...A.map((r) => r[j])));
   const order = norms.map((s, j) => [s, j]).sort((x, y) => y[0] - x[0]).map(([, j]) => j);
@@ -182,7 +200,31 @@ export function svd(M, { onSweep } = {}) {   // onSweep(k): called after each sw
   }
   const smax = S[0] || 0, tol = rankTol(m0, n0, smax), rank = S.filter((s) => s > tol).length;
   const out = wide ? { U: Vm, S, V: Um } : { U: Um, S, V: Vm };
-  return { ...out, m: m0, n: n0, rank, tol, cond: rank === Math.min(m0, n0) && smax > 0 ? smax / S[Math.min(m0, n0) - 1] : Infinity, sweeps, transposed: wide };
+  const finiteOut = inputFinite && S.every((s) => Number.isFinite(s));
+  // cond: σ₁/σ_min(m,n) when A has full rank min(m, n) (square: the condition number for inversion; tall: for least
+  // squares; wide: for minimum-norm solutions), ∞ otherwise. condEff: σ₁/σ_r on the r nonzero singular values. See
+  // conditionFacts() for which one a page may call what.
+  return { ...out, m: m0, n: n0, rank, tol, cond: rank === Math.min(m0, n0) && smax > 0 ? smax / S[Math.min(m0, n0) - 1] : Infinity, condEff: rank > 0 ? smax / S[rank - 1] : null,
+    sweeps, converged, maxSweeps, finite: finiteOut, transposed: wide };
+}
+// Which "condition number" a page may state, from the singular values and the (exact or numerical) rank. They are
+// different quantities and are never used interchangeably (Milestone 2D release review):
+//   invertible  square, rank n: κ₂ = σ₁/σₙ, the condition number for solving A·x = b and for inverting A;
+//   singular    square, rank r < n: κ₂ = ∞ for inversion (there is no inverse); σ₁/σᵣ on the nonzero singular values
+//               is the *effective* conditioning of A between its row space and column space (the pseudoinverse,
+//               minimum-norm solutions), e.g. diag(2, 0): κ₂ = ∞ but σ₁/σᵣ = 1;
+//   tall-full   m > n, rank n: σ₁/σₙ is the condition number of least-squares problems with A (A has no inverse);
+//   wide-full   m < n, rank m: σ₁/σₘ conditions the minimum-norm solutions of A·x = b;
+//   deficient   rectangular, rank r < min(m, n): no unique least-squares solution (∞), effective σ₁/σᵣ as above;
+//   zero        every σ is 0: no conditioning to speak of.
+// The numerical rank threshold (rankTol) is a separate thing: it decides which σ count as 0 at double precision.
+export function conditionFacts({ S, rank, m, n }) {
+  const k = Math.min(m, n), s1 = S[0] || 0;
+  if (!rank || !(s1 > 0)) return { kind: 'zero', kappa: Infinity, effective: null };
+  const effective = s1 / S[rank - 1];
+  if (m === n) return rank === n ? { kind: 'invertible', kappa: effective, effective } : { kind: 'singular', kappa: Infinity, effective };
+  if (rank === k) return { kind: m > n ? 'tall-full' : 'wide-full', kappa: effective, effective };
+  return { kind: 'deficient', kappa: Infinity, effective };
 }
 // Checks for an SVD: ‖A − UΣVᵀ‖_F / ‖A‖_F, ‖UᵀU − I‖_max, ‖VᵀV − I‖_max. Everything is divided by the largest entry of A
 // before squaring, so a matrix of size 10⁻²⁰⁰ or 10²⁰⁰ does not underflow to a misleading 0 or overflow to NaN; for

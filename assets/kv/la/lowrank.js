@@ -61,7 +61,7 @@ function computeSVD(src, P) {
   const job = ++st.job;
   $('#la-stop').hidden = false;
   $('#la-status').textContent = `Computing the SVD of a ${P.m} × ${P.n} picture…`;
-  const done = (d) => { if (job !== st.job) return; cache[src].svd = d; $('#la-stop').hidden = true; $('#la-status').textContent = `Computed in ${Math.round(d.ms)} ms (${d.sweeps} sweeps).`; st.k = Math.min(st.k, Math.min(P.m, P.n)); if (st.mode === 'img' && st.src === src) updateImg(false); };   // a result that arrives after the learner switched to matrix mode (or to another picture) is kept, not shown
+  const done = (d) => { if (job !== st.job) return; cache[src].svd = d; $('#la-stop').hidden = true; $('#la-status').textContent = `Computed in ${Math.round(d.ms)} ms (${d.sweeps} sweeps).${d.converged === false ? ` The iteration did not settle within ${d.maxSweeps} sweeps, so the decomposition is unconfirmed; the errors below are computed directly from A − Aₖ.` : ''}`; st.k = Math.min(st.k, Math.min(P.m, P.n)); if (st.mode === 'img' && st.src === src) updateImg(false); };   // a result that arrives after the learner switched to matrix mode (or to another picture) is kept, not shown
   const fail = (msg) => { if (job !== st.job) return; $('#la-stop').hidden = true; $('#la-status').textContent = ''; $('#la-msgImg').textContent = msg; };
   if (!worker) newWorker();
   if (worker) {
@@ -196,6 +196,7 @@ function updateMat(byLearner) {
   const A = rd.map((r) => r.map((x) => x.value)), exact = A.flat().every(isExact), Af = A.map((r) => r.map(num));
   const m = A.length, n = A[0].length, kmax = Math.min(m, n), d = svd(Af);
   const rank = exact ? L.rank(E, A) : d.rank;
+  if (!d.converged) $('#la-msgMat').textContent = `The decomposition did not settle within ${d.maxSweeps} sweeps: the numbers below are unconfirmed; the errors computed directly from A − Aₖ are the ones to trust.`;
   const S = d.S.slice(0, kmax).map((s, i) => (exact && i >= rank ? 0 : s));
   st.kMat = Math.max(0, Math.min(st.kMat, kmax));
   $('#la-k').max = String(kmax); $('#la-k').value = String(st.kMat); $('#la-k-out').textContent = String(st.kMat);

@@ -81,10 +81,36 @@ What each new explorer and activity computes, from what, and how it decides. Num
   for example σ₁ = 3√5); repeated σ flagged exactly.
 - **Approximate parts**: U and V, and σ for 3 × 3, from one-sided Jacobi; the sign convention is stated.
 - **Also**: full and reduced SVD; the four fundamental subspaces from U and V; whether U and V are rotations or include
-  a reflection; κ₂ = σ₁/σᵣ; the checks and the tolerance; how σ differs from eigenvalues (link to the eigenvalue
+  a reflection; the condition number that fits the matrix (below); the checks and the tolerance; how σ differs from eigenvalues (link to the eigenvalue
   explorer).
 - **Investigations**: a circle that becomes a circle (σ₁ = σ₂); a matrix whose singular values are not its
   eigenvalues; a flat image (rank 1); the three steps.
+
+### Condition numbers (corrected in the release review)
+
+The pages never use one ratio for all of these (`numeric.js`, `conditionFacts`):
+
+| Matrix | What the page states | Meaning |
+|---|---|---|
+| square, rank n | κ₂ = σ₁/σₙ | the condition number for solving A·x = b and for inverting A |
+| square, rank r < n | κ₂ = ∞ for inversion; separately σ₁/σᵣ on the nonzero singular values | A has no inverse; σ₁/σᵣ is the effective conditioning between row space and column space (pseudoinverse, minimum-norm solutions). Example: diag(2, 0) has κ₂ = ∞ but σ₁/σᵣ = 1 |
+| m > n, rank n | σ₁/σₙ | the condition number of least-squares problems with A (A has no inverse) |
+| m < n, rank m | σ₁/σₘ | the conditioning of the minimum-norm solutions of A·x = b |
+| rectangular, rank r < min(m, n) | ∞ for a unique least-squares solution; σ₁/σᵣ on the nonzero singular values | as for the singular square case |
+| zero | no condition number | every σ is 0 |
+
+The numerical rank threshold max(m, n)·2⁻⁵²·σ₁ is a different thing again: it decides which computed σ count as 0 at
+double precision.
+
+### Reliability of the computed SVD (release review)
+
+One-sided Jacobi runs at most 80 sweeps. The result records whether the last sweep still had to rotate
+(`converged`), and every page that shows a decomposition says it is unconfirmed when it did not converge. Each pair of
+columns is compared after scaling each column by its own largest entry, so squares of very small entries cannot
+underflow and stall the iteration; the overall scale factor is kept inside the range of doubles. An entry that is not
+a finite number, or a singular value larger than the largest double (about 1.8 × 10³⁰⁸), is reported instead of shown.
+Typed entries are limited anyway (exponents up to ±30, approximate values below 10⁹ in size), so on the pages these
+limits matter mostly for robustness.
 
 ## 6. Explorer 12: Low-rank approximation (`lowrank.js`, `svd-worker.js`)
 

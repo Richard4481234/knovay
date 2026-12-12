@@ -170,3 +170,89 @@ test('exact least squares with more rows than exact elimination allows (12 data 
   const z = O.lstsqExact(Z, ys);
   assert.equal(z.rank, 0); assert.ok(z.x.every((v) => v.isZero())); assert.equal(z.general.length, 2);
 });
+
+test('SVD reliability (release review): bounded sweeps, convergence reported, no underflow stall, overflow reported', async () => {
+  const { svd, svdChecks, MAX_SWEEPS } = await import('../../assets/kv/la/numeric.js');
+  // σ₂ of [[1e200, 1], [1e-200, 1e-100]] is |det|/σ₁ ≈ 1e-100; before the fix the squares underflowed, no rotation
+  // happened, the loop ran to its limit and σ₂ came out as 1
+  const a = svd([[1e200, 1], [1e-200, 1e-100]]);
+  assert.ok(a.converged && a.finite && a.sweeps < 10, `sweeps ${a.sweeps}`);
+  assert.ok(Math.abs(a.S[1] / 1e-100 - 1) < 1e-12, `σ₂ = ${a.S[1]}`);
+  const b = svd([[1, 1e-200], [0, 1e-200]]);
+  assert.ok(b.converged && b.sweeps < 10 && Math.abs(b.S[1] / 1e-200 - 1) < 1e-12);
+  // the largest entry near the top of the double range: the scale factor itself must not overflow
+  const c = svd([[1.5e308, 0], [0, 1e300]]);
+  assert.ok(c.finite && c.S[0] === 1.5e308 && c.S[1] === 1e300);
+  // a singular value beyond the largest double is reported, not shown as a number
+  const d = svd([[1e308, 1e308], [1e308, 1e308]]);
+  assert.equal(d.finite, false);
+  // non-finite input: no decomposition is claimed
+  for (const M of [[[NaN, 1], [1, 1]], [[Infinity, 1], [1, 1]]]) { const e = svd(M); assert.equal(e.finite, false); assert.equal(e.converged, false); }
+  // subnormal entries
+  const f = svd([[1e-320, 0], [0, 5e-324]]);
+  assert.ok(f.finite && f.converged && f.S[0] === 1e-320 && f.S[1] === 5e-324);
+  // nonconvergence is detected when the sweep limit is too small to finish
+  const R = [[4, 1, 2], [1, 3, 0.5], [2, 0.5, 5]];
+  const g = svd(R, { maxSweeps: 1 });
+  assert.equal(g.converged, false); assert.equal(g.maxSweeps, 1);
+  const h = svd(R);
+  assert.ok(h.converged && h.sweeps <= MAX_SWEEPS);
+  const ch = svdChecks(R, h); assert.ok(ch.recon < 1e-14 && ch.orthU < 1e-14 && ch.orthV < 1e-14);
+  // zero matrix and repeated singular values
+  const z = svd([[0, 0, 0], [0, 0, 0]]);
+  assert.ok(z.converged && z.finite && z.S.every((s) => s === 0) && z.rank === 0);
+  const rep = svd([[2, 0], [0, 2], [0, 0]]);
+  assert.ok(rep.converged && rep.S[0] === 2 && rep.S[1] === 2);
+});
+
+test('condition numbers are named for what they measure: diag(2, 0) has κ₂ = ∞ for inversion but σ₁/σᵣ = 1', async () => {
+  const { svd, conditionFacts } = await import('../../assets/kv/la/numeric.js');
+  const cf = (M) => { const d = svd(M); return conditionFacts({ S: d.S, rank: d.rank, m: M.length, n: M[0].length }); };
+  const s = cf([[2, 0], [0, 0]]);
+  assert.equal(s.kind, 'singular'); assert.equal(s.kappa, Infinity); assert.equal(s.effective, 1);
+  const i = cf([[3, 0], [4, 5]]);
+  assert.equal(i.kind, 'invertible'); assert.ok(Math.abs(i.kappa - 3) < 1e-12);
+  const t = cf([[1, 0], [0, 2], [0, 0]]);
+  assert.equal(t.kind, 'tall-full'); assert.ok(Math.abs(t.kappa - 2) < 1e-12);
+  const w = cf([[1, 0, 0], [0, 4, 0]]);
+  assert.equal(w.kind, 'wide-full'); assert.ok(Math.abs(w.kappa - 4) < 1e-12);
+  const dfc = cf([[1, 2], [2, 4], [3, 6]]);
+  assert.equal(dfc.kind, 'deficient'); assert.equal(dfc.kappa, Infinity); assert.ok(Math.abs(dfc.effective - 1) < 1e-12);
+  const z = cf([[0, 0], [0, 0]]);
+  assert.equal(z.kind, 'zero'); assert.equal(z.effective, null);
+});
+
+test('the image of the unit cube under a rank-2 map is a zonogon: a hexagon for three directions, else a parallelogram', async () => {
+  const { flatShape } = await import('../../assets/kv/la/det3math.js');
+  const { cubeImage } = await import('../../assets/kv/la/cubeimage.js');
+  const q = (c) => c.map((x) => Q.of(x));
+  const hex = [[1, 0, 0], [0, 1, 0], [1, 1, 0]];
+  assert.equal(flatShape(hex.map(q)), 'hexagon');
+  const img = cubeImage(hex, 2);
+  assert.equal(img.kind, 'flat'); assert.equal(img.outline.length, 6);
+  const key = (p) => p.map((x) => Math.round(x * 1e9) / 1e9).join(',');
+  assert.deepEqual(img.outline.map(key).sort(), ['0,0,0', '0,1,0', '1,0,0', '1,2,0', '2,1,0', '2,2,0']);
+  for (const cols of [[[1, 0, 0], [0, 1, 0], [2, 0, 0]], [[1, 0, 0], [0, 1, 0], [0, 0, 0]], [[1, 2, 3], [2, 4, 6], [0, 1, 0]]]) {
+    assert.equal(flatShape(cols.map(q)), 'parallelogram'); assert.equal(cubeImage(cols, 2).outline.length, 4);
+  }
+  // tilted plane, three directions
+  const tilt = [[1, 0, 1], [0, 1, 1], [1, 1, 2]];
+  assert.equal(flatShape(tilt.map(q)), 'hexagon'); assert.equal(cubeImage(tilt, 2).outline.length, 6);
+});
+
+test('exact-to-double conversion rounds to nearest (ties to even), also below the smallest normal double', () => {
+  const c = (n, d) => new Q(n, d).toNumber(), MIN = 2 ** -1074;
+  assert.equal(c(1n, 2n ** 1022n), 2 ** -1022);                 // the smallest positive normal double
+  assert.equal(c(1n, 10n ** 320n), 1e-320);                      // a subnormal
+  assert.equal(c(3n, 2n ** 1076n), MIN);                         // 0.75 · 2⁻¹⁰⁷⁴ rounds UP to the smallest positive double
+  assert.equal(c(2n ** 60n + 1n, 2n ** 1135n), MIN);             // just above half of it: also up
+  assert.equal(c(1n, 2n ** 1075n), 0);                           // exactly half: a tie, to the even neighbour 0
+  assert.equal(c(3n, 2n ** 1075n), 2 * MIN);                     // 1.5 · 2⁻¹⁰⁷⁴: a tie, to the even 2 · 2⁻¹⁰⁷⁴
+  assert.equal(c(1n, 2n ** 1076n), 0);                           // a quarter: 0
+  assert.equal(c(-3n, 2n ** 1076n), -MIN);
+  assert.equal(c(10n ** 400n + 1n, 10n ** 399n), 10);            // huge parts, ordinary ratio
+  assert.equal(c(2n ** 2000n, 1n), Infinity);
+  // 2⁵³ + 1 over 1 is a tie between 2⁵³ and 2⁵³ + 2 (to even: 2⁵³); (2⁵³ + 1)·3 / 3 the same, through the BigInt path
+  assert.equal(c(2n ** 53n + 1n, 1n), 2 ** 53);
+  assert.equal(c((2n ** 53n + 1n) * 3n + 1n, 3n), 2 ** 53 + 2);   // just above the tie: up
+});

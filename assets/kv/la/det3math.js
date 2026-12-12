@@ -8,6 +8,17 @@ const E = L.EXACT;
 export const cross = (u, v) => [u[1].mul(v[2]).sub(u[2].mul(v[1])), u[2].mul(v[0]).sub(u[0].mul(v[2])), u[0].mul(v[1]).sub(u[1].mul(v[0]))];
 export const dot = (u, v) => u.reduce((s, x, i) => s.add(x.mul(v[i])), Q.ZERO);
 export const det2 = (a, b, c, d) => a.mul(d).sub(b.mul(c));
+// What a rank-2 matrix makes of the unit cube: the set {x₁a₁ + x₂a₂ + x₃a₃ : 0 ≤ xᵢ ≤ 1} in a plane, a zonogon. Its
+// outline has two sides for each different direction among the nonzero columns: three different directions give a
+// hexagon (for example a₁ = e₁, a₂ = e₂, a₃ = e₁ + e₂), two give a parallelogram. Decided exactly.
+export function flatShape(cols) {
+  const dirs = [];
+  for (const c of cols) {
+    if (c.every((x) => x.isZero())) continue;
+    if (!dirs.some((d) => cross(d, c).every((x) => x.isZero()))) dirs.push(c);
+  }
+  return dirs.length >= 3 ? 'hexagon' : dirs.length === 2 ? 'parallelogram' : dirs.length === 1 ? 'segment' : 'point';
+}
 export function eliminate(A) {   // upper triangular form, row by row, with the steps in words
   const U = A.map((r) => r.slice()), steps = [];
   let swaps = 0;

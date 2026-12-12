@@ -8,7 +8,7 @@ self.onmessage = (e) => {
   try {
     const t0 = performance.now();
     const d = svd(rows, { onSweep: (k) => self.postMessage({ id, progress: k }) });
-    self.postMessage({ id, done: true, U: d.U, S: d.S, V: d.V, rank: d.rank, tol: d.tol, sweeps: d.sweeps, ms: performance.now() - t0 });
+    self.postMessage({ id, done: true, U: d.U, S: d.S, V: d.V, rank: d.rank, tol: d.tol, sweeps: d.sweeps, converged: d.converged, maxSweeps: d.maxSweeps, finite: d.finite, ms: performance.now() - t0 });
   } catch (err) {
     self.postMessage({ id, error: String(err && err.message || err) });
   }

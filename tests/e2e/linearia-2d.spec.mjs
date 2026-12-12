@@ -443,6 +443,20 @@ test.describe('Determinants and volume in three dimensions', () => {
     await expect(page.locator('#la-det')).toContainText('det A = 5');
     expect(errors).toEqual([]);
   });
+  test('a rank-2 cube image is a hexagon when the three columns have different directions (release review)', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    // a₁ = (1, 0, 0), a₂ = (0, 1, 0), a₃ = (1, 1, 0): the zonogon with corners (0,0), (1,0), (2,1), (2,2), (1,2), (0,1)
+    await page.goto(LA + 'determinants-volume/#matrix=1,0,1;0,1,1;0,0,0');
+    await expect(page.locator('#la-rank')).toContainText('rank 2');
+    await expect(page.locator('#la-rank')).toContainText('hexagon');
+    const pts = await page.locator('#la-space .la-box-flat').getAttribute('points');
+    expect(pts.trim().split(/\s+/).length).toBe(6);
+    // two parallel columns: a parallelogram
+    await page.goto('about:blank'); await page.goto(LA + 'determinants-volume/#matrix=1,0,2;0,1,0;0,0,0');
+    await expect(page.locator('#la-rank')).toContainText('parallelogram');
+    expect((await page.locator('#la-space .la-box-flat').getAttribute('points')).trim().split(/\s+/).length).toBe(4);
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('The Linearia hub and pathway (Milestone 2D)', () => {

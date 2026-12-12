@@ -13,7 +13,7 @@ import { createPlane, gridMarkup, tickMarkup, arrowMarkup, labelMarkup, lineMark
 import { createSpace } from './space3.js';
 import { $, $$, h, readEntry, numText, numHTML, numSpeech, isExact, matrixHTML, announcer, labProgress, investigations, collapseOnPhones, expandable } from './ui.js';
 import { readHash, decodeMatrix, decodeVector, link } from './share.js';
-import { svd } from './numeric.js';
+import { svd, conditionFacts } from './numeric.js';
 import * as O from './ortho.js';
 
 const E = L.EXACT;
@@ -78,12 +78,22 @@ function solveFloat(G, b) {
   for (let i = n - 1; i >= 0; i--) { let s = A[i][n]; for (let j = i + 1; j < n; j++) s -= A[i][j] * x[j]; x[i] = s / A[i][i]; }
   return x;
 }
+// Least-squares conditioning in words: κ₂(A) = σ₁/σₙ only when the columns are independent (then κ₂(AᵀA) = κ₂(A)²);
+// with dependent columns there is no unique solution, and σ₁/σᵣ on the nonzero singular values is the effective
+// conditioning of the minimum-norm solution, a different quantity (numeric.js conditionFacts).
+function lsqCondText(fit) {
+  const c = fit.cf;
+  if (!c || c.kind === 'zero') return 'A is the zero matrix: no condition number';
+  if (Number.isFinite(c.kappa) && (c.kind === 'tall-full' || c.kind === 'invertible')) return `κ₂(A) = σ₁/σₙ ≈ ${sci(c.kappa)} (the condition number of this least-squares problem) and κ₂(AᵀA) = κ₂(A)² ≈ ${sci(c.kappa * c.kappa)}`;
+  return `The columns of A are dependent, so the least-squares solution is not unique (condition number ∞). On the nonzero singular values, σ₁/σᵣ ≈ ${sci(c.effective)}: the effective conditioning of the minimum-norm solution, a different quantity`;
+}
 function fitOf(A, b) {   // exact when everything is exact, otherwise floating point
   const exact = [...A.flat(), ...b].every(isExact);
   const Af = A.map((r) => r.map(num)), bf = b.map(num);
   const d = svd(Af);
   const r = exact ? O.lstsqExact(A, b) : O.lstsqApprox(Af, bf);
-  return { ...r, exact, cond: d.cond, condRank: d.rank, Af, bf, d };
+  const rank = exact ? r.rank : d.rank;
+  return { ...r, exact, cond: d.cond, condRank: d.rank, cf: conditionFacts({ S: d.S, rank, m: Af.length, n: Af[0].length }), Af, bf, d };
 }
 
 // ------------------------------------------------------------------ fitting data (view B)
@@ -179,8 +189,8 @@ function readoutsB(f) {
     $('#la-perp-out').innerHTML = `${f.perpSum !== undefined ? `Sum of squared perpendicular distances to this line: SSR/(1 + c₁²) = ${numHTML(f.perpSum)}. ` : ''}Least squares makes the <em>vertical</em> distances small. The line that makes the <em>perpendicular</em> distances smallest (total least squares) passes through the mean point (${valH(f.tls.mx)}, ${valH(f.tls.my)}) and ${ts}${f.tls.unique ? '' : ' (here every direction through the mean point does equally well)'}: usually a different line.`;
   }
   const cond = fit.cond;
-  const k = isFinite(cond) ? `κ₂(A) ≈ ${sci(cond)} and κ₂(AᵀA) = κ₂(A)² ≈ ${sci(cond * cond)}` : 'κ₂(A) = ∞ (rank-deficient)';
-  let m = fit.exact ? `Exact fractions throughout. ${k}.` : `Floating point: ${fit.method}. ${k}.`;
+  const k = lsqCondText(fit);
+  let m = fit.exact ? `Exact fractions throughout. ${k}.` : `Floating point: ${fit.method}. ${k}.${fit.converged === false ? ' The singular value decomposition used here did not settle, so treat these numbers as unconfirmed.' : ''}`;
   const relErr = (x) => (x === 0 ? '0 (no rounding error at all for these numbers)' : sci(x));
   if (f.float) m += ` Had the same data been solved in floating point, the normal equations would be off by a relative ${relErr(f.float.ne)} and Householder QR by ${relErr(f.float.qr)}.`;
   $('#la-methodB').innerHTML = m;
@@ -309,7 +319,7 @@ function readoutsA(f) {
     const gen = f.exact && fit.general && fit.general.length ? ` Every x̂ + t·z with z in the null space of A, spanned by ${fit.general.map(vecH).join(' and ')}, gives the same A·x̂.` : '';
     $('#la-unique').innerHTML = `No: rank ${r} &lt; n = ${n}.${gen} The page shows the shortest one, x̂ = A⁺b (the pseudoinverse).`;
   }
-  const k = isFinite(fit.cond) ? `κ₂(A) ≈ ${sci(fit.cond)}, κ₂(AᵀA) = κ₂(A)² ≈ ${sci(fit.cond * fit.cond)}` : 'κ₂(A) = ∞ (rank-deficient)';
+  const k = lsqCondText(fit);
   $('#la-methodA').innerHTML = f.exact ? `Exact fractions${fit.unique ? ' (the normal equations, solved exactly)' : ' (the minimum-norm solution from A = C·F, exactly)'}. ${k}.` : `Floating point: ${fit.method}. ${k}.`;
   // links: the same projection in the projections explorer; Gram–Schmidt on the columns
   const lk = [];

@@ -68,18 +68,34 @@ export class Q {
   cmp(b) { b = Q.of(b); const x = this.n * b.d - b.n * this.d; return x > 0n ? 1 : x < 0n ? -1 : 0; }
   eq(b) { b = Q.of(b); return this.n === b.n && this.d === b.d; }
   abs() { return this.n < 0n ? this.neg() : this; }
-  // The double nearest n/d, within about one unit in the last place. Numerator and denominator may each be far
-  // outside the range of doubles while the ratio is not (no Infinity / Infinity). A ratio too large for a double gives
-  // ±Infinity and one too small gives a subnormal or ±0: callers that draw must check Number.isFinite and say so.
+  // The double nearest n/d, correctly rounded (round half to even), also in the subnormal range (release review).
+  // Numerator and denominator may each be far outside the range of doubles while the ratio is not (no
+  // Infinity / Infinity). A ratio too large for a double gives ±Infinity. Below the smallest normal double
+  // (2⁻¹⁰²² ≈ 2.2 × 10⁻³⁰⁸) the result is a subnormal, a multiple of 2⁻¹⁰⁷⁴ ≈ 4.9 × 10⁻³²⁴; a positive value rounds to
+  // 0 only when it is at most half of 2⁻¹⁰⁷⁴ (exactly half is a tie and goes to the even 0), and anything between half
+  // and 2⁻¹⁰⁷⁴ rounds up to 2⁻¹⁰⁷⁴. Callers that draw must check Number.isFinite and say so.
   toNumber() {
     const n = this.n, d = this.d;
     if (n === 0n) return 0;
-    const bn = bits(n), bd = bits(d);
-    if (bn <= 1000 && bd <= 1000) return Number(n) / Number(d);   // both exact or correctly rounded; one rounding in /
-    // Keep 64 significant bits of the quotient: q = floor(n · 2^k / d) with q of 64 or 65 bits, value = q · 2^−k.
+    const neg = n < 0n, an = neg ? -n : n;
+    const bn = bits(an), bd = bits(d);
+    if (bn <= 53 && bd <= 53) return Number(n) / Number(d);   // both exact as doubles: one correctly rounded division
+    let x;
+    if (bn - bd < -1020) {
+      // possibly subnormal: count in units of 2⁻¹⁰⁷⁴ exactly, round half to even by hand
+      let q = (an << 1074n) / d;
+      const r = (an << 1074n) - q * d;
+      if (2n * r > d || (2n * r === d && (q & 1n))) q += 1n;
+      if (q < (1n << 52n)) { x = Number(q) * 2 ** -1074; return neg ? -x : x; }   // exact: a subnormal (or 2⁻¹⁰²²)
+    }
+    // normal range: 64 or 65 significant bits of the quotient plus a sticky bit, so Number() rounds once, correctly;
+    // scaling by a power of two is then exact (or overflows to ∞)
     const k = 64 - (bn - bd);
-    const q = k >= 0 ? (n << BigInt(k)) / d : n / (d << BigInt(-k));
-    return ldexp(Number(q), -k);
+    const num = k >= 0 ? an << BigInt(k) : an, den = k >= 0 ? d : d << BigInt(-k);
+    let q = num / den;
+    if (num - q * den !== 0n) q |= 1n;
+    x = ldexp(Number(q), -k);
+    return neg ? -x : x;
   }
   // "−3/4", "5", "−12": U+2212 minus sign, as on the rest of Knovay.
   toString() { return (this.n < 0n ? '−' : '') + abs(this.n).toString() + (this.d === 1n ? '' : '/' + this.d.toString()); }

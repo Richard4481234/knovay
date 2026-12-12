@@ -557,7 +557,7 @@
     },
     {
      "type": "text",
-     "text": "**The decomposition.** With $u_i = A·v_i / σ_i$, every matrix is $A = σ_1 u_1 v_1^T + σ_2 u_2 v_2^T + …$, a sum of rank-one pieces with the most important first. Keeping $k$ pieces gives the best approximation of rank $k$: the error left is $σ_{k+1}$ in the largest-stretch norm."
+     "text": "**The decomposition.** With $u_i = A·v_i / σ_i$, every matrix is $A = σ_1 u_1 v_1^T + σ_2 u_2 v_2^T + …$, a sum of rank-one pieces with the most important first. Keeping $k$ pieces gives a best approximation of rank $k$ (the only one unless $σ_k = σ_{k+1}$): the error left is $σ_{k+1}$ in the largest-stretch norm."
     },
     {
      "type": "math",

@@ -44,8 +44,12 @@ and the corrected text is now in that file, marked as a 2D correction. In short:
   decides the rank.
 - **Cancellation**: det = 1·(2 + δ) − 2·1 subtracts two nearly equal numbers. Here the subtraction is exact, but it
   exposes the earlier rounding: the stored matrix has det 8.88 × 10⁻¹⁶.
-- **Underflow** is a different effect (values below about 2.2 × 10⁻³⁰⁸ lose precision, below about 4.9 × 10⁻³²⁴ they
-  become 0) and plays no part in this example.
+- **Underflow** is a different effect and plays no part in this example. The smallest positive normal double is
+  2⁻¹⁰²² ≈ 2.2 × 10⁻³⁰⁸; below it, subnormal doubles (multiples of 2⁻¹⁰⁷⁴) keep fewer and fewer significant bits; the
+  smallest positive representable double is 2⁻¹⁰⁷⁴ ≈ 4.9 × 10⁻³²⁴. A smaller positive value is not always 0: values
+  above half of 2⁻¹⁰⁷⁴ round up to it, and only values at most half of it round to zero (half itself is a tie that
+  goes to the even neighbour, 0). *(Wording corrected in the release review; Linearia's exact-to-double conversion
+  now rounds this way too, where it was previously accurate only to within one unit in the last place.)*
 
 The smallest singular value, 3.1 × 10⁻¹⁶, is below the rank tolerance, so the page says "numerically singular": a
 statement about double precision, not about the matrix. Typed as an exact fraction, the matrix is rank 2.
@@ -169,7 +173,8 @@ screen. The browser test switches mode at once and checks again after the comput
 ### Determinants and volume (§9)
 
 det A is computed exactly three ways and the page shows that they agree. The rank decides what the unit cube becomes
-(a solid, a flat parallelogram, a segment or the origin), and the drawing follows the rank: a flat image is drawn as
+(a solid; a flat hexagon, or a parallelogram when two of the nonzero columns are parallel; a segment; or the origin),
+and the drawing follows the rank: a flat image is drawn as
 its outline (the convex hull of the eight image corners), not as overlapping faces, so the picture and the numbers
 cannot disagree.
 

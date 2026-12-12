@@ -156,7 +156,7 @@
   <h3>Where low-rank approximation is used (an introduction)</h3>
   <ul>
     <li><b>Compression</b>: a matrix that is close to low rank can be stored and sent as factors.</li>
-    <li><b>Noise reduction</b>: random noise spreads over all the singular values, while structure sits in the first few; dropping the small ones removes more noise than signal.</li>
+    <li><b>Noise reduction</b>: random noise spreads over all the singular values, while structure sits in the first few; dropping the small ones often removes more noise than signal.</li>
     <li><b>Dimensionality reduction</b>: principal component analysis is an SVD of centered data; the first vᵢ are the directions in which the data vary most.</li>
     <li><b>Recommender systems</b>: tables of ratings are often modeled as nearly low rank (a few tastes explain much); real systems must also handle the many missing ratings, which the plain SVD does not.</li>
     <li><b>Numerical approximation</b>: large matrices from physics and engineering are often compressed into low-rank blocks to make computations faster.</li>
@@ -181,6 +181,6 @@
 <script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
 
-<script type="module" src="/assets/kv/la/lowrank.js?v=eb26002a9e"></script>
+<script type="module" src="/assets/kv/la/lowrank.js?v=aac17b2b6b"></script>
 </body>
 </html>

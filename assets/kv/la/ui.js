@@ -66,7 +66,7 @@ export function readEntry(text, { allowApprox = false } = {}) {
     try {
       const v = evalApprox(s.replace(/(\d+(?:\.\d+)?)\s*°/g, '($1*pi/180)'), {});
       if (Number.isFinite(v) && Math.abs(v) < 1e9) return { ok: true, value: v, exact: false };
-      return { ok: false, error: 'That number is too large' };
+      return { ok: false, error: Number.isNaN(v) ? 'That is not a real number' : 'That number is too large: approximate entries must stay below 10⁹ in size' };
     } catch (e) { return { ok: false, error: e.message || 'Not a number' }; }
   }
   if (r.inexact) return { ok: false, error: 'Exact values only here: use whole numbers, fractions such as 2/3, or decimals' };

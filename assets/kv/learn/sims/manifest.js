@@ -137,6 +137,6 @@ export const SIMS = {
       z: { type: 'number', min: -3, max: 3, step: 0.5, label: 'a₃, third coordinate (z)', unit: '' },
       s: { type: 'number', min: -3, max: 3, step: 0.5, label: 's: a₁ is multiplied by s', unit: '' },
     },
-    state: { box: 'choice', x: 'number', y: 'number', z: 'number', s: 'number', det: 'number', det1: 'number', vol: 'number', sign: 'number', rank: 'number', a3zero: 'number', par: 'number', changes: 'number' },
+    state: { box: 'choice', x: 'number', y: 'number', z: 'number', s: 'number', det: 'number', det1: 'number', vol: 'number', sign: 'number', rank: 'number', a3zero: 'number', par: 'number', hex: 'number', changes: 'number' },
   },
 };

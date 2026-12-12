@@ -287,6 +287,9 @@ export function vol3({ box, x, y, z, s }) {
   const A = [0, 1, 2].map((i) => [a1[i], a2[i], a3[i]]), r = rankOf(EXACT, A);
   const par = (u, v) => cr(u, v).every((w) => w.isZero());
   const N = (v) => v.toNumber();
+  // rank 2: the flat image is a hexagon when the nonzero columns have three different directions, else a parallelogram
+  const nz = [a1, a2, a3].filter((v) => v.some((w) => !w.isZero())), dirs = [];
+  for (const v of nz) if (!dirs.some((d) => par(d, v))) dirs.push(v);
   return { box, x: N(a3[0]), y: N(a3[1]), z: N(a3[2]), s: N(sq), det: N(det), det1: N(det1), vol: Math.abs(N(det)), sign: det.sign(), rank: r,
-    a3zero: a3.every((w) => w.isZero()) ? 1 : 0, par: a3.some((w) => !w.isZero()) && (par(a3, a1u) || par(a3, a2)) ? 1 : 0 };
+    a3zero: a3.every((w) => w.isZero()) ? 1 : 0, par: a3.some((w) => !w.isZero()) && (par(a3, a1u) || par(a3, a2)) ? 1 : 0, hex: r === 2 && dirs.length >= 3 ? 1 : 0 };
 }

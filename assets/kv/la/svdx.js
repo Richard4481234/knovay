@@ -11,7 +11,7 @@ import { createPlane, gridMarkup, tickMarkup, arrowMarkup, labelMarkup, polyline
 import { createSpace } from './space3.js';
 import { $, $$, h, readEntry, numText, numHTML, isExact, matrixHTML, announcer, labProgress, investigations, collapseOnPhones, expandable } from './ui.js';
 import { readHash, decodeMatrix, link } from './share.js';
-import { svd, svdChecks, EPS } from './numeric.js';
+import { svd, svdChecks, EPS, conditionFacts } from './numeric.js';
 import { eig2, symHTML } from './eig2.js';
 import * as O from './ortho.js';
 
@@ -57,7 +57,9 @@ function analyse() {
   if (bad) return { error: bad.error };
   const A = rd.map((r) => r.map((x) => x.value)), exact = A.flat().every(isExact);
   const Af = A.map((r) => r.map(num)), mm = Af.length, nn = Af[0].length, k = Math.min(mm, nn);
-  const d = svd(Af), ch = svdChecks(Af, d);
+  const d = svd(Af);
+  if (!d.finite) return { error: 'These numbers are beyond double precision: an entry or a singular value would be larger than about 1.8 × 10³⁰⁸ (or is not a number). Divide every entry by the same power of 10; the singular values shrink by the same factor and the directions stay the same.' };
+  const ch = svdChecks(Af, d);
   const rank = exact ? L.rank(E, A) : d.rank;
   const S = d.S.slice(0, k).map((s, i) => (exact && i >= rank ? 0 : s));
   // exact σ²: eigenvalues of the smaller Gram matrix when it is 1 × 1 or 2 × 2
@@ -79,6 +81,22 @@ function analyse() {
 
 // ------------------------------------------------------------------ readouts
 
+// The condition number that fits this matrix, named for what it measures (numeric.js conditionFacts): never one
+// ratio presented as all of them.
+function condText(f) {
+  const c = conditionFacts({ S: f.S, rank: f.rank, m: f.m, n: f.n }), r = f.rank, k = f.k;
+  const nt = (x) => numText(x).replace('≈', '≈ ');
+  const eff = c.effective === null ? '' : r === 1 ? 'σ₁/σ₁ = 1 (there is only one nonzero singular value)' : `σ₁/σ${SUB[r - 1]} ${nt(c.effective)}`;
+  switch (c.kind) {
+    case 'invertible': return `Condition number κ₂ = σ₁/σ${SUB[k - 1]} ${nt(c.kappa)}: how much solving A·x = b (or inverting A) can magnify relative errors.`;
+    case 'singular': return `Condition number for inversion: κ₂ = ∞, because A is singular and has no inverse. On the ${r === 1 ? 'one nonzero singular value' : `${r} nonzero singular values`}, ${eff}: the effective conditioning of A between its row space and its column space (what the pseudoinverse and minimum-norm solutions depend on), not a condition number for inversion.`;
+    case 'tall-full': return `${eff}: the condition number for least-squares problems with this A (a ${f.m} × ${f.n} matrix has no inverse).`;
+    case 'wide-full': return `${eff}: the conditioning of the minimum-norm solutions of A·x = b (a ${f.m} × ${f.n} matrix has no inverse).`;
+    case 'deficient': return `Rank ${r} &lt; ${k}: least-squares problems with this A have no unique solution (condition number ∞). On the nonzero singular values, ${eff}: the effective conditioning (minimum-norm solutions).`;
+    default: return 'No condition number: every singular value is 0.';
+  }
+}
+
 const vecT = (v) => `(${v.map((x) => numText(x)).join(', ')})`;
 function sigmaHTML(f, i) {
   if (f.sig2) {
@@ -93,7 +111,7 @@ function readouts(f) {
   const { m: mm, n: nn, k } = f;
   $('#la-sig').innerHTML = Array.from({ length: k }, (_, i) => sigmaHTML(f, i)).join('<br>') + (f.sig2 ? `<br><span class="la-help">Exact: σᵢ² are the eigenvalues of ${nn <= mm ? 'AᵀA' : 'AAᵀ'}${f.sig2.complete === false ? ' (square roots simplified as far as checked)' : ''}.</span>` : '');
   const tol = Math.max(mm, nn) * EPS * f.d.S[0];
-  $('#la-rank').innerHTML = `rank ${f.rank}${f.exact ? ' (decided exactly from the fractions)' : ` (numerically: σ above ${numText(tol).replace('≈', '≈ ')} count)`}; κ₂ = σ₁/σ${SUB[k - 1]} ${isFinite(f.cond) ? numText(f.cond) : '= ∞: A is rank-deficient'}`;
+  $('#la-rank').innerHTML = `rank ${f.rank}${f.exact ? ' (decided exactly from the fractions)' : ` (numerically: σ above the threshold ${numText(tol).replace('≈', '≈ ')} count; the threshold is about double precision, not about conditioning)`}. ${condText(f)}`;
   const notes = [];
   if (f.repeated.length) notes.push(`σ${SUB[f.repeated[0]]} = σ${SUB[f.repeated[0] + 1]}${f.exact && f.sig2 ? ' exactly' : ' (to rounding)'}: the directions in their plane are not determined; any orthonormal pair there works, and the page shows one.`);
   if (f.rank < nn) notes.push(`v${SUB[f.rank]}${nn - f.rank > 1 ? '…' : ''} span${nn - f.rank > 1 ? '' : 's'} the null space: A sends ${nn - f.rank > 1 ? 'them' : 'it'} to 0.`);
@@ -268,7 +286,8 @@ function update(byLearner = false) {
   readouts(f); draw();
   const warn = [];
   if (!f.exact) warn.push('Approximate entries: every value is computed in floating point and marked ≈.');
-  if (f.rank > 0 && isFinite(f.cond) && f.cond > 1e8) warn.push(`A is badly conditioned (κ₂ ≈ ${f.cond.toExponential(1)}): its smallest singular value is tiny compared with the largest.`);
+  if (f.rank > 0 && isFinite(f.cond) && f.cond > 1e8) warn.push(`A is badly conditioned (σ₁/σ${SUB[f.k - 1]} ≈ ${f.cond.toExponential(1)}): its smallest singular value is tiny compared with the largest.`);
+  if (!f.d.converged) warn.push(`The iteration that computes the decomposition did not settle within ${f.d.maxSweeps} sweeps, so this decomposition is unconfirmed: use it only as far as the checks below (reconstruction and orthogonality errors) allow.`);
   $('#la-warning').hidden = !warn.length; $('#la-warning').textContent = warn.join(' ');
   if (byLearner) live(describeOut(f));
   checkInv(invState(), byLearner && st.origin === 'learner');

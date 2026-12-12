@@ -1,7 +1,7 @@
 // Determinants and volume in three dimensions (Linearia, Milestone 2D). A 3 × 3 matrix sends the unit cube to the box
 // spanned by its columns; det A is that box's signed volume. Exact throughout (fractions): the determinant by the
 // scalar triple product, by cofactor expansion and by elimination, checked to agree; the rank decides whether the
-// box is a solid, a flat parallelogram, a segment or a point; orientation is reported only when det A ≠ 0.
+// box is a solid, a flat hexagon or parallelogram, a segment or a point; orientation is reported only when det A ≠ 0.
 
 import { Q } from './rational.js';
 import * as L from './linalg.js';
@@ -9,7 +9,7 @@ import { createSpace } from './space3.js';
 import { $, $$, h, readEntry, numText, numHTML, isExact, matrixHTML, announcer, labProgress, investigations, collapseOnPhones, expandable } from './ui.js';
 import { readHash, decodeMatrix, link } from './share.js';
 import { cubeImage, CUBE_FACES } from './cubeimage.js';
-import { det3All } from './det3math.js';
+import { det3All, flatShape } from './det3math.js';
 
 const E = L.EXACT;
 const num = (x) => (isExact(x) ? x.toNumber() : x);
@@ -67,7 +67,7 @@ function readouts(f) {
   $('#la-det').innerHTML = `det A = ${numHTML(f.det)}${s === 0 ? ': the columns are dependent' : ''}`;
   $('#la-vol').innerHTML = s === 0 ? 'Volume 0: the box is flat' : `|det A| = ${numHTML(f.det.abs())}: every volume is multiplied by ${numHTML(f.det.abs())}${f.det.abs().isOne() ? ' (kept the same)' : ''}`;
   $('#la-orient').innerHTML = s > 0 ? 'Positive: a₁, a₂, a₃ are right-handed, like the x, y and z axes' : s < 0 ? 'Negative: a₁, a₂, a₃ are left-handed, a mirror image of the axes' : 'Undefined: a flattened box has no inside, so it is neither right- nor left-handed';
-  const shape = ['a single point, the origin', 'a line segment: the box is squashed onto a line', 'a flat parallelogram: the box is flattened into a plane', 'a solid box (a parallelepiped)'][f.rank];
+  const shape = ['a single point, the origin', 'a line segment: the box is squashed onto a line', `a flat ${flatShape(f.cols) === 'hexagon' ? 'hexagon (three different edge directions in one plane)' : 'parallelogram'}: the box is flattened into a plane`, 'a solid box (a parallelepiped)'][f.rank];
   $('#la-rank').innerHTML = `rank ${f.rank}: the unit cube becomes ${shape}${f.rank < 3 ? '; A has no inverse' : ''}`;
   $('#la-triple').innerHTML = `a₂ × a₃ = ${vecH(f.c23)}, and a₁ · (a₂ × a₃) = ${numHTML(f.triple)}`;
   const [a, b, c] = f.A[0];

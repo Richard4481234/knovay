@@ -67,8 +67,15 @@ def check(area, kind, cond, what):
     s = stats.setdefault(area, {'kind': kind, 'checks': 0, 'failed': 0, 'skipped': 0})
     s['checks'] += 1
     if not cond: s['failed'] += 1; fails.append(f'{area}: {what}')
-def skip(area, kind):
-    stats.setdefault(area, {'kind': kind, 'checks': 0, 'failed': 0, 'skipped': 0})['skipped'] += 1
+# A skipped comparison is one whose answer is not determined at double precision, so no implementation could be
+# held to it. Every skip carries its reason, and the report and the summary count them by reason.
+SKIP_RANK = 'rank not determined: a singular value lies within a factor 2 of the rank threshold max(m, n)·2^-52·σ1'
+SKIP_GAP = 'singular subspace not determined: the gap between consecutive singular values is below 1e-6·σ1'
+SKIP_TIE = 'best rank-k approximation not unique: σ_k and σ_k+1 equal to within 1e-6·σ1'
+def skip(area, kind, reason):
+    s = stats.setdefault(area, {'kind': kind, 'checks': 0, 'failed': 0, 'skipped': 0})
+    s['skipped'] += 1
+    s.setdefault('skipReasons', {}).setdefault(reason, 0); s['skipReasons'][reason] += 1
 
 data = json.load(open(sys.argv[1]))
 
@@ -192,7 +199,7 @@ for i, c in enumerate(data['svd']):
     check(A, 'approx', abs(ch['recon'] - recon) <= 1e-6 * recon + 8 * EPS, f'{tag}: reported reconstruction {ch["recon"]} vs exact {recon}')
     # numerical rank against LAPACK's singular values with the same rule, unless a sigma sits near the threshold
     tol = max(m, n) * EPS * smax
-    if any(0.5 * tol <= s <= 2 * tol for s in s_np): skip(A, 'approx'); near += 1
+    if any(0.5 * tol <= s <= 2 * tol for s in s_np): skip(A, 'approx', SKIP_RANK); near += 1
     else: check(A, 'approx', c['rank'] == int(sum(s > tol for s in s_np)), f'{tag}: numerical rank {c["rank"]} vs {int(sum(s > tol for s in s_np))}')
     # subspaces across clear gaps: projectors onto the leading right (and left) singular vectors
     if smax > 0:
@@ -201,7 +208,7 @@ for i, c in enumerate(data['svd']):
         Vf = np.array(Vt); Uf = np.array(U)
         for g in range(1, k + 1):
             gap = (float(sn[g - 1]) - (float(sn[g]) if g < k else 0.0)) / smax
-            if gap < 1e-6: continue
+            if gap < 1e-6: skip(A, 'approx', SKIP_GAP); continue
             tolg = 1e-13 * max(m, n) / gap + 1e-12
             Pv = Vf[:, :g] @ Vf[:, :g].T - Vn[:, :g] @ Vn[:, :g].T
             Pu = Uf[:, :g] @ Uf[:, :g].T - Un[:, :g] @ Un[:, :g].T
@@ -214,7 +221,7 @@ for i, c in enumerate(data['projApprox']):
     B = np.array(c['vectors'], dtype=float).T; x = np.array(c['x'], dtype=float); n, kk = B.shape
     Ub, sb, _ = np.linalg.svd(B)
     tol = max(n, kk) * EPS * sb[0]
-    if any(0.5 * tol <= s <= 2 * tol for s in sb): skip(A, 'approx'); continue
+    if any(0.5 * tol <= s <= 2 * tol for s in sb): skip(A, 'approx', SKIP_RANK); continue
     r_np = int(sum(s > tol for s in sb))
     check(A, 'approx', c['dim'] == r_np, f'{tag}: dimension {c["dim"]} vs {r_np}')
     cond = float(sb[0] / sb[r_np - 1]) if r_np else 1.0
@@ -258,7 +265,7 @@ for i, c in enumerate(data['lsqApprox']):
     tag = f'lsqApprox[{i}] ({c["kind"]})'; A_ = 'least squares in floating point'
     Am = np.array(c['A'], dtype=float); b = np.array(c['b'], dtype=float); m, n = Am.shape
     s = np.linalg.svd(Am, compute_uv=False); tol = max(m, n) * EPS * s[0]
-    if any(0.5 * tol <= v <= 2 * tol for v in s): skip(A_, 'approx'); continue
+    if any(0.5 * tol <= v <= 2 * tol for v in s): skip(A_, 'approx', SKIP_RANK); continue
     r_np = int(sum(v > tol for v in s))
     check(A_, 'approx', c['rank'] == r_np and c['unique'] == (r_np == n), f'{tag}: rank {c["rank"]} vs {r_np}')
     x_np = np.linalg.lstsq(Am, b, rcond=tol / s[0])[0]
@@ -308,7 +315,7 @@ for i, c in enumerate(data['lowRank']):
             ref = (Un[:, :k] * sn[:k]) @ Vn[:k, :]
             gap = (float(sn[k - 1]) - float(sn[k])) / smax
             check(A_, 'approx', float(np.abs(Ak - ref).max()) <= (1e-12 / gap + 1e-12) * smax, f'{tag} k={k}: A_k agrees with LAPACK where it is unique')
-        elif 0 < k < K: skip(A_, 'approx')
+        elif 0 < k < K: skip(A_, 'approx', SKIP_TIE)
         # what the page reports (lowrankmath.js): the same errors, the energy, and storage as a count of numbers
         pg = a['page']; tot = float(np.sum(s ** 2)); left = float(np.sum(s[k:] ** 2)) if k < K else 0.0
         check(A_, 'approx', abs(pg['e2'] - sk1) <= tol and abs(pg['ef'] - sF) <= tol and abs(pg['direct'] - nF) <= tol, f'{tag} k={k}: the page reports σ_k+1, √(Σ σ²) and the directly computed error')
@@ -343,10 +350,12 @@ for i, c in enumerate(data['det3']):
 # ---------------------------------------------------------------- report
 total = sum(s['checks'] for s in stats.values()); failed = sum(s['failed'] for s in stats.values())
 for area, s in stats.items():
-    extra = ''.join(f', {k} {v}' for k, v in s.items() if k not in ('kind', 'checks', 'failed', 'skipped'))
-    print(f"{area} [{s['kind']}]: {s['checks']} checks, {s['failed']} failed, {s['skipped']} comparisons skipped (answer not determined: near a rank threshold, or equal singular values){extra}")
-print(f'seed {data["seed"]}: {total} checks, {failed} failed')
+    extra = ''.join(f', {k} {v}' for k, v in s.items() if k not in ('kind', 'checks', 'failed', 'skipped', 'skipReasons'))
+    print(f"{area} [{s['kind']}]: {s['checks']} checks, {s['failed']} failed, {s['skipped']} comparisons skipped{extra}")
+    for reason, n in s.get('skipReasons', {}).items(): print(f'    skipped {n}: {reason}')
+cases = sum(len(v) for v in data.values() if isinstance(v, list)); skipped = sum(s['skipped'] for s in stats.values())
+print(f'seed {data["seed"]}: {cases} cases, {total} checks, {failed} failed, {skipped} comparisons skipped')
 for f in fails[:40]: print('FAIL', f)
 if '--summary' in sys.argv:
-    json.dump({'seed': data['seed'], 'areas': stats, 'total': total, 'failed': failed, 'numpy': np.__version__}, open(sys.argv[sys.argv.index('--summary') + 1], 'w'), indent=1)
+    json.dump({'seed': data['seed'], 'cases': cases, 'areas': stats, 'total': total, 'failed': failed, 'skipped': skipped, 'numpy': np.__version__, 'python': sys.version.split()[0]}, open(sys.argv[sys.argv.index('--summary') + 1], 'w'), indent=1)
 sys.exit(1 if failed else 0)

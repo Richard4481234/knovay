@@ -190,7 +190,7 @@ export function projectApprox(vectors, x) {
   // coefficients: the minimum-norm c with B·c = p
   const c = pinvApply(d, ux.concat(Array(Math.max(0, n - rnk)).fill(0)), { fromU: true });
   const cond = rnk === vectors.length && d.S[rnk - 1] > 0 ? d.S[0] / d.S[rnk - 1] : Infinity;
-  return { dim: rnk, p, r: x.map((xi, i) => Number(xi) - p[i]), P, coeffs: c, rank: rnk, given: vectors.length, S: d.S, cond, dependent: rnk < vectors.length, nearlyDependent: rnk === vectors.length && cond > 1e8, tol: d.tol };
+  return { dim: rnk, p, r: x.map((xi, i) => Number(xi) - p[i]), P, coeffs: c, rank: rnk, given: vectors.length, S: d.S, cond, dependent: rnk < vectors.length, nearlyDependent: rnk === vectors.length && cond > 1e8, tol: d.tol, converged: d.converged };
 }
 // x = V Σ⁺ (Uᵀ y), with σ below the rank tolerance treated as 0 (the minimum-norm least-squares solution).
 function pinvApply(d, y, { fromU = false } = {}) {
@@ -214,7 +214,7 @@ export function lstsqApprox(A, b) {
   } else x = pinvApply(d, b.map(Number));
   const fit = A.map((r) => r.reduce((s, a, j) => s + Number(a) * x[j], 0));
   const res = b.map((bi, i) => Number(bi) - fit[i]);
-  return { x, fit, res, rss: res.reduce((s, e) => s + e * e, 0), rank: d.rank, full, cond: d.cond, S: d.S, method: full ? 'Householder QR' : 'SVD (minimum norm)', unique: full };
+  return { x, fit, res, rss: res.reduce((s, e) => s + e * e, 0), rank: d.rank, full, cond: d.cond, S: d.S, method: full ? 'Householder QR' : 'SVD (minimum norm)', unique: full, converged: d.converged };
 }
 // The pseudoinverse A⁺ = V Σ⁺ Uᵀ (doubles).
 export function pinvApprox(A) {

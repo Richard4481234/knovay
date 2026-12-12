@@ -201,7 +201,7 @@
   <h3>When the best fit is not unique</h3>
   <p>If the columns of A are dependent (rank A &lt; n), AᵀA is singular and is never inverted here. The closest point A·x̂ is still unique, but infinitely many x̂ reach it: one solution plus anything in the null space of A. The page then shows the solution of smallest length, x̂ = A⁺b, from the pseudoinverse. That happens with too few points, with repeated x values (a parabola through only two distinct x), or with every x the same (a line cannot be fitted as y = c₀ + c₁x). The smallest-length choice depends on how the model is written, so it is a convention, not a discovery.</p>
   <h3>Rounding: why not just solve the normal equations?</h3>
-  <p>With exact fractions, solving AᵀA·x̂ = Aᵀb is exact. In floating point it can lose accuracy: the condition number of AᵀA is the square of that of A, κ₂(AᵀA) = κ₂(A)², so about twice as many digits can be lost. Data far from x = 0 make the columns 1 and x nearly parallel and κ₂(A) large. For approximate entries the page therefore uses Householder QR (or the SVD when A is rank-deficient), never the normal equations; for exact entries it also shows what both floating-point methods would have given.</p>
+  <p>With exact fractions, solving AᵀA·x̂ = Aᵀb is exact. In floating point it can lose accuracy: when the columns of A are independent, the condition number of AᵀA is the square of that of A, κ₂(AᵀA) = κ₂(A)², so about twice as many digits can be lost. Data far from x = 0 make the columns 1 and x nearly parallel and κ₂(A) large. For approximate entries the page therefore uses Householder QR (or the SVD when A is rank-deficient), never the normal equations; for exact entries it also shows what both floating-point methods would have given.</p>
   </details>
 </div></section>
 <section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
@@ -219,6 +219,6 @@
 <script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
 
-<script type="module" src="/assets/kv/la/lsq.js?v=197b309f2d"></script>
+<script type="module" src="/assets/kv/la/lsq.js?v=55676a6253"></script>
 </body>
 </html>

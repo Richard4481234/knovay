@@ -78,8 +78,12 @@ subtracts two nearly equal numbers (**cancellation**), which is exact here but e
 stored matrix has det 8.88 × 10⁻¹⁶, not 10⁻¹⁵. Its smallest singular value, 3.1 × 10⁻¹⁶, is below the rank tolerance
 2·ε·σ_max ≈ 1.4 × 10⁻¹⁵, so at double precision the page cannot tell this matrix from a singular one and says
 "numerically singular", which is a statement about precision, not about the matrix. (**Underflow**, the fourth
-effect, is different again: values below about 2.2 × 10⁻³⁰⁸ lose precision gradually as subnormals and values below
-about 4.9 × 10⁻³²⁴ become 0; it plays no part here.) Typed as the exact fraction 2000000000000001/1000000000000000, the
+effect, is different again, and plays no part here. *(Corrected in the Knovay 2.1 release review.)* The smallest
+positive **normal** double is 2⁻¹⁰²² ≈ 2.2 × 10⁻³⁰⁸. Below it come the **subnormal** doubles, evenly spaced multiples of
+2⁻¹⁰⁷⁴ with fewer significant bits the smaller they are (gradual underflow). The smallest positive **representable**
+double is 2⁻¹⁰⁷⁴ ≈ 4.9 × 10⁻³²⁴. A positive value smaller than that does not always become 0: rounding to nearest
+sends anything above half of 2⁻¹⁰⁷⁴ up to 2⁻¹⁰⁷⁴, and only values at most half of it **round to zero** (exactly half
+is a tie, which goes to the even neighbour, 0).) Typed as the exact fraction 2000000000000001/1000000000000000, the
 matrix is exactly rank 2.
 
 ## 4. Near-singular detection on the flagship (§4)
@@ -109,7 +113,7 @@ conversion keeps 64 bits of the quotient and scales by a power of two (`ldexp`):
 | (10⁴⁰⁰ + 1) / 10³⁹⁹ | NaN | 10 |
 | (2¹¹⁰⁰ + 1) / 2¹⁰⁹⁹ | NaN | 2 |
 | 1 / 10³²⁰ (subnormal) | 0 | 1 × 10⁻³²⁰ |
-| 1 / 10⁴⁰⁰ (below the smallest double) | 0 | 0 |
+| 1 / 10⁴⁰⁰ (less than half of the smallest positive double) | 0 | 0 |
 | −10⁴⁰⁰ (beyond the largest double) | −∞ | −∞ |
 
 The exact value is always what the readouts show; only the drawing uses the double. When a point cannot be drawn

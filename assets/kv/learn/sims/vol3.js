@@ -1,6 +1,6 @@
 // "When volume disappears" (Milestone 2D): the box spanned by a₁, a₂ (set by the lesson) and a₃ (moved by the learner),
 // drawn in space with the unit cube for comparison; a₁ can be scaled by s. Exact through models.vol3: det A is the
-// box's signed volume, and the rank says whether it is a solid, a flat parallelogram, a segment or a point.
+// box's signed volume, and the rank says whether it is a solid, a flat hexagon or parallelogram, a segment or a point.
 import { SIMS } from './manifest.js';
 import { vol3, VOL_BOXES } from '../models.js';
 import { h, fmt, numberControl, choiceControl, readouts, adapter } from './common.js';
@@ -48,7 +48,7 @@ export function mount(slotParent, init = {}) {
     S.render(items, { title: 'The box spanned by the columns', desc: describe(st) });
     desc.textContent = describe(st);
   }
-  const shape = (st) => ['a point', 'a line segment', 'a flat parallelogram', 'a solid box'][st.rank];
+  const shape = (st) => ['a point', 'a line segment', st.hex ? 'a flat hexagon' : 'a flat parallelogram', 'a solid box'][st.rank];
   const describe = (st) => `a₃ = (${fq(st.x)}, ${fq(st.y)}, ${fq(st.z)}). det A = ${fq(st.det)}: the cube becomes ${shape(st)}${st.rank === 3 ? `, ${st.sign > 0 ? 'right-handed' : 'left-handed (mirrored)'}` : ''}.`;
   const F = {
     det: (st) => `${fq(st.det)}${st.det === 0 ? ': no volume' : `, volume ${fq(st.vol)}`}`,
