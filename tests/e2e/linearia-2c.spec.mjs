@@ -152,7 +152,7 @@ test.describe('Links, the pathway and the interface', () => {
     await page.goto(LA);
     await expect(page.locator('.la-path > li')).toHaveCount(LAB.pathway.length);
     await expect(page.locator('.la-card')).toHaveCount(LAB.explorers.length);
-    await expect(page.locator('main')).toContainText('Linearia is not complete');
+    await expect(page.locator('main')).toContainText(`${(LAB.nameInSentence || LAB.name)[0].toUpperCase()}${(LAB.nameInSentence || LAB.name).slice(1)} is not complete`);
     await expect(page.locator('.la-path')).toContainText('Change of basis and diagonalization');
     for (const id of ['where-does-the-dimension-go', 'does-order-matter', 'discover-an-eigenvector', 'a-new-coordinate-system']) await expect(page.locator(`.la-path a[href="/learn/${id}/"]`)).toHaveCount(1);
     await page.goto(LA + 'row-reduction/');

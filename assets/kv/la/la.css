@@ -531,3 +531,9 @@ html[data-dark] .la-label-p { fill: #3F570C; } html[data-dark] .la-label-r { fil
 .la-resume { padding: 10px 14px; border-radius: 8px; background: var(--kv-lin-tint, #EEF5E0); font-weight: 600; }
 /* space kept for blocks that the page's script builds, so nothing below them jumps while it loads (Milestone 2D) */
 html:not(.la-ready) .la-reserve { min-height: var(--la-reserve); }
+
+/* Release review: the public beta's facts under the hub's intro, and the badge for the practical application */
+.la-beta-facts { display: flex; flex-wrap: wrap; gap: var(--kv-s1) var(--kv-s4); list-style: none; padding: 0; margin: var(--kv-s3) 0 0; font-size: var(--kv-fs-sm); color: var(--kv-text-2); max-width: 62rem; }
+.la-beta-facts li { position: relative; padding-left: 14px; }
+.la-beta-facts li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: var(--kv-lin, #5A7A0A); }
+.la-badge-app { background: var(--kv-paper-2, #EEF2F6); color: var(--kv-text, #1D2433); }

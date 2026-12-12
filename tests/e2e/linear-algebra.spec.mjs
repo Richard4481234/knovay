@@ -304,11 +304,11 @@ test.describe('Lab pages on every screen', () => {
     test.skip(ti.project.name !== 'desktop', 'content');
     await page.goto(LA);
     await expect(page.locator('.la-card')).toHaveCount(LAB.explorers.length);   // pathway checks in linearia-2c.spec.mjs and linearia-2d.spec.mjs
-    await expect(page.locator('main')).toContainText('Linearia is not complete');
+    await expect(page.locator('main')).toContainText(`${(LAB.nameInSentence || LAB.name)[0].toUpperCase()}${(LAB.nameInSentence || LAB.name).slice(1)} is not complete`);
     await expect(page.locator('main')).toContainText('singular value decomposition');
     await page.goto('https://knovay.com/');
     await page.click('.kv-labsmenu-btn');
-    await expect(page.locator('#kv-labs-list')).toContainText('Linearia');
+    await expect(page.locator('#kv-labs-list')).toContainText(LAB.menuName || LAB.name);
     await expect(page.locator('.kv-labpanel[data-product="linear-algebra"]')).toContainText(`${LAB.explorers.length} explorers`);
     expect(errors).toEqual([]);
   });

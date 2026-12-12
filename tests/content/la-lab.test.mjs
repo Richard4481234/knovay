@@ -25,8 +25,9 @@ test('every explorer is in the registry, under the available linear algebra subj
   assert.equal(reg.counts.bySubject['linear-algebra'], lab.explorers.length);
   for (const s of ['vectors-span', 'matrix-transformations', 'row-reduction', 'fundamental-subspaces', 'eigenvalues-eigenvectors', 'composition-inverses', 'change-of-basis']) assert.ok(lab.explorers.some((e) => e.slug === s), `${s} is still there`);
   assert.equal(reg.subjects.find((s) => s.slug === 'linear-algebra').status, 'available');
-  assert.equal(reg.products['linear-algebra'].name, lab.name, 'the name agrees between the lab and the product entry');
-  assert.equal(lab.name, 'Linearia');
+  assert.equal(reg.products['linear-algebra'].name, lab.menuName || lab.name, 'the name agrees between the lab and the product entry');
+  // the working name, or the descriptive release option (tools/rename-lab.mjs); a different name is a deliberate change
+  assert.ok(['Linearia', 'Knovay Linear Algebra Lab'].includes(lab.name), lab.name);
 });
 test('the lab says plainly that it is not complete', () => {
   assert.match(lab.status, /not complete/);
@@ -71,5 +72,6 @@ test('the shared lab strip lists Linearia once, after Calculo, in the same order
   // repositories carry it on branches of the same name; it must go live only after these pages do.
   const strip = read('shared/kv-strip/strip.html');
   assert.equal((strip.match(/href="https:\/\/knovay\.com\/linear-algebra\/"/g) || []).length, 1);
-  assert.match(strip, /calculo\.knovay\.com\/">Calculo<\/a><\/li><li><a href="https:\/\/knovay\.com\/linear-algebra\/">Linearia<\/a><\/li><li><a href="https:\/\/uil\.knovay\.com/);
+  const label = (lab.menuName || lab.name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  assert.match(strip, new RegExp(`calculo\\.knovay\\.com/">Calculo</a></li><li><a href="https://knovay\\.com/linear-algebra/">(${label}|<span class="kv-l">${label}</span><span class="kv-s">[^<]+</span>)</a></li><li><a href="https://uil\\.knovay\\.com`));
 });

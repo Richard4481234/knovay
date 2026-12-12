@@ -347,6 +347,7 @@
     },
     {
       "slug": "low-rank-approximation",
+      "application": "rebuild a picture from its largest singular values, the SVD used for compression",
       "title": "Low-rank approximation",
       "section": "Numerical applications",
       "level": "Advanced",
