@@ -2,7 +2,7 @@
 // "Knovay Linear Algebra Lab" if the trademark review of "Linearia" is not finished. Every URL stays the same
 // (/linear-algebra/ and each explorer); only words change. Nothing is registered anywhere.
 //
-//   node tools/rename-lab.mjs --name "Knovay Linear Algebra Lab" --menu "Linear Algebra Lab" --short "Lin. Algebra" \
+//   node tools/rename-lab.mjs --name "Knovay Linear Algebra Lab" --menu "Linear Algebra Lab" --short "Lin. Alg." \
 //        --sentence "the Knovay Linear Algebra Lab" [--from Linearia] [--repos ..] [--dry-run]
 //   then: node tools/build.mjs && npm run nav:sync && npm test && npx playwright test
 //

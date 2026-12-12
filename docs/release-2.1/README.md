@@ -85,8 +85,9 @@ the pages, and the owner's worksheet and testing checklist are not yet done).
 - **Linearia** remains the working name. It has **not** been cleared: no official trademark register has been searched,
   and web searches are not a clearance (`trademark-checklist.md`). If the search is not done before release, the
   descriptive name can be applied first: `node tools/rename-lab.mjs --name "Knovay Linear Algebra Lab" …` changes every
-  public mention (lab data, product entry, strip, switchers) and no URL; it was tested on scratch copies, with all
-  tests passing.
+  public mention (lab data, product entry, strip, switchers) and no URL. Retested on scratch copies of the release
+  candidate: unit, registry and Linearia browser tests pass; the longer name needs the phone label "Lin. Alg." and the
+  strip's narrow layout raised from 740 to 800 px (`trademark-checklist.md` §5).
 - The public technical case study was drafted in `docs/release-2.1/` and pushed with commit `1903e7a`, then moved out
   of the repository because it states who did what before the owner has approved that wording. It remains in that
   commit's history on the public branch; the history has not been rewritten (that needs the owner's request).

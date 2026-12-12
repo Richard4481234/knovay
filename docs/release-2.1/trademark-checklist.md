@@ -60,15 +60,22 @@ switchers; every URL (`/linear-algebra/` and each explorer) stays the same.
 
 ```sh
 cd knovay
-node tools/rename-lab.mjs --name "Knovay Linear Algebra Lab" --menu "Linear Algebra Lab" --short "Lin. Algebra" --sentence "the Knovay Linear Algebra Lab"
+node tools/rename-lab.mjs --name "Knovay Linear Algebra Lab" --menu "Linear Algebra Lab" --short "Lin. Alg." --sentence "the Knovay Linear Algebra Lab"
+# the longer menu name needs more room in the strip: raise its narrow layout from 740 to 800 px in the three
+# variants (shared/kv-strip/variants/*.css: "max-width:740px" → "max-width:800px", and 740/741 in the strip test)
 node tools/build.mjs && npm run nav:sync && npm run nav:check && npm test && npx playwright test
 ```
 
-Tried on 12 December 2026 in a separate copy of all five repositories (nothing committed): 8 source files changed,
-the build and `nav:sync` succeeded, 185 lab pages and 5 switchers consistent, 170 of 170 unit tests and the hub and
-menu browser tests passed, and no public page in knovay or the labs still showed "Linearia". In menus the lab is then
-"Linear Algebra Lab", on phones in the strip "Lin. Algebra"; the hub title is "Knovay Linear Algebra Lab". To go back to
-Linearia once it is cleared, revert the commit that made the switch in each repository and run `nav:sync` again.
+Tried on 12 December 2026, twice, in separate copies of all five repositories (nothing committed). With the strip as
+it now is: 8 source files changed, the build and `nav:sync` succeeded, 185 lab pages and 5 switchers consistent,
+170 of 170 unit tests passed, the registry check passed, the Linearia, hub and menu browser tests passed, and no public
+page in knovay or the labs still showed "Linearia". The strip test showed what the longer name costs: with the phone
+label "Lin. Algebra" the strip overflowed by 10 px at 390 px, so the label above is "Lin. Alg." (fits from 390 px);
+and the desktop strip overflowed by up to 40 px between 741 and 781 px (fits from 790 px), hence the breakpoint step
+above. Links stay reachable in either case (swiping, and Tab scrolls a focused link into view). In menus the lab is
+then "Linear Algebra Lab", on phones in the strip "Lin. Alg."; the hub title is "Knovay Linear Algebra Lab". To go
+back to Linearia once it is cleared, revert the commit that made the switch in each repository and run `nav:sync`
+again.
 
 ## 6. Record of the review
 
