@@ -27,7 +27,7 @@ function plane() {
   // A plane is drawn only when f is shown to be differentiable at P: both partial derivative formulas apply on a whole
   // neighbourhood of P, so the partial derivatives are continuous there (a theorem: then f is differentiable at P).
   // Partial derivatives that merely exist at P are not enough.
-  const none = (why) => { view.remove('plane'); view.handles([]); setText($('#c3-plane'), why); view.describe(); };
+  const none = (why) => { view.remove('plane'); view.labels([]); view.handles([]); setText($('#c3-plane'), why); setText($('#c3-note'), ''); view.describe(); };
   if (!isNumber(r0)) return none('There is no tangent plane here: f is not defined at this point.');
   const bad = [['x', rx], ['y', ry]].find(([, r]) => r.existence === 'nonexistent');
   if (bad) return none(`There is no tangent plane here: ∂f/∂${bad[0]} does not exist at this point, so f is not differentiable here.`);
@@ -54,7 +54,10 @@ function plane() {
   setText($('#c3-note'), (view.isFallback ? 'Drawn without WebGL: where the plane crosses the surface, the picture may be inexact.' : 'Drawn with a depth buffer, so the crossing of plane and surface is exact up to the mesh.') + crossing);
   view.describe();
 }
-function describe() { return F ? `The surface z = ${S.pretty(F.expr)} and its tangent plane at x = ${at[0]}, y = ${at[1]}, drawn translucent blue. ${$('#c3-plane').textContent}` : ''; }
+function describe() {
+  if (!F) return '';
+  return view.has('plane') ? `The surface z = ${S.pretty(F.expr)} and its tangent plane at x = ${at[0]}, y = ${at[1]}, drawn translucent blue. ${$('#c3-plane').textContent}` : `The surface z = ${S.pretty(F.expr)}, with no plane drawn at x = ${at[0]}, y = ${at[1]}. ${$('#c3-plane').textContent}`;
+}
 function readPoint() { at = [$('#c3-a').value.trim(), $('#c3-b').value.trim()]; plane(); }
 $('#c3-a').addEventListener('change', readPoint); $('#c3-b').addEventListener('change', readPoint);
 expressionInput($('#c3-f'), { variables: ['x', 'y'], msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G) => { F = G; f = S.compileFloat(G); Fx = S.derivative(G, 'x'); Fy = S.derivative(G, 'y'); surface(); plane(); } });
