@@ -236,19 +236,22 @@
     { "id": "geoproof/pythagorean-theorem", "blurb": "Drag the right triangle and watch the two smaller squares always add up to the biggest one.", "concepts": ["right triangles", "area", "a² + b² = c²"], "preview": "pythagorean-theorem" },
     { "id": "physica/projectile", "blurb": "Launch a ball at any speed and angle and see why 45° goes farthest on level ground.", "concepts": ["gravity", "velocity", "parabolas"], "preview": "projectile" },
     { "id": "calculo/area-riemann", "blurb": "Fill the space under a curve with rectangles and watch the total close in on the exact area.", "concepts": ["Riemann sums", "integrals", "approximation"], "preview": "area-riemann" },
+    { "id": "linear-algebra/matrix-transformations", "blurb": "Drag where the two basis vectors land and watch a whole grid stretch, shear, turn or flatten, with the determinant exact whenever the entries are.", "concepts": ["linear maps", "determinant", "inverse"], "preview": "matrix-transformations" },
     { "id": "geoproof/morley", "blurb": "Split each angle of any triangle into three equal parts. Where neighbouring trisectors meet, they always form an equilateral triangle.", "concepts": ["angle trisection", "equilateral triangles", "a surprising theorem"], "behind": "morley", "preview": "morley" },
     { "id": "physica/orbital", "blurb": "Launch a satellite and trace the circles, ellipses and escape paths that gravity allows.", "concepts": ["gravity", "Kepler's laws", "conic sections"], "behind": "orbital", "preview": "orbital" },
     { "id": "physica/double-pendulum", "blurb": "Two arms, one hinge: start two copies a hair apart and watch them end up nowhere near each other.", "concepts": ["chaos", "energy", "numerical simulation"], "behind": "double-pendulum", "preview": "double-pendulum" },
     { "id": "calculo/epsilon-delta", "blurb": "The precise definition of a limit, played as a game: for every ε, can you find a δ that works?", "concepts": ["limits", "ε–δ definition", "continuity"], "behind": "epsilon-delta", "preview": "epsilon-delta" },
-    { "id": "calculo/taylor-series", "blurb": "Build a polynomial term by term and see where it hugs the curve and where it breaks away.", "concepts": ["Taylor series", "radius of convergence", "error"], "behind": "taylor", "preview": "taylor-series" }
+    { "id": "calculo/taylor-series", "blurb": "Build a polynomial term by term and see where it hugs the curve and where it breaks away.", "concepts": ["Taylor series", "radius of convergence", "error"], "behind": "taylor", "preview": "taylor-series" },
+    { "id": "linear-algebra/eigenvalues-eigenvectors", "blurb": "Turn a vector until the matrix keeps its direction, and get exact eigenvalues for exact entries, repeated and complex ones included.", "concepts": ["eigenvalues", "eigenvectors", "diagonalization"], "preview": "eigenvalues-eigenvectors" },
+    { "id": "linear-algebra/singular-value-decomposition", "blurb": "See a circle become an ellipse, and any matrix split into a turn, a stretch and another turn.", "concepts": ["singular values", "A = UΣVᵀ", "conditioning"], "preview": "singular-value-decomposition" }
   ],
 
-  "$labExamples": "Two or three representative resources shown on each product panel on the homepage.",
+  "$labExamples": "Two or three representative resources shown on each product panel on the homepage. For Linearia these are its three flagship explorers (a content test checks them against content/linear-algebra/lab.json).",
   "labExamples": {
     "geoproof": ["geoproof/pythagorean-theorem", "geoproof/inscribed-angle", "geoproof/euler-line"],
     "physica": ["physica/projectile", "physica/double-slit", "physica/circuit"],
     "calculo": ["calculo/area-riemann", "calculo/derivative-tangent", "calculo/taylor-series"],
-    "linear-algebra": ["linear-algebra/matrix-transformations"],
+    "linear-algebra": ["linear-algebra/matrix-transformations", "linear-algebra/eigenvalues-eigenvectors", "linear-algebra/singular-value-decomposition"],
     "games": ["games/24", "games/doors", "games/hanoi"],
     "uil": ["uil/number-sense", "uil/mathematics", "uil/calculator-applications"]
   },

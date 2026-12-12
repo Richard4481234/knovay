@@ -1,12 +1,12 @@
 // Milestone 1.6 (Proposal C): the shared navy header with its Labs menu, the homepage's one-demo-at-a-time hero, the
 // feedback invitation, and responsive layout at the eight widths the design was checked at.
-import { test, expect, registry } from './fixtures.mjs';
+import { test, expect, registry, curation } from './fixtures.mjs';
 
 const WIDTHS = [320, 360, 390, 430, 768, 1024, 1440, 1920];
 const PAGES = ['/', '/explore/', '/subjects/', '/subjects/mechanics/', '/about/', '/about/technology/'];
 
 test.describe('header', () => {
-  test('the Labs menu opens, lists the five labs, closes on Escape and returns focus', async ({ page }, info) => {
+  test('the Labs menu opens, lists the six labs, closes on Escape and returns focus', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'the menu is a dropdown on desktop; on small screens the labs are listed in the open menu');
     await page.goto('/');
     const btn = page.locator('.kv-labsmenu-btn');
@@ -85,10 +85,10 @@ test.describe('homepage', () => {
   test('flagship cards: preview, level, concepts, and a working "Behind the mathematics" link', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('.kv-flagship');
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(curation.flagships.length);
     await expect(cards.first()).toContainText('Introductory');
     const behind = page.locator('.kv-behind');
-    expect(await behind.count()).toBe(5);
+    expect(await behind.count()).toBe(curation.flagships.filter((f) => f.behind).length);
     for (const href of await behind.evaluateAll((as) => as.map((a) => a.getAttribute('href')))) {
       const id = href.split('#')[1];
       await page.goto(href);

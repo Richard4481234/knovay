@@ -400,7 +400,7 @@ function explorePage(reg, year) {
 <div data-kv-related></div>
 <p class="kv-muted" style="margin-top:32px;font-size:var(--kv-fs-sm)">Levels on simulations are a first editorial pass and may change.</p>
 </div></div>`;
-  return pageShell({ reg, year, title: 'Explore simulations, games and UIL contest practice | Knovay', description: `Search ${reg.counts.total} free interactive math and science resources by name, concept, subject, lab and level: GeoProof, Physica, Calculo, Math Games and UIL Practice.`, canonical: url, current: 'explore', body, jsonld: [crumbsLD(trail)], scripts: ['assets/kv/explore.js'] });
+  return pageShell({ reg, year, title: 'Explore simulations, games and UIL contest practice | Knovay', description: `Search ${reg.counts.total} free interactive math and science resources by name, concept, subject, lab and level: ${PRODUCT_ORDER.filter((p) => reg.products[p]).map((p) => reg.products[p].name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`, canonical: url, current: 'explore', body, jsonld: [crumbsLD(trail)], scripts: ['assets/kv/explore.js'] });
 }
 
 function sitemap(reg, date, site) {
@@ -419,6 +419,16 @@ export function fillRegions(html, regions) {
   return { html, missing };
 }
 
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const numberWord = (n) => NUMBER_WORDS[n] || String(n);
+// Linearia's pathway and guided activities on the homepage (Knovay 2.2): counted from content/linear-algebra/lab.json
+// and the lessons, like the hub's own beta facts
+function laRoutesHTML() {
+  const steps = (LA_DATA.pathway || []).length, acts = LESSONS.filter((l) => l.subject === 'linear-algebra').length;
+  if (!steps && !acts) return '';
+  const name = esc(LA_DATA.name), sentence = esc(LA_DATA.nameInSentence || LA_DATA.name);
+  return `<p class="kv-paths-also">${sentence.charAt(0).toUpperCase() + sentence.slice(1)} has its own ${steps ? `<a href="${LA_DATA.path || '/linear-algebra/'}#la-path-h">${steps}-step pathway</a>, from vectors to low-rank approximation` : ''}${steps && acts ? ', and ' : ''}${acts ? `<a href="${LA_DATA.path || '/linear-algebra/'}#la-lessons-h">${acts} guided activities</a> in which you predict, experiment and check your reasoning` : ''}. Like the paths above, ${name}'s pathway is a sequence of explorers, not a complete course.</p>`;
+}
 function homeRegions(reg, year, cur) {
   const c = reg.counts;
   const sims = c.byTypeGroup.simulation || 0;
@@ -434,6 +444,9 @@ function homeRegions(reg, year, cur) {
     footer: footerHTML(reg, year),
     'hero-stats': `<li><b>${sims}</b> simulations</li><li><b>${c.byProduct.games || 0}</b> math games</li><li><b>${c.byProduct.uil || 0}</b> UIL contest categories</li><li><b>${reg.subjects.filter((s) => s.status === 'available').length}</b> subjects</li>`,
     labs: labPanelsHTML(reg, cur),
+    // the heading names as many labs as the registry has products (Knovay 2.2: "Six labs, one platform")
+    'labs-heading': `${numberWord(PRODUCT_ORDER.filter((p) => reg.products[p]).length)} labs, one platform`,
+    'la-routes': laRoutesHTML(),
     'labs-total': `${c.total.toLocaleString('en-US')} resources in all: ${sims} simulations, ${c.byProduct.games || 0} math games and ${c.byProduct.uil || 0} UIL contest categories, plus ${reg.items.length - c.total} supporting pages such as quizzes, guided paths and the daily challenge. Counted from the labs each time the site is built.`,
     flagships: flagshipsHTML(reg, cur),
     subjects: subjectIndexHTML(reg),
@@ -455,7 +468,7 @@ function homeRegions(reg, year, cur) {
 function aboutPages(reg, year, cur) {
   const pub = !!(cur.site && cur.site.aboutPublished);
   const out = [];
-  const fill = (html) => html.replace(/\{\{count:(\w+)(?::(\w+))?\}\}/g, (_, k, p) => {
+  const fill = (html) => html.replace(/\{\{count:(\w+)(?::([\w-]+))?\}\}/g, (_, k, p) => {
     const c = reg.counts;
     const v = k === 'total' ? c.total : k === 'sims' ? c.byTypeGroup.simulation : k === 'product' ? c.byProduct[p] : k === 'items' ? reg.items.length : k === 'subjects' ? reg.subjects.filter((s) => s.status === 'available').length : k === 'paths' ? reg.paths.length : null;
     if (v == null) throw new Error('unknown count ' + k);
@@ -650,7 +663,7 @@ ${pathNav}${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a h
 ${quick}
 ${pathwayHTML(lab, lessons)}
 <h2 id="la-all-h">All explorers</h2><p>Every explorer is open on its own, in any order, without an account. Start with the matrix transformations or the eigenvectors explorer if you only want to play.</p><ul class="la-cards" aria-labelledby="la-all-h">${cards}</ul>
-${lessons.length ? `<h2>Guided lessons</h2><ul class="la-lessons">${lessons.map((l) => `<li><a href="/learn/${l.id}/" data-lesson="${l.id}">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}</li>`).join('')}</ul>` : ''}
+${lessons.length ? `<h2 id="la-lessons-h">Guided lessons</h2><ul class="la-lessons">${lessons.map((l) => `<li><a href="/learn/${l.id}/" data-lesson="${l.id}">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}</li>`).join('')}</ul>` : ''}
 <h2>What ${esc(lab.nameInSentence || lab.name)} does not cover</h2><p class="la-planned">${esc(lab.status)}</p><ul class="la-planned">${lab.planned.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
 <h2>How the numbers work</h2><p class="la-hub-intro">Whole numbers, fractions and decimals that you type are kept exact: a determinant of 0 is exactly 0, a solution such as x = 7/3 is exactly 7/3, and a length such as √2 is written with its square root. Some results are approximate even for exact input, such as singular vectors and the pictures in low-rank approximation; they, and everything computed from an irrational entry such as cos 30°, are marked with ≈. Sizes are limited (matrices up to 6 by 7 in the row reduction lab, pictures up to 128 pixels on a side) so that every page stays fast.</p>
 <p><a href="/subjects/linear-algebra/">Linear algebra on Knovay</a>, or <a href="/explore/?subject=linear-algebra">search the subject</a>.</p>
@@ -709,7 +722,7 @@ function main() {
   for (const [rel, html] of learnPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   for (const [rel, html] of labPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   const { html, missing } = fillRegions(read('index.html'), homeRegions(registry, year, cur));
-  const REQUIRED = ['csp', 'head', 'header', 'footer', 'scripts', 'jsonld', 'labs', 'flagships', 'subjects', 'paths'];
+  const REQUIRED = ['csp', 'head', 'header', 'footer', 'scripts', 'jsonld', 'labs', 'labs-heading', 'flagships', 'subjects', 'paths', 'la-routes'];
   const missingRequired = missing.filter((m) => REQUIRED.includes(m));
   if (missingRequired.length) { console.error('index.html is missing regions:', missingRequired.join(', ')); process.exit(1); }
   if (writeIfChanged('index.html', html)) out.push('index.html');

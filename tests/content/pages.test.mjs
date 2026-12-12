@@ -103,7 +103,12 @@ test('content counts on pages come from the registry, not hand-typed numbers', (
   const h = read('index.html');
   assert.ok(h.includes(`>${reg.counts.byProduct.geoproof} explorers<`), 'GeoProof count on its lab panel');
   assert.ok(h.includes(`<li><b>${reg.counts.byTypeGroup.simulation}</b> simulations</li>`), 'simulation count in the hero');
-  assert.ok(h.includes(`${reg.counts.total.toLocaleString('en-US')} resources in all`), 'total under "Five labs, one platform"');
+  assert.ok(h.includes(`${reg.counts.total.toLocaleString('en-US')} resources in all`), 'total under the labs heading');
+  // the heading names as many labs as there are products, generated (Knovay 2.2: "Six labs, one platform")
+  const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
+  assert.ok(h.includes(`<!--kv:labs-heading-->${words[Object.keys(reg.counts.byProduct).length]} labs, one platform<!--/kv:labs-heading-->`), 'the labs heading is generated from the products');
+  // the Explore page names every lab, from the product list
+  for (const p of Object.values(reg.products)) assert.ok(read('explore/index.html').includes(p.name), `Explore names ${p.name}`);
   // Numbers outside generated regions would be hand-typed; strip regions and look for stale counts.
   const outside = h.replace(/<!--kv:([\w-]+)-->[\s\S]*?<!--\/kv:\1-->/g, '');
   for (const n of [77, 67, 23, 37, 36, 240, 18940, 317]) assert.ok(!new RegExp(`\\b${n}\\b(?! ?(?:px|%|m/s|°))`).test(outside.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '')), `hard-coded ${n} outside generated regions`);
