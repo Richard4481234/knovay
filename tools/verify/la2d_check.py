@@ -309,6 +309,18 @@ for i, c in enumerate(data['lowRank']):
             gap = (float(sn[k - 1]) - float(sn[k])) / smax
             check(A_, 'approx', float(np.abs(Ak - ref).max()) <= (1e-12 / gap + 1e-12) * smax, f'{tag} k={k}: A_k agrees with LAPACK where it is unique')
         elif 0 < k < K: skip(A_, 'approx')
+        # what the page reports (lowrankmath.js): the same errors, the energy, and storage as a count of numbers
+        pg = a['page']; tot = float(np.sum(s ** 2)); left = float(np.sum(s[k:] ** 2)) if k < K else 0.0
+        check(A_, 'approx', abs(pg['e2'] - sk1) <= tol and abs(pg['ef'] - sF) <= tol and abs(pg['direct'] - nF) <= tol, f'{tag} k={k}: the page reports σ_k+1, √(Σ σ²) and the directly computed error')
+        check(A_, 'approx', abs(pg['energy'] - (1 - left / tot if tot else 1.0)) <= 1e-12, f'{tag} k={k}: energy kept')
+        check(A_, 'exact', pg['store'] == k * (m + n + 1) and pg['full'] == m * n, f'{tag} k={k}: storage k(m + n + 1) against mn')
+    # across k: the errors never increase; k = 0 gives the zero matrix; k = min(m, n) gives A back
+    errs = [(a['e2'], a['eF']) for a in c['approx']]
+    check(A_, 'approx', all(errs[j + 1][0] <= errs[j][0] + 1e-300 and errs[j + 1][1] <= errs[j][1] + 1e-300 for j in range(len(errs) - 1)), f'{tag}: errors never increase with k')
+    a0 = c['approx'][0]; check(A_, 'exact', a0['k'] == 0 and all(x == 0 for r in a0['Ak'] for x in r), f'{tag}: A_0 is the zero matrix')
+    aK = c['approx'][-1]; tolK = 50 * max(m, n) * EPS * max(smax, 1e-300)
+    check(A_, 'approx', aK['k'] == K and float(np.abs(np.array(aK['Ak'], dtype=float).reshape(m, n) - Am).max()) <= tolK, f'{tag}: A_k at k = min(m, n) reconstructs A')
+    if c['kind'] == 'zero': check(A_, 'exact', all(x == 0 for x in c['S']) and all(x == 0 for a in c['approx'] for r in a['Ak'] for x in r), f'{tag}: the zero matrix: every σ and every A_k is 0')
 
 # ---------------------------------------------------------------- 3 × 3 determinants
 def det3(A): return A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1]) - A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0]) + A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0])

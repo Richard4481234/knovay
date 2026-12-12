@@ -148,3 +148,25 @@ test('least squares: exact and approximate agree; Aᵀr = 0 exactly; rank-defici
   const line = O.lstsqExact([[1, 0], [1, 1], [1, 2]].map((r) => r.map((x) => Q.of(x))), qv(6, 0, 0));
   assert.deepEqual(line.x.map(String), ['5', '−3']); assert.equal(line.rss.toString(), '6');
 });
+
+test('exact least squares with more rows than exact elimination allows (12 data points), full rank and rank-deficient', () => {
+  const q = (a, b = 1) => Q.of(a, b);
+  const ys = Array.from({ length: 12 }, (_, i) => q((i * 7) % 5, 2));
+  // parabola through 12 points: AᵀA·x̂ = Aᵀb holds exactly and the residual is perpendicular to every column
+  const A = Array.from({ length: 12 }, (_, i) => [q(1), q(i, 3), q(i * i, 9)]);
+  const r = O.lstsqExact(A, ys);
+  assert.equal(r.rank, 3); assert.ok(r.unique);
+  const At = L.transpose(A), res = ys.map((y, i) => y.sub(A[i].reduce((s, a, j) => s.add(a.mul(r.x[j])), Q.ZERO)));
+  for (const col of At) assert.ok(col.reduce((s, a, i) => s.add(a.mul(res[i])), Q.ZERO).isZero());
+  // two equal columns: not unique; the minimum-norm x̂ is perpendicular to the free direction (−2, 1, 0)
+  const D = Array.from({ length: 12 }, (_, i) => [q(1), q(2), q(i % 3)]);
+  const d = O.lstsqExact(D, ys);
+  assert.equal(d.rank, 2); assert.ok(!d.unique); assert.equal(d.general.length, 1);
+  const g = d.general[0];
+  assert.ok(g.reduce((s, a, j) => s.add(a.mul(d.x[j])), Q.ZERO).isZero());
+  assert.ok(L.mvec(L.EXACT, D, g).every((v) => v.isZero()));
+  // the zero matrix: x̂ = 0 and every direction is free
+  const Z = Array.from({ length: 12 }, () => [q(0), q(0)]);
+  const z = O.lstsqExact(Z, ys);
+  assert.equal(z.rank, 0); assert.ok(z.x.every((v) => v.isZero())); assert.equal(z.general.length, 2);
+});

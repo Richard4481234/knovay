@@ -7,6 +7,7 @@
 import { Q } from '../../assets/kv/la/rational.js';
 import * as L from '../../assets/kv/la/linalg.js';
 import * as O from '../../assets/kv/la/ortho.js';
+import { errorFacts } from '../../assets/kv/la/lowrankmath.js';
 import { svd, svdChecks } from '../../assets/kv/la/numeric.js';
 import { squareSplit, eig2 } from '../../assets/kv/la/eig2.js';
 import { det3All } from '../../assets/kv/la/det3math.js';
@@ -155,13 +156,16 @@ for (let k = 0; k < 120; k++) {
   if (kind === 1) { const r = int(1, Math.min(m, n)); const B = Array.from({ length: m }, () => Array.from({ length: r }, gauss)), C = Array.from({ length: r }, () => Array.from({ length: n }, gauss)); A = B.map((row) => C[0].map((_, j) => row.reduce((s, b, t) => s + b * C[t][j], 0))); }
   if (kind === 2) { const s = 10 ** int(-100, 100); A = A.map((r) => r.map((x) => x * s)); }
   if (kind === 3 && m >= 2 && n >= 2) { A = Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))); }   // identity-like: σ all equal
+  if (k % 10 === 9) A = A.map((r) => r.map(() => 0));   // all-zero input
   const d = svd(A), K = Math.min(m, n), approx = [];
   for (let kk = 0; kk <= K; kk++) {
     const Ak = A.map((_, i) => A[0].map((_, j) => { let s = 0; for (let t = 0; t < kk; t++) s += d.S[t] * d.U[i][t] * d.V[j][t]; return s; }));
     const left = d.S.slice(kk, K);
-    approx.push({ k: kk, Ak, e2: left[0] || 0, eF: Math.sqrt(left.reduce((s, x) => s + x * x, 0)) });
+    const direct = Math.sqrt(A.reduce((s, row, i) => s + row.reduce((t, a, j) => t + (a - Ak[i][j]) ** 2, 0), 0));
+    const pg = errorFacts(d.S.slice(0, K), kk, m, n, direct);   // what the page reports, from the page's own module
+    approx.push({ k: kk, Ak, e2: left[0] || 0, eF: Math.sqrt(left.reduce((s, x) => s + x * x, 0)), page: pg });
   }
-  out.lowRank.push({ kind: ['random', 'planted-rank', 'scaled', 'equal-sigma'][kind], A, S: d.S.slice(0, K), approx });
+  out.lowRank.push({ kind: k % 10 === 9 ? 'zero' : ['random', 'planted-rank', 'scaled', 'equal-sigma'][kind], A, S: d.S.slice(0, K), approx });
 }
 // ------------------------------------------------------------------ 3 × 3 determinants, three ways (2D.4)
 for (let k = 0; k < 500; k++) {

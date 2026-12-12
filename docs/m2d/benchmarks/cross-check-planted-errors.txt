@@ -1,0 +1,27 @@
+lowRank approx keys ['k', 'Ak', 'e2', 'eF']
+planted: [('squares', 0, 's off by one'), ('proj', 0, 'P[0][0] + 10^-6'), ('gs', 0, 'R~[0][1] + 10^-6'), ('lsq', 0, 'x[0] + 10^-6'), ('svd', 0, 'sigma1 relative 1e-9'), ('det3', 0, 'det + 1')]
+square-free radicals [exact]: 496 checks, 1 failed, 0 comparisons skipped (answer not determined: near a rank threshold, or equal singular values), partialFlagged 104
+projections (exact) [exact]: 3520 checks, 3 failed, 0 comparisons skipped (answer not determined: near a rank threshold, or equal singular values)
+Gram-Schmidt and QR (exact) [exact]: 7851 checks, 1 failed, 0 comparisons skipped (answer not determined: near a rank threshold, or equal singular values)
+QR in floating point (CGS, MGS, Householder) [approx]: 1390 checks, 0 failed, 0 comparisons skipped (answer not determined: near a rank threshold, or equal singular values)
+SVD in floating point [approx]: 3211 checks, 3 failed, 24 comparisons skipped (answer not determined: near a rank threshold, or equal singular values), nearThreshold 24
+projections in floating point [approx]: 1200 checks, 0 failed, 0 comparisons skipped (answer not determined: near a rank threshold, or equal singular values)
+least squares (exact) [exact]: 2185 checks, 1 failed, 0 comparisons skipped (answer not determined: near a rank threshold, or equal singular values)
+least squares in floating point [approx]: 800 checks, 0 failed, 0 comparisons skipped (answer not determined: near a rank threshold, or equal singular values)
+singular values squared (exact) [exact]: 623 checks, 0 failed, 0 comparisons skipped (answer not determined: near a rank threshold, or equal singular values)
+singular values squared, against LAPACK [approx]: 300 checks, 0 failed, 0 comparisons skipped (answer not determined: near a rank threshold, or equal singular values)
+low-rank approximation in floating point [approx]: 1595 checks, 0 failed, 81 comparisons skipped (answer not determined: near a rank threshold, or equal singular values)
+3 × 3 determinants (exact) [exact]: 2000 checks, 1 failed, 0 comparisons skipped (answer not determined: near a rank threshold, or equal singular values)
+seed 20261211: 25171 checks, 10 failed
+FAIL square-free radicals: squares[0]: s^2 f = N
+FAIL projections (exact): proj[0]: P^2 = P
+FAIL projections (exact): proj[0]: p = Px, r = x - p
+FAIL projections (exact): proj[0]: P = B(B^T B)^-1 B^T from an independent basis
+FAIL Gram-Schmidt and QR (exact): gs[0]: A = W Rtilde
+FAIL SVD in floating point: svd[0] (random): sigma agrees with LAPACK to c*u*sigma_max
+FAIL SVD in floating point: svd[0] (random): A = U S V^T (1.00e-09)
+FAIL SVD in floating point: svd[0] (random): reported reconstruction 4.4107597818968134e-17 vs exact 1.0000001253183736e-09
+FAIL least squares (exact): lsq[0]: fit = A x, res = b - A x
+FAIL 3 × 3 determinants (exact): det3[0]: all three methods equal the Leibniz formula
+
+exit 1

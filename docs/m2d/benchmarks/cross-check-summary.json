@@ -65,9 +65,9 @@
   },
   "low-rank approximation in floating point": {
    "kind": "approx",
-   "checks": 1595,
+   "checks": 3390,
    "failed": 0,
-   "skipped": 81
+   "skipped": 95
   },
   "3 \u00d7 3 determinants (exact)": {
    "kind": "exact",
@@ -76,7 +76,7 @@
    "skipped": 0
   }
  },
- "total": 25171,
+ "total": 26966,
  "failed": 0,
  "numpy": "2.5.3"
 }

@@ -386,8 +386,11 @@ test.describe('Low-rank approximation', () => {
   test('matrix mode: Eckart–Young errors checked directly, exact at the rank, the zero matrix, ties flagged', async ({ page, errors }, ti) => {
     test.skip(ti.project.name !== 'desktop', 'once');
     await page.goto(LA + 'low-rank-approximation/');
-    await page.click('#la-modeMat');
+    await page.click('#la-modeMat');   // at once: the picture's SVD may still be running, and its result must not overwrite matrix mode
     await expect(page.locator('#la-e2')).toContainText('computed directly');
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#la-e2')).toContainText('computed directly');
+    await expect(page.locator('#la-k')).toHaveAttribute('max', '3');
     await page.locator('#la-k').fill('2'); await page.locator('#la-k').dispatchEvent('input');
     await expect(page.locator('#la-terms')).toContainText('A exactly');
     await page.click('[data-preset="zero"]');
@@ -449,7 +452,8 @@ test.describe('The Linearia hub and pathway (Milestone 2D)', () => {
     await expect(page.locator('.la-qgroup')).toHaveCount(4);
     await expect(page.locator('.la-qgroup h3')).toHaveText(['Foundations', 'Transformations', 'Orthogonality', 'Numerical applications']);
     await expect(page.locator('.la-quick a[data-slug]')).toHaveCount(LAB.explorers.length);
-    await expect(page.locator('.la-badge')).toHaveCount(3);
+    await expect(page.locator('.la-quick .la-badge')).toHaveCount(3);
+    await expect(page.locator('.kv-pagehead .la-stage')).toHaveText('Public beta');   // public beta candidate (§19)
     await expect(page.locator('.la-path > li')).toHaveCount(14);
     await expect(page.locator('.la-path > li').nth(3)).toContainText('Determinants and volume');
     await expect(page.locator('.la-path > li').nth(13)).toContainText('Low-rank approximation');

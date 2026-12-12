@@ -9,6 +9,7 @@ import * as L from './linalg.js';
 import { $, $$, h, readEntry, numText, isExact, matrixHTML, announcer, labProgress, investigations, collapseOnPhones } from './ui.js';
 import { readHash, decodeMatrix, link } from './share.js';
 import { svd } from './numeric.js';
+import { errorFacts } from './lowrankmath.js';
 
 const E = L.EXACT;
 const num = (x) => (isExact(x) ? x.toNumber() : x);
@@ -60,7 +61,7 @@ function computeSVD(src, P) {
   const job = ++st.job;
   $('#la-stop').hidden = false;
   $('#la-status').textContent = `Computing the SVD of a ${P.m} × ${P.n} picture…`;
-  const done = (d) => { if (job !== st.job) return; cache[src].svd = d; $('#la-stop').hidden = true; $('#la-status').textContent = `Computed in ${Math.round(d.ms)} ms (${d.sweeps} sweeps).`; st.k = Math.min(st.k, Math.min(P.m, P.n)); updateImg(false); };
+  const done = (d) => { if (job !== st.job) return; cache[src].svd = d; $('#la-stop').hidden = true; $('#la-status').textContent = `Computed in ${Math.round(d.ms)} ms (${d.sweeps} sweeps).`; st.k = Math.min(st.k, Math.min(P.m, P.n)); if (st.mode === 'img' && st.src === src) updateImg(false); };   // a result that arrives after the learner switched to matrix mode (or to another picture) is kept, not shown
   const fail = (msg) => { if (job !== st.job) return; $('#la-stop').hidden = true; $('#la-status').textContent = ''; $('#la-msgImg').textContent = msg; };
   if (!worker) newWorker();
   if (worker) {
@@ -110,10 +111,6 @@ function spectrum(svgEl, S, k, { tol = 0 } = {}) {
   svgEl.querySelector('desc').textContent = `${r} singular values, from ${numText(S[0]).replace('≈', 'about ')} down to ${numText(S[r - 1]).replace('≈', 'about ')}. The first ${k} are kept.`;
 }
 const pct = (x) => `${(100 * x).toFixed(x > 0.999 || x < 0.001 ? 2 : 1)}%`;
-function errorFacts(S, k, m, n, direct) {
-  const tot = S.reduce((s, x) => s + x * x, 0), left = S.slice(k).reduce((s, x) => s + x * x, 0);
-  return { e2: S[k] || 0, ef: Math.sqrt(left), rel: tot ? Math.sqrt(left / tot) : 0, energy: tot ? 1 - left / tot : 1, direct, store: k * (m + n + 1), full: m * n, normF: Math.sqrt(tot) };
-}
 function readErrors(e, { exactZero = false } = {}) {
   $('#la-e2').innerHTML = e.e2 === 0 ? '0: nothing is left out' : `‖A − Aₖ‖₂ = σₖ₊₁ ${numText(e.e2)}, the largest singular value left out`;
   $('#la-ef').innerHTML = e.ef === 0 ? `0${exactZero ? ' (exactly)' : ''}` : `‖A − Aₖ‖_F = √(σₖ₊₁² + …) ${numText(e.ef)}, which is ${pct(e.rel)} of ‖A‖_F${e.direct !== undefined ? ` (computed directly from A − Aₖ: ${numText(e.direct)})` : ''}`;
