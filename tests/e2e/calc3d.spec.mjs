@@ -218,3 +218,26 @@ test('device test page: loads without errors, lists the device, and warns when t
   await expect(page.locator('#no-webgl')).toBeVisible();
   expect(errs).toEqual([]);
 });
+
+test('derivative existence: the tangent plane is drawn only where f is shown to be differentiable; the existence table is filled', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(url('tangent-plane')); await ready(page);
+  await expect(page.locator('#c3-plane')).toContainText('z =');   // the saddle at (0.6, 0.5): formulas continuous nearby
+  const set = async (f, a, b) => {
+    await page.fill('#c3-a', a); await page.dispatchEvent('#c3-a', 'change'); await page.fill('#c3-b', b); await page.dispatchEvent('#c3-b', 'change');
+    await page.fill('#c3-f', f); await page.dispatchEvent('#c3-f', 'input'); await page.dispatchEvent('#c3-f', 'change'); await page.waitForTimeout(400);
+  };
+  await set('abs(x) + y', '0', '0.5');
+  await expect(page.locator('#c3-plane')).toContainText('does not exist');
+  await expect(page.locator('#c3-fx')).toContainText('does not exist');
+  await set('sqrt(x^4) + y', '0', '0.5');
+  await expect(page.locator('#c3-fx')).toContainText('0');
+  await expect(page.locator('#c3-plane')).toContainText('not decided');
+  expect(await view(page, () => window.kvView3d.has('plane'))).toBe(false);
+  await page.goto(url('derivatives'));
+  await expect(page.locator('#c3-exist tr')).toHaveCount(10);
+  await expect(page.locator('#c3-exist [data-kind="nonexistent"]').first()).toBeVisible();
+  await expect(page.locator('#c3-exist [data-kind="unresolved"]')).toHaveCount(1);
+  expect(errs).toEqual([]);
+});

@@ -3,6 +3,8 @@ import * as S from '../calc/sym.js';
 import { valueAt, coordinate } from '../calc/evaluate.js';
 import { describe as describeResult, isNumber } from '../calc/result.js';
 import { sampleGraph } from '../calc/sample.js';
+import { derivativeAt, describeDerivativeAt } from '../calc/diffat.js';
+import { domainDecider } from '../calc/enclose.js';
 import { gridSurface, patch, ramp } from '../view3d/meshes.js';
 import { $, expressionInput, view3d, snap, dec, setText } from './devlab.js';
 
@@ -18,11 +20,21 @@ function surface() {
 }
 function plane() {
   const pt = { x: at[0], y: at[1] };
-  const r0 = valueAt(F, pt), rx = valueAt(Fx, pt), ry = valueAt(Fy, pt);
+  const r0 = valueAt(F, pt), rx = derivativeAt(F, 'x', pt), ry = derivativeAt(F, 'y', pt);
   $('#c3-f0').textContent = describeResult(r0);
-  $('#c3-fx').textContent = `${S.pretty(Fx.expr)}, here ${describeResult(rx)}`;
-  $('#c3-fy').textContent = `${S.pretty(Fy.expr)}, here ${describeResult(ry)}`;
-  if (![r0, rx, ry].every(isNumber)) { view.remove('plane'); view.handles([]); setText($('#c3-plane'), 'There is no tangent plane here: f or a partial derivative has no value at this point.'); return; }
+  $('#c3-fx').textContent = `${S.pretty(Fx.expr)}, here ${describeDerivativeAt(rx)}`;
+  $('#c3-fy').textContent = `${S.pretty(Fy.expr)}, here ${describeDerivativeAt(ry)}`;
+  // A plane is drawn only when f is shown to be differentiable at P: both partial derivative formulas apply on a whole
+  // neighbourhood of P, so the partial derivatives are continuous there (a theorem: then f is differentiable at P).
+  // Partial derivatives that merely exist at P are not enough.
+  const none = (why) => { view.remove('plane'); view.handles([]); setText($('#c3-plane'), why); view.describe(); };
+  if (!isNumber(r0)) return none('There is no tangent plane here: f is not defined at this point.');
+  const bad = [['x', rx], ['y', ry]].find(([, r]) => r.existence === 'nonexistent');
+  if (bad) return none(`There is no tangent plane here: ∂f/∂${bad[0]} does not exist at this point, so f is not differentiable here.`);
+  if (![rx, ry].every(isNumber)) return none('No plane is drawn: whether the partial derivatives exist at this point was not decided.');
+  const A0 = S.toFloat(coordinate(at[0]).node || S.num(0), {}), B0 = S.toFloat(coordinate(at[1]).node || S.num(0), {}), d = 1e-6;
+  const near = domainDecider(S.mergeConditions(F.conditions, Fx.conditions, Fy.conditions), ['x', 'y'])([[A0 - d, A0 + d], [B0 - d, B0 + d]]);
+  if (near !== 'inside') return none('Both partial derivatives exist at this point, but they were not shown to be continuous near it, so whether f is differentiable here (whether it has a tangent plane) is not decided. Partial derivatives that exist at a point do not make a function differentiable there.');
   // The plane's equation, exact when all three numbers are: z = f0 + fx (x − a) + fy (y − b)
   const a = coordinate(at[0]).node || S.num(0), b = coordinate(at[1]).node || S.num(0);
   if ([r0, rx, ry].every((r) => r.kind === 'exact')) {

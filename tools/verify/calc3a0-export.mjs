@@ -9,6 +9,7 @@ import { quad, integrate, integratePower } from '../../assets/kv/calc/quad.js';
 import { curve, at, length } from '../../assets/kv/calc/curves.js';
 import * as SAMPLE from '../../assets/kv/calc/sample.js';
 import { gridSurface } from '../../assets/kv/view3d/meshes.js';
+import { derivativeAt } from '../../assets/kv/calc/diffat.js';
 
 const { sampleGraph, contours, sampleCurve } = SAMPLE;
 
@@ -126,5 +127,16 @@ for (const [comps, a, b] of [[['t', '(t - 0.5)/(t - 0.5)', '0'], 0, 1], [['t', '
   [['t', '1/(t - 1/3)', 't'], -1, 1], [['sqrt(1 - t^2)', 't', '0'], -2, 2], [['t', 'sqrt(t)*sqrt(1 - t)', 'asin(t)'], -1, 2]]) {
   const C = curve(comps), P = sampleCurve(C.r, [a, b], { box: BOX, conditions: C.conditions, param: C.param, scale: 3 });
   out.curvePieces.push({ comps, a, b, pieces: P.map((piece) => (piece.ts ? piece.ts.map((t) => (Number.isFinite(t) ? t : null)) : null)) });
+}
+// Derivative existence (brief part 1, section 8): the engine's answer, checked with SymPy from the definition.
+out.derivExist = [];
+for (const [src, v, px, py] of [['sqrt(x^4)', 'x', '0', '0'], ['abs(x)', 'x', '0', '0'], ['abs(x)^(3/2)', 'x', '0', '0'], ['sqrt(x)', 'x', '0', '0'], ['x^(3/2)', 'x', '0', '0'],
+  ['cbrt(x)', 'x', '0', '0'], ['cbrt(x^3)', 'x', '0', '0'], ['x*abs(x)', 'x', '0', '0'], ['1/x', 'x', '0', '0'], ['ln(x)', 'x', '0', '0'], ['abs(sin(x))', 'x', '0', '0'],
+  ['abs(x^2 - 1)', 'x', '1', '0'], ['abs(x - 1)', 'x', '1', '0'], ['sqrt(x^6)', 'x', '0', '0'], ['sqrt(x^2)', 'x', '0', '0'], ['abs(x^2)', 'x', '0', '0'], ['abs(x)^(5/2)', 'x', '0', '0'],
+  ['abs(x)^(1/2)', 'x', '0', '0'], ['3*abs(x)', 'x', '0', '0'], ['abs(x - y)', 'x', '1', '1'], ['sqrt(x^2 + y^2)', 'x', '0', '1'], ['sqrt(x^2 + y^2)', 'x', '0', '0'],
+  ['x^2*y', 'y', '1', '2'], ['sin(x)*cos(y)', 'x', '1/2', '1/3'], ['sqrt(x - y)', 'x', '1', '1'], ['(x - y)^(3/2)', 'x', '1', '1'], ['x^2/x', 'x', '0', '0'], ['exp(abs(x))', 'x', '0', '0'],
+  ['abs(x) + y', 'x', '0', '1/2'], ['abs(x)^(3/2) + sin(x)', 'x', '0', '0'], ['abs(x) + abs(x - 1)', 'x', '0', '0'], ['abs(x) + abs(2*x)', 'x', '0', '0']]) {
+  const r = derivativeAt(S.fromText(src, ['x', 'y']), v, { x: px, y: py });
+  out.derivExist.push({ src, v, point: { x: px, y: py }, existence: r.existence, kind: r.kind, how: r.how || null, text: r.kind === 'exact' ? S.text(r.node) : null, value: Number.isFinite(r.value) ? r.value : null, err: r.error || null });
 }
 process.stdout.write(JSON.stringify(out));

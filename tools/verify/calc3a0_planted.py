@@ -77,14 +77,21 @@ def mutations(data):
     def m_power_reversed(d):              # x^2 from 3 to 0 reported as +9
         i = first(d['powers'], lambda p: p['p'] == '2' and p['a'] == '3')
         p = d['powers'][i]; p['r']['text'] = '9'; d['powers'] = [p]
+    def m_existence_abs_claimed(d):        # |x| at 0 said to have derivative 0
+        i = first(d['derivExist'], lambda e: e['src'] == 'abs(x)')
+        e = d['derivExist'][i]; e.update(existence='exists', kind='exact', text='0', value=0); d['derivExist'] = [e]
+    def m_existence_from_failed_formula(d):   # √(x⁴) at 0 said not to exist because its formula does not apply
+        i = first(d['derivExist'], lambda e: e['src'] == 'sqrt(x^4)')
+        e = d['derivExist'][i]; e.update(existence='nonexistent', kind='undefined', text=None, value=None); d['derivExist'] = [e]
     return [m_derivative_sign, m_derivative_power, m_dropped_condition, m_wrong_simplification, m_exact_value, m_undefined_claimed,
             m_estimate_too_small, m_divergent_called_convergent, m_curvature, m_torsion_of_line, m_lower_bound, m_contour_vertex,
             m_contour_unchecked_midpoint, m_drawn_across_hole, m_excluded_wrongly, m_curve_across_pole,
-            m_reversed_sign_lost, m_enclosure_misses, m_missed_peak_unflagged, m_power_reversed]
+            m_reversed_sign_lost, m_enclosure_misses, m_missed_peak_unflagged, m_power_reversed,
+            m_existence_abs_claimed, m_existence_from_failed_formula]
 
 
 def only(d, keep):
-    for k in ('exprs', 'values', 'quads', 'quadLimits', 'powers', 'curves', 'lengths', 'contours', 'geometry', 'curvePieces'):
+    for k in ('exprs', 'values', 'quads', 'quadLimits', 'powers', 'curves', 'lengths', 'contours', 'geometry', 'curvePieces', 'derivExist'):
         if k not in keep:
             d[k] = []
     return d
@@ -94,7 +101,8 @@ AREAS = {'m_derivative_sign': 'exprs', 'm_derivative_power': 'exprs', 'm_dropped
          'm_exact_value': 'values', 'm_undefined_claimed': 'values', 'm_estimate_too_small': 'quads', 'm_divergent_called_convergent': 'powers',
          'm_curvature': 'curves', 'm_torsion_of_line': 'curves', 'm_lower_bound': 'lengths', 'm_contour_vertex': 'contours',
          'm_contour_unchecked_midpoint': 'contours', 'm_drawn_across_hole': 'geometry', 'm_excluded_wrongly': 'geometry', 'm_curve_across_pole': 'curvePieces',
-         'm_reversed_sign_lost': 'quads', 'm_enclosure_misses': 'quads', 'm_missed_peak_unflagged': 'quadLimits', 'm_power_reversed': 'powers'}
+         'm_reversed_sign_lost': 'quads', 'm_enclosure_misses': 'quads', 'm_missed_peak_unflagged': 'quadLimits', 'm_power_reversed': 'powers',
+         'm_existence_abs_claimed': 'derivExist', 'm_existence_from_failed_formula': 'derivExist'}
 
 if __name__ == '__main__':
     base = json.load(open(sys.argv[1]))

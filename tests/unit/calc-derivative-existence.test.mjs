@@ -1,0 +1,63 @@
+// Derivative existence kept apart from the derivative formula (brief part 1, section 8). Expected answers are worked
+// by hand from the definition (the limit of the difference quotient); the independent check repeats them with SymPy.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as S from '../../assets/kv/calc/sym.js';
+import { valueAt } from '../../assets/kv/calc/evaluate.js';
+import { derivativeAt, describeDerivativeAt } from '../../assets/kv/calc/diffat.js';
+
+const at = (src, x0, v = 'x', y0 = 0) => derivativeAt(S.fromText(src, ['x', 'y']), v, { x: x0, y: y0 });
+
+test('the three cases of the brief: √(x⁴), |x| and |x|^(3/2) at 0', () => {
+  const a = at('sqrt(x^4)', 0);   // √(x⁴) = x²: differentiable at 0, derivative 0, though the formula 2x³/√(x⁴) needs x ≠ 0
+  assert.equal(a.existence, 'exists'); assert.equal(a.kind, 'exact'); assert.equal(a.value, 0); assert.equal(a.how, 'identity'); assert.equal(a.formulaApplies, false);
+  const b = at('abs(x)', 0);      // one-sided derivatives +1 and −1
+  assert.equal(b.existence, 'nonexistent'); assert.match(b.reason, /one-sided derivatives/);
+  const c = at('abs(x)^(3/2)', 0); // |h|^(3/2)/h → 0
+  assert.equal(c.existence, 'exists'); assert.equal(c.value, 0); assert.equal(c.how, 'rule');
+  assert.equal(valueAt(S.derivative(S.fromText('abs(x)^(3/2)', ['x']), 'x'), { x: 0 }).kind, 'undefined', 'the formula itself still does not apply there');
+});
+
+test('five different answers, never "does not exist" from a formula that fails', () => {
+  assert.equal(at('1/x', 0).existence, 'function-undefined');
+  assert.equal(at('ln(x)', 0).existence, 'function-undefined');
+  const edge = at('x^(3/2)', 0); assert.equal(edge.existence, 'one-sided'); assert.equal(edge.value, 0);
+  const root = at('sqrt(x)', 0); assert.equal(root.existence, 'nonexistent'); assert.match(root.reason, /without bound/);
+  assert.equal(at('cbrt(x)', 0).existence, 'nonexistent', 'a vertical tangent');
+  const xabs = at('x*abs(x)', 0);   // differentiable (derivative 0), but no rule here decides it: not decided, not "no"
+  assert.equal(xabs.existence, 'unresolved'); assert.equal(xabs.kind, 'unresolved'); assert.match(describeDerivativeAt(xabs), /^not decided/);
+});
+
+test('identities keep the domain; rules use u′ at a zero of u', () => {
+  assert.equal(at('cbrt(x^3)', 0).value, 1);
+  assert.equal(at('abs(x^2)', 0).value, 0);
+  assert.equal(at('sqrt(x^6)', 0).value, 0, '√(x⁶) = |x|³');
+  assert.equal(at('sqrt(x^2)', 0).existence, 'nonexistent', '√(x²) = |x|');
+  assert.equal(at('abs(x - 1)', 1).existence, 'nonexistent');
+  assert.equal(at('abs(x^2 - 1)', 1).existence, 'nonexistent');
+  assert.equal(at('abs(sin(x))', 0).existence, 'nonexistent');
+  assert.equal(at('3*abs(x)', 0).existence, 'nonexistent');
+  assert.equal(at('abs(x)^(5/2)', 0).value, 0);
+  assert.equal(at('abs(x)^(1/2)', 0).existence, 'nonexistent');
+  // the identity is used with f's original domain: √(x⁴)/x is still undefined at 0
+  assert.equal(at('sqrt(x^4)/x', 0).existence, 'function-undefined');
+});
+
+test('partial derivatives: the other variables are held fixed', () => {
+  assert.equal(at('abs(x - y)', 1, 'x', 1).existence, 'nonexistent');
+  assert.equal(at('sqrt(x^2 + y^2)', 0, 'x', 1).value, 0);
+  assert.equal(at('sqrt(x^2 + y^2)', 0, 'x', 0).existence, 'unresolved', 'not decided by these rules (it does not exist: the independent check says so)');
+  assert.equal(at('x^2*y', 1, 'y', 2).value, 1);
+});
+
+test('sums term by term: one term without a derivative makes the sum have none; two such terms are not decided', () => {
+  assert.equal(at('abs(x) + y', '0', 'x', '1/2').existence, 'nonexistent');
+  // a floating-point coordinate (0.5 as a float) makes the evaluation approximate, so u = 0 exactly is not established
+  // and the rule does not apply: not decided, rather than a claim on approximate evidence
+  assert.equal(at('abs(x) + y', 0, 'x', 0.5).existence, 'unresolved');
+  assert.equal(at('abs(x) + x^2 + 3', 0).existence, 'nonexistent');
+  const s = at('abs(x)^(3/2) + sin(x)', 0); assert.equal(s.existence, 'exists'); assert.equal(s.value, 1);
+  assert.equal(at('abs(x) - abs(x - 0)', 0).existence !== 'nonexistent', true, 'never "does not exist" when two terms might cancel');
+  assert.equal(at('abs(x) + abs(x - 1)', 0).existence, 'nonexistent', 'the second term has a derivative at 0');
+  assert.equal(at('abs(x) + abs(2*x)', 0).existence, 'unresolved', 'two terms without derivatives: not decided by this rule');
+});

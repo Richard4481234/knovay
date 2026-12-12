@@ -378,6 +378,56 @@ def check_curves(C, data):
         C.exact('lengths: the inscribed polygon is a lower bound', L['lower'] is not None and L['lower'] <= float(ref) * (1 + 1e-15), f"{L['comps']}")
 
 
+def check_derivative_existence(C, data):
+    """From the definition: the one-sided limits of the difference quotient, taken by SymPy only on sides where the
+    expression as typed is defined (a point 10^-9 away, by defined_unevaluated). The engine's answer must agree:
+    exists (both sides, equal finite limits, equal to its value), one-sided (one side in the domain, finite limit equal
+    to its value), nonexistent (limits differ or are infinite), function-undefined (not defined at the point). Its
+    "not decided" answers make no claim; they are counted separately, with SymPy's verdict as information."""
+    h = sp.Symbol('h', positive=True)
+    for d in data.get('derivExist', []):
+        pt = {x: P(d['point']['x']), y: P(d['point']['y'])}
+        var = x if d['v'] == 'x' else y
+        other = y if var is x else x
+        name = f"d/d{d['v']} {d['src']} at ({d['point']['x']}, {d['point']['y']})"
+        if not defined_unevaluated(d['src'], pt):
+            C.exact('derivative existence: function undefined', d['existence'] == 'function-undefined', name)
+            continue
+        g = real_pow(P(d['src'])).subs(other, pt[other])
+        x0, f0 = pt[var], real_pow(P(d['src'])).subs(pt)
+        tiny = sp.Rational(1, 10 ** 9)
+        sides = {s: defined_unevaluated(d['src'], {**pt, var: x0 + s * tiny}) for s in (1, -1)}
+        lims = {}
+        try:
+            for s, ok in sides.items():
+                if ok:
+                    lims[s] = sp.limit((g.subs(var, x0 + s * h) - f0) / (s * h), h, 0)
+        except Exception as e:  # pragma: no cover
+            C.skip('derivative existence', f'SymPy could not take the limit ({type(e).__name__})')
+            continue
+        if any(isinstance(L, sp.Limit) or L.has(sp.nan) for L in lims.values()):
+            C.skip('derivative existence', 'SymPy did not decide the limit')
+            continue
+        finite = {s: L.is_finite for s, L in lims.items()}
+        if len(lims) == 2:
+            ref = 'exists' if all(finite.values()) and sp.simplify(lims[1] - lims[-1]) == 0 else 'nonexistent'
+        elif len(lims) == 1:
+            ref = 'one-sided' if all(finite.values()) else 'nonexistent'
+        else:
+            ref = 'unknown'
+        value = lims.get(1, lims.get(-1))
+        e = d['existence']
+        if e == 'unresolved':
+            C.skip('derivative existence', f'not decided by the engine (from the definition: {ref})')
+        elif e in ('exists', 'one-sided'):
+            if d['kind'] == 'exact':
+                C.exact(f'derivative existence: {e}, exact value', ref == e and same(real_pow(P(d['text'])), value) is True, f"{name}: engine {d['text']}, definition {ref} {value}")
+            else:
+                C.exact(f'derivative existence: {e}, approximate value', ref == e and abs(float(value) - d['value']) <= max(d['err']['value'] if d['err'] else 0, 1e-12), name)
+        else:
+            C.exact(f'derivative existence: {e}', ref == e, f'{name}: engine {e}, definition {ref} {lims}')
+
+
 def run(data):
     C = Checker('Calculo 3D engine (Milestone 3A.0), independent check with SymPy and mpmath')
     check_exprs(C, data)
@@ -385,6 +435,7 @@ def run(data):
     check_quads(C, data)
     check_curves(C, data)
     G.run(C, data)   # surfaces, contours and curves as drawn: calc3a0_geometry.py
+    check_derivative_existence(C, data)
     C.note(f"seed {data['seed']}; SymPy {sp.__version__}, mpmath {mpmath.__version__}")
     return C
 

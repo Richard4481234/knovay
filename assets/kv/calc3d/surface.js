@@ -5,6 +5,7 @@ import { describe as describeResult } from '../calc/result.js';
 import { sampleGraph } from '../calc/sample.js';
 import { gridSurface, ramp } from '../view3d/meshes.js';
 import { readFragment, writeFragment } from '../calc/link.js';
+import { derivativeAt, describeDerivativeAt } from '../calc/diffat.js';
 import { $, expressionInput, show, view3d, snap, dec, setText, gridNotes } from './devlab.js';
 
 const BOUNDS = { x: [-3, 3], y: [-3, 3], z: [-4, 4] };
@@ -34,7 +35,7 @@ function updateProbe() {
   setText($('#c3-p'), `(${pt.x}, ${pt.y})`);
   show($('#c3-val'), valueAt(F, pt));
   for (const [v, id] of [['x', '#c3-fx'], ['y', '#c3-fy']]) {
-    try { const D = S.derivative(F, v); $(id).textContent = `${S.pretty(D.expr)}; here ${describeResult(valueAt(D, pt))}`; }
+    try { const D = S.derivative(F, v); $(id).textContent = `${S.pretty(D.expr)}; here ${describeDerivativeAt(derivativeAt(F, v, pt))}`; }
     catch (e) { $(id).textContent = e.message; }
   }
 }
