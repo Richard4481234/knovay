@@ -121,6 +121,20 @@ export function arrows(list, { shaft = 0.018, head = 0.06, headLength = 0.16, si
 }
 
 // Straight segments: pairs [[a, b], ...] with one colour, or { color } per segment.
+// Arrows as lines (for the Canvas 2D fallback, where many small cones and tubes are slow): a shaft and four short
+// strokes forming the head. Same origins, directions, lengths and colours as arrows().
+export function arrowLines(list, { headLength = 0.16, color = hex('#12305a'), colorOf = null } = {}) {
+  const pairs = [];
+  for (let i = 0; i < list.length; i++) {
+    const { origin: o, vector: v } = list[i], L = Math.hypot(v[0], v[1], v[2]);
+    if (!(L > 1e-9)) continue;
+    const T = [v[0] / L, v[1] / L, v[2] / L], N = norm(cross(T, Math.abs(T[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), B = cross(T, N);
+    const hl = Math.min(headLength, L * 0.45), tip = [o[0] + v[0], o[1] + v[1], o[2] + v[2]], c = colorOf ? colorOf(i) : color;
+    pairs.push(Object.assign([o, tip], { color: c }));
+    for (const d of [N, B, [-N[0], -N[1], -N[2]], [-B[0], -B[1], -B[2]]]) pairs.push(Object.assign([tip, [tip[0] - T[0] * hl + d[0] * hl * 0.4, tip[1] - T[1] * hl + d[1] * hl * 0.4, tip[2] - T[2] * hl + d[2] * hl * 0.4]], { color: c }));
+  }
+  return segments(pairs, { color });
+}
 export function segments(pairs, { color = [0.55, 0.6, 0.68] } = {}) {
   const pos = [], col = [];
   for (const s of pairs) { const [a, b] = s, c = s.color || color; pos.push(...a, ...b); col.push(...c, ...c); }

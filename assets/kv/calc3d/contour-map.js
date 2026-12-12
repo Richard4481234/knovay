@@ -22,10 +22,14 @@ function draw() {
 function levels() {
   const lv = LEVELS(), all = contours(f, grid, [...lv, c]), hi = all[all.length - 1];
   const lift = 0.01, floor = BOUNDS.z[0];
-  const pairs = [];
+  const pairs = [], under = [];
   lv.forEach((v, i) => all[i].forEach(([a, b]) => pairs.push(Object.assign([[a[0], a[1], v + lift], [b[0], b[1], v + lift]], { color: [0.32, 0.35, 0.42] }))));
-  hi.forEach(([a, b]) => { pairs.push(Object.assign([[a[0], a[1], c + lift], [b[0], b[1], c + lift]], { color: [0.76, 0.25, 0.05] })); pairs.push(Object.assign([[a[0], a[1], floor], [b[0], b[1], floor]], { color: [0.76, 0.25, 0.05] })); });
-  view.set('contours', segments(pairs));
+  hi.forEach(([a, b]) => { pairs.push(Object.assign([[a[0], a[1], c + lift], [b[0], b[1], c + lift]], { color: [0.76, 0.25, 0.05] })); under.push(Object.assign([[a[0], a[1], floor], [b[0], b[1], floor]], { color: [0.76, 0.25, 0.05] })); });
+  // Without WebGL the level curves on the surface are drawn over it in one pass (overlay), which is fast but lets
+  // lines behind a hill show through; the page says so. The copy on the floor stays depth-sorted.
+  view.set('contours', Object.assign(segments(pairs), { overlay: view.detail.lines }));
+  view.set('contours-floor', segments(under));
+  setText($('#c3-fallback'), view.isFallback ? 'Drawn without WebGL: the level curves on the surface are drawn on top of it, so curves behind a hill show through; the contour map below is exact to its vertices.' : '');
   const n = hi.length ? pieces(hi) : 0;
   setText($('#c3-c-out'), dec(c));
   const st = all.stats[all.length - 1], lost = st.unresolved;

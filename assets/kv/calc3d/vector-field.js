@@ -3,7 +3,7 @@ import * as S from '../calc/sym.js';
 import { valueAt } from '../calc/evaluate.js';
 import { describe as describeResult, isNumber, sig } from '../calc/result.js';
 import { sampleField } from '../calc/sample.js';
-import { arrows, hex, ramp } from '../view3d/meshes.js';
+import { arrows, arrowLines, hex, ramp } from '../view3d/meshes.js';
 import { $, view3d, dec, setText } from './devlab.js';
 
 const BOUNDS = { x: [-2, 2], y: [-2, 2], z: [-2, 2] }, V = ['x', 'y', 'z'];
@@ -22,8 +22,9 @@ function read() {
 function draw() {
   const n = view.detail.arrowsPerSide, s = sampleField(field, BOUNDS, n);
   const max = s.maxLength || 1, list = s.arrows.map((a) => (mode === 'prop' ? a : { ...a, vector: a.vector.map((c) => c * (s.maxLength && a.length ? (max / a.length) : 1) * 0.85) }));
-  view.set('field', arrows(list, mode === 'prop' ? { color: hex('#12305A') } : { colorOf: (i) => ramp(Math.sqrt(list[i].length / max)) }));
-  setText($('#c3-scale'), `${s.arrows.length} arrows on an ${n} × ${n} × ${n} grid${view.isFallback ? ' (fewer, because this view is drawn without WebGL)' : ''}. ${mode === 'prop' ? `Lengths are proportional to |F|: the longest, |F| ≈ ${sig(s.maxLength, 3)}, is drawn ${sig(0.9 * 4 / (n - 1), 2)} units long.` : `All arrows have the same length; colour shows |F|, from dark blue (small) to gold (largest, ≈ ${sig(s.maxLength, 3)}).`}${s.undefinedPoints ? ` ${s.undefinedPoints} grid point${s.undefinedPoints === 1 ? ' has' : 's have'} no arrow because F is undefined there.` : ''}`);
+  const style = mode === 'prop' ? { color: hex('#12305A') } : { colorOf: (i) => ramp(Math.sqrt(list[i].length / max)) };
+  view.set('field', view.detail.lines ? Object.assign(arrowLines(list, style), { width: 2 }) : arrows(list, style));   // lines without WebGL: same lengths, directions and colours
+  setText($('#c3-scale'), `${s.arrows.length} arrows on an ${n} × ${n} × ${n} grid${view.isFallback ? ' (fewer, and drawn as lines, because this view is drawn without WebGL)' : ''}. ${mode === 'prop' ? `Lengths are proportional to |F|: the longest, |F| ≈ ${sig(s.maxLength, 3)}, is drawn ${sig(0.9 * 4 / (n - 1), 2)} units long.` : `All arrows have the same length; colour shows |F|, from dark blue (small) to gold (largest, ≈ ${sig(s.maxLength, 3)}).`}${s.undefinedPoints ? ` ${s.undefinedPoints} grid point${s.undefinedPoints === 1 ? ' has' : 's have'} no arrow because F is undefined there.` : ''}`);
   probeAt();
 }
 function probeAt() {

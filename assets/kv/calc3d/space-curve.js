@@ -4,7 +4,7 @@ import { curve, at, frame, length } from '../calc/curves.js';
 import { coordinate } from '../calc/evaluate.js';
 import { describe as describeResult, sig } from '../calc/result.js';
 import { sampleCurve } from '../calc/sample.js';
-import { tubes, arrows, hex } from '../view3d/meshes.js';
+import { tubes, arrows, arrowLines, polylines, hex } from '../view3d/meshes.js';
 import { $, view3d, dec, setText } from './devlab.js';
 
 const BOUNDS = { x: [-3, 3], y: [-3, 3], z: [-1, 3.5] };
@@ -28,11 +28,14 @@ function read() {
 }
 function draw() {
   const pieces = sampleCurve(C.r, range, { scale: 3, box: BOUNDS, maxChord: view.detail.curveChord, conditions: C.conditions, param: C.param });
-  view.set('curve', tubes(pieces, { radius: 0.035, sides: view.detail.tubeSides, color: hex('#0A6E52') }));
+  // without WebGL: a line with a white edge, so where the curve crosses itself the strand in front shows (as far as
+  // sorting by depth can tell); the page says so
+  view.set('curve', view.detail.lines ? Object.assign(polylines(pieces, { color: hex('#0A6E52') }), { width: 3, halo: true }) : tubes(pieces, { radius: 0.035, sides: view.detail.tubeSides, color: hex('#0A6E52') }));
   const notes = [];
   if (pieces.length > 1) notes.push(`The curve is drawn in ${pieces.length} pieces: between them it is undefined somewhere, or leaves the window.`);
   if (pieces.unresolved) notes.push(`${pieces.unresolved} short stretch${pieces.unresolved === 1 ? '' : 'es'} could not be shown to be defined throughout and ${pieces.unresolved === 1 ? 'is' : 'are'} not drawn.`);
   if (pieces.outside) notes.push('Parts outside the window are not drawn.');
+  if (view.detail.lines) notes.push('Drawn without WebGL: the curve is a line with a white edge, so where it crosses itself the strand in front shows a gap in the one behind; the frame arrows are lines.');
   setText($('#c3-notes'), notes.join(' '));
   const L = length(C, range[0], range[1]);
   setText($('#c3-len'), describeResult(L));
@@ -48,7 +51,7 @@ function point() {
   if (fr && p.every(Number.isFinite)) {
     list.push({ origin: p, vector: fr.T.map((x) => x * 0.8), color: hex('#C2410C') });
     if (fr.N) list.push({ origin: p, vector: fr.N.map((x) => x * 0.8), color: hex('#1D4ED8') }, { origin: p, vector: fr.B.map((x) => x * 0.8), color: hex('#7E22CE') });
-    view.set('frame', arrows(list, { colorOf: (i) => list[i].color }));
+    view.set('frame', view.detail.lines ? Object.assign(arrowLines(list, { colorOf: (i) => list[i].color }), { width: 2.5 }) : arrows(list, { colorOf: (i) => list[i].color }));
     view.labels([{ position: p.map((x, i) => x + fr.T[i] * 0.9), text: 'T' }, ...(fr.N ? [{ position: p.map((x, i) => x + fr.N[i] * 0.9), text: 'N' }, { position: p.map((x, i) => x + fr.B[i] * 0.9), text: 'B' }] : [])]);
   } else { view.remove('frame'); view.labels([]); }
   view.describe();

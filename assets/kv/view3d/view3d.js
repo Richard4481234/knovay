@@ -25,8 +25,10 @@ export const BACKENDS = {
 // time near 1 ms whatever the size; the Canvas 2D fallback costs about 1 ms per 100 triangles on a slow phone's CPU, so
 // it gets much lighter meshes. view.detail gives the set for the backend in use; pages redraw on the 'backend' event.
 export const DETAIL = {
-  webgl: { surface: 48, contour: 64, arrowsPerSide: 8, tubeSides: 8, curveChord: 0.1 },
-  canvas: { surface: 16, contour: 24, arrowsPerSide: 4, tubeSides: 4, curveChord: 0.35 },
+  webgl: { surface: 48, contour: 64, arrowsPerSide: 8, tubeSides: 8, curveChord: 0.1, lines: false },
+  // lines: draw curves and arrows as lines rather than tubes and cones (the Canvas 2D fallback is slow with many
+  // small triangles); pages that use it say so
+  canvas: { surface: 16, contour: 24, arrowsPerSide: 4, tubeSides: 4, curveChord: 0.35, lines: true },
 };
 export const DEFAULT_BACKEND = 'ogl';   // provisional (owner's decision, 3A.0 brief Part 2), pending the 3A.0 validation
 const STEP = { turn: Math.PI / 36, zoom: 1.15 };   // 5° per key press
@@ -129,7 +131,7 @@ export async function createView3d(container, opts = {}) {
   }
 
   // ---------------------------------------------------------------- drawing (demand-driven)
-  let vm = null, pending = false, dirty = true, destroyed = false;
+  let vm = null, pending = false, dirty = true, destroyed = false, lastFrameAt = 0, settleTimer = null;
   function invalidate() {
     dirty = true;
     if (pending || destroyed || document.hidden) return;   // a hidden tab draws when it is shown again
@@ -147,6 +149,12 @@ export async function createView3d(container, opts = {}) {
     if (!backend || destroyed) return;
     const t0 = performance.now();
     vm = viewMatrix(cam, fitted, size.w, size.h);
+    // Frames closer than 150 ms apart mean the view is moving. The Canvas 2D fallback then draws at a lower pixel
+    // resolution, and once nothing has moved for 200 ms the view is drawn again in full (the hint travels in vm, so the
+    // backend interface keeps its five functions; the WebGL backends ignore it).
+    vm.moving = backendName === 'canvas' && t0 - lastFrameAt < 150;
+    lastFrameAt = t0;
+    if (vm.moving) { clearTimeout(settleTimer); settleTimer = setTimeout(() => { settleTimer = null; lastFrameAt = 0; invalidate(); }, 200); }
     backend.render(vm, order());
     drawOverlay();
     const ms = performance.now() - t0;
@@ -333,7 +341,7 @@ export async function createView3d(container, opts = {}) {
     project: (p) => (vm || viewMatrix(cam, fitted, size.w, size.h)).toScreen(p),
     async useBackend(name) { replaceCanvas(); return start(name); },   // for tests and the benchmark pages
     destroy() {
-      destroyed = true; clearTimeout(lostTimer); ro.disconnect(); document.removeEventListener('visibilitychange', onVisible);
+      destroyed = true; clearTimeout(lostTimer); clearTimeout(settleTimer); ro.disconnect(); document.removeEventListener('visibilitychange', onVisible);
       if (backend) backend.dispose(); backend = null; objects.clear();
       container.replaceChildren(); container.classList.remove('v3d');
     },
