@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6b+wf4R9SELCq5coaDPC5Z6HuSK/TcUKTxQ3hwwI1AY=' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Least squares and data fitting: interactive explorer | Linearia | Knovay</title>
+<meta name="description" content="Fit a line or a parabola to points you place and drag, with exact coefficients, residuals, SSR and RMSE, and see the same problem as projecting b onto the column space of A. Normal equations, non-unique fits with the minimum-norm answer, and why κ(AᵀA) = κ(A)² matters in floating point.">
+<link rel="canonical" href="https://knovay.com/linear-algebra/least-squares/">
+<meta name="theme-color" content="#12305A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knovay">
+<meta property="og:title" content="Least squares and data fitting: interactive explorer | Linearia | Knovay">
+<meta property="og:description" content="Fit a line or a parabola to points you place and drag, with exact coefficients, residuals, SSR and RMSE, and see the same problem as projecting b onto the column space of A. Normal equations, non-unique fits with the minimum-norm answer, and why κ(AᵀA) = κ(A)² matters in floating point.">
+<meta property="og:url" content="https://knovay.com/linear-algebra/least-squares/">
+<meta property="og:image" content="https://knovay.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/kv/fonts/source-sans-3-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/kv/fonts/source-serif-4-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
+<link rel="stylesheet" href="/assets/kv/la/la.css?v=5d7bd113da">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"Linearia","item":"https://knovay.com/linear-algebra/"},{"@type":"ListItem","position":3,"name":"Least squares and data fitting","item":"https://knovay.com/linear-algebra/least-squares/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Least squares and data fitting","description":"Fit a line or a parabola to points you place and drag, with exact coefficients, residuals, SSR and RMSE, and see the same problem as projecting b onto the column space of A. Normal equations, non-unique fits with the minimum-norm answer, and why κ(AᵀA) = κ(A)² matters in floating point.","url":"https://knovay.com/linear-algebra/least-squares/","learningResourceType":"Interactive simulation","educationalLevel":"Intermediate","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Linearia","url":"https://knovay.com/linear-algebra/"},"about":"Linear algebra"}</script>
+</head>
+<body>
+<a class="kv-skip" href="#main">Skip to content</a>
+<header class="kv-header kv-header--platform"><div class="kv-wrap">
+<a class="kv-brand" href="/" aria-label="Knovay home"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg><b>Knovay</b></a>
+<nav class="kv-nav" id="kv-nav" aria-label="Main"><a href="/explore/">Explore</a><a href="/subjects/" aria-current="page">Subjects</a><a href="/#paths">Guided paths</a><a href="/#teachers">Teachers</a><div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="kv-labs-list" id="kv-labs-list" hidden><li><a href="https://geoproof.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg><span><b>GeoProof</b><small>Geometry explorers</small></span></a></li><li><a href="https://physica.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg><span><b>Physica</b><small>Physics experiments</small></span></a></li><li><a href="https://calculo.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Calculo</b><small>Calculus labs</small></span></a></li><li><a href="https://knovay.com/linear-algebra/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span><b>Linearia</b><small>Linear algebra laboratory</small></span></a></li><li><a href="https://uil.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg><span><b>UIL Practice</b><small>UIL contest practice</small></span></a></li><li><a href="https://knovay.com/games/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg><span><b>Math Games</b><small>Puzzles and games</small></span></a></li></ul></div><a href="/about/">About</a><a class="kv-show-xs" href="/settings/">Settings</a></nav>
+<div class="kv-tools">
+<a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
+<button class="kv-iconbtn" type="button" data-kv-theme title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
+<a class="kv-iconbtn kv-hide-xs" href="/settings/" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.23 4.61 10.43 1.52h3.14l.2 3.09 2.2.91 2.34-2.04 2.21 2.21-2.04 2.34.91 2.2 3.09.2v3.14l-3.09.2-.91 2.2 2.04 2.34-2.21 2.21-2.34-2.04-2.2.91-.2 3.09h-3.14l-.2-3.09-2.2-.91-2.34 2.04-2.21-2.21 2.04-2.34-.91-2.2-3.09-.2v-3.14l3.09-.2.91-2.2-2.04-2.34 2.21-2.21 2.34 2.04zM15.7 12a3.7 3.7 0 1 0-7.4 0 3.7 3.7 0 0 0 7.4 0z"/></svg><span class="kv-visually-hidden">Settings</span></a>
+<button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
+</div></div></header>
+<main id="main">
+<div class="la-page" data-explorer="least-squares" data-product="linear-algebra"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/linear-algebra/">Linearia</a></li><li><span aria-current="page">Least squares and data fitting</span></li></ol></nav><p class="la-eyebrow">Linearia, intermediate</p><h1>Least squares and data fitting</h1><p class="kv-lede">When A·x = b has no solution, find the x̂ that comes closest. Drag data points and watch the best line or parabola, or look at the same problem as a right angle in space.</p></div></div>
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to compute and draw the fits. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-stage-h">
+    <h2 id="la-stage-h" class="kv-visually-hidden">The picture</h2>
+    <span class="la-seg la-dimtabs" role="group" aria-label="What to look at">
+      <button type="button" class="la-chip" id="la-modeB" aria-pressed="true">Fitting data</button>
+      <button type="button" class="la-chip" id="la-modeA" aria-pressed="false">The geometry: b and the column space</button>
+    </span>
+    <figure class="la-figure">
+      <svg id="la-chart" class="la-plane la-chart" viewBox="0 0 600 600" role="group" aria-labelledby="la-chart-title" aria-describedby="la-chart-desc">
+        <title id="la-chart-title">Data points and the least-squares fit</title>
+        <desc id="la-chart-desc">The data points, the fitted curve and the residuals.</desc>
+      </svg>
+      <svg id="la-plane" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-plane-title" aria-describedby="la-plane-desc" hidden>
+        <title id="la-plane-title">b, the column space of A, and the closest point A·x̂</title>
+        <desc id="la-plane-desc"></desc>
+      </svg>
+      <svg id="la-space" class="la-space" viewBox="0 0 600 600" role="application" tabindex="0" aria-labelledby="la-space-title" aria-describedby="la-space-desc la-space-keys" hidden>
+        <title id="la-space-title">b, the column space of A, and the closest point A·x̂</title>
+      </svg>
+      <p class="kv-visually-hidden" id="la-space-desc"></p>
+      <div class="la-alg la-gs-alg" id="la-nodraw" hidden><p>Vectors with more than three entries cannot be drawn honestly in a flat picture; everything is computed and shown on the right.</p></div>
+      <figcaption class="la-legend" id="la-legendB">
+        <span class="la-key la-key-pt">data points (drag them)</span>
+        <span class="la-key la-key-fit">the least-squares fit</span>
+        <span class="la-key la-key-r">vertical residuals</span>
+        <span class="la-key la-key-other">the other model, for comparison</span>
+      </figcaption>
+      <figcaption class="la-legend" id="la-legendA" hidden>
+        <span class="la-key la-key-col">column space of A</span>
+        <span class="la-key la-key-v">b</span>
+        <span class="la-key la-key-p">A·x̂, the closest point</span>
+        <span class="la-key la-key-r">r = b − A·x̂</span>
+        <span class="la-key la-key-a">columns of A</span>
+      </figcaption>
+    </figure>
+    <div class="la-cams" id="la-cams" hidden></div>
+    <p class="la-help" id="la-space-keys" hidden>Turn the view by dragging it, or focus it and use the arrow keys.</p>
+    <div class="la-warning" id="la-warning" role="status" hidden></div>
+  </section>
+
+  <section class="la-panelcol">
+    <div id="la-panelB">
+      <h2 class="la-h2" id="la-data-h">The data and the model</h2>
+      <span class="la-seg" role="group" aria-label="The model">
+        <button type="button" class="la-chip" data-model="line" aria-pressed="true">A line: y = c₀ + c₁x</button>
+        <button type="button" class="la-chip" data-model="quad" aria-pressed="false">A parabola: y = c₀ + c₁x + c₂x²</button>
+      </span>
+      <div class="la-rr-scroll" tabindex="0" role="group" aria-label="The data points, scrolls if needed">
+        <table class="la-pts" aria-labelledby="la-data-h"><thead><tr><th scope="col">Point</th><th scope="col">x</th><th scope="col">y</th><th scope="col"><span class="kv-visually-hidden">Remove</span></th></tr></thead><tbody id="la-pts"></tbody></table>
+      </div>
+      <div class="la-inline-row">
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-add">Add a point</button>
+        <label class="kv-toggle"><input type="checkbox" id="la-perp"><span>Also show perpendicular distances</span></label>
+      </div>
+      <p class="la-help" id="la-pts-help">Up to 12 points. Exact coordinates (whole numbers, fractions, decimals) give an exact fit; expressions such as <code>sqrt(2)</code> make it approximate (≈). Drag a point, or focus it and use the arrow keys; Delete removes it.</p>
+      <p class="la-msg" id="la-msgB" role="alert"></p>
+      <fieldset class="la-presets">
+        <legend>Start from</legend>
+        <div class="la-preset-row" id="la-presetsB">
+          <button type="button" class="la-chip" data-preset="near">Nearly a line</button>
+          <button type="button" class="la-chip" data-preset="curve">A curve</button>
+          <button type="button" class="la-chip" data-preset="outlier">One far-off point</button>
+          <button type="button" class="la-chip" data-preset="repeated">The same x twice</button>
+          <button type="button" class="la-chip" data-preset="few">Too few points for a parabola</button>
+          <button type="button" class="la-chip" data-preset="vertical">Every x the same</button>
+          <button type="button" class="la-chip" data-preset="far">Far from x = 0</button>
+        </div>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-resetB">Reset</button>
+      </fieldset>
+      <h2 class="la-h2" id="la-fit-h">The fit</h2>
+      <dl class="la-facts" aria-labelledby="la-fit-h">
+        <div><dt>Best fit</dt><dd id="la-eq"></dd></div>
+        <div><dt>Sum of squared residuals</dt><dd id="la-ssr"></dd></div>
+        <div><dt>Root-mean-square error</dt><dd id="la-rmse"></dd></div>
+        <div><dt>Line or parabola?</dt><dd id="la-compare"></dd></div>
+      </dl>
+      <details class="la-more" id="la-moreB" data-collapse-phone open>
+        <summary>More: the design matrix, predictions and residuals, how it was computed</summary>
+        <dl class="la-facts" aria-label="More about the fit">
+          <div><dt>Design matrix and normal equations</dt><dd id="la-design"></dd></div>
+          <div><dt>Predictions and residuals</dt><dd id="la-preds"></dd></div>
+          <div><dt>Perpendicular distances</dt><dd id="la-perp-out"></dd></div>
+          <div><dt>How it was computed</dt><dd id="la-methodB"></dd></div>
+        </dl>
+      </details>
+    </div>
+
+    <div id="la-panelA" hidden>
+      <h2 class="la-h2" id="la-matrix-h">A and b</h2>
+      <div class="la-inline-row">
+        <label class="la-inline" for="la-rows">Rows (m) <select id="la-rows" class="kv-select la-select-sm"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <label class="la-inline" for="la-cols">Columns (n) <select id="la-cols" class="kv-select la-select-sm"><option>1</option><option selected>2</option><option>3</option></select></label>
+      </div>
+      <div class="la-ls-edit">
+        <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Entries of A, scrolls sideways if needed"><div class="la-rr-grid" id="la-grid"></div></div>
+        <div class="la-rr-scroll la-ls-b" tabindex="0" role="group" aria-label="Entries of b"><div class="la-rr-grid" id="la-bgrid"></div></div>
+      </div>
+      <p class="la-help" id="la-grid-help">A is on the left and b on the right. A·x = b usually has no solution when m &gt; n; least squares finds the x̂ that makes A·x̂ as close to b as possible.</p>
+      <p class="la-msg" id="la-msgA" role="alert"></p>
+      <fieldset class="la-presets">
+        <legend>Start from</legend>
+        <div class="la-preset-row" id="la-presetsA">
+          <button type="button" class="la-chip" data-apreset="plane">Three equations, two unknowns</button>
+          <button type="button" class="la-chip" data-apreset="inside">b already reachable</button>
+          <button type="button" class="la-chip" data-apreset="dep">Dependent columns</button>
+          <button type="button" class="la-chip" data-apreset="line">One column</button>
+          <button type="button" class="la-chip" data-apreset="wide">More unknowns than equations</button>
+          <button type="button" class="la-chip" data-apreset="approx">Approximate entries</button>
+        </div>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-resetA">Reset</button>
+      </fieldset>
+      <h2 class="la-h2" id="la-sol-h">The least-squares solution</h2>
+      <dl class="la-facts" aria-labelledby="la-sol-h">
+        <div><dt>Column space</dt><dd id="la-colsp"></dd></div>
+        <div><dt>x̂</dt><dd id="la-xhat"></dd></div>
+        <div><dt>Closest point A·x̂</dt><dd id="la-ax"></dd></div>
+        <div><dt>Residual r = b − A·x̂</dt><dd id="la-res"></dd></div>
+        <div><dt>Right angles</dt><dd id="la-atr"></dd></div>
+      </dl>
+      <details class="la-more" id="la-moreA" data-collapse-phone open>
+        <summary>More: the normal equations, uniqueness, conditioning</summary>
+        <dl class="la-facts" aria-label="More about the solution">
+          <div><dt>Normal equations</dt><dd id="la-normal"></dd></div>
+          <div><dt>Unique?</dt><dd id="la-unique"></dd></div>
+          <div><dt>Conditioning and method</dt><dd id="la-methodA"></dd></div>
+        </dl>
+      </details>
+    </div>
+    <p class="la-links" id="la-links"></p>
+    <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you type and do, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="exact"><b>No error left.</b> In the geometry view, change b so that it lies in the column space of A. What are r and the sum of squares then? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="parabola"><b>A curve beats a line.</b> With at least four points, place them so that a parabola fits them exactly but a line does not. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="many"><b>Many best answers.</b> Make a data set (or a matrix) for which the best fit is not unique. What does the page show, and why that one? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="squared"><b>Squared trouble.</b> Move every point to x ≥ 100 for a line fit. Compare κ(A) with κ(AᵀA), and the two floating-point methods. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <details class="la-more la-why-more" data-collapse-phone open>
+  <summary>The explanation: the closest point, the normal equations, uniqueness and rounding</summary>
+  <h3>When A·x = b has no solution</h3>
+  <p>With more equations than unknowns, b is usually not a combination of the columns of A: it is not in the column space C(A). Least squares asks for the next best thing, the x̂ that makes the error ‖b − A·x̂‖ as small as possible. A·x̂ is then the point of C(A) closest to b, which is the orthogonal projection of b onto C(A).</p>
+  <h3>The normal equations</h3>
+  <p>The closest point is the one where the residual r = b − A·x̂ is perpendicular to C(A), that is, to every column of A. Writing "perpendicular to every column" as one matrix equation:</p>
+  <p class="la-display">Aᵀ(b − A·x̂) = 0, &nbsp; so &nbsp; AᵀA·x̂ = Aᵀb.</p>
+  <p>Why the perpendicular point is the closest: for any other point A·x of C(A), the difference A·x̂ − A·x lies in C(A), so it is perpendicular to r, and by Pythagoras ‖b − A·x‖² = ‖r‖² + ‖A·x̂ − A·x‖², which is never smaller than ‖r‖².</p>
+  <h3>Fitting a line or a parabola</h3>
+  <p>For data (x<sub>i</sub>, y<sub>i</sub>) and the line y = c₀ + c₁x, each point gives one equation c₀ + c₁x<sub>i</sub> = y<sub>i</sub>. The design matrix A has a column of 1s and a column of the x<sub>i</sub>; b holds the y<sub>i</sub>. A parabola adds a column of x<sub>i</sub>². The residuals are the vertical gaps y<sub>i</sub> − ŷ<sub>i</sub>, because the model predicts y from x; least squares makes the sum of their squares (SSR) as small as possible. The root-mean-square error √(SSR/m) is in the units of y.</p>
+  <p>Perpendicular distances to the line are a different quantity. Minimizing them (total least squares) treats x and y alike and generally gives a different line. Neither is "the" right answer: it depends on which variable carries the errors.</p>
+  <p>A parabola always fits at least as well as a line, because a line is a parabola with c₂ = 0. A smaller SSR from a model with more coefficients is not, on its own, evidence that the model is better.</p>
+  <h3>When the best fit is not unique</h3>
+  <p>If the columns of A are dependent (rank A &lt; n), AᵀA is singular and is never inverted here. The closest point A·x̂ is still unique, but infinitely many x̂ reach it: one solution plus anything in the null space of A. The page then shows the solution of smallest length, x̂ = A⁺b, from the pseudoinverse. That happens with too few points, with repeated x values (a parabola through only two distinct x), or with every x the same (a line cannot be fitted as y = c₀ + c₁x). The smallest-length choice depends on how the model is written, so it is a convention, not a discovery.</p>
+  <h3>Rounding: why not just solve the normal equations?</h3>
+  <p>With exact fractions, solving AᵀA·x̂ = Aᵀb is exact. In floating point it can lose accuracy: the condition number of AᵀA is the square of that of A, κ₂(AᵀA) = κ₂(A)², so about twice as many digits can be lost. Data far from x = 0 make the columns 1 and x nearly parallel and κ₂(A) large. For approximate entries the page therefore uses Householder QR (or the SVD when A is rank-deficient), never the normal equations; for exact entries it also shows what both floating-point methods would have given.</p>
+  </details>
+</div></section>
+<section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
+<nav class="la-path-nav" aria-label="Linearia pathway"><p>Step 11 of 11 in the <a href="/linear-algebra/#la-path-h">Linearia pathway</a>: Least squares. Before it: <a href="/linear-algebra/gram-schmidt-qr/">step 10, gram–Schmidt and QR</a>. This is the last step for now.</p></nav><p>Guided lesson: <a href="/learn/how-close-can-you-get/">How close can you get?</a>, <a href="/learn/undo-the-tilt/">Undo the tilt</a>.</p><ul class="kv-cards"><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/matrix-transformations.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/matrix-transformations/">Matrix transformations</a></h3><p>Drag where î and ĵ land and watch a 2×2 matrix move the whole plane: area scaling, orientation, rank, kernel, image and inverses.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/vectors-span.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/vectors-span/">Vectors, span and linear combinations</a></h3><p>Combine vectors with weights you control, in the plane and in space, and see why independent vectors span a plane while dependent ones span only a line.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/row-reduction.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/row-reduction/">Gaussian elimination and RREF</a></h3><p>Row reduce a matrix yourself with exact fractions: swap, scale and add rows, undo, see pivots and free variables, and read off the solutions.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/fundamental-subspaces.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/fundamental-subspaces/">The four fundamental subspaces</a></h3><p>Type any matrix up to 4 by 5 and see its row space and null space in the domain, its column space and left null space in the codomain, their dimensions, exact bases and right angles.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/eigenvalues-eigenvectors.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/eigenvalues-eigenvectors/">Eigenvalues and eigenvectors</a></h3><p>Turn a vector until A·v lands on its own line. Exact characteristic polynomials, eigenvalues (rational, with square roots, or complex), eigenspaces, multiplicities and diagonalizability for any real 2 × 2 matrix.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/composition-inverses.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/composition-inverses/">Composition and inverse transformations</a></h3><p>Watch first B, then A, side by side with first A, then B: why A·B is composition, why order matters, why determinants multiply, and how an inverse puts a shape back, unless the plane was flattened.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/change-of-basis.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/change-of-basis/">Change of basis and diagonalization</a></h3><p>Measure one vector against two grids: its coordinates change, the arrow does not. P, P⁻¹, [v]_B = P⁻¹v and [A]_B = P⁻¹AP exactly, and the eigenvector basis in which A becomes diagonal, with matrix powers.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/orthogonality-projections.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/orthogonality-projections/">Orthogonality and projections</a></h3><p>Project a vector onto a line or a plane, in 2D or 3D, and split it as v = p + r with r at a right angle. Exact dot products, lengths, angles and the projection matrix P = B(BᵀB)⁻¹Bᵀ, the closest point, and a projection that is not orthogonal.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/gram-schmidt-qr.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/gram-schmidt-qr/">Gram–Schmidt and QR</a></h3><p>Turn the columns of a matrix into perpendicular unit vectors one step at a time, with exact fractions and square roots, and read off A = QR. Dependent and zero columns, and a comparison of classical and modified Gram–Schmidt with Householder QR in floating point.</p><div class="kv-card-meta"><span class="kv-card-product">Linearia</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Advanced">Advanced</span></div></div></li></ul>
+<p class="la-help">Ten explorers along an eleven-step pathway. Linearia is not complete: the singular value decomposition, low-rank approximation and determinants in three dimensions are still to come. <a href="/linear-algebra/">All Linearia explorers</a>.</p></div></section></div>
+</main>
+<footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
+<div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
+<nav aria-labelledby="kv-f-labs"><h2 id="kv-f-labs">Labs</h2><ul><li><a href="https://geoproof.knovay.com/">GeoProof</a></li><li><a href="https://physica.knovay.com/">Physica</a></li><li><a href="https://calculo.knovay.com/">Calculo</a></li><li><a href="https://knovay.com/linear-algebra/">Linearia</a></li><li><a href="https://uil.knovay.com/">UIL Practice</a></li><li><a href="https://knovay.com/games/">Math Games</a></li><li><a href="/explore/">Search all labs</a></li></ul></nav>
+<nav aria-labelledby="kv-f-subj"><h2 id="kv-f-subj">Subjects</h2><ul><li><a href="/subjects/geometry/">Geometry</a></li><li><a href="/subjects/trigonometry/">Trigonometry</a></li><li><a href="/subjects/calculus/">Calculus</a></li><li><a href="/subjects/number-and-algebra/">Number and algebra</a></li><li><a href="/subjects/logic-and-strategy/">Logic and strategy</a></li><li><a href="/subjects/probability-and-statistics/">Probability and statistics</a></li><li><a href="/subjects/">All subjects</a></li></ul></nav>
+<nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/#teachers">For teachers</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
+</div><div class="kv-legal">&copy; 2026 Knovay. Free to use, no account needed.</div></div></footer>
+<script src="/assets/kv/kv-analytics.js?v=8e5a12172d" defer></script>
+<script src="/assets/kv/kv-search.js?v=f486b335b9" defer></script>
+<script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
+<script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
+
+<script type="module" src="/assets/kv/la/lsq.js?v=197b309f2d"></script>
+</body>
+</html>

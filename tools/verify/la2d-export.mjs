@@ -21,7 +21,7 @@ const SV = (v) => v.map(S);
 const SM = (M) => M.map(SV);
 const RAD = (t) => [S(t.r), String(t.f), t.complete !== false];
 const E = L.EXACT;
-const out = { seed: SEED, squares: [], proj: [], gs: [], qrFloat: [], svd: [], projApprox: [] };
+const out = { seed: SEED, squares: [], proj: [], gs: [], qrFloat: [], svd: [], projApprox: [], lsq: [], lsqApprox: [] };
 
 // ------------------------------------------------------------------ square-free parts (bounded, partial results flagged)
 const P = [2, 3, 5, 7, 11, 13, 999983, 1000003, 1000033, 2147483647];
@@ -106,6 +106,37 @@ for (let k = 0; k < 200; k++) {
   const x = Array.from({ length: n }, gauss);
   const pr = O.projectApprox(vecs, x);
   out.projApprox.push({ vectors: vecs, x, dim: pr.dim, p: pr.p, r: pr.r, P: pr.P, dependent: pr.dependent, nearly: pr.nearlyDependent, cond: pr.cond, tol: pr.tol });
+}
+
+// ------------------------------------------------------------------ least squares, exact (2D.2)
+for (let k = 0; k < 400; k++) {
+  const kind = k % 5;
+  let A, b;
+  if (kind <= 2) {   // general, planted rank deficiency, or a data fit with a line or parabola (repeated x allowed)
+    const m = int(1, 6), n = int(1, 3);
+    A = Array.from({ length: m }, () => Array.from({ length: n }, frac));
+    if (kind === 1 && n >= 2) { for (const row of A) row[n - 1] = row[0].mul(Q.of(int(-2, 2))).add(n > 2 ? row[1] : Q.ZERO); }
+    if (kind === 2) { const p = int(2, 3), xs = Array.from({ length: m }, () => Q.of(int(-3, 3))); A = xs.map((x) => Array.from({ length: p }, (_, j) => x.pow(j))); }
+    b = Array.from({ length: A.length }, frac);
+  } else if (kind === 3) {   // b inside the column space: the error must be exactly 0
+    const m = int(2, 5), n = int(1, 3); A = Array.from({ length: m }, () => Array.from({ length: n }, frac));
+    const x = Array.from({ length: n }, frac); b = L.mvec(E, A, x);
+  } else {   // data far from x = 0 (ill-conditioned line fits)
+    const m = int(2, 6), x0 = int(100, 10000); A = Array.from({ length: m }, (_, i) => [Q.ONE, Q.of(x0 + i)]); b = Array.from({ length: m }, frac);
+  }
+  const r = O.lstsqExact(A, b);
+  out.lsq.push({ A: SM(A), b: SV(b), x: SV(r.x), fit: SV(r.fit), res: SV(r.res), rss: S(r.rss), rank: r.rank, unique: r.unique, general: r.general ? r.general.map(SV) : null });
+}
+// ------------------------------------------------------------------ least squares, floating point (2D.2)
+for (let k = 0; k < 200; k++) {
+  const kind = k % 4, m = int(2, 7), n = int(1, Math.min(3, m));
+  let A = Array.from({ length: m }, () => Array.from({ length: n }, gauss));
+  if (kind === 1 && n >= 2) A = A.map((row) => { row[n - 1] = 2 * row[0]; return row; });                     // rank-deficient
+  if (kind === 2) { const x0 = 10 ** int(2, 5); A = Array.from({ length: m }, (_, i) => [1, x0 + i + rnd()]); }   // ill-conditioned line fit
+  if (kind === 3 && n >= 2) { const d = 10 ** -int(4, 9); A = A.map((row) => { row[n - 1] = row[0] + d * gauss(); return row; }); }   // nearly dependent
+  const b = Array.from({ length: m }, gauss);
+  const r = O.lstsqApprox(A, b);
+  out.lsqApprox.push({ kind: ['random', 'rank-deficient', 'far-from-zero', 'nearly-dependent'][kind], A, b, x: r.x, res: r.res, rank: r.rank, method: r.method, unique: r.unique });
 }
 
 process.stdout.write(JSON.stringify(out));

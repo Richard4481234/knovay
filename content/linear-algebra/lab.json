@@ -6,10 +6,9 @@
   "parent": "Knovay",
   "tagline": "See what matrices do. Understand why they work.",
   "path": "/linear-algebra/",
-  "status": "Nine explorers along a ten-step pathway. Linearia is not complete: least squares, the singular value decomposition and determinants in three dimensions are still to come.",
+  "status": "Ten explorers along an eleven-step pathway. Linearia is not complete: the singular value decomposition, low-rank approximation and determinants in three dimensions are still to come.",
   "intro": "Vectors, matrices, subspaces and eigenvectors you can take apart with your hands. Every number is computed exactly, as a fraction, whenever what you type is exact, and every approximation is marked with ≈.",
   "planned": [
-    "Least squares: the best answer when there is no exact one",
     "The singular value decomposition and low-rank approximation",
     "Determinants as volume, and transformations in three dimensions"
   ],
@@ -273,6 +272,36 @@
         "matrices"
       ],
       "script": "assets/kv/la/gs.js"
+    },
+    {
+      "slug": "least-squares",
+      "title": "Least squares and data fitting",
+      "section": "Orthogonality",
+      "level": "Intermediate",
+      "description": "Fit a line or a parabola to points you place and drag, with exact coefficients, residuals, SSR and RMSE, and see the same problem as projecting b onto the column space of A. Normal equations, non-unique fits with the minimum-norm answer, and why κ(AᵀA) = κ(A)² matters in floating point.",
+      "lede": "When A·x = b has no solution, find the x̂ that comes closest. Drag data points and watch the best line or parabola, or look at the same problem as a right angle in space.",
+      "keywords": [
+        "least squares",
+        "linear regression",
+        "regression line",
+        "line of best fit",
+        "best fit line",
+        "curve fitting",
+        "quadratic fit",
+        "normal equations",
+        "residual",
+        "residuals",
+        "sum of squared residuals",
+        "RMSE",
+        "overdetermined system",
+        "design matrix",
+        "pseudoinverse",
+        "minimum norm solution",
+        "condition number",
+        "total least squares",
+        "matrices"
+      ],
+      "script": "assets/kv/la/lsq.js"
     }
   ],
   "pathway": [
@@ -393,6 +422,17 @@
       "objectives": [
         "Turn independent vectors into an orthonormal basis of the same span by subtracting projections and normalizing.",
         "Read A = QR from the steps, say when it is unique, and explain why modified Gram–Schmidt and Householder QR are preferred with rounding."
+      ]
+    },
+    {
+      "title": "Least squares",
+      "explorer": "least-squares",
+      "prerequisites": [
+        "Steps 9 and 10."
+      ],
+      "objectives": [
+        "Find the least-squares solution x̂ from the normal equations AᵀA·x̂ = Aᵀb, and explain it as the projection of b onto the column space of A.",
+        "Fit a line or a parabola to data, read residuals, SSR and RMSE, and recognize fits that are not unique or are badly conditioned."
       ]
     }
   ]

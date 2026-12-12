@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" role="img" aria-label="Data points, a fitted line and vertical residuals">
+<rect width="320" height="160" fill="#fff"/>
+<g stroke="#E3E8EF" stroke-width="1"><path d="M20 0V160"/><path d="M50 0V160"/><path d="M80 0V160"/><path d="M110 0V160"/><path d="M140 0V160"/><path d="M170 0V160"/><path d="M200 0V160"/><path d="M230 0V160"/><path d="M260 0V160"/><path d="M290 0V160"/><path d="M0 10H320"/><path d="M0 40H320"/><path d="M0 70H320"/><path d="M0 100H320"/><path d="M0 130H320"/></g>
+<path d="M20 140L300 30" stroke="#3F570C" stroke-width="4"/>
+<g stroke="#B91C1C" stroke-width="2.5" stroke-dasharray="5 4"><path d="M60 124V100"/><path d="M110 105V122"/><path d="M160 85V62"/><path d="M210 65V84"/><path d="M260 46V30"/></g>
+<g fill="#7E22CE"><circle cx="60" cy="100" r="7"/><circle cx="110" cy="122" r="7"/><circle cx="160" cy="62" r="7"/><circle cx="210" cy="84" r="7"/><circle cx="260" cy="30" r="7"/></g>
+</svg>

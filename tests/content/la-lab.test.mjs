@@ -30,7 +30,7 @@ test('every explorer is in the registry, under the available linear algebra subj
 });
 test('the lab says plainly that it is not complete', () => {
   assert.match(lab.status, /not complete/);
-  assert.ok(lab.planned.length >= 3);
+  assert.ok(lab.planned.length >= 1);
   const hub = read('linear-algebra/index.html');
   assert.match(hub, /not complete/);
   for (const p of lab.planned) assert.ok(hub.includes(p.replace(/&/g, '&amp;')), p);

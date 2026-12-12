@@ -4,13 +4,15 @@
 //          projection, investigations that need the learner, links in and out, and refused bad links
 //        • Gram–Schmidt and QR: manual and played steps, exact radicals, dependent and zero columns never divided by,
 //          rank-deficient A never presented as having a unique full-column-rank QR, the floating-point comparison
+//   2D.2 • Least squares: exact fits, residuals, SSR and RMSE, non-unique fits with the minimum-norm answer, the
+//          conditioning comparison, perpendicular distances as a separate quantity, the geometry view, links
 //   every new page: no console errors, nothing scrolls sideways at 320–412 px, no serious axe issues (light and dark)
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const LA = 'https://knovay.com/linear-algebra/';
-const NEW = ['orthogonality-projections/', 'gram-schmidt-qr/'];
+const NEW = ['orthogonality-projections/', 'gram-schmidt-qr/', 'least-squares/'];
 
 // tips of arrows of a class, in plane units relative to the origin (y up); [] when there is none
 const tips = (page, cls) => page.evaluate((cls) => {
@@ -192,10 +194,181 @@ test.describe('Gram–Schmidt and QR', () => {
   });
 });
 
+test.describe('Least squares', () => {
+  test('fitting data: an exact line, its residuals, keyboard moves and Delete', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'least-squares/');
+    await expect(page.locator('#la-eq')).toContainText('y = 4/5 + x');
+    await expect(page.locator('#la-ssr')).toContainText('4/5');
+    await expect(page.locator('#la-rmse')).toContainText('2/5');
+    await expect(page.locator('#la-preds')).toContainText('The residuals add up to 0');
+    await expect(page.locator('#la-chart .la-resid')).toHaveCount(5);
+    // the third point, moved up with the keyboard, then removed with Delete
+    const h3 = page.locator('#la-chart .la-h-pt').nth(2);
+    await h3.focus(); await page.keyboard.press('ArrowUp');
+    await expect(page.locator('#la-py2')).not.toHaveValue('2');
+    await page.keyboard.press('Delete');
+    await expect(page.locator('#la-pts tr')).toHaveCount(4);
+    // the perpendicular distances are drawn as a separate quantity
+    await page.locator('#la-perp').check();
+    await expect(page.locator('#la-chart .la-perpd')).toHaveCount(4);
+    await expect(page.locator('#la-perp-out')).toContainText('total least squares');
+    expect(errors).toEqual([]);
+  });
+  test('non-unique fits are named and answered with the minimum-norm solution; a parabola never does worse', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'least-squares/');
+    await page.click('[data-preset="curve"]');
+    const nums = async () => (await page.locator('#la-compare').innerText()).match(/SSR =\s*([\d/]+)/g).map((t) => t.split('=')[1].trim()).map((t) => { const [a, b] = t.split('/').map(Number); return a / (b || 1); });
+    const [line, para] = await nums(); expect(para).toBeLessThanOrEqual(line);
+    await page.click('[data-preset="few"]');
+    await expect(page.locator('#la-eq')).toContainText('Not unique: only 2 points for 3 coefficients');
+    await expect(page.locator('#la-eq')).toContainText('smallest coefficients');
+    await expect(page.locator('#la-design')).toContainText('AᵀA is singular, so it is not inverted');
+    await page.click('[data-preset="vertical"]');
+    await expect(page.locator('#la-eq')).toContainText('every point has the same x');
+    await page.click('[data-preset="repeated"]');
+    await expect(page.locator('#la-eq')).toContainText('only 2 different x values for 3 coefficients');
+    await expect(page.locator('li[data-inv="many"] .la-inv-status')).toContainText('Not done');   // a preset is not the learner
+    await type(page, '#la-px3', '1');
+    await expect(page.locator('li[data-inv="many"] .la-inv-status')).not.toContainText('Not done');
+    expect(errors).toEqual([]);
+  });
+  test('data far from 0: κ(AᵀA) = κ(A)², and the floating-point normal equations lose accuracy that QR keeps', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'least-squares/');
+    await page.click('[data-preset="far"]');
+    await expect(page.locator('#la-methodB')).toContainText('κ₂(AᵀA) = κ₂(A)²');
+    await expect(page.locator('#la-methodB')).toContainText('the normal equations would be off by a relative');
+    await type(page, '#la-py0', '1');
+    await expect(page.locator('li[data-inv="squared"] .la-inv-status')).not.toContainText('Not done');
+    // approximate coordinates switch to floating point, with QR, and say so
+    await type(page, '#la-py0', 'sqrt(2)');
+    await expect(page.locator('#la-methodB')).toContainText('Householder QR');
+    await expect(page.locator('#la-warning')).toContainText('Approximate coordinates');
+    expect(errors).toEqual([]);
+  });
+  test('the geometry view: x̂, the residual at a right angle, b in the column space, dependent columns, links', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'least-squares/');
+    await page.click('#la-to-geom');
+    await expect(page.locator('#la-modeA')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#la-xhat')).toContainText('x̂ = (4/5, 1)');                 // the same fit, as a projection
+    await page.click('[data-apreset="plane"]');
+    await expect(page.locator('#la-xhat')).toContainText('(5, −3)');
+    await expect(page.locator('#la-atr')).toContainText('exactly 0');
+    await expect(page.locator('#la-space .la-right')).toHaveCount(1);
+    await type(page, '#la-b0', '2'); await type(page, '#la-b1', '3'); await type(page, '#la-b2', '4');   // b = A·(2, 1)
+    await expect(page.locator('#la-colsp')).toContainText('b is in C(A)');
+    await expect(page.locator('li[data-inv="exact"] .la-inv-status')).not.toContainText('Not done');
+    await page.click('[data-apreset="dep"]');
+    await expect(page.locator('#la-unique')).toContainText('No: rank 1 < n = 2');
+    await expect(page.locator('#la-unique')).toContainText('shortest');
+    await page.click('[data-apreset="plane"]');
+    await page.locator('#la-links a', { hasText: 'projections explorer' }).click();
+    await expect(page).toHaveURL(/orthogonality-projections\/#v=6,0,0&s1=1,1,1&s2=0,1,2/);
+    await expect(page.locator('#la-p')).toContainText('(5, 2, −1)');
+    // a data link opens the fitting view; a bad one is refused
+    await page.goto(LA + 'least-squares/#pts=0,0;1,1;2,4;3,9&model=quad');
+    await expect(page.locator('#la-ssr')).toContainText('every point lies on the fit');
+    await page.goto('about:blank');
+    await page.goto(LA + 'least-squares/#pts=0,0;1,eval(1)');
+    await expect(page.locator('#la-eq')).toContainText('y = 4/5 + x');
+    expect(errors).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------- the guided activities
+const setNum = async (page, key, value) => {
+  const box = page.locator(`.kl-stage:not([hidden]) [data-ctl="${key}"] input[type=number]`).first();
+  await box.fill(String(value)); await box.press('Enter');
+};
+const choose = (page, key, value) => page.locator(`.kl-stage:not([hidden]) [data-ctl="${key}"] input[value="${value}"]`).first().check();
+const go = async (page, stage) => { await page.locator(`[data-stage-link="${stage}"]`).click(); await expect(page.locator(`#${stage}`)).toBeVisible(); };
+const taskDone = (page, id) => expect(page.locator(`[data-task="${id}"]`)).toHaveClass(/is-done/);
+const notDone = (page, id) => expect(page.locator(`[data-task="${id}"]`)).not.toHaveClass(/is-done/);
+const record = (page, id) => page.locator(`[data-record="${id}"] .kl-record-btn`).click();
+const here = (page, stage, n) => page.locator(`#${stage} .kl-sim-slot`).nth(n).locator('.kl-sim-here').click();
+
+test.describe('Linearia guided activities (Milestone 2D)', () => {
+  test('How close can you get? Only the exact closest point and the exact best lines complete the tasks; mastery needs right answers', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'walk-throughs on desktop; phones are checked below');
+    await page.goto('https://knovay.com/learn/how-close-can-you-get/');
+    await go(page, 'explore');
+    await setNum(page, 't', 0.75); await notDone(page, 't-near');
+    await setNum(page, 't', 1); await taskDone(page, 't-near');
+    await here(page, 'explore', 1);
+    await setNum(page, 'c1', 2); await taskDone(page, 't-small'); await notDone(page, 't-best');
+    await setNum(page, 'c0', 0.5); await taskDone(page, 't-best');
+    await go(page, 'experiment');
+    await setNum(page, 'c1', 1.5); await setNum(page, 'c0', 1.5); await taskDone(page, 't-sum0'); await record(page, 'r-ssr');
+    await setNum(page, 'c1', 1); await setNum(page, 'c0', 1); await record(page, 'r-ssr');
+    await notDone(page, 't-outlier');
+    await setNum(page, 'c1', 2.5); await setNum(page, 'c0', 0); await taskDone(page, 't-outlier'); await record(page, 'r-ssr');
+    await taskDone(page, 't-rec');
+    // only the best line has both sums 0 (columns: c0, c1, SSR, Σr, Σx·r)
+    for (const r of await page.locator('[data-record="r-ssr"] tbody tr').allInnerTexts()) {
+      const n = r.replace(/−/g, '-').match(/-?\d+(\.\d+)?/g).map(Number).slice(-5);
+      if (n[3] === 0 && n[4] === 0) expect(n[2]).toBe(7.5);
+    }
+    await here(page, 'experiment', 1);
+    await setNum(page, 'c0', 3); await setNum(page, 'c1', -1); await taskDone(page, 't-exact');
+    // mastery: wrong answers fail, right ones pass
+    const nums = (t) => (t.replace(/−/g, '-').match(/-?\d+/g) || []).map(Number);
+    await go(page, 'mastery');
+    await page.locator('.kl-mastery-start').click();
+    const forms = page.locator('.kl-mastery-items .kl-question');
+    await expect(forms).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      const f = forms.nth(i);
+      if (await f.locator('input[type=radio]').count()) await f.locator('input[value="3"]').check(); else await f.locator('input.kl-input').fill('999');
+      await f.locator('.kl-check').click();
+    }
+    await expect(page.locator('.kl-mastery-result')).toContainText('You need 3');
+    await page.locator('.kl-mastery-start').click();
+    for (let i = 0; i < 4; i++) {
+      const f = forms.nth(i), qid = await f.getAttribute('data-qid'), n = nums((await f.locator('.kl-prompt').innerText()).replace(/^\d+\.\s*/, ''));
+      const ans = { 'm-t': () => (n[0] + 2 * n[1]) / 5, 'm-d2': () => (n[0] - n[1]) ** 2 / 2, 'm-slope': () => (n[5] - n[1]) / 2, 'm-pred': () => (n[1] + n[3] + n[5]) / 3 + (n[5] - n[1]) }[qid];
+      if (ans) await f.locator('input.kl-input').fill(String(ans()));
+      else await f.locator(`input[value="${{ 'm-normal': 1, 'm-sum': 0 }[qid]}"]`).check();
+      await f.locator('.kl-check').click();
+    }
+    await expect(page.locator('.kl-mastery-result')).toContainText('Mastery passed');
+    expect(errors).toEqual([]);
+  });
+  test('Undo the tilt: one exact Gram–Schmidt step, normalizing, order, dependence, and rounding in three methods', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'walk-throughs on desktop; phones are checked below');
+    await page.goto('https://knovay.com/learn/undo-the-tilt/');
+    await go(page, 'explore');
+    await setNum(page, 'c', 0.75); await notDone(page, 't-perp');
+    await setNum(page, 'c', 1); await taskDone(page, 't-perp');
+    await expect(page.locator('#explore .la-right')).toHaveCount(1);
+    await here(page, 'explore', 1);
+    await setNum(page, 's', 0.25); await notDone(page, 't-unit');
+    await setNum(page, 's', 0.2); await taskDone(page, 't-unit');
+    await go(page, 'experiment');
+    await setNum(page, 'c', 0.5); await taskDone(page, 't-swap');
+    await here(page, 'experiment', 1);
+    await setNum(page, 'c', 2); await taskDone(page, 't-dep');
+    await here(page, 'experiment', 2);
+    await notDone(page, 't-cgs');
+    await record(page, 'r-err');
+    await choose(page, 'eps', 'e6'); await record(page, 'r-err'); await notDone(page, 't-cgs');
+    await choose(page, 'eps', 'e8'); await taskDone(page, 't-cgs'); await record(page, 'r-err');
+    await taskDone(page, 't-rec');
+    // the table: as powers of 10, classical ≥ modified ≥ Householder in every row
+    for (const r of await page.locator('[data-record="r-err"] tbody tr').allInnerTexts()) {
+      const n = r.replace(/−/g, '-').match(/-?\d+(\.\d+)?/g).map(Number).slice(-4);
+      expect(n[1]).toBeGreaterThanOrEqual(n[2]); expect(n[2]).toBeGreaterThanOrEqual(n[3]);
+    }
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('Milestone 2D pages on every screen', () => {
   test('no sideways scrolling on phones, 320 to 412 px', async ({ page, errors }, ti) => {
     test.skip(ti.project.name !== 'mobile', 'phone layout');
-    const urls = [...NEW.map((p) => LA + p), LA + 'gram-schmidt-qr/#matrix=1,2,3,4;5,6,7,8;1,0,1,0;2,1,0,3'];
+    const urls = [...NEW.map((p) => LA + p), LA + 'gram-schmidt-qr/#matrix=1,2,3,4;5,6,7,8;1,0,1,0;2,1,0,3', ...['how-close-can-you-get/#explore', 'undo-the-tilt/#experiment'].map((p) => 'https://knovay.com/learn/' + p)];
     for (const width of [412, 360, 320]) {
       await page.setViewportSize({ width, height: 800 });
       for (const u of urls) {
@@ -212,7 +385,7 @@ test.describe('Milestone 2D pages: accessibility checks', () => {
     test(`axe: no serious or critical issues (${scheme})`, async ({ page, context }, ti) => {
       test.skip(ti.project.name === 'tablet', 'desktop and phone cover it');
       if (scheme === 'dark') await context.addCookies([{ name: 'kv_look', value: 'dark', domain: '.knovay.com', path: '/', secure: true, sameSite: 'Lax' }]);
-      const urls = [...NEW.map((p) => LA + p), LA + 'orthogonality-projections/#v=1,2,3&s1=1,1,0&s2=1,0,1&kind=2', LA + 'gram-schmidt-qr/#matrix=1,2;2,4;0,1'];
+      const urls = [...NEW.map((p) => LA + p), LA + 'orthogonality-projections/#v=1,2,3&s1=1,1,0&s2=1,0,1&kind=2', LA + 'gram-schmidt-qr/#matrix=1,2;2,4;0,1', LA + 'least-squares/#matrix=1,0;1,1;1,2&b=6,0,0', ...['how-close-can-you-get/#explore', 'how-close-can-you-get/#experiment', 'undo-the-tilt/#explore', 'undo-the-tilt/#experiment'].map((p) => 'https://knovay.com/learn/' + p)];
       for (const u of urls) {
         await page.goto(u); await page.waitForTimeout(300);
         await page.addScriptTag({ content: AXE });

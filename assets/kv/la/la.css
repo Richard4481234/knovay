@@ -451,3 +451,28 @@ html[data-dark] .la-label-p { fill: #3F570C; } html[data-dark] .la-label-r { fil
 .la-qr-eq { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: var(--kv-fs-md); margin: var(--kv-s3) 0; }
 .la-steps { max-height: 24em; overflow-y: auto; border-left: 2px solid var(--kv-line); padding-right: 6px; }
 .la-steps:focus-visible { outline: none; box-shadow: var(--kv-focus); }
+
+/* Milestone 2D: least squares */
+.la-chart-frame { fill: none; stroke: #CBD5E1; stroke-width: 1; }
+.la-fit { fill: none; stroke: var(--la-q); stroke-width: 4; stroke-linejoin: round; }
+.la-other { fill: none; stroke: #94A3B8; stroke-width: 2; stroke-dasharray: 3 6; }
+.la-resid { stroke: var(--la-r); stroke-width: 2.5; stroke-dasharray: 6 4; fill: none; }
+.la-perpd { stroke: #1D4ED8; stroke-width: 2; fill: none; }
+.la-h-pt .la-handle-ring { stroke: var(--la-v); fill: #fff; }
+.la-key-pt::before { width: 12px; height: 12px; border: 3px solid var(--la-v); border-radius: 50%; }
+.la-key-fit::before { border-color: var(--la-q); border-top-width: 4px; } .la-key-other::before { border-color: #94A3B8; border-top-style: dashed; }
+.la-pts { border-collapse: collapse; margin: var(--kv-s2) 0; }
+.la-pts th, .la-pts td { padding: 3px 6px 3px 0; text-align: left; font-size: var(--kv-fs-sm); }
+.la-pts th[scope="row"] { color: var(--kv-text-2); font-weight: 600; padding-right: 10px; }
+.la-pts .la-entry { width: 6.5em; }
+.la-ls-edit { display: flex; gap: 12px; align-items: flex-start; }
+.la-ls-edit > .la-rr-scroll:first-child { flex: 3 1 0; min-width: 0; }
+.la-ls-b { flex: 1 1 0; min-width: 4.5em; border-left: 2px dashed var(--kv-line); padding-left: 10px; }
+.la-pred-table td { font-variant-numeric: tabular-nums; }
+/* Milestone 2D: the two guided activities' drawings */
+.la-datapt { fill: #fff; stroke: var(--la-v); stroke-width: 3.5; }
+.la-pr-seg { stroke: var(--la-pr); stroke-width: 2; stroke-dasharray: 4 5; fill: none; }
+.la-bars { background: #fff; border-radius: 8px; }
+.la-bar-0 { fill: #B91C1C; } .la-bar-1 { fill: #C2410C; } .la-bar-2 { fill: #3F570C; }
+.la-bar-name, .la-bar-val { font-size: 17px; fill: #1C2633; font-weight: 600; }
+.la-bar-val { font-weight: 700; }

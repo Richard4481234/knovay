@@ -232,6 +232,46 @@ for i, c in enumerate(data['projApprox']):
     check(A, 'approx', c['dependent'] == (r_np < kk), f'{tag}: dependent flag')
     check(A, 'approx', c['nearly'] == (r_np == kk and cond > 1e8), f'{tag}: nearly-dependent flag')
 
+# ---------------------------------------------------------------- least squares, exact
+for i, c in enumerate(data['lsq']):
+    tag = f'lsq[{i}]'; A_ = 'least squares (exact)'
+    Am, b, x, fit, res = M(c['A']), V(c['b']), V(c['x']), V(c['fit']), V(c['res'])
+    m, n = len(Am), len(Am[0]); rk = rank(Am)
+    check(A_, 'exact', c['rank'] == rk and c['unique'] == (rk == n), f'{tag}: rank and uniqueness')
+    check(A_, 'exact', mv(Am, x) == fit and [p - q for p, q in zip(b, fit)] == res, f'{tag}: fit = A x, res = b - A x')
+    check(A_, 'exact', all(v == 0 for v in mv(T(Am), res)), f'{tag}: normal equations A^T (b - A x) = 0')
+    check(A_, 'exact', F(c['rss']) == dot(res, res), f'{tag}: SSR = |res|^2')
+    # the closest point is unique: compare with the projection of b computed here from an independent basis of C(A)
+    if rk:
+        piv = rref(Am)[1]   # pivot columns of A
+        B = [[row[j] for j in piv] for row in Am]
+        pb = mv(mul(mul(B, inverse(mul(T(B), B))), T(B)), b)
+        check(A_, 'exact', pb == fit, f'{tag}: A x equals the projection of b onto C(A)')
+    else: check(A_, 'exact', all(v == 0 for v in fit), f'{tag}: zero matrix fits 0')
+    if rk < n:   # minimum norm: x lies in the row space of A (perpendicular to the null space)
+        check(A_, 'exact', (rank(Am + [x]) == rk) if any(v != 0 for v in x) else True, f'{tag}: minimum-norm x lies in the row space')
+        for z in (V(g) for g in (c['general'] or [])): check(A_, 'exact', all(v == 0 for v in mv(Am, z)) and dot(z, x) == 0, f'{tag}: null-space direction, perpendicular to x')
+        check(A_, 'exact', len(c['general'] or []) == n - rk, f'{tag}: n - r free directions')
+
+# ---------------------------------------------------------------- least squares, floating point
+for i, c in enumerate(data['lsqApprox']):
+    tag = f'lsqApprox[{i}] ({c["kind"]})'; A_ = 'least squares in floating point'
+    Am = np.array(c['A'], dtype=float); b = np.array(c['b'], dtype=float); m, n = Am.shape
+    s = np.linalg.svd(Am, compute_uv=False); tol = max(m, n) * EPS * s[0]
+    if any(0.5 * tol <= v <= 2 * tol for v in s): skip(A_, 'approx'); continue
+    r_np = int(sum(v > tol for v in s))
+    check(A_, 'approx', c['rank'] == r_np and c['unique'] == (r_np == n), f'{tag}: rank {c["rank"]} vs {r_np}')
+    x_np = np.linalg.lstsq(Am, b, rcond=tol / s[0])[0]
+    kappa = float(s[0] / s[r_np - 1])
+    nx = max(float(np.linalg.norm(x_np)), 1e-300)
+    err = float(np.linalg.norm(np.array(c['x']) - x_np)) / nx
+    check(A_, 'approx', err <= 1e-13 + 100 * EPS * kappa * (1 + kappa * float(np.linalg.norm(Am @ x_np - b)) / max(float(s[0]) * nx, 1e-300)), f'{tag}: x agrees with LAPACK (rel. {err:.1e}, kappa {kappa:.1e})')
+    # the residual is perpendicular to the columns, checked exactly from the doubles returned
+    Ae = [[X(v) for v in row] for row in c['A']]; re = [X(v) for v in c['res']]
+    worst = max(abs(float(sum(Ae[k][j] * re[k] for k in range(m)))) for j in range(n))
+    check(A_, 'approx', worst <= 100 * max(m, n) * EPS * float(s[0]) * (float(np.linalg.norm(b)) + float(s[0]) * nx) + (float(s[r_np]) if r_np < len(s) else 0.0) * float(np.linalg.norm(b)), f'{tag}: A^T r = 0 to rounding ({worst:.1e})')
+    check(A_, 'approx', c['method'] == ('Householder QR' if r_np == n else 'SVD (minimum norm)'), f'{tag}: method')
+
 # ---------------------------------------------------------------- report
 total = sum(s['checks'] for s in stats.values()); failed = sum(s['failed'] for s in stats.values())
 for area, s in stats.items():

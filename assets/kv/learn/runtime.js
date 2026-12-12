@@ -10,7 +10,7 @@ import { questionHTML, inline, esc } from './render.js';
 import { SIMS } from './sims/manifest.js';
 
 const SIM_MODULES = { 'right-triangle': () => import('./sims/right-triangle.js'), projectile: () => import('./sims/projectile.js'), riemann: () => import('./sims/riemann.js'), matrix2: () => import('./sims/matrix2.js'),
-  subspaces23: () => import('./sims/subspaces23.js'), eigen2: () => import('./sims/eigen2.js'), compose2: () => import('./sims/compose2.js'), basis2: () => import('./sims/basis2.js') };
+  subspaces23: () => import('./sims/subspaces23.js'), eigen2: () => import('./sims/eigen2.js'), compose2: () => import('./sims/compose2.js'), basis2: () => import('./sims/basis2.js'), fit2: () => import('./sims/fit2.js'), gs2: () => import('./sims/gs2.js') };
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 

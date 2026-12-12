@@ -84,4 +84,32 @@ export const SIMS = {
     },
     state: { p: 'number', q: 'number', r: 'number', s: 'number', map: 'choice', detP: 'number', indep: 'number', c1: 'number', c2: 'number', m11: 'number', m12: 'number', m21: 'number', m22: 'number', off: 'number', diag: 'number', changes: 'number' },
   },
+  fit2: {
+    title: 'The closest point on a line, and the best line through data',
+    controls: {
+      view: { type: 'choice', values: ['line', 'fit'], label: 'What to adjust' },
+      t: { type: 'number', min: -2, max: 3, step: 0.25, label: 't, where w = t·u on the line', unit: '' },
+      data: { type: 'choice', values: ['A', 'B', 'C'], label: 'Data' },
+      c0: { type: 'number', min: -2, max: 4, step: 0.25, label: 'Intercept c₀', unit: '' },
+      c1: { type: 'number', min: -1, max: 3, step: 0.25, label: 'Slope c₁', unit: '' },
+      showRes: { type: 'flag', label: 'Show the residuals' },
+      showBest: { type: 'flag', label: 'Show the least-squares line' },
+    },
+    state: { view: 'choice', t: 'number', dist2: 'number', dot: 'number', tBest: 'number', near: 'number', data: 'choice', c0: 'number', c1: 'number', ssr: 'number', ssrBest: 'number', gap: 'number', best: 'number', b0: 'number', b1: 'number', sumRes: 'number', sumXRes: 'number', onLine: 'number', n: 'number', mx: 'number', my: 'number', changes: 'number' },
+  },
+  gs2: {
+    title: 'Two tilted vectors made perpendicular, and rounding in three methods',
+    controls: {
+      view: { type: 'choice', values: ['tilt', 'rounding'], label: 'What to look at' },
+      a1x: { type: 'number', min: -4, max: 4, step: 0.5, label: 'a₁, first coordinate', unit: '' },
+      a1y: { type: 'number', min: -4, max: 4, step: 0.5, label: 'a₁, second coordinate', unit: '' },
+      a2x: { type: 'number', min: -4, max: 4, step: 0.5, label: 'a₂, first coordinate', unit: '' },
+      a2y: { type: 'number', min: -4, max: 4, step: 0.5, label: 'a₂, second coordinate', unit: '' },
+      c: { type: 'number', min: -3, max: 3, step: 0.25, label: 'c: how much of the first vector to remove', unit: '' },
+      s: { type: 'number', min: 0, max: 1, step: 0.05, label: 's: scale the first vector by', unit: '' },
+      swap: { type: 'flag', label: 'Start with a₂ instead of a₁' },
+      eps: { type: 'choice', values: ['e2', 'e4', 'e6', 'e8', 'e10'], label: 'ε in the nearly dependent columns' },
+    },
+    state: { view: 'choice', a1x: 'number', a1y: 'number', a2x: 'number', a2y: 'number', swap: 'number', c: 'number', s: 'number', w2x: 'number', w2y: 'number', dot: 'number', perp: 'number', cBest: 'number', len2: 'number', w2zero: 'number', firstLen2: 'number', slen2: 'number', unit: 'number', dep: 'number', eps: 'choice', epsv: 'number', cgs: 'number', mgs: 'number', hh: 'number', changes: 'number' },
+  },
 };

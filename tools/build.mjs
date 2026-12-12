@@ -498,7 +498,7 @@ function loadLessons(reg) {
     if (f !== `${d.id}.json`) { errors.push(`${f}: file name must be ${d.id}.json`); continue; }
     lessons.push(d);
   }
-  const order = ['pythagorean-theorem', 'projectile-motion', 'riemann-sums', 'matrices-as-transformations', 'where-does-the-dimension-go', 'does-order-matter', 'discover-an-eigenvector', 'a-new-coordinate-system'];
+  const order = ['pythagorean-theorem', 'projectile-motion', 'riemann-sums', 'matrices-as-transformations', 'where-does-the-dimension-go', 'does-order-matter', 'discover-an-eigenvector', 'a-new-coordinate-system', 'how-close-can-you-get', 'undo-the-tilt'];
   lessons.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
   for (const l of lessons) if (l.next && !lessons.some((x) => x.id === l.next)) errors.push(`${l.id}.json: next lesson "${l.next}" does not exist`);
   return { lessons, errors };
@@ -569,7 +569,7 @@ function labItems(lab) {
 // The guided lessons as registry items, so search, Explore and the subject pages know them. They are guides, not
 // counted resources; each borrows the picture of the first simulation it builds on.
 // Lesson simulations that draw with Linearia's code, and so need its stylesheet.
-const LA_SIMS = new Set(['matrix2', 'subspaces23', 'eigen2', 'compose2', 'basis2']);
+const LA_SIMS = new Set(['matrix2', 'subspaces23', 'eigen2', 'compose2', 'basis2', 'fit2', 'gs2']);
 function lessonItems(reg, lessons = LESSONS) {
   return lessons.map((l) => {
     const rel = (l.related || []).map((id) => reg.items.find((i) => i.id === id)).find(Boolean);
