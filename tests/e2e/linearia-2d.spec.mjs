@@ -517,7 +517,10 @@ test.describe('The Linearia hub and pathway (Milestone 2D)', () => {
     await expect(page.locator('.la-qgroup')).toHaveCount(4);
     await expect(page.locator('.la-qgroup h3')).toHaveText(['Foundations', 'Transformations', 'Orthogonality', 'Numerical applications']);
     await expect(page.locator('.la-quick a[data-slug]')).toHaveCount(LAB.explorers.length);
-    await expect(page.locator('.la-quick .la-badge')).toHaveCount(3);
+    await expect(page.locator('.la-quick .la-badge:not(.la-badge-app)')).toHaveText(['Flagship', 'Flagship', 'Flagship']);
+    await expect(page.locator('.la-quick .la-badge-app')).toHaveCount(1);   // low-rank approximation, the practical application
+    await expect(page.locator('.la-beta-facts li')).toHaveCount(8);
+    await expect(page.locator('.la-beta-facts')).toContainText(`${LAB.explorers.length} interactive explorers`);
     await expect(page.locator('.kv-pagehead .la-stage')).toHaveText('Public beta');   // public beta candidate (§19)
     await expect(page.locator('.la-path > li')).toHaveCount(14);
     await expect(page.locator('.la-path > li').nth(3)).toContainText('Determinants and volume');
