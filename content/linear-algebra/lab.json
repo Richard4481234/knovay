@@ -6,8 +6,10 @@
   "parent": "Knovay",
   "tagline": "See what matrices do. Understand why they work.",
   "path": "/linear-algebra/",
-  "status": "Thirteen explorers along a fourteen-step pathway, with nine guided activities. Linearia is not complete, and it is not a whole university course: the topics below are not covered.",
-  "intro": "Vectors, matrices, subspaces and eigenvectors you can take apart with your hands. Every number is computed exactly, as a fraction, whenever what you type is exact, and every approximation is marked with ≈.",
+  "stage": "Public beta",
+  "note": "Linearia is in public beta: a developing interactive learning laboratory, not a complete course.",
+  "status": "Public beta: thirteen explorers along a fourteen-step pathway, with nine guided activities. Linearia is not complete, and it is not a whole university course: the topics below are not covered.",
+  "intro": "Vectors, matrices, subspaces, eigenvectors, projections and the SVD you can take apart with your hands. When what you type is exact, results stay exact (fractions, and square roots where they appear) wherever the method allows; anything computed approximately is marked with ≈.",
   "planned": [
     "Abstract vector spaces, linear maps between them, and proofs",
     "Complex numbers in linear algebra: complex eigenvectors, inner products and the spectral theorem",

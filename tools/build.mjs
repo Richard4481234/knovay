@@ -620,7 +620,7 @@ function labPages(reg, year) {
 ${read(`content/linear-algebra/${e.slug}.html`).trim()}
 <section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
 ${pathNav}${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a href="/learn/${l.id}/">${lessonInline(l.title)}</a>`).join(', ')}.</p>` : ''}<ul class="kv-cards">${related.map((it) => cardHTML(it, reg)).join('')}</ul>
-<p class="la-help">${esc(lab.status)} <a href="${lab.path}">All ${esc(lab.name)} explorers</a>.</p></div></section></div>`;
+<p class="la-help">${esc(lab.note)} <a href="${lab.path}">All ${esc(lab.name)} explorers</a>.</p></div></section></div>`;
     out.push([`${lab.path.slice(1)}${e.slug}/index.html`, pageShell({ reg, year, title: `${e.title}: interactive explorer | ${lab.name} | Knovay`, description: e.description, canonical: url, current: 'subjects', body,
       styles: ['assets/kv/la/la.css'], modules: [e.script], preloadFonts: true,
       jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'LearningResource', name: e.title, description: e.description, url, learningResourceType: 'Interactive simulation', educationalLevel: e.level, isAccessibleForFree: true, inLanguage: 'en', isPartOf: { '@type': 'CreativeWork', name: lab.name, url: home }, about: 'Linear algebra' }] })]);
@@ -636,7 +636,7 @@ ${pathNav}${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a h
 <p class="la-resume" id="la-resume" hidden></p>
 <div class="la-quick-grid">${groups.map((g) => `<section class="la-qgroup" aria-labelledby="la-q-${slugify(g.name)}"><h3 id="la-q-${slugify(g.name)}">${esc(g.name)}</h3><p class="la-qblurb">${esc(g.blurb)}</p><ul>${g.list.map((e) => `<li><a href="${lab.path}${e.slug}/" data-slug="${e.slug}">${esc(e.title)}</a>${e.flagship ? ' <span class="la-badge">Flagship</span>' : ''}</li>`).join('')}</ul></section>`).join('')}</div></section>` : '';
   const cards = lab.explorers.map((e) => `<li class="la-card${e.flagship ? ' la-flag' : ''}"><div class="la-card-fig"><img src="/assets/kv/la/thumbs/${e.slug}.svg" alt="" width="320" height="160" loading="lazy" decoding="async"></div><div class="la-card-body"><p class="la-card-meta">${esc(e.section)}, ${esc(e.level.toLowerCase())}${e.flagship ? '. Start here' : ''}</p><h3><a href="${lab.path}${e.slug}/">${esc(e.title)}</a></h3><p>${esc(e.description)}</p></div></li>`).join('');
-  const body = `<div class="la-page" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<p class="la-eyebrow">${esc(lab.subtitle)}, from ${esc(lab.parent)}</p><h1 class="la-brand">${esc(lab.name)}</h1><p class="la-tagline">${esc(lab.tagline)}</p><p class="kv-lede la-hub-intro">${esc(lab.intro)}</p></div></div>
+  const body = `<div class="la-page" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<p class="la-eyebrow">${esc(lab.subtitle)}, from ${esc(lab.parent)}${lab.stage ? ` <span class="la-badge la-stage">${esc(lab.stage)}</span>` : ''}</p><h1 class="la-brand">${esc(lab.name)}</h1><p class="la-tagline">${esc(lab.tagline)}</p><p class="kv-lede la-hub-intro">${esc(lab.intro)}</p></div></div>
 <div class="kv-section"><div class="kv-wrap">
 ${quick}
 ${pathwayHTML(lab, lessons)}
