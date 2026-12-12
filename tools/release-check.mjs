@@ -81,8 +81,12 @@ note(`5. registry: ${lab.explorers.length} explorers and ${lessons.length} guide
 // 6. navigation: strip order equals the site menu order
 const strip = read('shared/kv-strip/strip.html');
 const stripLabs = [...strip.matchAll(/<li><a href="([^"]+)"/g)].map((m) => m[1]).filter((u) => !u.endsWith('/explore/'));
-const build = read('tools/build.mjs');
-const menu = [...(build.match(/const LAB_LINKS = \[(.*?)\];/s) || ['', ''])[1].matchAll(/\['[^']+', '([^']+)'\]/g)].map((m) => m[1]);
+// the menu as built into the pages (the build takes the lab's name from content/linear-algebra/lab.json, so the
+// built header, not the build script's source, is what visitors see)
+const menuOf = (html) => [...((html.match(/<ul class="kv-labs-list"[^>]*>(.*?)<\/ul>/s) || ['', ''])[1]).matchAll(/<li><a href="([^"]+)"/g)].map((m) => m[1]);
+const menu = menuOf(read('index.html'));
+for (const f of ['linear-algebra/index.html', 'explore/index.html', 'about/index.html']) if (menuOf(read(f)).join(' ') !== menu.join(' ')) bad(`navigation: the Labs menu on ${f} differs from the homepage's`);
+if (menu.length < 6) bad(`navigation: the Labs menu lists ${menu.length} labs`);
 if (stripLabs.join(' ') !== menu.join(' ')) bad(`navigation: strip ${stripLabs.join(' ')} differs from the Labs menu ${menu.join(' ')}`);
 note(`6. navigation: the strip and the Labs menu both list ${menu.length} labs in the same order`);
 

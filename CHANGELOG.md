@@ -51,8 +51,9 @@ A narrow mathematical and release review of the approved Milestone 2D. No new ex
 ### Added
 - CI job `linearia-verification`: the Python cross-checks with NumPy pinned by hash, both seeds fixed, the planted-error
   test, and a report of cases, checks, failures and skips by reason.
-- `docs/release-2.1/`: release report, trademark search checklist, beta testing checklist, public technical case study,
-  Search Console notes, Milestone 3 proposal (not implemented).
+- `docs/release-2.1/`: release report, trademark search checklist, beta testing checklist, Search Console notes,
+  Milestone 3 proposal (not implemented). The public technical case study for the Technology page is a draft kept
+  outside the repository until its wording on who did what is approved.
 - Unit and browser tests for all of the above.
 
 ### Fixed
