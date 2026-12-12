@@ -88,6 +88,44 @@ jobs:
         uses: actions/upload-artifact@v4
         with: { name: playwright-results, path: knovay/test-results, retention-days: 7 }
 
+  linearia-verification:
+    # Linearia's independent cross-checks (tools/verify): the engine's answers on seeded cases (2C seed 20261213,
+    # 2D seed 20261211) checked by separate Python code, exact results with fractions and floating-point results
+    # against NumPy/LAPACK. NumPy is a verification-only dependency, pinned with hashes; it is never part of the site.
+    # Fails on any real verification failure, and also if planted errors are not caught. Skipped comparisons are
+    # reported with their reasons in the job summary.
+    name: Linearia mathematical verification (Python, exact and floating point)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Verification-only dependency (NumPy 2.5.3, pinned with hashes)
+        run: python -m pip install --require-hashes --only-binary ':all:' -r tools/verify/requirements.txt
+      - name: 2C cross-check (exact fractions)
+        run: |
+          node tools/verify/la2c-export.mjs > "$RUNNER_TEMP/la2c.json"
+          python -I tools/verify/la2c_check.py "$RUNNER_TEMP/la2c.json"
+      - name: 2D cross-check (exact and floating point)
+        run: |
+          node tools/verify/la2d-export.mjs > "$RUNNER_TEMP/la2d.json"
+          python -I tools/verify/la2d_check.py "$RUNNER_TEMP/la2d.json" --summary "$RUNNER_TEMP/la2d-summary.json"
+      - name: Planted errors must be caught (the checkers are not vacuous)
+        run: |
+          python -I tools/verify/planted_errors.py 2c "$RUNNER_TEMP/la2c.json"
+          python -I tools/verify/planted_errors.py 2d "$RUNNER_TEMP/la2d.json"
+      - name: Report (cases, checks, failures and skipped comparisons, exact and floating point separately)
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/la2d-summary.json" ]; then python -I tools/verify/report_md.py "$RUNNER_TEMP/la2d-summary.json" >> "$GITHUB_STEP_SUMMARY"; else echo 'no summary: an earlier step failed'; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: linearia-verification, path: '${{ runner.temp }}/la2d-summary.json', retention-days: 14, if-no-files-found: ignore }
+
   firestore-rules:
     name: Proposed Firestore rules (emulator only)
     runs-on: ubuntu-latest
