@@ -82,7 +82,7 @@ Raw results: `benchmarks/explorers.json`.
 | | Undo | 76 (one action) | | |
 | Lesson simulation | 30 arrow-key steps on a slider | 17 | 27 | 27 |
 
-Everything responds within 100 ms on the slowed phone.
+Every interaction except one responds within 100 ms on the slowed phone. The exception is "Finish automatically" on the largest matrix the page accepts, which took 115 ms (36 exact steps at once). *(Corrected in Milestone 2C: this line first said that everything responded within 100 ms, which the table contradicted.)*
 
 ## The engine at its limits
 

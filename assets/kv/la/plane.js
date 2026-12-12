@@ -57,9 +57,14 @@ export function tickMarkup(P, every = 1) {
 // Clip the infinite line {p + t·d} to the visible square; returns [a, b] world points or null if it misses.
 export function clipLine(P, p, d, margin = 0.05) {
   const R = P.R * (1 + margin);
+  // Work with a unit direction, so "parallel to an axis" is a test on the direction alone, whatever its length
+  // (directions such as (10^30, 10^−30) gave NaN coordinates before Milestone 2C).
+  const nd = Math.hypot(d[0], d[1]);
+  if (!(nd > 0) || !Number.isFinite(nd) || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) return null;
+  d = [d[0] / nd, d[1] / nd];
   let t0 = -Infinity, t1 = Infinity;
   for (let k = 0; k < 2; k++) {
-    if (Math.abs(d[k]) < 1e-15) { if (Math.abs(p[k]) > R) return null; continue; }
+    if (Math.abs(d[k]) < 1e-12) { if (Math.abs(p[k]) > R) return null; continue; }
     let a = (-R - p[k]) / d[k], b = (R - p[k]) / d[k];
     if (a > b) [a, b] = [b, a];
     t0 = Math.max(t0, a); t1 = Math.min(t1, b);
@@ -74,30 +79,36 @@ export function lineMarkup(P, p, d, cls, extra = '') {
 
 // The images of the grid lines x = k (family 1) and y = k (family 2) under the matrix with columns a1, a2.
 // The image of x = k is the line through k·a1 in direction a2. Lines are drawn only where they cross the view,
-// and never more than `cap` per family: when a nearly singular matrix squeezes them closer than that, every m-th
-// line is drawn and `thinned` reports m, so the page can say so instead of drawing a solid smear.
-export function imageGridMarkup(P, a1, a2, { cap = 70, cls = 'la-tgrid' } = {}) {
-  const out = [], info = { thinned: 1, collapsed: false };
+// and never more than `cap` per family: when a matrix squeezes them closer than that, every m-th line is drawn and
+// `thinned` reports m, so the page can say so instead of drawing a solid smear. The work is bounded whatever the
+// numbers (m is computed, not searched for: before Milestone 2C a tiny spacing made this loop run for minutes).
+//
+// Whether the plane collapses is a mathematical fact, not a drawing one: pass `rank` (exact, or the estimated
+// numerical rank) when it is known. Without it (frames of an animation) the test is relative to the size of the
+// columns, never an absolute threshold, so a tiny but invertible matrix is not drawn as a singular one.
+export function imageGridMarkup(P, a1, a2, { cap = 70, cls = 'la-tgrid', rank } = {}) {
+  const out = [], info = { thinned: 1, collapsed: false, tooDense: false };
+  const n1 = Math.hypot(a1[0], a1[1]), n2 = Math.hypot(a2[0], a2[1]), big = Math.max(n1, n2);
   const det = a1[0] * a2[1] - a1[1] * a2[0];
-  const fam = (base, dir) => {
-    const nd = Math.hypot(dir[0], dir[1]);
-    if (nd < 1e-12) return null;                                  // this family collapses to points (dir = 0)
-    if (Math.abs(det) < 1e-12) return [lineMarkup(P, [0, 0], dir, cls)]; // all lines land on one line
+  const rk = rank !== undefined ? rank
+    : !(big > 0) ? 0 : (Math.abs(det) <= 1e-12 * n1 * n2 || Math.min(n1, n2) <= 1e-12 * big) ? 1 : 2;
+  if (rk === 0) { info.collapsed = true; return { markup: `<circle class="la-collapse" cx="${fmtSvg(P.x(0))}" cy="${fmtSvg(P.y(0))}" r="6"/>`, info }; }
+  if (rk === 1) {   // every grid line lands on one line: the span of the longer column
+    info.collapsed = true;
+    return { markup: lineMarkup(P, [0, 0], n1 >= n2 ? a1 : a2, cls) + lineMarkup(P, [0, 0], n1 >= n2 ? a1 : a2, cls + '-axis'), info };
+  }
+  const fam = (base, dir, nd) => {
     const spacing = Math.abs(det) / nd;                           // distance between neighbouring image lines
     const kmax = Math.floor((P.R * Math.SQRT2) / spacing) + 1;
-    let step = 1; while ((2 * kmax) / step > cap) step++;
+    if (!(spacing > 0) || !Number.isFinite(kmax) || kmax > 1e9) { info.tooDense = true; info.thinned = Infinity; return []; }
+    const step = Math.max(1, Math.ceil((2 * kmax) / cap));
     info.thinned = Math.max(info.thinned, step);
     const lines = [];
     for (let k = -kmax - (kmax % step); k <= kmax; k += step) if (k !== 0) lines.push(lineMarkup(P, [k * base[0], k * base[1]], dir, cls));
     return lines;
   };
-  const f1 = fam(a1, a2), f2 = fam(a2, a1);
-  if (!f1 && !f2) { info.collapsed = true; return { markup: `<circle class="la-collapse" cx="${fmtSvg(P.x(0))}" cy="${fmtSvg(P.y(0))}" r="6"/>`, info }; }
-  out.push(...(f1 || []), ...(f2 || []));
-  // the images of the axes, stronger
-  if (Math.hypot(...a1) > 1e-12) out.push(lineMarkup(P, [0, 0], a1, cls + '-axis'));
-  if (Math.hypot(...a2) > 1e-12) out.push(lineMarkup(P, [0, 0], a2, cls + '-axis'));
-  info.collapsed = Math.abs(det) < 1e-12;
+  out.push(...fam(a1, a2, n2), ...fam(a2, a1, n1));
+  out.push(lineMarkup(P, [0, 0], a1, cls + '-axis'), lineMarkup(P, [0, 0], a2, cls + '-axis'));   // the images of the axes, stronger
   return { markup: out.join(''), info };
 }
 

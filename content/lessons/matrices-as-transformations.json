@@ -73,7 +73,7 @@
           "done": "The F is mirrored exactly when $det A$ is negative: turning from column 1 to column 2 is now clockwise." },
         { "type": "task", "id": "t-zero", "text": "Flatten the plane onto a line, without making every entry 0.", "hint": "Make the two arrows point along the same line.",
           "when": { "all": [{ "expr": "det", "op": "=", "value": 0, "tol": 1e-9 }, { "expr": "abs(a) + abs(b) + abs(c) + abs(d)", "op": ">", "value": 0 }] },
-          "done": "With both columns on one line, every $A·v$ is on that line too. The parallelogram has no area: $det A = 0$. A whole line of points (dashed) now lands on 0." }
+          "done": "With both columns on one line, every $A·v$ is on that line too. The parallelogram has no area: $det A = 0$. A whole line of points (dashed) now lands on 0; if both columns were 0, the whole plane would." }
       ]
     },
     {
@@ -95,7 +95,7 @@
         { "type": "text", "text": "That is why four numbers decide everything: once you know where $î$ and $ĵ$ go, you know where every combination of them goes." },
         { "type": "text", "text": "**The area.** The unit square lands on the parallelogram with sides $(a, c)$ and $(b, d)$. When the entries are positive and $a d$ is bigger than $b c$, enclose it in the $(a + b)$ by $(c + d)$ rectangle: the four corner triangles and two small rectangles left over add up to $(a + b)(c + d) − (a d − b c)$, so the parallelogram's area is $a d − b c$. The same formula, with its sign, works in every case." },
         { "type": "callout", "kind": "proof", "title": "Why every area scales by the same factor", "text": "Cover any shape with tiny squares. Each tiny square lands on a tiny parallelogram, and every one of them is scaled by the same $|det A|$ because the matrix treats every part of the plane alike. Adding them up, the whole shape is scaled by $|det A|$ too." },
-        { "type": "callout", "kind": "note", "title": "When the determinant is 0", "text": "$a d − b c = 0$ means the two columns lie on one line through 0. Then every $A(x, y) = x·(a, c) + y·(b, d)$ lies on that line: the image is a line (or just the point 0). A whole line of inputs, the **kernel**, lands on 0, and two points that differ by a kernel vector land on the same place. Nothing can undo that, so the matrix has no inverse." }
+        { "type": "callout", "kind": "note", "title": "When the determinant is 0", "text": "$a d − b c = 0$ means the two columns lie on one line through 0. Then every $A(x, y) = x·(a, c) + y·(b, d)$ lies on that line: the image is a line (or just the point 0). The **kernel**, the set of inputs that land on 0, is then a whole line (or, for the zero matrix, the whole plane), and two points that differ by a kernel vector land on the same place. Nothing can undo that, so the matrix has no inverse." }
       ]
     },
     {

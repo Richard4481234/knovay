@@ -8,6 +8,7 @@
 // Matrices are arrays of rows; vectors are arrays. Nothing here touches the page.
 
 import { Q, LimitError } from './rational.js';
+import { singularValues, numericFacts, rankTol, svd2 } from './numeric.js';
 export { Q, LimitError };
 
 export const SIZE = { rows: 8, cols: 9 };   // the largest matrix any routine accepts (an 8×8 system with its right-hand side)
@@ -35,10 +36,17 @@ export function approx(tol = 1e-10) {
     pick: (vals) => { let best = -1, m = tol; vals.forEach((v, i) => { if (Math.abs(v) > m) { m = Math.abs(v); best = i; } }); return best; },
   });
 }
-// A field for floats whose zero tolerance follows the size of the matrix's entries.
+// A field for floats whose zero tolerance follows the matrix's own scale: the standard numerical-rank tolerance
+// max(m, n) · EPS · σ_max (numeric.js), so multiplying the matrix by 10^12 or 10^−12 changes nothing, and a matrix
+// such as [[10^12, 0], [0, 1]] keeps both pivots. (Before Milestone 2C the tolerance was 10^−10 · max(1, largest
+// entry), which called [[10^12, 0], [0, 1]] rank 1 and [[10^−12, 0], [0, 10^−12]] the zero matrix.)
+// The field also carries `numeric`: singular values, estimated numerical rank, condition number. Pages use that
+// rank, and say "estimated numerical rank", because a pivot below a tolerance is not a proof of singularity.
 export function approxFor(M) {
-  let m = 0; for (const r of M) for (const v of r) m = Math.max(m, Math.abs(Number(v)));
-  return approx(1e-10 * Math.max(1, m));
+  const A = M.map((r) => r.map(Number));
+  const nf = numericFacts(A, { s: singularValues(A) });
+  const tol = nf.smax > 0 ? rankTol(A.length, A[0].length, nf.smax) : 0;
+  return Object.freeze({ ...approx(tol), numeric: nf });
 }
 
 // ------------------------------------------------------------------ construction and checks
@@ -265,10 +273,18 @@ export function solve(F, A, b) {
 export function describe2x2(F, A) {
   const [[a, b], [c, d]] = A;
   const D = F.sub(F.mul(a, d), F.mul(b, c));
-  const rk = rank(F, A);
+  const rk = F.exact ? rank(F, A) : (F.numeric ? F.numeric.rank : rank(F, A));   // approximate: the SVD-based estimate
   const out = { det: D, rank: rk, exact: F.exact, invertible: rk === 2, orientation: rk < 2 ? 0 : (F.num(D) > 0 ? 1 : -1) };
   out.inverse = rk === 2 ? [[F.div(d, D), F.div(F.neg(b), D)], [F.div(F.neg(c), D), F.div(a, D)]] : null;
-  out.kernel = nullspace(F, A).basis;                       // [] when invertible; one direction for rank 1; two for the zero matrix
-  out.image = colspace(F, A).basis;                         // two columns, one, or none
+  if (F.exact || !F.numeric) {
+    out.kernel = nullspace(F, A).basis;                     // [] when invertible; one direction for rank 1; two for the zero matrix
+    out.image = colspace(F, A).basis;                       // two columns, one, or none
+  } else {
+    // Approximate: kernel and image from the same SVD as the estimated rank, so the readouts cannot disagree.
+    const sv = svd2(a, b, c, d), big = (w) => { const m = Math.max(Math.abs(w[0]), Math.abs(w[1])); return w.map((x) => x / m); };
+    const cols = [[a, c], [b, d]], longest = Math.hypot(...cols[0]) >= Math.hypot(...cols[1]) ? cols[0] : cols[1];
+    out.kernel = rk === 2 ? [] : rk === 1 ? [big(sv.v2)] : [[1, 0], [0, 1]];
+    out.image = rk === 2 ? cols : rk === 1 ? [longest] : [];
+  }
   return out;
 }

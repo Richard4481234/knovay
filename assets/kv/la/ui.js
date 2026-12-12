@@ -3,6 +3,7 @@
 
 import { Q, parseExact } from './rational.js';
 import { evaluate as evalApprox } from '../learn/expr.js';
+import { sci } from './numeric.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -22,12 +23,15 @@ export function h(tag, attrs = {}, ...kids) {
 export const isExact = (x) => x instanceof Q;
 const MINUS = '−';
 // "≈0.866": three significant decimals after the point is enough to read a picture; exact values never get "≈".
+// Scale-aware since Milestone 2C: 10^−8 prints as "≈1 × 10⁻⁸", not "≈0". Only an exactly computed 0 prints as "≈0";
+// whether a tiny value should count as zero depends on the matrix it belongs to, and the pages say that separately.
 export function approxText(x, digits = 3) {
-  if (!Number.isFinite(x)) return 'undefined';
-  if (Math.abs(x) < 5e-13) return '≈0';
-  const r = Number(x.toFixed(digits));
-  const s = (Math.abs(r) >= 1e6 || (Math.abs(r) < 1e-3 && r !== 0)) ? x.toExponential(2) : String(Math.abs(r));
-  return '≈' + (x < 0 && r !== 0 ? MINUS : '') + s;   // computed from approximations, so always marked, even when it looks whole
+  if (Number.isNaN(x)) return 'undefined';
+  if (!Number.isFinite(x)) return x > 0 ? '≈∞' : '≈' + MINUS + '∞';
+  if (x === 0) return '≈0';
+  const ax = Math.abs(x);
+  if (ax >= 1e-3 && ax < 1e6) return '≈' + (x < 0 ? MINUS : '') + String(Number(ax.toFixed(digits)));   // computed from approximations, so always marked, even when it looks whole
+  return '≈' + sci(x, digits);
 }
 // Exact values as fractions ("−3/4") or, when asked and possible, as exact decimals ("−0.75").
 export function numText(x, { decimals = false } = {}) {
@@ -37,7 +41,9 @@ export function numText(x, { decimals = false } = {}) {
 // Words for screen readers: "minus 3 over 4", "about 0.866".
 export function numSpeech(x) {
   if (isExact(x)) { const s = x.toString().replace('−', 'minus '); return x.isInteger() ? s : s.replace('/', ' over '); }
-  const t = approxText(x); return t.startsWith('≈') ? 'about ' + t.slice(1).replace('−', 'minus ') : t.replace('−', 'minus ');
+  // "≈−2.5 × 10⁻¹²" is read as "about minus 2.5 times 10 to the power minus 12": superscripts are not read reliably
+  const t = approxText(x).replace(/ × 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/, (m, e) => ' times 10 to the power ' + [...e].map((k) => (k === '⁻' ? 'minus ' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(k))).join('')).replace('∞', 'infinity');
+  return t.startsWith('≈') ? 'about ' + t.slice(1).replace('−', 'minus ') : t.replace('−', 'minus ');
 }
 // A number as HTML: integers plain, fractions stacked, approximations with ≈.
 export function numHTML(x, opts = {}) {

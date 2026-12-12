@@ -33,7 +33,7 @@ export function mount(slotParent, init = {}) {
   function draw(st) {
     P.set('grid0', gridMarkup(P, { cls: 'la-grid' }) + tickMarkup(P, 1));
     const a1 = [st.a, st.c], a2 = [st.b, st.d];
-    P.set('grid1', imageGridMarkup(P, a1, a2).markup);
+    P.set('grid1', imageGridMarkup(P, a1, a2, { rank: st.rank }).markup);
     P.set('fill', polygonMarkup(P, SQUARE.map((p) => apply(p, st)), 'la-shape') + (values.letter ? polygonMarkup(P, F_SHAPE.map((p) => apply([p[0] - 1.9, p[1] + 0.4], st)), 'la-shape la-shape-open') : ''));
     const lines = [], labels = [];
     if (st.rank === 1) {

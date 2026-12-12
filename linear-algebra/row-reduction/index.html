@@ -142,7 +142,7 @@
   <h3>Row equivalence</h3>
   <p>Two matrices are <b>row equivalent</b> when one can be turned into the other by these operations. Each operation is multiplication on the left by an invertible <i>elementary matrix</i> E, so after many steps the current matrix is E·A for one invertible matrix E (the lab shows it). Row equivalent matrices have the same solutions to A·x = b, the same null space, the same row space and the same rank. Every matrix is row equivalent to exactly one matrix in reduced row echelon form, which is why the RREF can be trusted to answer questions about A.</p>
   <h3>What row operations do not keep</h3>
-  <p>The matrix A also describes a <b>linear transformation</b>, x ↦ A·x. Row operations change that transformation: E·A sends x to E·(A·x), which is usually a different point. In particular the <b>column space</b> (the set of all A·x) usually changes. That is why a basis for the column space is read from the <i>pivot columns of the original matrix</i>, not from the columns of its RREF. The pivots tell you <i>which</i> columns to take; the original matrix tells you <i>what</i> they are.</p>
+  <p>The matrix A also describes a <b>linear transformation</b>, x ↦ A·x. Row operations can change that transformation: E·A sends x to E·(A·x), which is often a different point. In particular the <b>column space</b> (the set of all A·x) can change; it stays the same in some cases, for example when the rows of A are independent, since the column space is then the whole space both before and after. That is why a basis for the column space is read from the <i>pivot columns of the original matrix</i>, not from the columns of its RREF. The pivots tell you <i>which</i> columns to take; the original matrix tells you <i>what</i> they are.</p>
   <h3>Reading the reduced form</h3>
   <p>A row of zeros on the left with a nonzero number on the right says 0 = that number: the system has <b>no solution</b>. In echelon form that row's leading entry sits in the right-hand column, so a system is inconsistent exactly when the right-hand column of [A | b] is a pivot column. (Fully reduced, that row becomes 0 … 0 | 1 and the rest of the right-hand column is cleared; this page reduces the whole augmented matrix, as most textbooks and software do.) Otherwise, each column without a pivot belongs to a <b>free variable</b>, which can take any value; the pivot variables are then determined. No free variables means <b>one solution</b>; one or more means <b>infinitely many</b>, a line, a plane or a higher-dimensional flat. The <b>rank</b> is the number of pivots, and rank + number of free variables = number of unknowns.</p>
   <h3>Exactly, not approximately</h3>
@@ -163,6 +163,6 @@
 <script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
 
-<script type="module" src="/assets/kv/la/rref.js?v=e8961f4fc6"></script>
+<script type="module" src="/assets/kv/la/rref.js?v=fc101e4a0a"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@
 
 import { Q } from './rational.js';
 import * as L from './linalg.js';
+import { svd2, conditioning, sci } from './numeric.js';
 import { createPlane, gridMarkup, tickMarkup, imageGridMarkup, arrowMarkup, polygonMarkup, polylineMarkup, labelMarkup, lineMarkup, addHandle } from './plane.js';
 import { $, $$, readEntry, numText, numHTML, numSpeech, isExact, announcer, reduceMotion, matrixHTML, labProgress, investigations } from './ui.js';
 
@@ -32,6 +33,7 @@ const PRESETS = {
   singular: [['1', '2'], ['2', '4']],
   zero: [['0', '0'], ['0', '0']],
   near: [['1', '1'], ['1', '21/20']],
+  illcond: [['1', '0'], ['0', '1/1000']],   // perpendicular columns, condition number 1000: the angle test alone would miss it
 };
 // Shapes in the input plane (exact coordinates for the polygons).
 const F_SHAPE = [[0, 0], [0.5, 0], [0.5, 0.9], [1.1, 0.9], [1.1, 1.4], [0.5, 1.4], [0.5, 1.9], [1.4, 1.9], [1.4, 2.4], [0, 2.4]];
@@ -60,7 +62,15 @@ function analyse() {
   const v = exact && state.v.every(isExact) ? state.v : state.v.map(num);
   const Fv = exact && state.v.every(isExact) ? L.EXACT : L.approx(F.tol || 1e-10);
   const Av = L.mvec(Fv, exact && state.v.every(isExact) ? A : A.map((r) => r.map(num)), v);
-  return { ...d, F, A, cols, exact, sinAngle, nearlySingular: d.rank === 2 && sinAngle < 0.05, v, Av, vExact: Fv.exact };
+  // Conditioning, from the singular values (numeric.js). With exact entries the determinant is exact, so σ_min is
+  // accurate even when it is tiny; in approximate mode the rank is the estimated numerical rank.
+  const an = A.map((r) => r.map(num)), sv = svd2(an[0][0], an[0][1], an[1][0], an[1][1], { det: num(d.det) });
+  const exactlySingular = exact && d.rank < 2;
+  const kappa = d.rank === 0 ? null : sv.s[1] > 0 ? sv.s[0] / sv.s[1] : Infinity;
+  let cond = kappa === null ? { level: 'zero', digitsLost: null } : conditioning(kappa, sv.s[0]);
+  if (exact && d.rank === 2 && cond.level === 'singular') cond = { level: 'severe', digitsLost: 16, beyond: true };   // exactly invertible, beyond double precision
+  if (!exact && d.rank < 2 && d.rank > 0) cond = { level: 'singular', digitsLost: 16 };
+  return { ...d, F, A, cols, exact, sinAngle, crowded: d.rank === 2 && sinAngle < 0.05, sv, kappa, cond, exactlySingular, v, Av, vExact: Fv.exact };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -74,7 +84,7 @@ const apply = (M, p) => [M[0][0] * p[0] + M[0][1] * p[1], M[1][0] * p[0] + M[1][
 function draw() {
   const t = state.t, M = Mt(t), a1 = [M[0][0], M[1][0]], a2 = [M[0][1], M[1][1]];
   P.set('grid0', state.showOrig ? gridMarkup(P, { cls: 'la-grid' }) + tickMarkup(P, P.R > 6 ? 2 : 1) : tickMarkup(P, P.R > 6 ? 2 : 1));
-  const g = imageGridMarkup(P, a1, a2);
+  const g = imageGridMarkup(P, a1, a2, t === 1 && facts ? { rank: facts.rank } : {});
   P.set('grid1', g.markup);
   // shape and unit square
   const shapes = [];
@@ -114,8 +124,15 @@ function draw() {
   svg.classList.toggle('is-moving', t < 1);
   // warnings that keep the picture honest
   const warn = [];
-  if (t === 1 && facts && facts.nearlySingular) warn.push(`Nearly singular: the two columns point within ${(Math.asin(facts.sinAngle) * 180 / Math.PI).toFixed(1)}° of each other. A is still invertible (det A = ${numText(facts.det)}), but it squeezes the plane so flat that the grid looks almost like a line.`);
-  if (g.info.thinned > 1) warn.push(`The image grid lines are so close together that only every ${g.info.thinned === 2 ? 'second' : g.info.thinned === 3 ? 'third' : g.info.thinned + 'th'} one is drawn.`);
+  if (t === 1 && facts && facts.crowded) warn.push(`Grid crowding: the two columns point within ${(Math.asin(facts.sinAngle) * 180 / Math.PI).toFixed(1)}° of each other, so the image grid lines run close together and the picture looks almost like a line. A is still invertible (det A = ${numText(facts.det)}).`);
+  if (t === 1 && facts && facts.rank === 2 && (facts.cond.level === 'ill' || facts.cond.level === 'severe')) warn.push(condWarning(facts));
+  if (t === 1 && facts && !facts.exact && facts.cond.level === 'singular') warn.push('Numerically singular: the smallest singular value is at the level of rounding error, so double-precision arithmetic cannot tell this matrix from a singular one. That does not prove A is singular: the exact entries (such as cos 30°) may make det A slightly nonzero.');
+  if (g.info.tooDense) warn.push('The image grid lines are too close together to draw at all at this zoom; only the images of the axes are shown.');
+  else if (g.info.thinned > 1) warn.push(`The image grid lines are so close together that only every ${ordinal(g.info.thinned)} one is drawn.`);
+  if (t === 1 && facts) {   // points the drawing cannot show: say so, and point to the exact numbers
+    const far = [['A·î', facts.cols[0]], ['A·ĵ', facts.cols[1]], ...(state.showV ? [['A·v', facts.Av]] : [])].filter(([, w]) => w.some((x) => !Number.isFinite(num(x)) || Math.abs(num(x)) > P.R));
+    if (far.length) warn.push(`${far.map(([n]) => n).join(' and ')} ${far.length === 1 ? 'lies' : 'lie'} outside the drawing${far.some(([, w]) => w.some((x) => Math.abs(num(x)) > RANGES[RANGES.length - 1] * 1.5)) ? ', too far out to show at any zoom' : '; zoom out to see more'}. The numbers on the right are exact${facts.exact ? '' : ' (or marked ≈)'}.`);
+  }
   const w = $('#la-warning'); w.hidden = !warn.length; w.textContent = warn.join(' ');
 }
 
@@ -142,6 +159,8 @@ function factsHTML(f) {
     $('#la-oneone').innerHTML = `no: v = ${vecHTML(f.v)} and v + ${vecHTML(f.kernel[0])} = ${vecHTML(other)} both land on ${vecHTML(f.Av)}`;
     $('#la-onto').innerHTML = 'no: points off the image line are never reached';
   } else { $('#la-oneone').textContent = 'no: every point lands on 0'; $('#la-onto').textContent = 'no: only 0 is reached'; }
+  $('#la-sv').innerHTML = svHTML(f);
+  $('#la-cond').innerHTML = condHTML(f);
   $('#la-inv').innerHTML = f.invertible ? `yes, A⁻¹ = ${matrixHTML(f.inverse, { label: 'A inverse', cls: 'la-matrix-inline' })}${f.exact ? '' : ' (approximate)'}` : 'no: a flattened plane cannot be unflattened';
   // the vector equation
   const [x, y] = f.v, [c1, c2] = f.cols;
@@ -151,6 +170,27 @@ function factsHTML(f) {
   mode.textContent = f.exact ? '' : 'Some entries are approximations (marked ≈), such as cos 30°. Everything computed from them is approximate too and is marked ≈; "zero" means zero within rounding.';
 }
 
+const ordinal = (n) => (n === 2 ? 'second' : n === 3 ? 'third' : n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'));
+const kText = (f) => (f.kappa === Infinity ? '∞' : `≈ ${sci(f.kappa)}`);
+function condWarning(f) {
+  return `Ill-conditioned (condition number about ${sci(f.kappa)}): A is invertible${f.exact ? ', exactly' : ''}, but it squeezes one direction ${sci(f.kappa)} times more than another. An error of 0.1% in A or in b can then change A⁻¹ or the solution of A·x = b by up to about ${sci(Math.min(f.kappa * 0.1, 1e300))}%.${f.cond.level === 'severe' ? ` About ${Math.min(16, Math.round(f.cond.digitsLost))} of the 16 significant digits of double-precision arithmetic can be lost.` : ''}${f.cond.beyond ? ' The exact arithmetic on this page is not affected; any floating-point solver would be.' : ''}`;
+}
+function svHTML(f) {
+  if (f.rank === 0 && f.exact) return 'both 0: every vector goes to 0';
+  const [s1, s2] = f.sv.s;
+  const dir = (w) => `(${w.map((x) => sci(x, 2)).join(', ')})`;
+  if (f.exactlySingular) return `σ<sub>max</sub> ≈ ${sci(s1)} and σ<sub>min</sub> = 0: the unit circle becomes a segment of half-length σ<sub>max</sub>. Unit vectors are stretched most along ≈${dir(f.sv.v1)}; the direction ≈${dir(f.sv.v2)} is flattened to 0.`;
+  if (!f.exact && f.cond.level === 'singular') return `σ<sub>max</sub> ≈ ${sci(s1)} and σ<sub>min</sub> ≈ ${sci(s2)}, which is at the level of rounding error: numerically, the unit circle is flattened to a segment along ≈${dir(f.sv.u1)}.`;
+  return `σ<sub>max</sub> ≈ ${sci(s1)} and σ<sub>min</sub> ≈ ${sci(s2)}: the unit circle becomes an ellipse with these half-axes. Unit vectors are stretched most along ≈${dir(f.sv.v1)} and least along ≈${dir(f.sv.v2)}. Compression ratio σ<sub>min</sub> / σ<sub>max</sub> ≈ ${sci(s2 / s1)} (1 means every direction is stretched alike).`;
+}
+function condHTML(f) {
+  if (f.rank === 0) return f.exact ? 'not defined: A is the zero matrix' : 'not defined: A is (numerically) the zero matrix';
+  if (f.exactlySingular) return 'κ = ∞: A is singular (exactly), so there is no inverse to be sensitive';
+  const lv = f.cond.level;
+  const what = { well: 'well conditioned', moderate: 'moderately sensitive', ill: 'ill-conditioned', severe: 'severely ill-conditioned', singular: 'numerically singular' }[lv];
+  return `κ = σ<sub>max</sub> / σ<sub>min</sub> ${f.kappa === Infinity ? '= ∞' : kText(f)}: ${what}.${lv === 'singular' ? ' Rounding error is as large as σ_min.' : ` Errors in A or b can be magnified up to about κ times in A⁻¹ and in the solution of A·x = b${f.cond.digitsLost >= 1 ? `; about ${Math.min(16, Math.round(f.cond.digitsLost))} significant digit${Math.round(f.cond.digitsLost) === 1 ? '' : 's'} can be lost` : ''}.`} A nonzero determinant guarantees an inverse exists; it does not say how sensitive that inverse is.`;
+}
+
 function describe(f) {
   const c = f.cols;
   const parts = [`A sends î to ${vecSpeech(c[0])} and ĵ to ${vecSpeech(c[1])}.`];
@@ -158,7 +198,8 @@ function describe(f) {
   else if (f.rank === 1) parts.push(`Determinant 0: the plane is flattened onto the line through ${vecSpeech(f.image[0])}; the line through ${vecSpeech(f.kernel[0])} lands on 0.`);
   else parts.push('The zero matrix: every point lands on 0.');
   if (state.showV) parts.push(`v = ${vecSpeech(f.v)} lands on ${vecSpeech(f.Av)}.`);
-  if (f.nearlySingular) parts.push('Nearly singular.');
+  if (f.crowded) parts.push('The columns point in nearly the same direction.');
+  if (f.rank === 2 && (f.cond.level === 'ill' || f.cond.level === 'severe')) parts.push(`Ill-conditioned, condition number ${kText(f).replace('≈', 'about ')}.`);
   return parts.join(' ');
 }
 

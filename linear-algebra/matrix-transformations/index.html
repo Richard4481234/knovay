@@ -104,6 +104,7 @@
         <button type="button" class="la-chip" data-preset="singular">Singular (rank 1)</button>
         <button type="button" class="la-chip" data-preset="zero">Zero matrix</button>
         <button type="button" class="la-chip" data-preset="near">Nearly singular</button>
+        <button type="button" class="la-chip" data-preset="illcond">Ill-conditioned, perpendicular columns</button>
       </div>
       <div class="la-rotate">
         <label for="la-angle">Rotate by</label>
@@ -126,6 +127,8 @@
       <div><dt>One-to-one</dt><dd id="la-oneone">yes</dd></div>
       <div><dt>Onto</dt><dd id="la-onto">yes</dd></div>
       <div><dt>Invertible</dt><dd id="la-inv">yes</dd></div>
+      <div><dt>Stretching</dt><dd id="la-sv">σ<sub>max</sub> = σ<sub>min</sub> = 1</dd></div>
+      <div><dt>Conditioning</dt><dd id="la-cond">κ = 1: well conditioned</dd></div>
     </dl>
 
     <h2 class="la-h2" id="la-v-h">A vector and where it lands</h2>
@@ -164,13 +167,15 @@
   <p>The unit square, with sides î and ĵ, lands on the parallelogram with sides column 1 and column 2. Its area is |<var>ad</var> − <var>bc</var>| = |det A|. Every other shape is made of tiny squares that all change in the same way, so every area is multiplied by the same number |det A|. When det A is negative the parallelogram is traversed the other way round: the order of î then ĵ (counterclockwise) becomes clockwise, and the letter F turns into its mirror image.</p>
 
   <h3>Why det A = 0 means a dimension is lost</h3>
-  <p>The determinant is 0 exactly when the parallelogram has no area, that is, when the two columns lie on one line. Then every A·x = <var>x</var>·(column 1) + <var>y</var>·(column 2) lies on that line too: the plane is flattened onto a line (rank 1), or onto the single point 0 if both columns are 0 (rank 0). A whole line of points, the kernel, lands on 0, and points that differ by a kernel vector land on the same place. That is why such a matrix cannot be undone: from A·x you cannot tell which point x it came from.</p>
+  <p>The determinant is 0 exactly when the parallelogram has no area, that is, when the two columns lie on one line. Then every A·x = <var>x</var>·(column 1) + <var>y</var>·(column 2) lies on that line too: the plane is flattened onto a line (rank 1), or onto the single point 0 if both columns are 0 (rank 0). The kernel, the set of points that land on 0, is then a whole line (or the whole plane, when A is the zero matrix), and points that differ by a kernel vector land on the same place. That is why such a matrix cannot be undone: from A·x you cannot tell which point x it came from.</p>
 
   <h3>One-to-one, onto, invertible</h3>
   <p>A is <b>one-to-one</b> when different points always land on different points; that happens exactly when the kernel is only 0. A is <b>onto</b> when every point of the plane is reached; that happens exactly when the image is the whole plane. For a square matrix the two go together: the rank is 2 for both, 1 or 0 for neither (rank + dimension of the kernel = 2). Both hold exactly when det A ≠ 0, and then A has an inverse, A⁻¹ = (1/det A)·<span class="la-imat"><span class="la-vh">the matrix with rows d, minus b; then minus c, a</span><span class="la-imat-v" aria-hidden="true"><span><var>d</var></span><span>−<var>b</var></span><span>−<var>c</var></span><span><var>a</var></span></span></span>.</p>
+  <h3>Invertible is not the same as well conditioned</h3>
+  <p>A nonzero determinant guarantees that A has an exact inverse. It does not say how <i>sensitive</i> that inverse is. The unit circle lands on an ellipse whose half-axes are the singular values σ<sub>max</sub> and σ<sub>min</sub>; their ratio κ = σ<sub>max</sub>/σ<sub>min</sub> is the <b>condition number</b>. A small error in A or in b can be magnified up to about κ times in A⁻¹ or in the solution of A·x = b. The matrix with entries 1 and 1/1000 on its diagonal has perpendicular columns, so its grid does not look crowded at all, yet κ = 1000. The page shows κ for every matrix and calls it moderately sensitive from 10, ill-conditioned from 1000 and severely ill-conditioned from 10<sup>8</sup>; these are teaching thresholds, not standards. Grid crowding, on the other hand, is about the picture: it happens when the two columns point in nearly the same direction.</p>
 
   <h3>What the drawing can and cannot show</h3>
-  <p>The page computes with exact fractions whenever the entries are exact, so "det A = 0" really means zero. Entries such as cos 30° are irrational; the page then computes with decimals, marks every result with ≈, and says "within rounding" when it calls something zero. A matrix can also be invertible and still squash the plane so flat that the picture looks like a line: when the columns are within a few degrees of each other the page says so, and draws every second or third grid line if they would otherwise run together. The animation slides each point in a straight line from x to A·x; for a rotation that is not the path a turning wheel would take, but it shows exactly which point goes where.</p>
+  <p>The page computes with exact fractions whenever the entries are exact, so "det A = 0" really means zero. Entries such as cos 30° are irrational; the page then computes with double-precision decimals and marks every result with ≈. In that mode the rank shown is an <i>estimated numerical rank</i>, read from the singular values with the standard tolerance (the size of the matrix times its largest singular value times the spacing of doubles); a singular value below it is called "numerically singular", which means "indistinguishable from singular at this precision", not "proved singular". Multiplying every entry by 10<sup>12</sup> or 10<sup>−12</sup> changes none of these verdicts. A matrix can also be invertible and still squash the plane so flat that the picture looks like a line: when the columns are within a few degrees of each other the page says so, and draws only every m-th grid line if they would otherwise run together. Points too far out to draw are named, and the exact numbers stay on the right. The animation slides each point in a straight line from x to A·x; for a rotation that is not the path a turning wheel would take, but it shows exactly which point goes where.</p>
 </div></section>
 <section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
 <p>Guided lesson: <a href="/learn/matrices-as-transformations/">Matrices as transformations of the plane</a>.</p><ul class="kv-cards"><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/vectors-span.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/vectors-span/">Vectors, span and linear combinations</a></h3><p>Combine vectors with weights you control, in the plane and in space, and see why independent vectors span a plane while dependent ones span only a line.</p><div class="kv-card-meta"><span class="kv-card-product">Linear Algebra Lab</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li><li class="kv-card" data-product="linear-algebra"><div class="kv-card-fig"><img src="/assets/kv/la/thumbs/row-reduction.svg" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><h3><a href="https://knovay.com/linear-algebra/row-reduction/">Gaussian elimination and RREF</a></h3><p>Row reduce a matrix yourself with exact fractions: swap, scale and add rows, undo, see pivots and free variables, and read off the solutions.</p><div class="kv-card-meta"><span class="kv-card-product">Linear Algebra Lab</span><span class="kv-chip">Linear algebra</span><span class="kv-chip kv-level" data-level="Intermediate">Intermediate</span></div></div></li></ul>
@@ -187,6 +192,6 @@
 <script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
 
-<script type="module" src="/assets/kv/la/transform.js?v=d1421fd194"></script>
+<script type="module" src="/assets/kv/la/transform.js?v=d21f3e3cd4"></script>
 </body>
 </html>

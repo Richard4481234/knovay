@@ -38,7 +38,7 @@ The size check runs on every result, by comparing magnitudes with a cached 2^409
 ### Approximate numbers
 
 `linalg.js` is written once, over a *field* object: `EXACT` (the rationals above) or `approx(tol)` (doubles with
-a zero tolerance, partial pivoting). `approxFor(M)` sets `tol = 1e-10 × max(1, largest |entry|)`. Every result
+a zero tolerance, partial pivoting). `approxFor(M)` sets `tol = 1e-10 × max(1, largest |entry|)` *(superseded in Milestone 2C, which found this misclassifies matrices with entries of very different sizes; see `docs/m2c/numerics.md`)*. Every result
 carries `exact: true/false`.
 
 A page computes exactly whenever every entry is exact, and switches the whole computation to the approximate
@@ -70,9 +70,10 @@ field as soon as one entry is not (for example `cos(30°)`). In that mode every 
   before this report, and a test now checks the fixed example and 300 random systems.) Rank, pivot columns and free
   variables are read from the coefficient part, which is valid because the first columns of rref([A | b]) are
   exactly rref(A) (tested).
-- The column space is spanned by the pivot columns of the starting matrix, not of its RREF; row operations change
-  the column space and keep the row space and null space. The row-reduction page shows this with the matrix's own
-  numbers ("Kept" and "Changed").
+- The column space is spanned by the pivot columns of the starting matrix, not of its RREF. Row operations keep the
+  row space and the null space; they *can* change the column space, though they do not in every example (for
+  instance, never when the rows are independent). The row-reduction page checks which happened, with the matrix's
+  own numbers ("Kept" and "Can change"). *(Wording corrected in Milestone 2C.)*
 - Multiplying a row by 0 is refused (`validOp`), with the reason: it cannot be undone, so it would change the
   solutions.
 
@@ -105,7 +106,7 @@ field as soon as one entry is not (for example `cos(30°)`). In that mode every 
   JavaScript: A·(x, y) = x·(column 1) + y·(column 2) because a matrix respects combinations, so the grid follows the
   two arrows; the unit square lands on the parallelogram of the columns, of area |ad − bc|, and every area scales by
   the same factor; a negative determinant reverses orientation (the F is mirrored); det 0 exactly when the columns
-  lie on one line, so every A·x lies on that line, a whole line (the kernel) lands on 0, and A cannot be undone;
+  lie on one line, so every A·x lies on that line; the kernel is a whole line (the whole plane for the zero matrix) and A cannot be undone;
   one-to-one, onto and invertible coincide for a square matrix, with A⁻¹ = (1/det A)·[d −b; −c a]. A last part
   says what the drawing can and cannot show (exact versus approximate, nearly singular, the straight-line
   animation). The guided lesson adds the area derivation from the picture.

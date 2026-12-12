@@ -66,9 +66,26 @@ test.describe('Matrix transformations (flagship)', () => {
     await expect(page.locator('#la-kernel')).toHaveText('the whole plane');
     await page.click('[data-preset="near"]');
     await expect(page.locator('#la-warning')).toBeVisible();
-    await expect(page.locator('#la-warning')).toContainText('Nearly singular');
+    await expect(page.locator('#la-warning')).toContainText('Grid crowding');   // a statement about the picture
     await expect(page.locator('#la-warning')).toContainText('det A = 1/20');
     await expect(page.locator('#la-rank')).toHaveText(/^2/);
+    await expect(page.locator('#la-cond')).toContainText('moderately sensitive');
+    // perpendicular columns, yet ill-conditioned: the angle test alone would miss it (Milestone 2C)
+    await page.click('[data-preset="illcond"]');
+    await expect(page.locator('#la-warning')).toContainText('Ill-conditioned (condition number about 1000)');
+    await expect(page.locator('#la-warning')).not.toContainText('Grid crowding');
+    await expect(page.locator('#la-cond')).toContainText('κ = σmax / σmin ≈ 1000: ill-conditioned');
+    await expect(page.locator('#la-sv')).toContainText('σmin ≈ 0.001');
+    await expect(page.locator('#la-cond')).toContainText('A nonzero determinant guarantees an inverse exists; it does not say how sensitive');
+    // floating-point entries at very different scales: rank from singular values, not from an absolute tolerance
+    for (const [id, v] of [['a', '1e12'], ['b', '0'], ['c', '0'], ['d', 'cos(0)']]) { await page.fill(`#la-${id}`, v); await page.press(`#la-${id}`, 'Tab'); }
+    await expect(page.locator('#la-mode')).toBeVisible();
+    await expect(page.locator('#la-rank')).toHaveText(/^2/);
+    await expect(page.locator('#la-cond')).toContainText('severely ill-conditioned');
+    for (const [id, v] of [['a', 'cos(30°)'], ['b', 'sin(30°)'], ['c', '2*cos(30°)'], ['d', '2*sin(30°)']]) { await page.fill(`#la-${id}`, v); await page.press(`#la-${id}`, 'Tab'); }
+    await expect(page.locator('#la-rank')).toHaveText(/^1/);
+    await expect(page.locator('#la-warning')).toContainText('Numerically singular');
+    await expect(page.locator('#la-warning')).toContainText('does not prove A is singular');
     // an irrational rotation: approximate, and every result marked ≈, even the determinant 1
     await page.fill('#la-angle', '30'); await page.click('#la-rotate-go');
     await expect(page.locator('#la-mode')).toBeVisible();

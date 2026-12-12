@@ -26,7 +26,14 @@ test('printing: exact values exactly, approximate values always with ≈ (even w
   assert.equal(approxText(Math.cos(Math.PI / 6) ** 2 + Math.sin(Math.PI / 6) ** 2), '≈1');
   assert.equal(approxText(0.8660254), '≈0.866');
   assert.equal(approxText(-0.5000000001), '≈−0.5');
-  assert.equal(approxText(1e-17), '≈0');
+  // scale-aware (Milestone 2C): a tiny or huge value is printed as what it is, never rounded to "≈0"
+  assert.equal(approxText(1e-17), '≈1 × 10⁻¹⁷');
+  assert.equal(approxText(1e-8), '≈1 × 10⁻⁸');
+  assert.equal(approxText(-2.5e-12), '≈−2.5 × 10⁻¹²');
+  assert.equal(approxText(1.234e12), '≈1.23 × 10¹²');
+  assert.equal(approxText(0), '≈0');
+  assert.equal(approxText(Infinity), '≈∞');
+  assert.equal(numSpeech(-2.5e-12), 'about minus 2.5 times 10 to the power minus 12');
   assert.equal(numSpeech(Q.of(-3, 4)), 'minus 3 over 4');
   assert.equal(numSpeech(0.8660254), 'about 0.866');
   const html = numHTML(Q.of(-3, 4));

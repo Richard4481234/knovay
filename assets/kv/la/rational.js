@@ -15,6 +15,12 @@ export const LIMITS = { inputDigits: 30, exponent: 30, bits: 4096, exprLength: 1
 const abs = (x) => (x < 0n ? -x : x);
 function gcd(a, b) { a = abs(a); b = abs(b); while (b) [a, b] = [b, a % b]; return a; }
 const bits = (x) => (x === 0n ? 0 : abs(x).toString(2).length);
+// x · 2^e without overflow or underflow in the intermediate power (2^e alone may not be a double, x · 2^e may be).
+function ldexp(x, e) {
+  while (e > 1000) { x *= 2 ** 1000; e -= 1000; if (!Number.isFinite(x)) return x; }
+  while (e < -1000) { x *= 2 ** -1000; e += 1000; if (x === 0) return x; }
+  return x * 2 ** e;
+}
 // Size check on every result, done by comparison (cheap) rather than by counting bits.
 let limitBits = -1, limitValue = 0n;
 function tooBig(x) {
@@ -62,13 +68,18 @@ export class Q {
   cmp(b) { b = Q.of(b); const x = this.n * b.d - b.n * this.d; return x > 0n ? 1 : x < 0n ? -1 : 0; }
   eq(b) { b = Q.of(b); return this.n === b.n && this.d === b.d; }
   abs() { return this.n < 0n ? this.neg() : this; }
-  // Nearest double. Exact for values a double can hold; otherwise correctly rounded within a couple of ulps.
+  // The double nearest n/d, within about one unit in the last place. Numerator and denominator may each be far
+  // outside the range of doubles while the ratio is not (no Infinity / Infinity). A ratio too large for a double gives
+  // ±Infinity and one too small gives a subnormal or ±0: callers that draw must check Number.isFinite and say so.
   toNumber() {
     const n = this.n, d = this.d;
-    if (bits(n) < 1000 && bits(d) < 1000) return Number(n) / Number(d);
-    const shift = BigInt(Math.max(0, bits(d) - bits(n) + 64));
-    const q = (n << shift) / d;                // 64+ significant bits of n/d, scaled by 2^shift
-    return Number(q) / 2 ** Number(shift);
+    if (n === 0n) return 0;
+    const bn = bits(n), bd = bits(d);
+    if (bn <= 1000 && bd <= 1000) return Number(n) / Number(d);   // both exact or correctly rounded; one rounding in /
+    // Keep 64 significant bits of the quotient: q = floor(n · 2^k / d) with q of 64 or 65 bits, value = q · 2^−k.
+    const k = 64 - (bn - bd);
+    const q = k >= 0 ? (n << BigInt(k)) / d : n / (d << BigInt(-k));
+    return ldexp(Number(q), -k);
   }
   // "−3/4", "5", "−12": U+2212 minus sign, as on the rest of Knovay.
   toString() { return (this.n < 0n ? '−' : '') + abs(this.n).toString() + (this.d === 1n ? '' : '/' + this.d.toString()); }

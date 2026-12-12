@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Q, LIMITS, LimitError, parseRational, parseExact } from '../../assets/kv/la/rational.js';
 import * as L from '../../assets/kv/la/linalg.js';
+import { svd2, singularValues, numericFacts, conditioning, EPS } from '../../assets/kv/la/numeric.js';
 
 const F = L.EXACT;
 const SEED = 20261211;
@@ -301,4 +302,115 @@ test('degenerate and limit cases', () => {
   try { assert.throws(() => L.det(F, Array.from({ length: 6 }, (_, i) => Array.from({ length: 6 }, (_, j) => Q.of(1, i + j + 1)))), LimitError); } finally { LIMITS.bits = saved; }
   const hilbert = Array.from({ length: 6 }, (_, i) => Array.from({ length: 6 }, (_, j) => Q.of(1, i + j + 1)));
   assert.equal(String(L.det(F, hilbert)), '1/186313420339200000', 'the 6×6 Hilbert matrix, exactly');
+});
+
+// ------------------------------------------------------------------ Milestone 2C: numerical stability
+
+test('exact to floating point: huge numerators and denominators, subnormals, overflow and underflow', () => {
+  const B = (x) => BigInt(x), P10 = (k) => 10n ** BigInt(k), P2 = (k) => 2n ** BigInt(k);
+  const close = (x, y) => Math.abs(x - y) <= 2 * EPS * Math.abs(y);
+  assert.ok(close(Q.of(P10(400), 3n * P10(399)).toNumber(), 10 / 3), 'both parts beyond doubles, ratio finite: no Infinity/Infinity');
+  assert.ok(close(Q.of(-(P2(1100) + 1n), P2(1100)).toNumber(), -1));
+  assert.equal(Q.of(1n, P2(1070)).toNumber(), 2 ** -1070, 'a subnormal is kept (was 0 before 2C)');
+  assert.ok(close(Q.of(1n, 3n * P2(1060)).toNumber(), 2 ** -1060 / 3) || Math.abs(Q.of(1n, 3n * P2(1060)).toNumber() - 2 ** -1060 / 3) <= 2 ** -1074);
+  assert.equal(Q.of(1n, P10(400)).toNumber(), 0, 'below the smallest double: underflows to 0');
+  assert.equal(Q.of(P10(310)).toNumber(), Infinity, 'above the largest double: Infinity, which callers must report');
+  assert.equal(Q.of(-P10(310)).toNumber(), -Infinity);
+  assert.ok(close(Q.of(3n * P2(1022)).toNumber(), 1.5 * 2 ** 1023), 'the top of the double range');
+  for (let k = 0; k < 300; k++) {   // ordinary fractions: identical to the old direct division
+    const n = B(int(-1e6, 1e6)), d = B(int(1, 1e6));
+    assert.equal(Q.of(n, d).toNumber(), Number(n) / Number(d));
+  }
+  for (let k = 0; k < 200; k++) {   // random huge fractions against a reference computed through decimal strings
+    const e1 = int(300, 700), e2 = int(300, 700), n = B(int(1, 9e6)) * P10(e1), d = B(int(1, 9e6)) * P10(e2);
+    const ref = Number(String(n / P10(e1))) / Number(String(d / P10(e2))) * 10 ** (e1 - e2);
+    const got = Q.of(n, d).toNumber();
+    if (Math.abs(e1 - e2) < 280) assert.ok(Math.abs(got - ref) <= 1e-12 * Math.abs(ref), `${n}/${d}`);
+  }
+});
+
+test('size limits: inverses use an internal [A | I], and the limits agree', () => {
+  assert.ok(L.inverse(F, randomInvertible(8)), '8×8 inverse (internally 8×16) works');
+  assert.throws(() => L.inverse(F, L.identity(F, 9)), LimitError, '9×9 is refused before any work');
+  assert.throws(() => L.det(F, L.identity(F, 9)), LimitError);
+  const A = randomInvertible(8), Ai = L.inverse(F, A);
+  assert.ok(L.meq(F, L.mmul(F, A, Ai), L.identity(F, 8)), 'and the 8×8 inverse is right');
+});
+
+test('singular values: two independent methods agree, and match |det| and the Frobenius norm', () => {
+  for (let k = 0; k < 400; k++) {
+    const sc = 10 ** int(-6, 6), A = [[R() - 0.5, R() - 0.5], [R() - 0.5, R() - 0.5]].map((r) => r.map((x) => x * sc));
+    const [[a, b], [c, d]] = A, s2 = svd2(a, b, c, d).s, sj = singularValues(A);
+    // reference: eigenvalues of AᵀA from its trace and determinant
+    const t = a * a + b * b + c * c + d * d, det = a * d - b * c, disc = Math.sqrt(Math.max(0, t * t - 4 * det * det));
+    const ref1 = Math.sqrt((t + disc) / 2);
+    assert.ok(Math.abs(s2[0] - ref1) <= 1e-12 * ref1 && Math.abs(sj[0] - ref1) <= 1e-12 * ref1, 'largest singular value');
+    assert.ok(Math.abs(s2[0] * s2[1] - Math.abs(det)) <= 1e-12 * s2[0] * s2[0], 'σ1·σ2 = |det|');
+    assert.ok(Math.abs(sj[1] - s2[1]) <= 1e-9 * s2[0], 'Jacobi and closed form agree');
+  }
+  for (let k = 0; k < 100; k++) {
+    const m = int(1, 6), n = int(1, 6), A = Array.from({ length: m }, () => Array.from({ length: n }, () => R() * 2 - 1));
+    const s = singularValues(A), fro2 = A.flat().reduce((x, y) => x + y * y, 0);
+    assert.ok(Math.abs(s.reduce((x, y) => x + y * y, 0) - fro2) <= 1e-12 * fro2, 'Σσ² = ‖A‖F²');
+    if (m === n) { const dt = Math.abs(L.det(L.approx(0), A)); assert.ok(Math.abs(s.reduce((x, y) => x * y, 1) - dt) <= 1e-10 * Math.max(1, dt), 'Πσ = |det A|'); }
+  }
+  // the exact determinant keeps σ_min accurate when it is tiny: [[1, 1], [1, 1 + 10^−12]]
+  const tiny = svd2(1, 1, 1, 1 + 1e-12, { det: Q.of(1, 10 ** 12).toNumber() });
+  assert.ok(Math.abs(tiny.s[1] - 5e-13) <= 1e-15 * 5e-13 * 1e3, `σ_min ${tiny.s[1]}`);
+});
+
+test('numerical rank and conditioning: the brief\'s examples, scale invariance, known condition numbers', () => {
+  const rk = (A) => numericFacts(A).rank, fa = (A) => L.approxFor(A);
+  // the brief's examples (as floating-point matrices; typed as numbers, the pages compute them exactly)
+  assert.equal(rk([[1e12, 0], [0, 1]]), 2, '[[1e12, 0], [0, 1]] has numerical rank 2 (the old tolerance said 1)');
+  assert.equal(L.describe2x2(fa([[1e12, 0], [0, 1]]), [[1e12, 0], [0, 1]]).rank, 2);
+  assert.equal(rk([[1, 0], [0, 1e-8]]), 2);
+  assert.equal(numericFacts([[1, 0], [0, 1e-8]]).conditioning.level, 'severe', 'perpendicular columns, κ = 10^8');
+  assert.equal(rk([[1e-12, 0], [0, 1e-12]]), 2, 'a tiny multiple of I is not the zero matrix (the old tolerance said it was)');
+  assert.equal(numericFacts([[1e-12, 0], [0, 1e-12]]).conditioning.level, 'well');
+  assert.equal(L.describe2x2(fa([[1e-12, 0], [0, 1e-12]]), [[1e-12, 0], [0, 1e-12]]).rank, 2);
+  // large and small together: exactly singular in exact arithmetic; numerically singular, never "proved" singular
+  const mix = [[1e12, 1], [1, 1e-12]];
+  assert.equal(L.rank(F, [[Q.of(10 ** 12), Q.ONE], [Q.ONE, Q.of(1, 10 ** 12)]]), 1, 'exact: det = 1 − 1 = 0');
+  assert.equal(numericFacts(mix).rank, 1); assert.equal(numericFacts(mix).conditioning.level, 'singular');
+  // nearly dependent rows: representable, so numerically rank 2 but severely ill-conditioned
+  assert.equal(rk([[1, 1], [1, 1 + 1e-10]]), 2);
+  assert.equal(numericFacts([[1, 1], [1, 1 + 1e-10]]).conditioning.level, 'severe');
+  assert.equal(rk([[1, 1], [1, 1 + 1e-17]]), 1, '1 + 10^−17 is 1 in double precision');
+  // exactly singular matrices, stored exactly as doubles (integer entries times one power of 2), stay rank-deficient:
+  // the SVD's own rounding stays below the tolerance. (Scaling by powers of 10 would round each entry and make the
+  // stored matrix genuinely nonsingular; that is the input error the brief's "finite precision" caveat is about.)
+  for (let k = 0; k < 200; k++) {
+    const r = int(1, 3), n = int(r + 1, 5), e = int(-30, 30), A = lowRank(n, n, r).map((row) => row.map((x) => x.toNumber() * 2 ** e));
+    assert.ok(numericFacts(A).rank <= r, 'never more than the exact rank');
+  }
+  // uniform scaling changes no numerical rank, condition number or level
+  for (let k = 0; k < 200; k++) {
+    const n = int(2, 5), A = Array.from({ length: n }, () => Array.from({ length: n }, () => R() * 2 - 1));
+    if (R() < 0.3) A[n - 1] = A[0].map((x, j) => x + 1e-9 * A[1][j]);   // nearly dependent rows
+    const base = numericFacts(A);
+    for (const e of [-15, -6, 6, 15]) {
+      const B = A.map((r) => r.map((x) => x * 10 ** e)), f = numericFacts(B);
+      assert.equal(f.rank, base.rank, 'rank'); assert.equal(f.conditioning.level, base.conditioning.level, 'level');
+      // σ_min, and so κ, is known only to about EPS·κ relatively (rounding is relative to σ_max): the expected accuracy
+      if (Number.isFinite(base.cond) && base.cond < 1e12) assert.ok(Math.abs(f.cond - base.cond) <= (1e-9 + 100 * EPS * base.cond) * base.cond, 'κ');
+    }
+  }
+  // ill-conditioned classics: 2-norm condition numbers of Hilbert matrices (published values)
+  const H = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1)));
+  for (const [n, kappa] of [[3, 524.0567775860644], [4, 15513.73873892924], [6, 14951058.64], [8, 15257575566]]) {
+    const c = numericFacts(H(n)).cond; assert.ok(Math.abs(c - kappa) <= 1e-3 * kappa, `Hilbert ${n}: ${c} vs ${kappa}`);
+  }
+  assert.equal(conditioning(1, 1).level, 'well'); assert.equal(conditioning(50).level, 'moderate');
+  assert.equal(conditioning(5e3).level, 'ill'); assert.equal(conditioning(1e9).level, 'severe');
+  assert.equal(conditioning(Infinity).level, 'singular'); assert.equal(conditioning(0, 0).level, 'zero');
+  // approximate kernel and image come from the same SVD as the rank, so they agree with it
+  for (let k = 0; k < 200; k++) {
+    const u = [R() - 0.5, R() - 0.5], w = [R() - 0.5, R() - 0.5].map((x) => x * 10 ** int(-5, 5));
+    const A = [[u[0] * w[0], u[0] * w[1]], [u[1] * w[0], u[1] * w[1]]];   // rank 1 up to rounding
+    const dsc = L.describe2x2(fa(A), A);
+    assert.equal(dsc.rank, 1); assert.equal(dsc.kernel.length, 1); assert.equal(dsc.image.length, 1);
+    const kv = dsc.kernel[0], img = L.mvec(L.approx(0), A, kv), scale = Math.hypot(...A.flat());
+    assert.ok(Math.hypot(...img) <= 1e-12 * scale * Math.hypot(...kv), 'A·kernel ≈ 0 relative to the size of A');
+  }
 });
