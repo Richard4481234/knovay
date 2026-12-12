@@ -31,7 +31,7 @@ test('the lab says plainly that it is not complete', () => {
   const hub = read('linear-algebra/index.html');
   assert.match(hub, /not complete/);
   for (const p of lab.planned) assert.ok(hub.includes(p.replace(/&/g, '&amp;')), p);
-  assert.match(reg.subjects.find((s) => s.slug === 'linear-algebra').intro, /first three explorers/);
+  assert.match(reg.subjects.find((s) => s.slug === 'linear-algebra').intro, /not complete/);
   const planned = reg.planned.find((p) => p.subject === 'linear-algebra');
   assert.ok(planned && planned.terms.includes('eigenvector'), 'eigenvectors are still announced as planned');
   for (const t of ['matrix', 'determinant', 'rref', 'row reduction', 'linear independence', 'null space']) assert.ok(!planned.terms.includes(t), `${t} is covered now`);

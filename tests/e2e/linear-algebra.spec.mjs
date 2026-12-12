@@ -307,7 +307,7 @@ test.describe('Lab pages on every screen', () => {
     await expect(page.locator('main .kv-card')).toHaveCount(4);   // three explorers and the guided lesson
     await page.goto('https://knovay.com/');
     await page.click('.kv-labsmenu-btn');
-    await expect(page.locator('#kv-labs-list')).toContainText('Linear Algebra Lab');
+    await expect(page.locator('#kv-labs-list')).toContainText('Linearia');
     await expect(page.locator('.kv-labpanel[data-product="linear-algebra"]')).toContainText('3 explorers');
     expect(errors).toEqual([]);
   });

@@ -4,7 +4,7 @@
   "products": {
     "geoproof": { "name": "GeoProof", "home": "https://geoproof.knovay.com/", "noun": ["explorer", "explorers"], "color": "#1F6FB2", "blurb": "Drag a figure and watch each classic theorem hold, live." },
     "physica":  { "name": "Physica", "home": "https://physica.knovay.com/", "noun": ["experiment", "experiments"], "color": "#6C46D6", "blurb": "Launch an experiment, tune the numbers and watch the governing equations play out." },
-    "linear-algebra": { "name": "Linear Algebra Lab", "home": "https://knovay.com/linear-algebra/", "noun": ["explorer", "explorers"], "color": "#5A7A0A", "blurb": "Drag basis vectors, reduce rows yourself and watch spans grow, with every number kept exact." },
+    "linear-algebra": { "name": "Linearia", "home": "https://knovay.com/linear-algebra/", "noun": ["explorer", "explorers"], "color": "#5A7A0A", "blurb": "Drag basis vectors, reduce rows yourself and watch spans grow, with every number kept exact." },
     "learn":    { "name": "Guided lessons", "home": "https://knovay.com/learn/", "noun": ["lesson", "lessons"], "color": "#12305A", "blurb": "Short investigations built on Knovay simulations: predict, experiment, explain, practise." },
     "calculo":  { "name": "Calculo", "home": "https://calculo.knovay.com/", "noun": ["lab", "labs"], "color": "#0E8A67", "blurb": "Slide a point along a curve, add rectangles under a graph, and see change move." },
     "games":    { "name": "Math Games", "home": "https://knovay.com/games/", "noun": ["game", "games"], "color": "#A63D3D", "blurb": "Number puzzles, logic puzzles, strategy and chance, with the math behind every game." },
@@ -31,7 +31,7 @@
       "intro": "Games of chance where the probability is the point: when to stop rolling, whether to switch doors, and what real randomness looks like.",
       "rules": [{ "product": "games", "section": "Chance and probability" }] },
     { "slug": "linear-algebra", "color": "#5A7A0A", "name": "Linear algebra", "group": "Mathematics", "status": "available",
-      "intro": "Vectors, span, matrices as transformations of the plane, and row reduction, computed exactly. The Linear Algebra Lab has its first three explorers; eigenvectors and orthogonality are planned.",
+      "intro": "Vectors, span, matrices as transformations of the plane, and row reduction, computed exactly. Linearia, Knovay's linear algebra laboratory, is not complete: orthogonality, least squares and the SVD are still to come.",
       "rules": [{ "product": "linear-algebra", "type": "simulation" }] },
     { "slug": "multivariable-calculus", "color": "#64748B", "name": "Multivariable calculus", "group": "Mathematics", "status": "planned",
       "intro": "Surfaces, gradients, multiple integrals and vector fields in three dimensions. Not available yet." },
@@ -179,7 +179,7 @@
   },
 
   "synonyms": {
-    "matrices": ["matrix"], "matrix": ["matrices"], "rref": ["reduced row echelon form", "row reduction"], "gauss jordan": ["gaussian elimination"], "linear map": ["linear transformation"],
+    "matrices": ["matrix"], "matrix": ["matrices"], "rref": ["reduced row echelon form", "row reduction"], "gauss jordan": ["gaussian elimination"], "linear map": ["linear transformation"], "linearia": ["linear algebra"], "linear algebra lab": ["linear algebra"], "eigenvector": ["eigenvalue", "eigenvectors"], "eigenvalue": ["eigenvector", "eigenvalues"], "four subspaces": ["fundamental subspaces"], "change of basis": ["coordinates"], "diagonalisation": ["diagonalization"], "matrix multiplication": ["composition"],
     "$comment": "Query term -> extra terms searched with it. Keys and values are matched after normalisation (lower case, no accents).",
     "pythagoras": ["pythagorean"],
     "pythag": ["pythagorean"],

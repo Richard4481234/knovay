@@ -248,3 +248,7 @@ html[data-dark] .la-vname.la-c1 { color: #F5A47E; } html[data-dark] .la-vname.la
 .la-imat-v { display: inline-grid; grid-template-columns: repeat(2, auto); column-gap: .7em; padding: .05em .45em; line-height: 1.2; text-align: center; position: relative; }
 .la-imat-v::before, .la-imat-v::after { content: ""; position: absolute; top: 0; bottom: 0; width: .3em; border: 1.5px solid currentColor; }
 .la-imat-v::before { left: 0; border-right: 0; } .la-imat-v::after { right: 0; border-left: 0; }
+
+/* Linearia brand line on the hub (Milestone 2C): the name, then the tagline, in the existing type */
+.la-brand { letter-spacing: -0.015em; }
+.la-tagline { font: 600 var(--kv-fs-lg)/1.35 var(--kv-serif); color: var(--kv-lin-ink); margin: 6px 0 10px; }

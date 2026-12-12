@@ -161,11 +161,11 @@ export const PRODUCT_MARK = {
   'linear-algebra': '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>',
   games: '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg>',
 };
-const LAB_KEYS = { GeoProof: 'geoproof', Physica: 'physica', Calculo: 'calculo', 'Linear Algebra Lab': 'linear-algebra', 'UIL Practice': 'uil', 'Math Games': 'games' };
-const LAB_SUB = { GeoProof: 'Geometry explorers', Physica: 'Physics experiments', Calculo: 'Calculus labs', 'Linear Algebra Lab': 'Vectors, matrices, row reduction', 'UIL Practice': 'UIL contest practice', 'Math Games': 'Puzzles and games' };
+const LAB_KEYS = { GeoProof: 'geoproof', Physica: 'physica', Calculo: 'calculo', Linearia: 'linear-algebra', 'UIL Practice': 'uil', 'Math Games': 'games' };
+const LAB_SUB = { GeoProof: 'Geometry explorers', Physica: 'Physics experiments', Calculo: 'Calculus labs', Linearia: 'Linear algebra laboratory', 'UIL Practice': 'UIL contest practice', 'Math Games': 'Puzzles and games' };
 export const subjectStyle = (s) => (s && s.color ? ` style="--sc:${s.color}"` : '');
 const CHEVRON = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const LAB_LINKS = [['GeoProof', 'https://geoproof.knovay.com/'], ['Physica', 'https://physica.knovay.com/'], ['Calculo', 'https://calculo.knovay.com/'], ['Linear Algebra Lab', 'https://knovay.com/linear-algebra/'], ['UIL Practice', 'https://uil.knovay.com/'], ['Math Games', 'https://knovay.com/games/']];
+const LAB_LINKS = [['GeoProof', 'https://geoproof.knovay.com/'], ['Physica', 'https://physica.knovay.com/'], ['Calculo', 'https://calculo.knovay.com/'], ['Linearia', 'https://knovay.com/linear-algebra/'], ['UIL Practice', 'https://uil.knovay.com/'], ['Math Games', 'https://knovay.com/games/']];
 
 export function headerHTML(current) {
   // Proposal C: one compact navy bar for every knovay.com page. The five labs sit in a "Labs" menu (and in the
@@ -594,7 +594,7 @@ ${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a href="/lear
   }
   const trail = [['Knovay', `${SITE}/`], [lab.name, home]];
   const cards = lab.explorers.map((e) => `<li class="la-card${e.flagship ? ' la-flag' : ''}"><div class="la-card-fig"><img src="/assets/kv/la/thumbs/${e.slug}.svg" alt="" width="320" height="160" loading="lazy" decoding="async"></div><div class="la-card-body"><p class="la-card-meta">${esc(e.section)}, ${esc(e.level.toLowerCase())}${e.flagship ? '. Start here' : ''}</p><h3><a href="${lab.path}${e.slug}/">${esc(e.title)}</a></h3><p>${esc(e.description)}</p></div></li>`).join('');
-  const body = `<div class="la-page" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>${esc(lab.name)}</h1><p class="kv-lede la-hub-intro">${esc(lab.intro)}</p></div></div>
+  const body = `<div class="la-page" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<p class="la-eyebrow">${esc(lab.subtitle)}, from ${esc(lab.parent)}</p><h1 class="la-brand">${esc(lab.name)}</h1><p class="la-tagline">${esc(lab.tagline)}</p><p class="kv-lede la-hub-intro">${esc(lab.intro)}</p></div></div>
 <div class="kv-section"><div class="kv-wrap">
 <h2>Explorers</h2><ul class="la-cards">${cards}</ul>
 ${lessons.length ? `<h2>Guided lesson</h2><p>${lessons.map((l) => `<a href="/learn/${l.id}/">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}`).join('</p><p>')}</p>` : ''}
@@ -602,8 +602,8 @@ ${lessons.length ? `<h2>Guided lesson</h2><p>${lessons.map((l) => `<a href="/lea
 <h2>How the numbers work</h2><p class="la-hub-intro">Whole numbers, fractions and decimals that you type are kept as exact fractions, so a determinant of 0 is exactly 0 and a solution such as x = 7/3 is exactly 7/3. When an entry is irrational, such as cos 30°, the explorers compute with decimals and mark every result with ≈. Sizes are limited (matrices up to 6 by 7 in the row reduction lab) so that every page stays fast.</p>
 <p><a href="/subjects/linear-algebra/">Linear algebra on Knovay</a>, or <a href="/explore/?subject=linear-algebra">search the subject</a>.</p>
 </div></div></div>`;
-  out.push([`${lab.path.slice(1)}index.html`, pageShell({ reg, year, title: `${lab.name}: interactive linear algebra explorers | Knovay`, description: `${lab.intro} Free, in the browser, no account needed.`.slice(0, 300), canonical: home, current: 'subjects', body, styles: ['assets/kv/la/la.css'],
-    jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'CollectionPage', name: lab.name, url: home, isPartOf: { '@type': 'WebSite', name: 'Knovay', url: `${SITE}/` }, mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: it.url, name: it.title })) } }] })]);
+  out.push([`${lab.path.slice(1)}index.html`, pageShell({ reg, year, title: `${lab.name}: ${lab.subtitle.toLowerCase()} | Knovay`, description: `${lab.intro} Free, in the browser, no account needed.`.slice(0, 300), canonical: home, current: 'subjects', body, styles: ['assets/kv/la/la.css'],
+    jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'CollectionPage', name: lab.name, alternateName: lab.subtitle, description: lab.tagline, url: home, isPartOf: { '@type': 'WebSite', name: 'Knovay', url: `${SITE}/` }, mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: it.url, name: it.title })) } }] })]);
   return out;
 }
 
