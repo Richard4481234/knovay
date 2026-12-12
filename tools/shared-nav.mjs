@@ -96,7 +96,7 @@ export function syncPage(s, lab, canon) {
 // Every product's own lab switcher (a JavaScript menu each site draws in its header) must offer the same
 // destinations as the strip. They are separate code in five repositories, so they are checked here.
 export const SWITCHERS = { geoproof: 'site-chrome.js', physica: 'physica-app.js', calculo: 'calculo-switcher.js', uil: 'knovay/uil-labs.js', knovay: 'games/lab/games-labs.js' };
-export const DESTINATIONS = ['https://knovay.com/', 'https://geoproof.knovay.com/', 'https://physica.knovay.com/', 'https://calculo.knovay.com/', 'https://uil.knovay.com/', 'https://knovay.com/games/'];
+export const DESTINATIONS = ['https://knovay.com/', 'https://geoproof.knovay.com/', 'https://physica.knovay.com/', 'https://calculo.knovay.com/', 'https://knovay.com/linear-algebra/', 'https://uil.knovay.com/', 'https://knovay.com/games/'];
 export function checkSwitcher(src) { return DESTINATIONS.filter((u) => !src.includes(`'${u}'`) && !src.includes(`"${u}"`) && !src.includes(`href="${u}"`) && !src.includes(`href='${u}'`)); }
 export function checkCanonical(canon) { return DESTINATIONS.filter((u) => !canon.html.includes(`href="${u}"`)); }
 

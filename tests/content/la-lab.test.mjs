@@ -66,6 +66,10 @@ test('navigation, homepage, sitemap and the lesson link the lab', () => {
   assert.match(read('linear-algebra/matrix-transformations/index.html'), /Guided lesson: <a href="\/learn\/matrices-as-transformations\/">/);
   assert.ok(reg.items.some((i) => i.id === 'learn/matrices-as-transformations' && i.type === 'lesson' && i.subjects[0] === 'linear-algebra'));
 });
-test('the shared lab strip on GeoProof, Physica and Calculo pages is unchanged in this milestone', () => {
-  assert.doesNotMatch(read('shared/kv-strip/strip.html'), /linear-algebra/, 'adding the lab to the strip touches 185 pages in three other repositories; planned for release');
+test('the shared lab strip lists Linearia once, after Calculo, in the same order as the site menu (public beta candidate)', () => {
+  // Milestone 2D prepares the cross-repository change: the strip on 185 lab pages and the five lab switchers. The lab
+  // repositories carry it on branches of the same name; it must go live only after these pages do.
+  const strip = read('shared/kv-strip/strip.html');
+  assert.equal((strip.match(/href="https:\/\/knovay\.com\/linear-algebra\/"/g) || []).length, 1);
+  assert.match(strip, /calculo\.knovay\.com\/">Calculo<\/a><\/li><li><a href="https:\/\/knovay\.com\/linear-algebra\/">Linearia<\/a><\/li><li><a href="https:\/\/uil\.knovay\.com/);
 });

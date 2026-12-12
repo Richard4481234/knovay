@@ -1,0 +1,82 @@
+{
+ "seed": 20261211,
+ "areas": {
+  "square-free radicals": {
+   "kind": "exact",
+   "checks": 496,
+   "failed": 0,
+   "skipped": 0,
+   "partialFlagged": 104
+  },
+  "projections (exact)": {
+   "kind": "exact",
+   "checks": 3520,
+   "failed": 0,
+   "skipped": 0
+  },
+  "Gram-Schmidt and QR (exact)": {
+   "kind": "exact",
+   "checks": 7851,
+   "failed": 0,
+   "skipped": 0
+  },
+  "QR in floating point (CGS, MGS, Householder)": {
+   "kind": "approx",
+   "checks": 1390,
+   "failed": 0,
+   "skipped": 0
+  },
+  "SVD in floating point": {
+   "kind": "approx",
+   "checks": 3211,
+   "failed": 0,
+   "skipped": 24,
+   "nearThreshold": 24
+  },
+  "projections in floating point": {
+   "kind": "approx",
+   "checks": 1200,
+   "failed": 0,
+   "skipped": 0
+  },
+  "least squares (exact)": {
+   "kind": "exact",
+   "checks": 2185,
+   "failed": 0,
+   "skipped": 0
+  },
+  "least squares in floating point": {
+   "kind": "approx",
+   "checks": 800,
+   "failed": 0,
+   "skipped": 0
+  },
+  "singular values squared (exact)": {
+   "kind": "exact",
+   "checks": 623,
+   "failed": 0,
+   "skipped": 0
+  },
+  "singular values squared, against LAPACK": {
+   "kind": "approx",
+   "checks": 300,
+   "failed": 0,
+   "skipped": 0
+  },
+  "low-rank approximation in floating point": {
+   "kind": "approx",
+   "checks": 1595,
+   "failed": 0,
+   "skipped": 81
+  },
+  "3 \u00d7 3 determinants (exact)": {
+   "kind": "exact",
+   "checks": 2000,
+   "failed": 0,
+   "skipped": 0
+  }
+ },
+ "total": 25171,
+ "failed": 0,
+ "numpy": "2.5.3"
+}
