@@ -44,7 +44,12 @@ export function describe(r) {
     case 'exact': return (r.text.length > 80 ? `≈ ${sig(r.value)} (the exact value is known but too long to show)` : r.text) + (r.oneSided ? ' (one-sided: this point is on the edge of the domain)' : '');
     case 'approx': {
       const err = r.error ? (r.error.kind === 'bound' ? `, error at most ${sig(r.error.value, 2)} (${r.error.assumes})` : `, estimated error ${sig(r.error.value, 2)}`) : '';
-      return `≈ ${sig(r.value)} (${r.method}${err})`;
+      // an estimate that cannot be told from 0 is never presented as a proved 0
+      const zero = r.error && r.error.kind === 'estimate' && Math.abs(r.value) <= r.error.value;
+      const parts = [r.method + err];
+      if (r.gap) parts.push(`its samples are up to ${sig(r.gap, 2)} apart, so a feature narrower than that could be missed`);
+      if (r.enclosure) parts.push(`interval enclosures put it between ${sig(r.enclosure[0], 4)} and ${sig(r.enclosure[1], 4)}`);
+      return `≈ ${sig(r.value)}${zero ? ', which is 0 within its estimated error but not shown to be exactly 0' : ''} (${parts.join('; ')})`;
     }
     case 'undefined': return `not defined here: ${r.reason}`;
     case 'indeterminate': return `not defined here: the expression takes the form ${r.form}, which does not determine a value${r.reason ? ` (${r.reason})` : ''}`;

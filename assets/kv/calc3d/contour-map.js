@@ -28,8 +28,9 @@ function levels() {
   view.set('contours', segments(pairs));
   const n = hi.length ? pieces(hi) : 0;
   setText($('#c3-c-out'), dec(c));
-  const lost = all.unresolved[all.length - 1];
-  setText($('#c3-pieces'), `${n ? `${n} piece${n === 1 ? '' : 's'} in the window (pieces that meet at a crossing count as one)` : 'f does not take this value in the drawn part of the window'}${lost ? `; ${lost} crossing${lost === 1 ? '' : 's'} could not be located to tolerance and ${lost === 1 ? 'is' : 'are'} left out` : ''}`);
+  const st = all.stats[all.length - 1], lost = st.unresolved;
+  const what = n ? `${n} piece${n === 1 ? '' : 's'} in the window (pieces that meet at a crossing count as one)` : st.plateau ? 'no curve: f equals this value on a whole region' : 'f does not take this value in the drawn part of the window';
+  setText($('#c3-pieces'), `${what}${st.plateau && n ? `; f equals this value on part of the window, which is not drawn as a line` : ''}${lost ? `; ${lost} crossing${lost === 1 ? '' : 's'} could not be located to tolerance and ${lost === 1 ? 'is' : 'are'} left out` : ''}`);
   setText($('#c3-levels'), `every 0.25 from ${dec(lv[0])} to ${dec(lv[lv.length - 1])}, drawn thin and grey`);
   map(lv, all, hi);
   view.describe();

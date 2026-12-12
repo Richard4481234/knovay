@@ -66,13 +66,25 @@ def mutations(data):
     def m_curve_across_pole(d):            # two pieces of (t, tan t) joined across the pole at -pi/2
         i = first(d['curvePieces'], lambda c: c['comps'] == ['t', 'tan(t)', '0'])
         c = d['curvePieces'][i]; c['pieces'] = [c['pieces'][0] + c['pieces'][1]]; d['curvePieces'] = [c]
+    def m_reversed_sign_lost(d):          # ∫ from 1 to 0 of e^(10x) reported with the sign of ∫ from 0 to 1
+        i = first(d['quads'], lambda q: q['typed'] == 'exp(10*x)' and q['a'] == '1')
+        q = d['quads'][i]; q['r']['value'] = -q['r']['value']; q['r']['enclosure'] = [-q['r']['enclosure'][1], -q['r']['enclosure'][0]]; d['quads'] = [q]
+    def m_enclosure_misses(d):            # a "bound" that does not contain the integral
+        i = first(d['quads'], lambda q: q['typed'].startswith('exp(-(x - 0.12345)'))
+        q = d['quads'][i]; v = q['r']['value']; q['r']['enclosure'] = [v * 1.5, v * 2]; d['quads'] = [q]   # above the integral
+    def m_missed_peak_unflagged(d):       # the missed peak reported with samples closer than its width
+        d['quadLimits'][0]['r']['gap'] = 1e-6
+    def m_power_reversed(d):              # x^2 from 3 to 0 reported as +9
+        i = first(d['powers'], lambda p: p['p'] == '2' and p['a'] == '3')
+        p = d['powers'][i]; p['r']['text'] = '9'; d['powers'] = [p]
     return [m_derivative_sign, m_derivative_power, m_dropped_condition, m_wrong_simplification, m_exact_value, m_undefined_claimed,
             m_estimate_too_small, m_divergent_called_convergent, m_curvature, m_torsion_of_line, m_lower_bound, m_contour_vertex,
-            m_contour_unchecked_midpoint, m_drawn_across_hole, m_excluded_wrongly, m_curve_across_pole]
+            m_contour_unchecked_midpoint, m_drawn_across_hole, m_excluded_wrongly, m_curve_across_pole,
+            m_reversed_sign_lost, m_enclosure_misses, m_missed_peak_unflagged, m_power_reversed]
 
 
 def only(d, keep):
-    for k in ('exprs', 'values', 'quads', 'powers', 'curves', 'lengths', 'contours', 'geometry', 'curvePieces'):
+    for k in ('exprs', 'values', 'quads', 'quadLimits', 'powers', 'curves', 'lengths', 'contours', 'geometry', 'curvePieces'):
         if k not in keep:
             d[k] = []
     return d
@@ -81,7 +93,8 @@ def only(d, keep):
 AREAS = {'m_derivative_sign': 'exprs', 'm_derivative_power': 'exprs', 'm_dropped_condition': 'exprs', 'm_wrong_simplification': 'exprs',
          'm_exact_value': 'values', 'm_undefined_claimed': 'values', 'm_estimate_too_small': 'quads', 'm_divergent_called_convergent': 'powers',
          'm_curvature': 'curves', 'm_torsion_of_line': 'curves', 'm_lower_bound': 'lengths', 'm_contour_vertex': 'contours',
-         'm_contour_unchecked_midpoint': 'contours', 'm_drawn_across_hole': 'geometry', 'm_excluded_wrongly': 'geometry', 'm_curve_across_pole': 'curvePieces'}
+         'm_contour_unchecked_midpoint': 'contours', 'm_drawn_across_hole': 'geometry', 'm_excluded_wrongly': 'geometry', 'm_curve_across_pole': 'curvePieces',
+         'm_reversed_sign_lost': 'quads', 'm_enclosure_misses': 'quads', 'm_missed_peak_unflagged': 'quadLimits', 'm_power_reversed': 'powers'}
 
 if __name__ == '__main__':
     base = json.load(open(sys.argv[1]))

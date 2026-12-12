@@ -5,7 +5,7 @@
 // engine read; the engine's own outputs are written with sym.text(), which both readers accept.
 import * as S from '../../assets/kv/calc/sym.js';
 import { valueAt } from '../../assets/kv/calc/evaluate.js';
-import { quad, integratePower } from '../../assets/kv/calc/quad.js';
+import { quad, integrate, integratePower } from '../../assets/kv/calc/quad.js';
 import { curve, at, length } from '../../assets/kv/calc/curves.js';
 import * as SAMPLE from '../../assets/kv/calc/sample.js';
 import { gridSurface } from '../../assets/kv/view3d/meshes.js';
@@ -59,11 +59,22 @@ for (const [src, p] of [['1/x', { x: '0', y: '1' }], ['(x^2 - 1)/(x - 1)', { x: 
   out.values.push({ src, point: p, f: res(valueAt(S.fromText(src, ['x', 'y']), p)), dx: null, special: true });
 }
 // quadrature against mpmath; the estimate must cover the actual error
-for (const [src, a, b] of [['sin(x)', '0', 'pi'], ['exp(-x^2)', '-3', '3'], ['1/(1 + x^2)', '0', '1'], ['sqrt(x)', '0', '1'], ['ln(x)', '1', '2'], ['x^5 - 3x^2 + 1', '-1', '2'], ['cos(10x)', '0', '1'], ['exp(x)*sin(x)', '0', '2'], ['1/sqrt(1 - x^2)', '0', '0.999'], ['atan(x)/x', '0.001', '1']]) {
-  const F = S.fromText(src, ['x']), f = S.compileFloat(F), A = S.toFloat(S.fromText(a, []).expr, {}), B = S.toFloat(S.fromText(b, []).expr, {});
-  out.quads.push({ src: ptxt(F), a, b, r: res(quad((t) => f([t]), A, B)) });
+// Typed integrands go through integrate() (the domain checked on the closed interval, narrow features looked for with
+// interval enclosures): the error estimate must cover the actual error, and the enclosure must contain the integral.
+// The last rows are the regressions of brief part 1, sections 6 (a narrow peak) and 7 (reversed bounds).
+const resq = (r) => ({ ...res(r), enclosure: r.enclosure || null, gap: r.gap ?? null, evaluations: r.evaluations ?? null });
+for (const [src, a, b, refPoints] of [['sin(x)', '0', 'pi'], ['exp(-x^2)', '-3', '3'], ['1/(1 + x^2)', '0', '1'], ['sqrt(x)', '0', '1'], ['ln(x)', '1', '2'], ['x^5 - 3x^2 + 1', '-1', '2'], ['cos(10x)', '0', '1'], ['exp(x)*sin(x)', '0', '2'], ['1/sqrt(1 - x^2)', '0', '0.999'], ['atan(x)/x', '0.001', '1'],
+  ['exp(-(x - 0.12345)^2/10^(-8))', '0', '1', ['0.12345']], ['exp(10*x)', '0', '1'], ['exp(10*x)', '1', '0'], ['-exp(10*x)', '1', '0'], ['x^3 - x', '2', '-1'], ['sin(x)', '-pi', 'pi'], ['sin(x)', '2', '2']]) {
+  const F = S.fromText(src, ['x']), A = S.toFloat(S.fromText(a, []).expr, {}), B = S.toFloat(S.fromText(b, []).expr, {});
+  out.quads.push({ src: ptxt(F), typed: src, a, b, refPoints: refPoints || [], r: resq(integrate(F, A, B)) });
 }
-for (const [p, a, b] of [['-1/2', 0, 1], ['-1', 0, 1], ['-2', -1, 1], ['-1', 1, 2], ['-1/3', -1, 1], ['2', 0, 3], ['1/2', 0, 4], ['-3/2', 1, 4], ['-1/2', -1, 1], ['-4/5', -1, 2]]) out.powers.push({ p, a: String(a), b: String(b), r: res(integratePower(p, a, b)) });
+// what plain sampling can miss: the same peak, as a plain function with no expression (sampling only)
+{
+  const r = quad((t) => Math.exp(-((t - 0.12345) ** 2) / 1e-8), 0, 1);
+  out.quadLimits = [{ name: 'narrow peak, width 1e-4, at 0.12345, plain sampling', src: 'exp(-(x - 0.12345)^2/10^(-8))', a: '0', b: '1', width: 1e-4, r: resq(r) }];
+}
+for (const [p, a, b] of [['-1/2', 0, 1], ['-1', 0, 1], ['-2', -1, 1], ['-1', 1, 2], ['-1/3', -1, 1], ['2', 0, 3], ['1/2', 0, 4], ['-3/2', 1, 4], ['-1/2', -1, 1], ['-4/5', -1, 2],
+  ['2', 3, 0], ['-1/2', 1, 0], ['-1', 1, 0], ['-1', 2, 1], ['-1/3', 1, -1], ['2', 2, 2], ['-1', 0, 0]]) out.powers.push({ p, a: String(a), b: String(b), r: res(integratePower(p, a, b)) });
 const CURVES = [['cos(t)', 'sin(t)', 't/4'], ['2cos(t)', '2sin(t)', '3t'], ['t', 't^2', 't^3'], ['t', 't^2', '0'], ['t', '2t', '3t'], ['t^2', 't^3', '0'], ['cos(t)', 'sin(t)', '1 - sin(t)'], ['exp(t)', 'exp(-t)', 't*sqrt(2)'], ['t', 'ln(t)', '0'], ['(2 + cos(3t))*cos(2t)', '(2 + cos(3t))*sin(2t)', 'sin(3t)']];
 for (const comps of CURVES) {
   const C = curve(comps);
@@ -75,10 +86,16 @@ for (const [comps, a, b] of [[['cos(t)', 'sin(t)', 't/4'], 0, 4 * Math.PI], [['t
 }
 // Contours: every vertex with the grid it lies on, so the checker can tell which edge it is on and test the crossing.
 const CONTOURS = [['x^2 + y^2', [-2, 2], [32], [1]], ['x^2 - y^2', [-2, 2], [32], [0.5]], ['sin(x)*sin(y)', [-2, 2], [32], [0.3]], ['y - x^2', [-2, 2], [32], [-0.7]],
-  ['exp(-(x^2 + y^2))*2', [-2, 2], [32], [1]], ['x^30', [0, 1], [1, 2, 3, 4, 8, 16], [1e-6, 0.001, 0.1, 0.5, 0.9, 0.999]], ['(x - 0.25)*y/(x - 0.25)', [0, 1], [1, 3, 8], [0.5]]];
+  ['exp(-(x^2 + y^2))*2', [-2, 2], [32], [1]], ['x^30', [0, 1], [1, 2, 3, 4, 8, 16], [1e-6, 0.001, 0.01, 0.1, 0.5, 0.9, 0.999]], ['(x - 0.25)*y/(x - 0.25)', [0, 1], [1, 3, 8], [0.5]],
+  ['(x - 0.5)^9 + y/1000', [0, 1], [1, 3], [0, 0.0004]], ['atan(100000000*(x - 0.3)) + y', [0, 1], [1, 4], [0.5]], ['(x - 0.1)*(y - 0.1)', [-1, 1], [1, 2], [0.05]]];
 for (const [src, [lo, hi], ns, levels] of CONTOURS) for (const n of ns) {
   const F = S.fromText(src, ['x', 'y']), f = S.compileFloat(F), bounds = { x: [lo, hi], y: [lo, hi] }, g = sampleGraph(f, bounds, n, { domain: F }), segs = contours(f, g, levels);
-  levels.forEach((c, i) => out.contours.push({ src, c, bounds, n, segments: segs[i], unresolved: segs.unresolved ? segs.unresolved[i] : null }));
+  levels.forEach((c, i) => out.contours.push({ src, c, bounds, n, segments: segs[i], unresolved: segs.unresolved ? segs.unresolved[i] : null, stats: segs.stats ? segs.stats[i] : null }));
+}
+// The original contour regression of the 3A.0 review (brief part 1, section 5): x^30 on one cell over [0, 1]^2, level 0.01.
+{
+  const F = S.fromText('x^30', ['x', 'y']), f = S.compileFloat(F), g = sampleGraph(f, { x: [0, 1], y: [0, 1] }, 1, { domain: F }), segs = contours(f, g, [0.01]);
+  out.regressions = { contourX30: { vertices: segs[0].flat(), stats: segs.stats ? segs.stats[0] : null } };
 }
 // Surfaces: the triangles each page would draw (from the mesh builder, in the float32 coordinates the GPU receives),
 // as their bounding boxes, and the cells the engine says meet the excluded set. The checker derives the domain from

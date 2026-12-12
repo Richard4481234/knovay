@@ -200,3 +200,60 @@ test('curves: chords across excluded parameters are left out, and pieces reach c
   const helix = curve(['cos(t)', 'sin(t)', 't/4']);
   assert.equal(sampleCurve(helix.r, [0, 4 * Math.PI], { conditions: helix.conditions }).length, 1);
 });
+
+test('§5, the original regression: x³⁰ on one cell over [0, 1]², level 0.01', () => {
+  const G = F('x^30'), f = S.compileFloat(G), g = graph('x^30', { x: [0, 1], y: [0, 1] }, 1), out = contours(f, g, [0.01]);
+  const want = Math.pow(0.01, 1 / 30);   // 0.8576958985908941; the old refinement gave 0.6655141 (residual −0.009995)
+  assert.equal(out[0].length, 1, 'one segment, from the bottom edge to the top edge');
+  for (const v of out[0][0]) { assert.ok(Math.abs(v[0] - want) <= 1e-12, `vertex at x = ${v[0]}`); assert.ok(Math.abs(f(v) - 0.01) <= 1e-9 * 0.01 + 1e-15); }
+  const st = out.stats[0];
+  assert.equal(st.unresolved, 0); assert.equal(st.residual, 2, 'both crossings accepted by residual, with the position pinned too');
+  assert.ok(st.maxBracket <= 1e-9, `a crossing within ${st.maxBracket} of each vertex`);
+});
+
+test('§5: residual and bracket acceptance are different guarantees', () => {
+  // flat: (x − 0.5)⁹ has |f| < 10⁻⁹ as far as 0.1 from its root, so a small residual must not end the search
+  const flat = S.compileFloat(F('(x - 0.5)^9'));
+  for (const [a, b] of [[0, 0.9], [0.13, 1], [0, 1]]) {
+    const r = crossing(flat, [a, 0], [b, 0], flat([a, 0]), flat([b, 0]), 0);
+    assert.ok(r && Math.abs(r.p[0] - 0.5) <= r.bracket && r.bracket <= 1e-9, JSON.stringify(r));
+  }
+  // steep: atan(10⁸(x − 0.3)) = 0.5 cannot reach a residual of 10⁻⁹ in floating point; accepted by its bracket instead
+  const steep = S.compileFloat(F('atan(100000000(x - 0.3))')), root = 0.3 + Math.tan(0.5) / 1e8;
+  const q = crossing(steep, [0, 0], [1, 0], steep([0, 0]) - 0.5, steep([1, 0]) - 0.5, 0.5);
+  assert.ok(q && Math.abs(q.p[0] - root) <= 1e-12 + 1e-16, JSON.stringify(q));
+  assert.ok(q.accepted === 'bracket' || q.residual <= 1e-9, 'a large residual is only ever accepted with a bracket of at most 1e-12');
+  // an end exactly on the level is the crossing; no sign change means nothing to find; an undefined point is never returned
+  assert.equal(crossing(flat, [0.5, 0], [1, 0], 0, 1, 0).accepted, 'endpoint');
+  assert.equal(crossing(flat, [0, 0], [1, 0], 1, 2, 0), null);
+  assert.equal(crossing(() => NaN, [0, 0], [1, 0], -1, 1, 0), null);
+  assert.equal(crossing(flat, [0, 0], [0, 0], -1, 1, 0), null, 'a degenerate edge');
+});
+
+test('§5: unresolved edges counted once, degenerate segments dropped, plateaus reported, saddles resolved', () => {
+  // f is undefined inside the edges (as no drawn cell allows): unresolved, counted once per edge, nothing drawn
+  const g1 = graph('x - 0.4', { x: [0, 1], y: [0, 1] }, 1), bad = contours((p) => (p[0] === 0 || p[0] === 1 ? p[0] - 0.4 : NaN), g1, [0]);
+  assert.equal(bad.stats[0].unresolved, 2); assert.equal(bad[0].length, 0);
+  // a contour that only touches a corner: four cells, each would give a zero-length segment at (1/2, 1/2)
+  const cap = graph('-((x - 0.5)^2 + (y - 0.5)^2)', { x: [0, 1], y: [0, 1] }, 2), [cs] = contours(S.compileFloat(F('-((x - 0.5)^2 + (y - 0.5)^2)')), cap, [0]);
+  assert.equal(cs.length, 0); assert.equal(contours(S.compileFloat(F('-((x - 0.5)^2 + (y - 0.5)^2)')), cap, [0]).stats[0].degenerate, 4);
+  // f = c on a whole region: not drawn as a line, and reported
+  const flat = graph('1 + 0*x', { x: [0, 1], y: [0, 1] }, 3);
+  assert.equal(contours(() => 1, flat, [1]).stats[0].plateau, 9);
+  // a line through grid points: crossings at the ends of edges
+  const line = graph('x - 0.5', { x: [0, 1], y: [0, 1] }, 2), lc = contours(S.compileFloat(F('x - 0.5')), line, [0]);
+  assert.ok(lc.stats[0].endpoint >= 2); for (const [a, b] of lc[0]) assert.ok(a[0] === 0.5 && b[0] === 0.5);
+  // a saddle cell: (x − 0.1)(y − 0.1) = 0.05 on one cell over [−1, 1]²; each segment stays on one branch of the hyperbola
+  const sad = graph('(x - 0.1)*(y - 0.1)', { x: [-1, 1], y: [-1, 1] }, 1), sf = S.compileFloat(F('(x - 0.1)*(y - 0.1)')), [ss] = contours(sf, sad, [0.05]);
+  assert.equal(ss.length, 2);
+  for (const [a, b] of ss) { assert.equal(Math.sign(a[0] - 0.1), Math.sign(b[0] - 0.1)); assert.ok(Math.abs(sf(a) - 0.05) <= 1e-9 && Math.abs(sf(b) - 0.05) <= 1e-9); }
+});
+
+test('§5: the rendered gap around an excluded line is whole cells wide, and float32 does not close it', () => {
+  for (const [n, cellsWide] of [[48, 2], [47, 1]]) {
+    const g = graph('(x - 0.25)/(x - 0.25)', B, n, Z), tris = triangles(g);   // float32 positions, as drawn
+    const left = Math.max(...tris.flat().map((p) => p[0]).filter((x) => x < 0.25)), right = Math.min(...tris.flat().map((p) => p[0]).filter((x) => x > 0.25));
+    assert.ok(left < 0.25 && right > 0.25 && Math.fround(left) === left && Math.fround(right) === right, 'the gap strictly contains x = 1/4 in float32');
+    assert.ok(Math.abs((right - left) - cellsWide * 6 / n) < 1e-6, `n = ${n}: the gap is ${cellsWide} cell(s) wide (${right - left}), not the width of a line`);
+  }
+});

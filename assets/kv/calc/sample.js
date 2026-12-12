@@ -119,65 +119,96 @@ function mayHideDetail(enc, box, vs, scale) {
 }
 
 // Where a contour crosses the edge a→b of a drawn cell: the point where f − c changes sign. fa, fb: f − c at the ends,
-// of opposite signs (or one is 0). Illinois-modified false position, with a bisection step whenever the bracket has
-// not halved in two steps, at most 100 evaluations. The result is accepted only if |f − c| there is at most tolF, or
-// the bracket is at most tolX long (then, f being continuous on the cell, a crossing lies within tolX of the point).
-// Otherwise it is null: the crossing is unresolved and not drawn. Returns { p, residual, bracket }.
-export function crossing(f, a, b, fa, fb, c, { tolF = 1e-9, tolX = 1e-12 } = {}) {
-  if (fa === 0) return { p: a, residual: 0, bracket: 0 };
-  if (fb === 0) return { p: b, residual: 0, bracket: 0 };
+// of opposite signs (or one is 0). Illinois-modified false position; any step that does not halve the bracket is
+// followed at once by a bisection, so each halving costs at most two evaluations; at most maxEval evaluations. The bracket always keeps a sign change, so (f being
+// continuous on a drawn cell) it always contains a crossing. Returns { p, residual, bracket, accepted, evaluations },
+// or null when no point could be accepted (the crossing is unresolved and not drawn). Accepted means one of:
+//   'endpoint'  f − c is exactly 0 at an end of the edge (or at a sample point: 'exact');
+//   'residual'  |f − c| ≤ tolF·max(1, |c|) at p AND the bracket around p is at most tolPos·max(1, edge length) long.
+//               A small residual alone is not enough: where f is flat (x⁹ near 0) a point with a tiny residual can lie
+//               far from the crossing;
+//   'bracket'   the bracket is at most tolX·max(1, edge length) long, so a crossing lies within that distance of p.
+//               |f − c| at p can still be large where f is steep.
+// `bracket` is the length of the final bracket: a bound on the distance from p to a crossing in every case. A point
+// where f is undefined is never returned.
+export function crossing(f, a, b, fa, fb, c, { tolF = 1e-9, tolPos = 1e-9, tolX = 1e-12, maxEval = 100 } = {}) {
+  if (fa === 0) return { p: a, residual: 0, bracket: 0, accepted: 'endpoint', evaluations: 0 };
+  if (fb === 0) return { p: b, residual: 0, bracket: 0, accepted: 'endpoint', evaluations: 0 };
   if (!(Number.isFinite(fa) && Number.isFinite(fb)) || (fa < 0) === (fb < 0)) return null;
   const len = Math.hypot(...a.map((x, i) => b[i] - x)), at = (s) => a.map((x, i) => x + (b[i] - x) * s);
-  const tF = tolF * Math.max(1, Math.abs(c)), tX = tolX * Math.max(1, len);
+  if (!(len > 0)) return null;   // a degenerate edge
+  const tF = tolF * Math.max(1, Math.abs(c)), tP = tolPos * Math.max(1, len), tX = tolX * Math.max(1, len);
   // v0, v1: f − c at the bracket's ends; g0, g1: the same, scaled down by the Illinois rule (used only for the next step)
-  let s0 = 0, s1 = 1, v0 = fa, v1 = fb, g0 = fa, g1 = fb, side = 0, width = 1;
-  for (let it = 0; it < 100; it++) {
-    const bisect = it % 2 === 1 && s1 - s0 > 0.5 * width;   // the bracket did not halve over two steps
-    if (it % 2 === 1) width = s1 - s0;
-    let s = bisect ? (s0 + s1) / 2 : (s0 * g1 - s1 * g0) / (g1 - g0);
+  let s0 = 0, s1 = 1, v0 = fa, v1 = fb, g0 = fa, g1 = fb, side = 0, evals = 0, done = null, failed = false;
+  const step = (s) => {   // evaluate at s inside the bracket, keep the half with the sign change, test acceptance
     if (!(s > s0 && s < s1)) s = (s0 + s1) / 2;
+    if (!(s > s0 && s < s1)) { failed = true; return; }   // the bracket cannot be split further in floating point
+    evals++;
     const v = f(at(s)) - c;
-    if (!Number.isFinite(v)) return null;   // cannot happen on a drawn cell; never return such a point
-    if (Math.abs(v) <= tF) return { p: at(s), residual: Math.abs(v), bracket: (s1 - s0) * len };
+    if (!Number.isFinite(v)) { failed = true; return; }   // cannot happen on a drawn cell; never return such a point
+    if (v === 0) { done = { p: at(s), residual: 0, bracket: 0, accepted: 'exact', evaluations: evals }; return; }
     if ((v < 0) === (v0 < 0)) { s0 = s; v0 = g0 = v; if (side === -1) g1 /= 2; side = -1; } else { s1 = s; v1 = g1 = v; if (side === 1) g0 /= 2; side = 1; }
-    if ((s1 - s0) * len <= tX) { const end = Math.abs(v0) <= Math.abs(v1) ? 0 : 1; return { p: at(end ? s1 : s0), residual: Math.abs(end ? v1 : v0), bracket: (s1 - s0) * len }; }
+    const w = (s1 - s0) * len;
+    if (Math.abs(v) <= tF && w <= tP) done = { p: at(s), residual: Math.abs(v), bracket: w, accepted: 'residual', evaluations: evals };
+    else if (w <= tX) { const end = Math.abs(v0) <= Math.abs(v1) ? 0 : 1; done = { p: at(end ? s1 : s0), residual: Math.abs(end ? v1 : v0), bracket: w, accepted: 'bracket', evaluations: evals }; }
+  };
+  while (evals < maxEval && !done && !failed) {
+    const before = s1 - s0;
+    step((s0 * g1 - s1 * g0) / (g1 - g0));   // Illinois false position
+    // a step that did not halve the bracket is followed by a bisection, so each halving costs at most two evaluations
+    if (!done && !failed && evals < maxEval && s1 - s0 > 0.5 * before) step((s0 + s1) / 2);
   }
+  if (done) return done;
   return null;
 }
 
 // Contour lines of a sampled graph at the given levels, by marching squares on the cells that are drawn. Each
-// crossing is located on its edge by crossing() on f itself, and an ambiguous (saddle) cell is resolved by the value
-// of f at the cell's centre. Segments are [[x, y], [x, y]] per level; out.unresolved[level] counts crossings that
-// could not be located to tolerance (their segments are not drawn).
+// crossing is located on its edge by crossing() on f itself, once per edge and level, so neighbouring cells share the
+// vertex. An ambiguous (saddle) cell is resolved by the value of f at the cell's centre. Segments are [[x, y], [x, y]]
+// per level: straight chords between accurate vertices. A chord is not the curve: between its vertices the level
+// curve can bend away from it (by up to about a cell where the curve turns sharply), so accurate vertices do not
+// make an accurate polyline.
+// out.stats[level]: how each crossing was accepted (endpoint, exact, residual, bracket), unresolved edges (their
+// segments are not drawn), degenerate segments dropped (both ends at the same point: the curve only touches a corner),
+// plateau cells (f = c at all four corners: f may equal c on a region, which is not drawn as a line), the largest
+// residual and the largest positional bound. out.unresolved[level] repeats the unresolved count.
 export function contours(f, grid, levels) {
   const { nx, points, values, cells } = grid, n = nx - 1, out = levels.map(() => []);
-  out.unresolved = levels.map(() => 0);
   const P = (k) => [points[3 * k], points[3 * k + 1]];
-  levels.forEach((c, li) => {
+  out.stats = levels.map((c, li) => {
+    const st = { endpoint: 0, exact: 0, residual: 0, bracket: 0, unresolved: 0, degenerate: 0, plateau: 0, maxResidual: 0, maxBracket: 0 };
     const memo = new Map();
     const cross = (ka, kb) => {
       const key = ka < kb ? `${ka},${kb}` : `${kb},${ka}`;
-      if (!memo.has(key)) { const r = crossing(f, P(ka), P(kb), values[ka] - c, values[kb] - c, c); memo.set(key, r && r.p); }
+      if (!memo.has(key)) {
+        const r = crossing(f, P(ka), P(kb), values[ka] - c, values[kb] - c, c);
+        if (r) { st[r.accepted]++; st.maxResidual = Math.max(st.maxResidual, r.residual); st.maxBracket = Math.max(st.maxBracket, r.bracket); } else st.unresolved++;
+        memo.set(key, r && r.p);
+      }
       return memo.get(key);
     };
+    const push = (p, q) => { if (p[0] === q[0] && p[1] === q[1]) st.degenerate++; else out[li].push([p, q]); };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       if (!cells[j * n + i]) continue;
       const k = [j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i];   // counter-clockwise
+      if (k.every((q) => values[q] === c)) { st.plateau++; continue; }
       const above = k.map((q) => values[q] >= c);
       const edges = [];
       for (let e = 0; e < 4; e++) if (above[e] !== above[(e + 1) % 4]) edges.push(cross(k[e], k[(e + 1) % 4]));
-      if (edges.some((p) => !p)) { out.unresolved[li] += edges.filter((p) => !p).length; continue; }
-      if (edges.length === 2) out[li].push([edges[0], edges[1]]);
+      if (edges.some((p) => !p)) continue;
+      if (edges.length === 2) push(edges[0], edges[1]);
       else if (edges.length === 4) {
         const centre = f([(points[3 * k[0]] + points[3 * k[2]]) / 2, (points[3 * k[0] + 1] + points[3 * k[2] + 1]) / 2]);
         // corners 0 and 2 on the same side; if the centre agrees with corner 0, the region joins 0 and 2 across the
         // centre, so the curves separate corners 1 and 3
         const join02 = (centre >= c) === above[0];
         const [e0, e1, e2, e3] = edges;
-        if (join02) { out[li].push([e0, e1]); out[li].push([e2, e3]); } else { out[li].push([e3, e0]); out[li].push([e1, e2]); }
+        if (join02) { push(e0, e1); push(e2, e3); } else { push(e3, e0); push(e1, e2); }
       }
     }
+    return st;
   });
+  out.unresolved = out.stats.map((s) => s.unresolved);
   return out;
 }
 // Number of separate pieces of a set of segments (endpoints closer than tol are the same point).

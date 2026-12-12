@@ -269,32 +269,62 @@ def check_values(C, data):
 def check_quads(C, data):
     for q in data['quads']:
         f = sp.lambdify(x, real_pow(P(q['src'])), modules='mpmath')
-        ref = mpmath.quad(f, [mpmath.mpf(str(sp.N(P(q['a']), 40))), mpmath.mpf(str(sp.N(P(q['b']), 40)))])
+        A, B = mpmath.mpf(str(sp.N(P(q['a']), 40))), mpmath.mpf(str(sp.N(P(q['b']), 40)))
+        pts = sorted([mpmath.mpf(p) for p in q.get('refPoints', [])], reverse=A > B)
+        ref = mpmath.quad(f, [A, *pts, B])   # oriented, like the engine; breakpoints only for the reference
         r = q['r']
+        name = f"{q['src']} from {q['a']} to {q['b']}"
+        if A == B:
+            C.exact('quadrature: equal endpoints give exactly 0', r['kind'] == 'exact' and r['value'] == 0, name)
+            continue
         if r['kind'] != 'approx':
             C.skip('quadrature', f"engine returned {r['kind']}")
             continue
         err = abs(float(ref) - r['value'])
-        C.exact('quadrature: the estimate covers the actual error', err <= max(r['err']['value'], 1e-14 * max(1, abs(float(ref)))), f"{q['src']} on [{q['a']}, {q['b']}]: actual {err:.3g}, estimate {r['err']['value']:.3g}")
+        C.exact('quadrature: the estimate covers the actual error', err <= max(r['err']['value'], 1e-14 * max(1, abs(float(ref)))), f"{name}: actual {err:.3g}, estimate {r['err']['value']:.3g}")
+        if r.get('enclosure'):
+            lo, hi = r['enclosure']
+            C.exact('quadrature: the interval enclosure contains the integral (a bound)', lo <= ref <= hi, f"{name}: [{lo}, {hi}] and {mpmath.nstr(ref, 15)}")
+        if abs(ref) > mpmath.mpf('1e-30'):
+            C.exact('quadrature: the sign follows the orientation', (r['value'] > 0) == (ref > 0), name)
+    for L in data.get('quadLimits', []):
+        f = sp.lambdify(x, real_pow(P(L['src'])), modules='mpmath')
+        ref = mpmath.quad(f, [0, mpmath.mpf('0.12345'), 1])
+        r = L['r']
+        missed = abs(float(ref) - r['value']) > r['err']['value']
+        # Not a failure of the engine: finite sampling can miss a feature. What is checked is that the result says so:
+        # its samples are further apart than the feature is wide.
+        C.exact('quadrature: a sampled estimate that missed a feature reports a sample gap wider than the feature',
+                (not missed) or (r['gap'] is not None and r['gap'] > L['width']), f"{L['name']}: gap {r['gap']}")
+        C.note(f"quadrature limit shown: {L['name']}: ≈ {r['value']:.3g}, estimated error {r['err']['value']:.2g}, "
+               f"{r['evaluations']} evaluations, samples up to {r['gap']:.3g} apart; the integral is {mpmath.nstr(ref, 12)}")
     for p in data['powers']:
         e = sp.Rational(p['p'])
         a, b = sp.Rational(p['a']), sp.Rational(p['b'])
         r = p['r']
+        name = f"x^({p['p']}) from {p['a']} to {p['b']}"
+        sign = 1
+        if a > b:
+            a, b, sign = b, a, -1   # oriented: the reference for [b, a] with the sign changed
+        if a == b:
+            defined = not ((a == 0 and e <= 0) or (a < 0 and not e.is_integer and e.q % 2 == 0))
+            C.exact('power integrals: equal endpoints', (r['kind'] == 'exact' and r['value'] == 0) if defined else r['kind'] == 'undefined', name)
+            continue
         if e < 0 and not e.is_integer and e.q % 2 == 0 and a < 0:
-            C.exact('power integrals: not real for negative x', r['kind'] == 'undefined', p)
+            C.exact('power integrals: not real for negative x', r['kind'] == 'undefined', name)
             continue
         # SymPy's integral of the real power, piece by piece around 0 (it does not know odd roots of negatives)
         def piece(lo, hi):
             if lo >= 0:
                 return sp.integrate(x ** e, (x, lo, hi))
-            sign = 1 if e.p % 2 == 0 else -1   # x^(p/q), q odd: (−u)^(p/q) = ±u^(p/q)
-            return sign * sp.integrate(x ** e, (x, -hi, -lo)) if hi <= 0 else None
+            s = 1 if e.p % 2 == 0 else -1   # x^(p/q), q odd: (−u)^(p/q) = ±u^(p/q)
+            return s * sp.integrate(x ** e, (x, -hi, -lo)) if hi <= 0 else None
         ref = piece(a, b) if (a >= 0 or b <= 0) else (piece(a, sp.Integer(0)) + piece(sp.Integer(0), b))
         diverges = ref is None or ref.has(sp.oo, -sp.oo, sp.zoo, sp.nan)
         if diverges:
-            C.exact('power integrals: divergence', r['kind'] == 'divergent', p)
+            C.exact('power integrals: divergence', r['kind'] == 'divergent', name)
         else:
-            C.exact('power integrals: exact value', r['kind'] == 'exact' and same(real_pow(P(r['text'])), ref) is True, p)
+            C.exact('power integrals: exact value (oriented)', r['kind'] == 'exact' and same(real_pow(P(r['text'])), sign * ref) is True, name)
 
 
 def curve_refs(comps, tv):

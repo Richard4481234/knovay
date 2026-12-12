@@ -8,8 +8,8 @@
 import * as S from './sym.js';
 import { Q } from '../la/rational.js';
 import { valueAt } from './evaluate.js';
-import { quad } from './quad.js';
-import { bound, undef, unresolved, isNumber } from './result.js';
+import { integrate } from './quad.js';
+import { bound, exact, undef, unresolved, isNumber } from './result.js';
 
 export function curve(srcs, param = 't') {
   const comps = srcs.map((s) => S.fromText(s, [param]));
@@ -57,9 +57,14 @@ export function frame(C, t) {
 // Length on [a, b] (floats): quadrature of the speed, with its error estimate, and the inscribed polygon with n
 // chords as a guaranteed lower bound (a chord is never longer than the arc it spans). If the two disagree
 // (quadrature below the bound by more than its estimate) the result is unresolved, not a number.
+// A length is not oriented: [b, a] has the same length as [a, b], and a single point has length 0. The speed is
+// integrated by integrate(), which first checks that the speed formula is defined on the whole closed interval (a
+// curve whose speed is unbounded at an end gives an improper integral, which is not computed as an ordinary one).
 export function length(C, a, b, { chords = 256 } = {}) {
-  if (!(b > a)) return undef('the interval must have a < b');
-  const q = quad((t) => Math.hypot(...C.rp(t)), a, b);
+  if (!(Number.isFinite(a) && Number.isFinite(b))) return unresolved('the interval must have finite ends');
+  if (a > b) [a, b] = [b, a];
+  if (a === b) return C.r(a).every(Number.isFinite) ? exact(0, '0', { node: S.int(0), note: 'a single point has length 0' }) : undef('the curve is not defined at this parameter');
+  const q = integrate(invariants(C).speed, a, b);
   let L = 0, prev = C.r(a);
   for (let i = 1; i <= chords; i++) {
     const p = C.r(a + (b - a) * i / chords);

@@ -333,6 +333,12 @@ def check_surfaces(C, data):
 
 
 def check_contours(C, data):
+    """Every vertex: a crossing of f = c lies within 1e-9 x max(1, edge length) of it along its grid edge (a sign
+    change of f - c, or f = c exactly at the vertex), whatever the engine accepted it by. And either |f - c| <= 1e-9 x
+    max(1, |c|) there, or a crossing lies within 2e-12 x max(1, edge length) (the engine's bracket acceptance, used
+    where f is steep). Segments: inside the domain. How far a straight segment's midpoint is from the level curve is
+    reported as information: accurate vertices do not make an accurate polyline."""
+    worst_mid = mpmath.mpf(0)
     for K in data['contours']:
         e = typed(K['src'], evaluate=True)
         f = sp.lambdify((x, y), e, modules='mpmath')
@@ -342,23 +348,37 @@ def check_contours(C, data):
         grid = {lo + (hi - lo) * i / n for i in range(n + 1)}   # the engine's grid lines, as its floats
         length = (hi - lo) / n
         c = mpmath.mpf(K['c'])
-        tX = 2e-12 * max(1.0, length)
+        pos_tol = 1e-9 * max(1.0, length) * (1 + 1e-6)
+        bracket_tol = 2e-12 * max(1.0, length)
         if K.get('unresolved'):
             C.skip('geometry: contours', 'crossings the engine left unresolved (not drawn)')
         name = f"{K['src']} = {K['c']}, {n} cells per side"
+
+        def g(px, py):
+            return f(mpmath.mpf(px), mpmath.mpf(py)) - c
+
+        def sign_change_within(v, d, delta):
+            if g(v[0], v[1]) == 0:
+                return True
+            a = g(mpmath.mpf(v[0]) - delta * d[0], mpmath.mpf(v[1]) - delta * d[1])
+            b = g(mpmath.mpf(v[0]) + delta * d[0], mpmath.mpf(v[1]) + delta * d[1])
+            return a * b <= 0
         for seg in K['segments']:
             for v in seg:
-                r = abs(f(mpmath.mpf(v[0]), mpmath.mpf(v[1])) - c)
-                if r <= mpmath.mpf('1e-9') * max(1, abs(c)):
-                    C.exact('geometry: contour vertices on the level curve (residual at most 1e-9)', True, name)
-                    continue
                 d = (1, 0) if v[1] in grid else (0, 1) if v[0] in grid else None
                 if d is None:
-                    C.exact('geometry: contour vertices certified by a sign change within 2e-12', False, f'{name}: {v} is not on a grid edge')
+                    C.exact('geometry: contour vertices: a crossing within 1e-9 of the cell size (position)', False, f'{name}: {v} is not on a grid edge')
                     continue
-                a = f(mpmath.mpf(v[0]) - tX * d[0], mpmath.mpf(v[1]) - tX * d[1]) - c
-                b = f(mpmath.mpf(v[0]) + tX * d[0], mpmath.mpf(v[1]) + tX * d[1]) - c
-                C.exact('geometry: contour vertices certified by a sign change within 2e-12', a * b <= 0, f'{name}: {v}, residual {mpmath.nstr(r, 3)}')
+                C.exact('geometry: contour vertices: a crossing within 1e-9 of the cell size (position)', sign_change_within(v, d, pos_tol), f'{name}: {v}')
+                r = abs(g(v[0], v[1]))
+                if r <= mpmath.mpf('1e-9') * max(1, abs(c)):
+                    C.exact('geometry: contour vertices: residual at most 1e-9', True, name)
+                else:
+                    C.exact('geometry: contour vertices: large residual, crossing within 2e-12 (steep f)', sign_change_within(v, d, bracket_tol), f'{name}: {v}, residual {mpmath.nstr(r, 3)}')
+            mid = [(mpmath.mpf(seg[0][k]) + mpmath.mpf(seg[1][k])) / 2 for k in (0, 1)]
+            m = abs(g(*mid))
+            if mpmath.isfinite(m):
+                worst_mid = max(worst_mid, m / max(1, abs(c)))
             if D.cs:
                 box = [(min(seg[0][0], seg[1][0]), max(seg[0][0], seg[1][0])), (min(seg[0][1], seg[1][1]), max(seg[0][1], seg[1][1]))]
                 r = D.decide(_mpbox(box))
@@ -366,6 +386,18 @@ def check_contours(C, data):
                     C.skip('geometry: contours', 'a segment could not be decided')
                 else:
                     C.exact('geometry: contour segments lie inside the domain as typed', r == 'inside', f'{name}: {seg}')
+    C.note(f'contours: the largest relative |f - c| at a segment midpoint is {mpmath.nstr(worst_mid, 3)} (information: '
+           'segments are straight chords between accurate vertices, not the curve)')
+    reg = data.get('regressions', {}).get('contourX30')
+    if reg:
+        root = mpmath.mpf('0.01') ** (mpmath.mpf(1) / 30)
+        errs = [abs(mpmath.mpf(v[0]) - root) for v in reg['vertices']]
+        ok = len(reg['vertices']) == 2 and all(e <= mpmath.mpf('1e-9') for e in errs) and all(v[1] in (0, 1) for v in reg['vertices'])
+        C.exact('regression: x^30 on one cell, level 0.01 (the original case)', ok, f"vertices {reg['vertices']}")
+        if reg['vertices']:
+            res = [abs(mpmath.mpf(v[0]) ** 30 - mpmath.mpf('0.01')) for v in reg['vertices']]
+            C.note(f"regression x^30 = 0.01 on one cell: vertices x = {', '.join(str(v[0]) for v in reg['vertices'])}; "
+                   f"error against 0.01^(1/30) = {mpmath.nstr(root, 15)}: {mpmath.nstr(max(errs), 3)}; residual {mpmath.nstr(max(res), 3)}")
 
 
 def check_curves(C, data):

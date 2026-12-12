@@ -2,7 +2,7 @@
 import * as S from '../calc/sym.js';
 import { valueAt } from '../calc/evaluate.js';
 import { describe as describeResult } from '../calc/result.js';
-import { quad, integratePower } from '../calc/quad.js';
+import { quad, integrate, integratePower } from '../calc/quad.js';
 import { curve, length } from '../calc/curves.js';
 import { $, expressionInput } from './devlab.js';
 
@@ -19,7 +19,7 @@ function table() {
   $('#c3-hess').innerHTML = `<table class="c3-table"><caption class="kv-visually-hidden">Second partial derivatives at the point; row i, column j is the derivative in the i-th then the j-th variable</caption><thead><tr><th></th>${V.map((v) => `<th scope="col">∂/∂${v}</th>`).join('')}</tr></thead><tbody>${H.map((row, i) => `<tr><th scope="row">∂/∂${V[i]}</th>${row.map((r) => `<td data-kind="${r.kind}">${esc(describeResult(r))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function kinds() {
-  const T = (src, vars = ['x']) => S.fromText(src, vars);
+  const T = (src, vars = ['x']) => S.fromText(src, vars), I = (src) => S.fromText(src, ['t']);
   const rows = [
     ['f(x, y) = x²/x at x = 3 (simplified to x, with x ≠ 0 kept)', valueAt(T('x^2/x'), { x: 3 })],
     ['sin(x) at x = π/6', valueAt(T('sin(x)'), { x: 'pi/6' })],
@@ -35,8 +35,12 @@ function kinds() {
     ['eˣ at x = 1000', valueAt(T('e^x'), { x: 1000 })],
     ['∫₀¹ x^(−1/2) dx, exactly', integratePower('-1/2', 0, 1)],
     ['∫₀¹ x^(−1) dx, exactly', integratePower(-1, 0, 1)],
-    ['∫₀^π sin t dt, by quadrature', quad(Math.sin, 0, Math.PI)],
-    ['∫₀¹ dt/t, by quadrature', quad((t) => 1 / t, 0, 1)],
+    ['∫₀^π sin t dt, by quadrature', integrate(I('sin(t)'), 0, Math.PI)],
+    ['∫₁⁰ e^(10t) dt (bounds reversed: the sign changes)', integrate(I('e^(10t)'), 1, 0)],
+    ['∫₀¹ dt/t', integrate(I('1/t'), 0, 1)],
+    ['∫₀¹ ln(t) dt (improper: ln is undefined at 0)', integrate(I('ln(t)'), 0, 1)],
+    ['∫₀¹ of a peak of width 10⁻⁴ at t = 0.12345, sampled without help: missed', quad((t) => Math.exp(-((t - 0.12345) ** 2) / 1e-8), 0, 1)],
+    ['… the same peak, typed, so interval enclosures can find it', integrate(I('exp(-(t - 0.12345)^2/10^(-8))'), 0, 1)],
   ];
   // an expression that is defined nowhere is refused when it is read, with the reason
   try { T('1/(sin(x)^2 + cos(x)^2 - 1)'); } catch (e) { rows.push(['1/(sin²x + cos²x − 1), whose denominator is identically 0', { kind: 'refused', describe: e.message }]); }
