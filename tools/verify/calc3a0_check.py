@@ -1,0 +1,368 @@
+"""Independent check of the Calculo 3D engine (Milestone 3A.0) with SymPy and mpmath.
+
+Usage: python -I tools/verify/calc3a0_check.py /tmp/calc3a0.json [--summary out.json]
+
+Nothing here shares code with the engine (assets/kv/calc/). For each exported case:
+  simplification  the engine's simplified form equals the typed expression wherever the typed one is defined
+  domains         wherever the engine says an expression is defined, it is (soundness, a failure otherwise); where
+                  it is defined but the engine excludes it, that is counted as a conservative exclusion
+  derivatives     the engine's derivative equals SymPy's
+  values          exact values equal SymPy's exact values; undefined and indeterminate points really are
+  quadrature      the engine's error estimate covers its actual error (against mpmath at 40 digits)
+  power integrals the exact results and divergence agree with SymPy's integrate
+  curves          speed, curvature and torsion at exact parameters equal SymPy's; no value where they do not exist
+  lengths         quadrature within its estimate of mpmath's length; the polygon bound below it
+  contours        every vertex lies on its level curve
+Comparisons are exact (simplify(a - b) == 0) where SymPy can decide; otherwise they are made numerically at 40
+digits and counted separately as "symbolic undecided, checked numerically".
+"""
+import json
+import random
+import sys
+
+import mpmath
+import sympy as sp
+from sympy.parsing.sympy_parser import parse_expr, standard_transformations, convert_xor
+
+sys.path.insert(0, __import__('os').path.dirname(__file__))
+from kvcheck import Checker  # noqa: E402
+
+mpmath.mp.dps = 40
+x, y, t = sp.symbols('x y t', real=True)
+
+
+def _log10(u, evaluate=True):
+    return sp.log(u, evaluate=evaluate) / sp.log(10)
+
+
+def _cbrt(u, evaluate=True):
+    return sp.real_root(u, 3)
+
+
+LOCAL = {'x': x, 'y': y, 't': t, 'ln': sp.log, 'log': _log10, 'e': sp.E, 'pi': sp.pi, 'abs': sp.Abs,
+         'asin': sp.asin, 'acos': sp.acos, 'atan': sp.atan, 'exp': sp.exp, 'sqrt': sp.sqrt, 'sin': sp.sin, 'cos': sp.cos,
+         'tan': sp.tan, 'cbrt': _cbrt}
+TR = standard_transformations + (convert_xor,)
+
+
+def P(s, evaluate=True):
+    # The engine writes powers with rational exponents such as (−8)^(1/3) meaning the REAL root (odd denominators).
+    e = parse_expr(s, local_dict=LOCAL, transformations=TR, evaluate=evaluate)
+    return e
+
+
+def real_pow(e):
+    """Replace b**(p/q) with odd q by the real root, as the engine defines it (SymPy's principal root is complex)."""
+    def f(n):
+        if n.is_Pow and n.exp.is_Rational and not n.exp.is_Integer and n.exp.q % 2 == 1:
+            return sp.real_root(n.base, n.exp.q) ** n.exp.p
+        return n
+    return e.replace(lambda n: n.is_Pow and n.exp.is_Rational and not n.exp.is_Integer and n.exp.q % 2 == 1, f)
+
+
+def same(a, b):
+    """True if a − b simplifies to 0; None if SymPy cannot decide."""
+    try:
+        d = sp.simplify(a - b)
+        if d == 0:
+            return True
+        d2 = sp.nsimplify(d) if d.free_symbols == set() else d
+        if d2 == 0:
+            return True
+        return None
+    except Exception:
+        return None
+
+
+def mp_eval(e, subs):
+    """Evaluate e at subs with mpmath at 40 digits: a real mpf, or None where undefined (division by zero, logarithm of
+    0, a complex value, infinity)."""
+    try:
+        v = sp.N(e.subs(subs), 40)
+        if v.has(sp.zoo, sp.oo, -sp.oo, sp.nan) or not v.is_number:
+            return None
+        if v.is_real is False or abs(sp.im(v)) > 1e-30:
+            return None
+        return mpmath.mpf(str(sp.re(v)))
+    except (ZeroDivisionError, ValueError, TypeError):
+        return None
+
+
+def defined_unevaluated(src, subs):
+    """Is the typed expression defined at subs? Evaluated step by step without SymPy's automatic simplification (which
+    would turn x**2/x into x and hide the hole at 0)."""
+    e = P(src, evaluate=False)
+    def walk(n):
+        if n.is_Atom:
+            return n.subs(subs)
+        args = [walk(a) for a in n.args]
+        if any(a is None for a in args):
+            return None
+        if n.is_Pow and args[0] == 0 and (args[1].is_negative or args[1] == 0):
+            return None
+        if isinstance(n, sp.log) and (args[0].is_nonpositive):
+            return None
+        if n.func in (sp.asin, sp.acos) and args[0].is_real and abs(args[0]) > 1:
+            return None
+        if isinstance(n, sp.tan) and sp.simplify(sp.cos(args[0])) == 0:
+            return None
+        if n.is_Pow and args[1].is_Rational and args[1].q % 2 == 0 and args[0].is_negative:
+            return None
+        if n.is_Pow and not args[1].is_Rational and args[1].free_symbols == set() and args[0].is_nonpositive and args[0] != sp.E:
+            return None
+        try:
+            if n.is_Pow and args[1].is_Rational and not args[1].is_Integer and args[1].q % 2 == 1:
+                r = sp.real_root(args[0], args[1].q) ** args[1].p   # the real odd root, as the engine defines it
+            else:
+                r = n.func(*args)
+        except (ZeroDivisionError, ValueError):
+            return None
+        if r.has(sp.zoo, sp.nan, sp.oo, -sp.oo) or r.is_real is False:
+            return None
+        return r
+    r = walk(e)
+    return r is not None and mp_eval(r, {}) is not None
+
+
+def holds(c, subs):
+    v = sp.simplify(P(c['expr']).subs(subs))
+    rel = c['rel']
+    try:
+        if rel == '>0':
+            return bool(v > 0)
+        if rel == '>=0':
+            return bool(v >= 0)
+        if rel == '!=0':
+            return bool(v != 0) if v.is_number and sp.simplify(v) != 0 else False
+        if rel == '[-1,1]':
+            return bool(sp.Abs(v) <= 1)
+    except TypeError:
+        fv = mp_eval(v, {})
+        return None if fv is None else ({'>0': fv > 0, '>=0': fv >= 0, '!=0': fv != 0, '[-1,1]': abs(fv) <= 1}[rel])
+    return False
+
+
+def singular_points(src, limit=8):
+    """Points where something in the typed expression is exactly at the edge of its domain: a denominator, a logarithm's
+    argument or an even root's argument equal to 0. Found by SymPy from the expression as typed (not from the engine),
+    for polynomial pieces, at a few fixed values of y (or x). Random points almost never land on these sets."""
+    e = P(src, evaluate=False)
+    loci = []
+    for n in sp.preorder_traversal(e):
+        if n.is_Pow and n.exp.is_number and (n.exp.is_negative or (n.exp.is_Rational and n.exp.q % 2 == 0)):
+            loci.append(n.base)
+        elif isinstance(n, sp.log):
+            loci.append(n.args[0])
+    pts = []
+    for g in loci:
+        g = sp.simplify(g)
+        if not g.free_symbols or not g.is_polynomial(x, y):
+            continue
+        for var, other in ((x, y), (y, x)):
+            if var not in g.free_symbols:
+                continue
+            for val in (sp.Integer(-1), sp.Rational(1, 2), sp.Integer(2)):
+                try:
+                    sols = sp.solve(sp.Eq(g.subs(other, val), 0), var)
+                except Exception:
+                    continue
+                for s0 in sols[:2]:
+                    if s0.is_real and s0.is_number:
+                        pts.append({var: s0, other: val})
+            if len(pts) >= limit:
+                return pts[:limit]
+    return pts[:limit]
+
+
+def rpt(p):
+    return {x: P(p['x']), y: P(p['y'])}
+
+
+def check_exprs(C, data):
+    rnd = random.Random(20261212)
+    for item in data['exprs']:
+        if 'refused' in item:
+            C.skip('expressions', 'refused by the engine with a message (not an error)')
+            continue
+        src = real_pow(P(item['src']))
+        simp = real_pow(P(item['simplified']))
+        ok = same(src, simp)
+        if ok is None:
+            for _ in range(3):
+                pt = {x: sp.Rational(rnd.randint(-30, 30), rnd.randint(1, 7)), y: sp.Rational(rnd.randint(-30, 30), rnd.randint(1, 7))}
+                a, b = mp_eval(src, pt), mp_eval(simp, pt)
+                if a is not None and b is not None:
+                    C.floating('simplification (symbolic undecided, checked numerically)', float(b), float(a), 1e-25 * max(1, abs(float(a))), item['src'])
+        else:
+            C.exact('simplification', ok, item['src'])
+        # domain soundness at random rational points, and on the sets where the typed expression's denominators,
+        # logarithm arguments and even-root arguments vanish
+        rpts = [{x: sp.Rational(rnd.randint(-40, 40), rnd.randint(1, 5)), y: sp.Rational(rnd.randint(-40, 40), rnd.randint(1, 5))} for _ in range(6)]
+        for pt in rpts + singular_points(item['src']):
+            hs = [holds(c, pt) for c in item['conditions']]
+            if any(h is None for h in hs):
+                C.skip('domains', 'a condition could not be decided at the sample point')
+                continue
+            engine = all(hs)
+            real = defined_unevaluated(item['src'], pt)
+            if engine:
+                C.exact('domains: defined where the engine says so', real, f"{item['src']} at {pt}")
+            elif real:
+                C.skip('domains', 'conservative exclusion: defined there, but outside the engine’s stated domain')
+        for v, sym in (('x', x), ('y', y)):
+            d = item['d'][v]
+            if 'refused' in d:
+                C.skip('derivatives', 'refused by the engine (size limit)')
+                continue
+            ref = sp.diff(src, sym)
+            got = real_pow(P(d['expr']))
+            ok = same(got, ref)
+            if ok is None:
+                n = 0
+                for _ in range(8):
+                    pt = {x: sp.Rational(rnd.randint(-30, 30), rnd.randint(1, 7)), y: sp.Rational(rnd.randint(-30, 30), rnd.randint(1, 7))}
+                    if not all(holds(c, pt) for c in d['conditions']):
+                        continue
+                    a, b = mp_eval(ref, pt), mp_eval(got, pt)
+                    if a is not None and b is not None:
+                        n += 1
+                        C.floating('derivatives (symbolic undecided, checked numerically)', float(b), float(a), 1e-20 * max(1, abs(float(a))), f"d/d{v} {item['src']}")
+                if n == 0:
+                    C.skip('derivatives', 'symbolic undecided and no sample point inside the domain')
+            else:
+                C.exact('derivatives', ok, f"d/d{v} {item['src']}: {d['expr']}")
+
+
+def check_values(C, data):
+    for v in data['values']:
+        pt, r = rpt(v['point']), v['f']
+        src = real_pow(P(v['src']))
+        if r['kind'] == 'exact':
+            ref = src.subs(pt)
+            got = real_pow(P(r['text']))
+            ok = same(got, ref)
+            if ok is None:
+                a, b = mp_eval(ref, {}), mp_eval(got, {})
+                if a is None or b is None:
+                    C.skip('values', 'reference not evaluable numerically')
+                else:
+                    C.floating('exact values (symbolic undecided, checked numerically)', float(b), float(a), 1e-25 * max(1, abs(float(a))), v['src'])
+            else:
+                C.exact('exact values', ok, f"{v['src']} at {v['point']}: {r['text']}")
+        elif r['kind'] in ('undefined', 'indeterminate'):
+            C.exact(f"{r['kind']} points really are undefined", not defined_unevaluated(v['src'], pt), f"{v['src']} at {v['point']}")
+            if r['kind'] == 'indeterminate' and r['form'] == '0/0':
+                # numerator and denominator as typed (sp.together would cancel x²/x to x and hide the 0/0)
+                e = P(v['src'], evaluate=False)
+                fs = e.args if e.is_Mul else (e,)
+                den = sp.Mul(*[f.base ** (-f.exp) for f in fs if f.is_Pow and f.exp.is_number and f.exp.is_negative])
+                num = sp.Mul(*[f for f in fs if not (f.is_Pow and f.exp.is_number and f.exp.is_negative)])
+                C.exact('indeterminate 0/0: numerator and denominator both vanish', sp.simplify(num.subs(pt)) == 0 and sp.simplify(den.subs(pt)) == 0, v['src'])
+        else:
+            C.skip('values', f"kind {r['kind']} at an exact point")
+
+
+def check_quads(C, data):
+    for q in data['quads']:
+        f = sp.lambdify(x, real_pow(P(q['src'])), modules='mpmath')
+        ref = mpmath.quad(f, [mpmath.mpf(str(sp.N(P(q['a']), 40))), mpmath.mpf(str(sp.N(P(q['b']), 40)))])
+        r = q['r']
+        if r['kind'] != 'approx':
+            C.skip('quadrature', f"engine returned {r['kind']}")
+            continue
+        err = abs(float(ref) - r['value'])
+        C.exact('quadrature: the estimate covers the actual error', err <= max(r['err']['value'], 1e-14 * max(1, abs(float(ref)))), f"{q['src']} on [{q['a']}, {q['b']}]: actual {err:.3g}, estimate {r['err']['value']:.3g}")
+    for p in data['powers']:
+        e = sp.Rational(p['p'])
+        a, b = sp.Rational(p['a']), sp.Rational(p['b'])
+        r = p['r']
+        if e < 0 and not e.is_integer and e.q % 2 == 0 and a < 0:
+            C.exact('power integrals: not real for negative x', r['kind'] == 'undefined', p)
+            continue
+        # SymPy's integral of the real power, piece by piece around 0 (it does not know odd roots of negatives)
+        def piece(lo, hi):
+            if lo >= 0:
+                return sp.integrate(x ** e, (x, lo, hi))
+            sign = 1 if e.p % 2 == 0 else -1   # x^(p/q), q odd: (−u)^(p/q) = ±u^(p/q)
+            return sign * sp.integrate(x ** e, (x, -hi, -lo)) if hi <= 0 else None
+        ref = piece(a, b) if (a >= 0 or b <= 0) else (piece(a, sp.Integer(0)) + piece(sp.Integer(0), b))
+        diverges = ref is None or ref.has(sp.oo, -sp.oo, sp.zoo, sp.nan)
+        if diverges:
+            C.exact('power integrals: divergence', r['kind'] == 'divergent', p)
+        else:
+            C.exact('power integrals: exact value', r['kind'] == 'exact' and same(real_pow(P(r['text'])), ref) is True, p)
+
+
+def curve_refs(comps, tv):
+    r = sp.Matrix([real_pow(P(c)) for c in comps])
+    d1, d2, d3 = r.diff(t), r.diff(t, 2), r.diff(t, 3)
+    at = {t: tv}
+    v, a, j = d1.subs(at), d2.subs(at), d3.subs(at)
+    if any(m.has(sp.zoo, sp.nan, sp.oo, -sp.oo) for m in (r.subs(at), v, a, j)):
+        return None, None, None   # the curve or its derivatives are undefined at this t: nothing exists there
+    vv = sp.simplify(v.dot(v))
+    cr = v.cross(a)
+    cc = sp.simplify(cr.dot(cr))
+    speed = sp.sqrt(vv)
+    kappa = None if vv == 0 else sp.sqrt(cc) / vv ** sp.Rational(3, 2)
+    tau = None if cc == 0 else sp.simplify(cr.dot(j)) / cc
+    return speed, kappa, tau
+
+
+def check_curves(C, data):
+    for c in data['curves']:
+        tv = P(c['t'])
+        try:
+            speed, kappa, tau = curve_refs(c['comps'], tv)
+        except Exception as e:  # pragma: no cover
+            C.skip('curves', f'SymPy could not compute the reference ({type(e).__name__})')
+            continue
+        for name, ref in (('speed', speed), ('kappa', kappa), ('tau', tau)):
+            r = c[name]
+            if ref is None and name == 'speed':
+                C.exact('curves: no speed where the curve is undefined', r['kind'] == 'undefined', f"{c['comps']} at t = {c['t']}")
+                continue
+            if ref is None:
+                C.exact(f'curves: no {name} where it does not exist', r['kind'] == 'undefined', f"{c['comps']} at t = {c['t']}")
+                continue
+            if r['kind'] != 'exact':
+                C.exact(f'curves: {name} exact where it exists', False, f"{c['comps']} at t = {c['t']}: {r['kind']}")
+                continue
+            got = real_pow(P(r['text']))
+            ok = same(got, ref)
+            if ok is None:
+                C.floating(f'curves: {name} (symbolic undecided, checked numerically)', float(mp_eval(got, {})), float(mp_eval(ref, {})), 1e-25, f"{c['comps']} at {c['t']}")
+            else:
+                C.exact(f'curves: {name}', ok, f"{c['comps']} at t = {c['t']}: {r['text']}")
+    for L in data['lengths']:
+        r = sp.Matrix([real_pow(P(c)) for c in L['comps']])
+        sp_speed = sp.sqrt(sum(d ** 2 for d in r.diff(t)))
+        f = sp.lambdify(t, sp_speed, modules='mpmath')
+        ref = mpmath.quad(f, [mpmath.mpf(L['a']), mpmath.mpf(L['b'])])
+        res = L['r']
+        C.exact('lengths: quadrature within its estimate', res['kind'] == 'approx' and abs(res['value'] - float(ref)) <= max(res['err']['value'], 1e-14 * float(ref)), f"{L['comps']}")
+        C.exact('lengths: the inscribed polygon is a lower bound', L['lower'] is not None and L['lower'] <= float(ref) * (1 + 1e-15), f"{L['comps']}")
+
+
+def check_contours(C, data):
+    for c in data['contours']:
+        f = sp.lambdify((x, y), real_pow(P(c['src'])), modules='mpmath')
+        worst = max((abs(f(mpmath.mpf(p[0]), mpmath.mpf(p[1])) - c['c']) for p in c['vertices']), default=0)
+        C.floating('contours: vertices lie on the level curve', float(worst), 0.0, 1e-8, c['src'])
+
+
+def run(data):
+    C = Checker('Calculo 3D engine (Milestone 3A.0), independent check with SymPy and mpmath')
+    check_exprs(C, data)
+    check_values(C, data)
+    check_quads(C, data)
+    check_curves(C, data)
+    check_contours(C, data)
+    C.note(f"seed {data['seed']}; SymPy {sp.__version__}, mpmath {mpmath.__version__}")
+    return C
+
+
+if __name__ == '__main__':
+    data = json.load(open(sys.argv[1]))
+    summary = sys.argv[sys.argv.index('--summary') + 1] if '--summary' in sys.argv else None
+    sys.exit(run(data).finish(summary))

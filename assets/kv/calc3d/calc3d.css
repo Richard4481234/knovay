@@ -1,0 +1,25 @@
+/* Calculo 3D (Milestone 3A.0): Calculo's own colour on pages that use Linearia's explorer layout (la.css). */
+.la-page[data-product="calculo"] .kv-pagehead { border-bottom-color: var(--kv-calc); }
+.la-page[data-product="calculo"] .la-eyebrow { color: var(--kv-calc-ink); }
+.la-page[data-product="calculo"] .la-badge { background: var(--kv-calc-tint); color: var(--kv-calc-ink); border-color: var(--kv-calc); }
+html[data-dark] .la-page[data-product="calculo"] .la-badge { background: #0F2A22; }   /* kv.css has no dark Calculo tint; ink #6FD3B0 on this is 9:1 */
+.la-devnote { margin: 0 0 var(--kv-s3); padding: 8px 12px; border-left: 4px solid var(--kv-gold); background: var(--kv-paper-2); font-size: var(--kv-fs-sm); }
+.c3-label { display: block; margin: var(--kv-s3) 0 4px; font-weight: 600; }
+.c3-input { width: 100%; min-height: 44px; padding: 6px 10px; border: 2px solid var(--kv-line-strong); border-radius: var(--kv-r-control); background: var(--kv-paper); color: var(--kv-ink); font: 600 var(--kv-fs-md)/1.2 var(--kv-sans, inherit); }
+.c3-input[aria-invalid="true"] { border-color: var(--kv-err); }
+.c3-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--kv-s2); }
+.c3-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.c3-readouts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: var(--kv-s3) 0; }
+.c3-readouts dt { font-weight: 600; }
+.c3-readouts dd { margin: 0; overflow-wrap: anywhere; }
+.c3-readouts dd[data-kind="undefined"], .c3-readouts dd[data-kind="indeterminate"], .c3-readouts dd[data-kind="divergent"], .c3-readouts dd[data-kind="unresolved"] { color: var(--kv-err); }
+.c3-devtools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kv-s2); margin: var(--kv-s2) 0 0; padding: 8px; border: 1px dashed var(--kv-line-strong); border-radius: var(--kv-r-control); font-size: var(--kv-fs-sm); }
+.c3-devtools select, .c3-panel select { min-height: 36px; }
+.c3-map { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #fff; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); }
+.c3-map .c3-level { fill: none; stroke: #5b6473; stroke-width: 1; }
+.c3-map .c3-level-hi { fill: none; stroke: #C2410C; stroke-width: 3; }
+.c3-map .c3-probe { fill: #C2410C; stroke: #fff; stroke-width: 2; }
+.c3-map .c3-axis { stroke: #1b2433; stroke-width: 1; }
+.c3-table { border-collapse: collapse; margin: var(--kv-s2) 0; }
+.c3-table th, .c3-table td { border: 1px solid var(--kv-line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.la-devlist { columns: 2; }

@@ -1,0 +1,28 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This page needs JavaScript to compute the derivatives.</p></div></noscript>
+<div class="kv-wrap">
+  <section aria-labelledby="c3-f-h">
+    <h2 id="c3-f-h">A function of x, y and z</h2>
+    <label class="c3-label" for="c3-f">f(x, y, z) =</label>
+    <input id="c3-f" class="c3-input" type="text" value="x^2 y + ln(x^2 + y^2) + z sqrt(x)" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg c3-f-cond">
+    <p class="la-help" id="c3-f-read"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <p class="la-help" id="c3-f-cond"></p>
+    <label class="c3-label" for="c3-px">At the point (x, y, z)</label>
+    <div class="c3-row"><input id="c3-px" class="c3-input" type="text" value="1" aria-label="x"><input id="c3-py" class="c3-input" type="text" value="2" aria-label="y"><input id="c3-pz" class="c3-input" type="text" value="1/2" aria-label="z"></div>
+    <p class="la-help">Coordinates may be exact (3/4, pi/6, sqrt(2)) or decimal (0.75). Values are exact when the coordinates are and the value can be written exactly.</p>
+    <table class="c3-table" aria-describedby="c3-table-note">
+      <caption>The function and its first partial derivatives</caption>
+      <thead><tr><th scope="col">Quantity</th><th scope="col">Formula</th><th scope="col">Where the formula holds</th><th scope="col">At the point</th></tr></thead>
+      <tbody id="c3-rows"></tbody>
+    </table>
+    <p class="la-help" id="c3-table-note">“Where the formula holds” is not a claim about where f has a derivative: |x|^(3/2) has derivative 0 at x = 0, but the formula this page gives for it does not apply there. On the edge of a domain (√x at 0) a value is one-sided, and says so.</p>
+    <h3>The Hessian matrix at the point</h3>
+    <div id="c3-hess"></div>
+  </section>
+  <section class="kv-section" aria-labelledby="c3-kinds-h">
+    <h2 id="c3-kinds-h">Every kind of result</h2>
+    <p>Each row is computed now, by the engine, when this page loads; nothing in the last two columns is written by hand.</p>
+    <table class="c3-table"><thead><tr><th scope="col">Computation</th><th scope="col">Kind</th><th scope="col">Result</th></tr></thead><tbody id="c3-kinds"></tbody></table>
+    <p class="la-help">An estimated error is what a method believes, not a promise; a bound is proved under the assumption stated with it. Agreement between two numbers is evidence, never a proof.</p>
+  </section>
+</div>

@@ -1,0 +1,35 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This page needs JavaScript to draw the surface and its contour map.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface and its contour map</h2>
+    <div id="c3-view"></div>
+    <figure class="la-figure">
+      <svg id="c3-map" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-map-t" aria-describedby="c3-map-d"><title id="c3-map-t">Contour map: the level curves of f seen from above</title></svg>
+      <figcaption class="la-help" id="c3-map-d"></figcaption>
+    </figure>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-f-h">
+    <h2 id="c3-f-h" class="la-h2">The function</h2>
+    <label class="c3-label" for="c3-f">z = f(x, y) =</label>
+    <input id="c3-f" class="c3-input" type="text" value="2exp(-((x-1)^2+y^2)) + 1.6exp(-((x+1.2)^2+(y-0.5)^2)/0.6) - 0.5exp(-(x^2+(y+1.4)^2))" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg">
+    <p class="la-help" id="c3-f-read"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-c">Highlighted level c = <output id="c3-c-out" for="c3-c"></output></label>
+    <input id="c3-c" type="range" min="-2" max="2" step="0.05" value="0.5">
+    <dl class="c3-readouts">
+      <dt>Level curve f = c</dt><dd id="c3-pieces" aria-live="polite"></dd>
+      <dt>Other levels</dt><dd id="c3-levels"></dd>
+    </dl>
+    <p class="la-help">Click the surface to put a probe there; it appears on both views.</p>
+    <dl class="c3-readouts"><dt>Probe</dt><dd id="c3-probe"></dd></dl>
+  </section>
+</div>
+<section class="kv-section" aria-labelledby="c3-how-h"><div class="kv-wrap">
+  <h2 id="c3-how-h">What this page demonstrates</h2>
+  <ul>
+    <li>Contour lines by marching squares, with each crossing refined on f itself (not by straight-line interpolation alone), and saddle cells decided by f at the cell's centre.</li>
+    <li>The same level drawn on the surface and on the flat map, and the number of separate pieces of the level curve inside the window.</li>
+    <li>Picking: a click on the surface finds the nearest triangle under the pointer, the same way whichever library draws.</li>
+  </ul>
+</div></section>

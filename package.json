@@ -19,6 +19,7 @@
     "verify:linearia": "node tools/verify/la2c-export.mjs > /tmp/la2c.json && python3 -I tools/verify/la2c_check.py /tmp/la2c.json && npm run verify:linearia-2d",
     "release:check": "node tools/release-check.mjs",
     "verify:linearia-2d": "node tools/verify/la2d-export.mjs > /tmp/la2d.json && python3 -I tools/verify/la2d_check.py /tmp/la2d.json",
+    "verify:calc3a0": "node tools/verify/calc3a0-export.mjs > /tmp/calc3a0.json && python3 -I tools/verify/calc3a0_check.py /tmp/calc3a0.json && python3 -I tools/verify/calc3a0_planted.py /tmp/calc3a0.json",
     "verify:planted": "node tools/verify/la2c-export.mjs > /tmp/la2c.json && node tools/verify/la2d-export.mjs > /tmp/la2d.json && python3 -I tools/verify/planted_errors.py 2c /tmp/la2c.json && python3 -I tools/verify/planted_errors.py 2d /tmp/la2d.json"
   },
   "devDependencies": {

@@ -10,7 +10,9 @@ import { build, localMap } from '../../tools/staging/build.mjs';
 import { createServer } from '../../tools/staging/serve.mjs';
 import { hasProducts } from './fixtures.mjs';
 
-const PORT = +(process.env.KV_STAGING_PORT || 18471);
+// One port per parallel worker: each project (desktop, tablet, phone) starts its own staging server, and two workers
+// on one fixed port made whichever started second fail (seen locally with four workers; Knovay 2.2 release record).
+const PORT = +(process.env.KV_STAGING_PORT || 18471) + Number(process.env.TEST_PARALLEL_INDEX || 0);
 const MAP = localMap(PORT);
 const O = Object.fromEntries(Object.entries(MAP).map(([k, v]) => [k, v.origin]));
 let dir, server;
@@ -115,6 +117,7 @@ test.describe('staging copy', () => {
   // destinations do not fit. 701 and 717 px are the edges of the band in which the desktop strip used to overflow by
   // 1 to 17 px (the reason the breakpoint is 740, not 700); 741 is just above the breakpoint.
   test('the strip on phones: a search icon with its name, focus ring and touch area; scrolling when needed', async ({ page, offsite }) => {
+    test.setTimeout(120_000);   // ten widths, a page load and about 130 key presses each: 30 s was too tight under a full parallel run
     for (const w of [320, 360, 390, 430, 701, 717, 740, 741, 768, 1280]) {
       await page.setViewportSize({ width: w, height: 700 });
       await page.goto(O['calculo.knovay.com'] + '/');

@@ -1,0 +1,187 @@
+// Milestone 3A.0: the 3D view (assets/kv/view3d/) and the Calculo 3D reference pages (dev/calculo-3d/, developer
+// only). WebGL in a test browser is software rendering (SwiftShader or Mesa), never a real GPU: these tests check
+// behaviour, not speed, and every test records which renderer it got. Real-device testing is separate and pending.
+import { test, expect } from './fixtures.mjs';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+
+const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const PAGES = ['surface', 'tangent-plane', 'contour-map', 'space-curve', 'vector-field'];
+const url = (p, r) => `/dev/calculo-3d/${p}/${r ? `?renderer=${r}` : ''}`;
+test.use({ launchOptions: { args: ['--disable-background-networking', '--no-proxy-server', '--enable-unsafe-swiftshader'] } });
+
+async function ready(page) {
+  await page.waitForFunction(() => window.kvView3d && window.kvView3d.stats.frames > 0, null, { timeout: 15000 });
+  return page.evaluate(() => window.kvView3d.info());
+}
+const view = (page, f, arg) => page.evaluate(f, arg);
+
+for (const backend of ['ogl', 'three', 'canvas']) {
+  test.describe(`drawn with ${backend}`, () => {
+    for (const p of PAGES) {
+      test(`${p}: draws, fills its readouts, and runs no loop when still`, async ({ page, errors, blocked }, info) => {
+        test.skip(info.project.name !== 'desktop', 'every page and backend on desktop');
+        await page.goto(url(p, backend));
+        const i = await ready(page);
+        test.skip(backend !== 'canvas' && i.backend === 'canvas', `WebGL is not available in this browser (${JSON.stringify(i)})`);
+        info.annotations.push({ type: 'renderer', description: `${i.backend} / WebGL ${i.webgl} / ${i.renderer}` });
+        expect(i.backend).toBe(backend);
+        await expect(page.locator('.c3-readouts dd').first()).not.toBeEmpty();
+        await expect(page.locator('.v3d-note')).toBeVisible({ visible: backend === 'canvas' });
+        const f0 = await view(page, () => window.kvView3d.stats.frames);
+        await page.waitForTimeout(800);
+        expect(await view(page, () => window.kvView3d.stats.frames), 'demand-driven: no frames while nothing changes').toBe(f0);
+        expect(errors).toEqual([]); expect(blocked).toEqual([]);
+      });
+    }
+  });
+}
+
+test('keyboard: arrows turn the view, + and − zoom, 0 resets, and each change is announced', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto(url('surface')); await ready(page);
+  const stage = page.locator('.v3d-stage'); await stage.focus();
+  const cam = () => view(page, () => window.kvView3d.camera);
+  const c0 = await cam();
+  await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowUp'); await page.keyboard.press('+');
+  const c1 = await cam();
+  expect(c1.yaw).toBeGreaterThan(c0.yaw); expect(c1.pitch).toBeGreaterThan(c0.pitch); expect(c1.zoom).toBeGreaterThan(c0.zoom);
+  await expect(page.locator('.v3d-live')).toContainText('zoom');
+  await page.keyboard.press('0'); expect(await cam()).toEqual(c0);
+  for (const name of ['Front', 'Side', 'Top']) { await page.getByRole('button', { name: new RegExp(`^${name}`) }).click(); }
+  expect((await cam()).pitch).toBeCloseTo(-Math.PI / 2, 6);
+});
+
+test('a draggable point moves by keyboard and by mouse, and its values follow, exactly', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto(url('surface')); await ready(page);
+  const handle = page.locator('.v3d-handle'); await handle.focus();
+  await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#c3-p')).toHaveText('(0.6, 0.5)');
+  await expect(page.locator('#c3-val')).toHaveText('cos(1/2) sin(3/5)');
+  await expect(handle).toHaveAttribute('aria-label', /Probe at \(0\.6, 0\.5, /);
+  const box = await handle.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2 + 30, { steps: 5 }); await page.mouse.up();
+  await expect(page.locator('#c3-p')).not.toHaveText('(0.6, 0.5)');
+});
+
+test('picking: clicking the surface puts the probe where the click lands', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto(url('surface')); await ready(page);
+  const target = await view(page, () => window.kvView3d.project([-1.5, 1, Math.sin(-1.5) * Math.cos(1)]));
+  const box = await page.locator('.v3d-stage').boundingBox();
+  await page.mouse.click(box.x + target[0], box.y + target[1]);
+  await expect(page.locator('#c3-p')).toHaveText('(-1.5, 1)');
+});
+
+test('touch: one pointer turns, two pointers pinch to zoom', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'touch is tested on the phone project');
+  await page.goto(url('space-curve')); await ready(page);
+  const z0 = (await view(page, () => window.kvView3d.camera)).zoom;
+  await view(page, () => {
+    const s = document.querySelector('.v3d-stage'), r = s.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const ev = (type, id, x, y) => s.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, isPrimary: id === 1 }));
+    ev('pointerdown', 1, cx - 20, cy); ev('pointerdown', 2, cx + 20, cy); ev('pointermove', 2, cx + 80, cy); ev('pointerup', 2, cx + 80, cy); ev('pointerup', 1, cx - 20, cy);
+    ev('pointerdown', 3, cx, cy); ev('pointermove', 3, cx + 50, cy); ev('pointerup', 3, cx + 50, cy);
+  });
+  const c = await view(page, () => window.kvView3d.camera);
+  expect(c.zoom).toBeGreaterThan(z0 * 1.5);
+  expect(c.yaw).not.toBeCloseTo(-0.6, 3);
+  // the view's own buttons are touch-sized
+  for (const b of await page.locator('.v3d-btn, .v3d-handle').all()) { const bb = await b.boundingBox(); if (bb) expect(Math.min(bb.width, bb.height)).toBeGreaterThanOrEqual(24); }
+});
+
+test('WebGL context loss: the view is rebuilt from its scene when the context comes back', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto(url('tangent-plane', 'ogl'));
+  const i = await ready(page); test.skip(i.backend !== 'ogl', 'WebGL is not available in this browser');
+  const f0 = await view(page, () => window.kvView3d.stats.frames);
+  await page.getByRole('button', { name: 'Simulate a graphics reset' }).click();
+  await expect.poll(() => view(page, () => window.kvView3d.stats.restores), { timeout: 8000 }).toBe(1);
+  const s = await view(page, () => ({ ...window.kvView3d.stats, backend: window.kvView3d.backend, has: window.kvView3d.has('plane') }));
+  expect(s.contextLosses).toBe(1); expect(s.backend).toBe('ogl'); expect(s.has).toBe(true);
+  await expect.poll(() => view(page, () => window.kvView3d.stats.frames)).toBeGreaterThan(f0);
+  await expect(page.locator('.v3d-note')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('WebGL context loss that is never restored: the view falls back to Canvas 2D and says so', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto(url('surface', 'three'));
+  const i = await ready(page); test.skip(i.backend !== 'three', 'WebGL is not available in this browser');
+  await view(page, () => { const c = document.querySelector('.v3d-canvas'); (c.getContext('webgl2') || c.getContext('webgl')).getExtension('WEBGL_lose_context').loseContext(); });
+  await expect(page.locator('.v3d-note')).toContainText('restoring');
+  await expect.poll(() => view(page, () => window.kvView3d.backend), { timeout: 8000 }).toBe('canvas');
+  await expect(page.locator('.v3d-note')).toContainText('could not be restored');
+  await expect(page.locator('#c3-val')).not.toBeEmpty();
+});
+
+test('no WebGL at all: Canvas 2D from the start, with the note', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return /webgl/.test(t) ? null : g.call(this, t, o); }; });
+  await page.goto(url('contour-map', 'ogl')); await ready(page);
+  expect(await view(page, () => window.kvView3d.backend)).toBe('canvas');
+  await expect(page.locator('.v3d-note')).toContainText('could not start WebGL');
+});
+
+test('a hidden tab draws nothing, and draws once when shown again', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto(url('surface')); await ready(page);
+  const frames = () => view(page, () => window.kvView3d.stats.frames);
+  await view(page, () => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+  const f0 = await frames();
+  await view(page, () => window.kvView3d.setCamera({ yaw: 1 })); await page.waitForTimeout(300);
+  expect(await frames()).toBe(f0);
+  await view(page, () => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+  await expect.poll(frames).toBe(f0 + 1);
+});
+
+test('creating and destroying views repeatedly leaks no WebGL contexts or memory', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const warnings = []; page.on('console', (m) => { if (/too many|context/i.test(m.text())) warnings.push(m.text()); });
+  await page.goto(url('surface')); await ready(page);
+  const cdp = await page.context().newCDPSession(page);
+  const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Runtime.getHeapUsage')).usedSize; };
+  const cycle = (n) => view(page, async (n) => {
+    const { createView3d } = await import('/assets/kv/view3d/view3d.js'), M = await import('/assets/kv/view3d/meshes.js');
+    for (let k = 0; k < n; k++) {
+      const d = document.createElement('div'); d.style.width = '300px'; document.body.append(d);
+      const v = await createView3d(d, { backend: k % 2 ? 'three' : 'ogl' });
+      v.set('s', M.patch([0, 0, 0], [2, 0, 0], [0, 2, 0], { n: 30 })); v.renderNow(); v.destroy(); d.remove();
+    }
+  }, n);
+  await cycle(5); const h0 = await heap();
+  await cycle(40); const h1 = await heap();
+  info.annotations.push({ type: 'heap', description: `${(h0 / 1e6).toFixed(1)} MB after 5 cycles, ${(h1 / 1e6).toFixed(1)} MB after 45` });
+  expect(h1 - h0, 'JS heap growth over 40 more create/destroy cycles').toBeLessThan(4e6);
+  expect(warnings).toEqual([]); expect(errors).toEqual([]);
+});
+
+test('shared links: a valid link is used; an invalid or hostile one is refused with a message and changes nothing', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto(url('surface') + '#f=x%5E2-y%5E2&p=1,1'); await ready(page);
+  await expect(page.locator('#c3-f')).toHaveValue('x^2-y^2'); await expect(page.locator('#c3-p')).toHaveText('(1, 1)');
+  for (const h of ['#f=alert(1)', '#f=constructor', '#f=%E0%A4%A', '#p=1e999,0']) {
+    await page.goto('about:blank'); await page.goto(url('surface') + h); await ready(page);
+    await expect(page.locator('#c3-f-msg')).toContainText('link');
+    await expect(page.locator('#c3-f')).toHaveValue(/sin\(x\) cos\(y\)|^(?!alert)/);
+  }
+  expect(errors).toEqual([]);
+});
+
+test.describe('accessibility (axe-core, WCAG 2.2 A and AA)', () => {
+  test.use({ bypassCSP: true });
+  for (const scheme of ['light', 'dark']) {
+    for (const p of [...PAGES, 'derivatives', '']) {
+      test(`${scheme}: ${p || 'reference lab hub'}`, async ({ page }, info) => {
+        test.skip(info.project.name === 'tablet' || (info.project.name === 'mobile' && scheme === 'dark'), 'desktop both themes, phone light');
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.goto(`/dev/calculo-3d/${p ? p + '/' : ''}`); await page.waitForTimeout(p && p !== 'derivatives' ? 1500 : 500);
+        await page.addScriptTag({ content: AXE });
+        const v = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map((x) => ({ id: x.id, impact: x.impact, nodes: x.nodes.map((n) => n.target.join(' ')).slice(0, 4) })));
+        expect(v, JSON.stringify(v, null, 1)).toEqual([]);
+      });
+    }
+  }
+});

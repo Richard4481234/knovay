@@ -1,0 +1,22 @@
+/* view3d: the turnable 3D view (Milestone 3A.0). Proposal C tokens from kv.css; the drawing area stays white in
+   both themes, like a printed figure, so colours keep the contrast they were chosen for. */
+.v3d { display: block; }
+.v3d-stage { position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 78vh; background: #fff; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); overflow: hidden; touch-action: none; cursor: grab; outline-offset: 2px; }
+.v3d-stage:active { cursor: grabbing; }
+.v3d-stage:focus-visible { outline: 3px solid var(--kv-gold); }
+.v3d-canvas, .v3d-labels, .v3d-handles { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v3d-labels { pointer-events: none; overflow: visible; font: 600 14px/1 'Source Sans 3', 'Source Sans 3 Fallback', Arial, sans-serif; }
+.v3d-axis { fill: #1b2433; paint-order: stroke; stroke: #fff; stroke-width: 3px; font-style: italic; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; }
+.v3d-label { fill: #12305a; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.v3d-handles { pointer-events: none; }
+.v3d-handle { position: absolute; left: 0; top: 0; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: transparent; pointer-events: auto; cursor: move; touch-action: none; border-radius: 50%; }
+.v3d-handle::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: var(--v3d-handle, #c2410c); border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+.v3d-handle:focus-visible { outline: 3px solid var(--kv-gold); outline-offset: 0; }
+.v3d-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--kv-s2) 0 0; }
+.v3d-btn { min-width: 40px; min-height: 36px; padding: 4px 10px; border: 1px solid var(--kv-line-strong); border-radius: var(--kv-r-control); background: var(--kv-paper); color: var(--kv-ink); font: inherit; font-size: var(--kv-fs-sm); cursor: pointer; }
+.v3d-btn:hover { background: var(--kv-paper-2); }
+.v3d-note { margin: var(--kv-s2) 0 0; padding: 8px 12px; border-left: 4px solid var(--kv-gold); background: var(--kv-paper-2); font-size: var(--kv-fs-sm); }
+.v3d-note[hidden] { display: none; }
+.v3d-desc { margin: var(--kv-s2) 0 0; font-size: var(--kv-fs-sm); color: var(--kv-l2); }
+.v3d-keys { margin: 4px 0 0; font-size: var(--kv-fs-xs); color: var(--kv-l2); }
+@media (prefers-reduced-motion: reduce) { .v3d * { transition: none !important; } }
