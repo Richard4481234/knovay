@@ -118,3 +118,89 @@ export function sci(x, digits = 3) {
   const sup = String(e).replace('-', '⁻').replace(/\d/g, (k) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[k]);
   return `${minus}${mant.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')} × 10${sup}`;
 }
+
+// ------------------------------------------------------------------ the SVD with singular vectors (Milestone 2D)
+
+// A = U·Σ·Vᵀ for a real m × n matrix of doubles, by one-sided Jacobi (Hestenes): plane rotations make the columns of
+// A·V mutually orthogonal; their lengths are the singular values. This never forms AᵀA, so small singular values keep
+// their relative accuracy. U is completed to a full orthogonal m × m matrix and V is n × n (the full SVD); the first
+// r columns give the reduced SVD. Signs are fixed by a convention (the largest entry of each v is positive), which
+// the pages state, because singular vectors are never unique in sign, nor in direction for repeated σ.
+export function svd(M) {
+  const A0 = M.map((r) => r.map(Number)), m0 = A0.length, n0 = A0[0].length;
+  const wide = n0 > m0;
+  const A = wide ? A0[0].map((_, j) => A0.map((r) => r[j])) : A0.map((r) => r.slice());
+  const m = A.length, n = A[0].length;
+  let big = 0; for (const r of A) for (const x of r) if (finite(x)) big = Math.max(big, Math.abs(x));
+  const V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+  const sc = big > 0 ? 2 ** Math.round(Math.log2(big)) : 1;
+  for (const r of A) for (let j = 0; j < n; j++) r[j] /= sc;
+  let sweeps = 0;
+  for (; sweeps < 80 && big > 0; sweeps++) {
+    let rotated = false;
+    for (let i = 0; i < n - 1; i++) for (let j = i + 1; j < n; j++) {
+      let alpha = 0, beta = 0, gamma = 0;
+      for (let k = 0; k < m; k++) { const x = A[k][i], y = A[k][j]; alpha += x * x; beta += y * y; gamma += x * y; }
+      if (gamma === 0 || Math.abs(gamma) <= EPS * Math.sqrt(alpha * beta)) continue;
+      rotated = true;
+      const zeta = (beta - alpha) / (2 * gamma);
+      const t = Math.sign(zeta || 1) / (Math.abs(zeta) + Math.sqrt(1 + zeta * zeta));
+      const cs = 1 / Math.sqrt(1 + t * t), sn = cs * t;
+      for (let k = 0; k < m; k++) { const x = A[k][i], y = A[k][j]; A[k][i] = cs * x - sn * y; A[k][j] = sn * x + cs * y; }
+      for (let k = 0; k < n; k++) { const x = V[k][i], y = V[k][j]; V[k][i] = cs * x - sn * y; V[k][j] = sn * x + cs * y; }
+    }
+    if (!rotated) break;
+  }
+  const norms = Array.from({ length: n }, (_, j) => Math.hypot(...A.map((r) => r[j])));
+  const order = norms.map((s, j) => [s, j]).sort((x, y) => y[0] - x[0]).map(([, j]) => j);
+  const S = order.map((j) => norms[j] * sc);
+  const Vs = V.map((r) => order.map((j) => r[j]));
+  // U: normalized columns of A·V for σ above a tiny floor, re-orthogonalized; then completed to an orthonormal basis
+  const U = [], dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+  const smaxs = norms[order[0]] || 0;
+  const orth = (w) => { for (let pass = 0; pass < 2; pass++) for (const u of U) { const c = dot(w, u); for (let k = 0; k < m; k++) w[k] -= c * u[k]; } return w; };
+  for (const j of order) {
+    if (U.length >= m) break;
+    const s = norms[j];
+    if (!(s > smaxs * EPS * 16) || s === 0) continue;
+    const w = orth(A.map((r) => r[j] / s)), nw = Math.hypot(...w);
+    if (nw > 0.5) U.push(w.map((x) => x / nw));
+  }
+  const thin = U.length;
+  for (let e = 0; e < m && U.length < m; e++) {   // complete with standard basis vectors
+    const w = orth(Array.from({ length: m }, (_, k) => (k === e ? 1 : 0))), nw = Math.hypot(...w);
+    if (nw > 1e-8) U.push(w.map((x) => x / nw));
+  }
+  // columns of U as rows here; turn into a matrix whose columns are the u's
+  let Um = Array.from({ length: m }, (_, i) => U.map((u) => u[i]));
+  let Vm = Vs;
+  // sign convention: the entry of largest size in each right singular vector is positive (u flips with it)
+  for (let k = 0; k < Math.min(n, m); k++) {
+    const col = Vm.map((r) => r[k]); let at = 0; col.forEach((x, i) => { if (Math.abs(x) > Math.abs(col[at])) at = i; });
+    if (col[at] < 0) { for (const r of Vm) r[k] = -r[k]; if (k < thin) for (const r of Um) r[k] = -r[k]; }
+  }
+  const smax = S[0] || 0, tol = rankTol(m0, n0, smax), rank = S.filter((s) => s > tol).length;
+  const out = wide ? { U: Vm, S, V: Um } : { U: Um, S, V: Vm };
+  return { ...out, m: m0, n: n0, rank, tol, cond: rank === Math.min(m0, n0) && smax > 0 ? smax / S[Math.min(m0, n0) - 1] : Infinity, sweeps, transposed: wide };
+}
+// Checks for an SVD: ‖A − UΣVᵀ‖_F / ‖A‖_F, ‖UᵀU − I‖_max, ‖VᵀV − I‖_max (0 for the zero matrix's reconstruction).
+export function svdChecks(M, d) {
+  const A = M.map((r) => r.map(Number)), m = A.length, n = A[0].length, k = Math.min(m, n);
+  let num = 0, den = 0;
+  for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { let s = 0; for (let t = 0; t < k; t++) s += d.U[i][t] * d.S[t] * d.V[j][t]; num += (A[i][j] - s) ** 2; den += A[i][j] ** 2; }
+  const oerr = (X) => { const c = X[0].length; let e = 0; for (let a = 0; a < c; a++) for (let b = 0; b < c; b++) { let s = 0; for (let i = 0; i < X.length; i++) s += X[i][a] * X[i][b]; e = Math.max(e, Math.abs(s - (a === b ? 1 : 0))); } return e; };
+  return { recon: den > 0 ? Math.sqrt(num / den) : Math.sqrt(num), orthU: oerr(d.U), orthV: oerr(d.V) };
+}
+// A basis of the numerical null space (the right singular vectors whose σ is at or below the rank tolerance), and
+// the numerical rank: one source of truth for rank, nullity and the kernel shown for approximate matrices.
+export function nullspaceApprox(M) {
+  const d = svd(M), n = d.V.length;
+  return { basis: Array.from({ length: n - d.rank }, (_, k) => d.V.map((row) => row[d.rank + k])), rank: d.rank, tol: d.tol };
+}
+// The four subspaces of a floating-point matrix from its SVD (orthonormal bases, all from the same numerical rank):
+// row space V_r, null space V_{r+1..n}, column space U_r, left null space U_{r+1..m}.
+export function subspacesApprox(M) {
+  const d = svd(M), m = d.U.length, n = d.V.length, r = d.rank;
+  const colsOf = (X, from, to) => Array.from({ length: to - from }, (_, k) => X.map((row) => row[from + k]));
+  return { m, n, rank: r, nullity: n - r, leftNullity: m - r, row: colsOf(d.V, 0, r), null: colsOf(d.V, r, n), col: colsOf(d.U, 0, r), leftNull: colsOf(d.U, r, m), S: d.S, tol: d.tol, cond: d.cond };
+}

@@ -13,7 +13,7 @@ const cases = [
   ['mixed: [[1e8, 1], [1, 1e-8]]', [[1e8, 1], [1, 1e-8]], 'singular: det = 1 − 1 = 0 (as decimals the product 1e8 · 1e-8 rounds to 1)'],
   ['mixed: [[1e6, 2], [3, 1e-6]]', [[1e6, 2], [3, 1e-6]], 'det = 1 − 6 = −5, κ ≈ 2e11'],
   ['nearly dependent rows [[1, 2], [1, 2 + 1e-9]]', [[1, 2], [1, 2 + 1e-9]], 'rank 2 (det = 1e-9 as typed), κ ≈ 2.5e10'],
-  ['nearly dependent rows [[1, 2], [1, 2 + 1e-15]]', [[1, 2], [1, 2 + 1e-15]], 'det = 1e-15 is below double rounding of 2'],
+  ['nearly dependent rows [[1, 2], [1, 2 + 1e-15]]', [[1, 2], [1, 2 + 1e-15]], 'stored as 2 + 8.88e-16 (rounded, not lost); det of the stored matrix 8.88e-16; σ_min below the rank tolerance'],
   ['exactly singular [[1, 2], [2, 4]]', [[1, 2], [2, 4]], 'rank 1'],
   ['approximately singular [[cos 30°, 1/2], [√3, 1]]', [[Math.cos(Math.PI / 6), 0.5], [Math.sqrt(3), 1]], 'rank 1 in exact arithmetic (row 2 = 2 × row 1)'],
   ['Hilbert 5 × 5 (as decimals)', Array.from({ length: 5 }, (_, i) => Array.from({ length: 5 }, (_, j) => 1 / (i + j + 1))), 'rank 5, κ ≈ 4.8e5'],

@@ -60,7 +60,8 @@ squaring; with a diagonalization Aᵏ = P Dᵏ P⁻¹ is shown next to it as a c
 
 ## 2. Explorer 4: The four fundamental subspaces (`four.js`)
 
-- Input: any m × n matrix up to **4 × 5**, typed entries (exact, or approximate with ≈). Presets: rank-deficient
+- Input: any m × n matrix up to **4 × 5**, typed exact entries (whole numbers, fractions, decimals). *(Corrected in
+  Milestone 2D: this line first said approximate entries were accepted; the page accepts exact entries only.)* Presets: rank-deficient
   3 × 3 (default), rank 1, tall (full column rank), wide (full row rank), invertible, zero, a 2 × 2 that flattens
   the plane, rank 4 (4 × 5).
 - Shown: A, its RREF with pivots marked, rank and nullity, a basis and the dimension of each subspace, the

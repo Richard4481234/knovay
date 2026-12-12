@@ -62,16 +62,25 @@ Produced by `node tools/verify/la2c-numerics-table.mjs` (`benchmarks/numerics-ta
 | [[1e8, 1], [1, 1e-8]] (mixed magnitudes) | singular (det 1 − 1) | 1 | 1 | 10⁸ | 0 | ∞ | singular |
 | [[1e6, 2], [3, 1e-6]] (mixed magnitudes) | det −5, rank 2 | 1 | 2 | 10⁶ | 5 × 10⁻⁶ | 2 × 10¹¹ | severe |
 | [[1, 2], [1, 2 + 1e-9]] (nearly dependent rows) | rank 2 | 2 | 2 | 3.16 | 3.16 × 10⁻¹⁰ | 10¹⁰ | severe |
-| [[1, 2], [1, 2 + 1e-15]] | the 10⁻¹⁵ is lost when stored as a double | 1 | 1 | 3.16 | 3.1 × 10⁻¹⁶ | 10¹⁶ | numerically singular |
+| [[1, 2], [1, 2 + 1e-15]] | stored as a double, 2 + 10⁻¹⁵ is rounded to 2 + 8.88 × 10⁻¹⁶: still different from 2, but below the rank tolerance | 1 | 1 | 3.16 | 3.1 × 10⁻¹⁶ | 10¹⁶ | numerically singular |
 | [[1, 2], [2, 4]] (exactly singular) | rank 1 | 1 | 1 | 5 | 0 | ∞ | singular |
 | [[cos 30°, 1/2], [√3, 1]] (approximately entered, exactly singular) | rank 1 | 1 | 1 | 2.24 | 5 × 10⁻¹⁷ | 4.5 × 10¹⁶ | numerically singular |
 | Hilbert 5 × 5 as decimals | rank 5 | 5 | 5 | 1.57 | 3.29 × 10⁻⁶ | 4.8 × 10⁵ | ill |
 | Hilbert 8 × 8 as decimals | rank 8 | 8 | 8 | 1.70 | 1.11 × 10⁻¹⁰ | 1.5 × 10¹⁰ | severe |
 
 When the same matrices are typed exactly ("1e12", "1/100000000", "2000000001/1000000000"), the exact engine gives
-rank 2 and the exact determinant every time. The case [[1, 2], [1, 2 + 10⁻¹⁵]] shows the limit of finite precision:
-as a double, 2 + 10⁻¹⁵ is 2.000000000000001 (the nearest double), and no algorithm can recover what was lost when the
-number was stored; typed as the exact fraction it is rank 2.
+rank 2 and the exact determinant every time. The case [[1, 2], [1, 2 + 10⁻¹⁵]] shows the limits of finite precision.
+*(Corrected in Milestone 2D: this paragraph first said the 10⁻¹⁵ was "lost".)* The number is not lost: it is
+**rounded**. Doubles near 2 are 2⁻⁵¹ ≈ 4.44 × 10⁻¹⁶ apart, so 2 + 10⁻¹⁵ is stored as the nearest double,
+2 + 2·2⁻⁵¹ = 2.000000000000000888…, which is distinguishable from 2. The perturbation is now 8.88 × 10⁻¹⁶ instead of
+10⁻¹⁵, an 11 % error in the part that matters (a **loss of significance**). Computing det A = 1·(2 + δ) − 2·1 then
+subtracts two nearly equal numbers (**cancellation**), which is exact here but exposes the earlier rounding: the
+stored matrix has det 8.88 × 10⁻¹⁶, not 10⁻¹⁵. Its smallest singular value, 3.1 × 10⁻¹⁶, is below the rank tolerance
+2·ε·σ_max ≈ 1.4 × 10⁻¹⁵, so at double precision the page cannot tell this matrix from a singular one and says
+"numerically singular", which is a statement about precision, not about the matrix. (**Underflow**, the fourth
+effect, is different again: values below about 2.2 × 10⁻³⁰⁸ lose precision gradually as subnormals and values below
+about 4.9 × 10⁻³²⁴ become 0; it plays no part here.) Typed as the exact fraction 2000000000000001/1000000000000000, the
+matrix is exactly rank 2.
 
 ## 4. Near-singular detection on the flagship (§4)
 

@@ -102,7 +102,7 @@ function draw() {
   P.set('grid1', t > 0 ? imageGridMarkup(P, [G[0][0], G[1][0]], [G[0][1], G[1][1]], { cls: 'la-bgrid', cap: 50, ...(t === 1 ? { rank: f.valid ? 2 : 1 } : {}) }).markup : '');
   if (st.showAimg && f.valid) {
     const An = f.A.map((r) => r.map(num)), Ab1 = [An[0][0] * b1[0] + An[0][1] * b1[1], An[1][0] * b1[0] + An[1][1] * b1[1]], Ab2 = [An[0][0] * b2[0] + An[0][1] * b2[1], An[1][0] * b2[0] + An[1][1] * b2[1]];
-    P.set('grid2', imageGridMarkup(P, Ab1, Ab2, { cls: 'la-agrid', cap: 40, rank: L.rank(f.exact ? L.EXACT : L.approx(0), f.exact ? f.A : An) }).markup);
+    P.set('grid2', imageGridMarkup(P, Ab1, Ab2, { cls: 'la-agrid', cap: 40, rank: L.rankAny(f.exact, f.exact ? f.A : An) }).markup);
   } else P.set('grid2', '');
   const lines = [], vec = [], lab = [];
   // how v is put together from the grid being used

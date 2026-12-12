@@ -314,3 +314,8 @@ export function describe2x2(F, A) {
   }
   return out;
 }
+
+// Rank with one rule for each kind of number (Milestone 2D): exact elimination for exact entries, the SVD-based
+// numerical rank for doubles. Pages use this everywhere they show or draw a rank, so the rank, the nullity, the
+// kernel and "invertible" never disagree.
+export const rankAny = (exact, M) => (exact ? rank(EXACT, M) : approxFor(M).numeric.rank);

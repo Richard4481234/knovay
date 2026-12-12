@@ -27,28 +27,60 @@ export function isqrt(n) {
   let x = 1n << BigInt(Math.ceil(n.toString(2).length / 2));
   for (;;) { const y = (x + n / x) >> 1n; if (y >= x) return x; x = y; }
 }
-const SMALL_PRIMES = (() => { const p = []; for (let k = 2; k < 2000; k++) if (p.every((q) => k % q)) p.push(k); return p; })();
-// N = s² · f with f free of square factors below 2000 (and f itself checked for being a perfect square).
-export function squareSplit(N) {
-  let s = 1n, f = 1n, m = N;
-  for (const pn of SMALL_PRIMES) {
-    const p = BigInt(pn);
-    if (p * p > m) break;
-    let e = 0; while (m % p === 0n) { m /= p; e++; }
-    for (let i = 0; i < Math.floor(e / 2); i++) s *= p;
-    if (e % 2) f *= p;
-  }
-  const r = isqrt(m);
-  if (r * r === m) s *= r; else f *= m;   // a large cofactor that is not a perfect square stays under the root
-  return { s, f };
+// ------------------------------------------------------------------ square-free parts (Milestone 2D: complete in a stated range)
+// N = s²·f with f square-free. Trial division by every prime up to SQUARE_LIMIT (10⁶), in increasing order, stopping
+// as soon as p³ exceeds what is left, m. At that point every prime factor of m is larger than p, so m has at most two
+// prime factors (counting repeats): m is 1, a prime, a product of two different primes, or the square of a prime, and
+// a perfect-square test settles it. So the split is **complete** whenever the trial division can run that far, which
+// it always can for m below 10¹⁸ (and for many larger numbers). Otherwise the result is marked partial: f is free of
+// square factors below 10⁶ but might still hold the square of a larger prime. No unbounded factorization is tried:
+// the worst case is one pass over the 78 498 primes below 10⁶ (a few milliseconds), and results are cached.
+export const SQUARE_LIMIT = 1000000;
+let PRIMES = null;
+function primes() {
+  if (PRIMES) return PRIMES;
+  const sieve = new Uint8Array(SQUARE_LIMIT + 1), out = [];
+  for (let i = 2; i <= SQUARE_LIMIT; i++) { if (sieve[i]) continue; out.push(i); for (let k = i * i; k <= SQUARE_LIMIT; k += i) sieve[k] = 1; }
+  return (PRIMES = Int32Array.from(out));
 }
-// √x for a rational x ≥ 0, exactly: { rational } when x is a square, else { coef, f } with √x = coef · √f.
+const SPLIT_CACHE = new Map();
+export function squareSplit(N) {
+  if (N < 0n) throw new RangeError('negative');
+  if (N < 2n) return { s: 1n, f: N === 0n ? 0n : 1n, complete: true };
+  const key = N.toString(36);
+  if (SPLIT_CACHE.has(key)) return SPLIT_CACHE.get(key);
+  let s = 1n, f = 1n, m = N, complete = false;
+  const P = primes();
+  for (let i = 0; i < P.length; i++) {
+    const pn = P[i], p = BigInt(pn);
+    if (p * p > m) { complete = true; break; }               // m is 1 or a prime
+    if (p * p * p > m) {                                        // at most two prime factors left
+      const r = isqrt(m);
+      if (r * r === m) { s *= r; m = 1n; }
+      complete = true; break;
+    }
+    if (m % p === 0n) {
+      let e = 0; while (m % p === 0n) { m /= p; e++; }
+      for (let k = 0; k < (e >> 1); k++) s *= p;
+      if (e & 1) f *= p;
+    }
+  }
+  if (!complete) { const r = isqrt(m); if (r * r === m) { s *= r; m = 1n; complete = true; } }   // a perfect-square cofactor leaves only trial-divided primes in f
+  f *= m;
+  const out = { s, f, complete };
+  if (SPLIT_CACHE.size > 500) SPLIT_CACHE.clear();
+  SPLIT_CACHE.set(key, out);
+  return out;
+}
+// √x for a rational x ≥ 0, exactly: { rational } when x is a square, else { coef, f, complete } with √x = coef·√f.
+// Numerator and denominator are split separately (they are coprime, so f_n·f_d is square-free when both parts are),
+// which keeps the numbers to split small: √(n/d) = (s_n/(s_d·f_d))·√(f_n·f_d).
 export function sqrtQ(x) {
   if (x.sign() < 0) throw new RangeError('negative');
   if (x.isZero()) return { rational: Q.ZERO };
-  const { s, f } = squareSplit(x.n * x.d);           // √(n/d) = √(n·d)/d
-  const coef = Q.of(s, x.d);
-  return f === 1n ? { rational: coef } : { coef, f };
+  const a = squareSplit(x.n), b = squareSplit(x.d);
+  const f = a.f * b.f, coef = Q.of(a.s, b.s * b.f), complete = a.complete && b.complete;
+  return f === 1n ? { rational: coef, complete } : { coef, f, complete };
 }
 
 // √f as a double for a BigInt f of any size: beyond the double range, shift out an even number of bits first.
@@ -71,6 +103,21 @@ export function symText(p, q, f, { pm = '±', complex = false } = {}) {
   const body = P === 0n ? (pm === '±' ? `±${rad}` : pm === '−' ? `−${rad}` : rad) : `${minus(P)} ${pm} ${rad}`;
   return E === 1n ? body : `(${body})/${E}`;
 }
+
+// The same value in words, for screen readers (Milestone 2D): "the quantity 3 plus or minus the square root of 5, all
+// over 2", "1 plus or minus i", "minus 1 half plus the square root of 3 over 2". Written to be read once, plainly.
+export function symSpeech(p, q, f, { pm = '±', complex = false } = {}) {
+  const lcm = (a, b) => { const g = (x, y) => (y ? g(y, x % y) : x); return (a / g(a, b)) * b; };
+  const E = lcm(p.d, q.d), P = p.n * (E / p.d), Qn = q.abs().n * (E / q.d);
+  const root = f === 1n ? '' : `the square root of ${f}`;
+  const rad = complex ? (Qn === 1n ? (root ? `i times ${root}` : 'i') : `${Qn} i${root ? ` times ${root}` : ''}`) : (Qn === 1n ? (root || '1') : `${Qn} times ${root}`);
+  const sign = { '±': 'plus or minus', '+': 'plus', '−': 'minus' }[pm];
+  const num = (x) => (x < 0n ? `minus ${-x}` : `${x}`);
+  const body = P === 0n ? (pm === '+' ? rad : pm === '−' ? `minus ${rad}` : `plus or minus ${rad}`) : `${num(P)} ${sign} ${rad}`;
+  return E === 1n ? body : `the quantity ${body}, all over ${E}`;
+}
+// Visible text for sighted readers, the words above for screen readers.
+export const symHTML = (p, q, f, o = {}) => `<span aria-hidden="true">${symText(p, q, f, o)}</span><span class="kv-visually-hidden">${symSpeech(p, q, f, o)}</span>`;
 
 // ------------------------------------------------------------------ the 2 × 2 eigenproblem
 
@@ -110,6 +157,7 @@ function eigExact(A) {
   const space = (lam) => ({ basis: L.nullspace(F, [[a.sub(lam), b], [c, d.sub(lam)]]).basis, kind: 'exact', residual: 0 });
   if (disc.sign() > 0) {
     const r = sqrtQ(disc);
+    out.radicalComplete = r.complete;   // false: √f is simplified only as far as checked (squareSplit)
     out.kind = 'distinct';
     if (r.rational) {
       const l1 = t.add(r.rational).div(two), l2 = t.sub(r.rational).div(two);
@@ -133,6 +181,7 @@ function eigExact(A) {
     out.alg = [2]; out.geo = [s.basis.length];
   } else {
     const r = sqrtQ(disc.neg()), p = t.div(two);
+    out.radicalComplete = r.complete;
     out.kind = 'complex';
     const im = r.rational ? { q: r.rational.div(two), f: 1n } : { q: r.coef.div(two), f: r.f };
     out.values = [{ sym: { p, q: im.q, f: im.f, pm: '+', complex: true }, num: p.toNumber(), im: im.q.toNumber() * sqrtNum(im.f) },

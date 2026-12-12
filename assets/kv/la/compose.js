@@ -7,6 +7,7 @@ import { createPlane, gridMarkup, imageGridMarkup, arrowMarkup, polygonMarkup, p
 import { F_SHAPE, SQUARE, CIRCLE, apply, lerpI, mul2 } from './shapes.js';
 import { $, $$, h, readEntry, numText, numHTML, numSpeech, isExact, matrixHTML, announcer, reduceMotion, labProgress, investigations, collapseOnPhones } from './ui.js';
 import { readHash, decodeMatrix, link } from './share.js';
+import { nullspaceApprox } from './numeric.js';
 
 const q = (n, d = 1) => Q.of(n, d);
 const num = (x) => (isExact(x) ? x.toNumber() : x);
@@ -91,7 +92,7 @@ function drawPanel(key, M, rank, title) {
   P.set('vectors', arrowMarkup(P, [0, 0], a1, 'la-arrow la-c1', { head: 16, width: 9 }) + arrowMarkup(P, [0, 0], a2, 'la-arrow la-c2', { head: 16, width: 9 }));
   const t = svg.querySelector('title'); if (t) t.textContent = `${title}: ${colsText(M)}.`;
 }
-const rankOf = (f, M) => L.rank(f.exact ? L.EXACT : L.approx(0), M);
+const rankOf = (f, M) => L.rankAny(f.exact, M);
 function chooseRange(f) {
   const ms = [f.A, f.B, f.AB, f.BA].map((M) => M.map((r) => r.map(num)));
   const big = Math.max(1, ...ms.flatMap((M) => shapePts().concat([[1, 0], [0, 1]]).map((p) => Math.max(...apply(M, p).map(Math.abs)))));
@@ -146,7 +147,7 @@ function undoHTML(f) {
     $('#la-undo-cap2').textContent = st.undone ? `Then ${name}⁻¹: back to the start` : `Then ${name}⁻¹ (press "Apply the inverse")`;
     if (!st.undone) drawPanel('undo1', Mn, rankOf(f, M), `Before the inverse`);
   } else {
-    const ker = L.nullspace(f.exact ? L.EXACT : L.approxFor(M), M).basis[0] || [q(1), q(0)];
+    const ker = (f.exact ? L.nullspace(L.EXACT, M).basis[0] : nullspaceApprox(M.map((r) => r.map(num))).basis[0]) || [q(1), q(0)];
     const x = [q(1), q(1)].map((z) => (f.exact ? z : num(z))), x2 = L.vadd(f.exact ? L.EXACT : L.approx(0), x, ker);
     const Mx = L.mvec(f.exact ? L.EXACT : L.approx(0), M, x), Mx2 = L.mvec(f.exact ? L.EXACT : L.approx(0), M, x2);
     const dM = f.exact ? L.det(L.EXACT, M) : M[0][0] * M[1][1] - M[0][1] * M[1][0];

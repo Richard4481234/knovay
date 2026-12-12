@@ -5,7 +5,7 @@
 
 import { Q } from './rational.js';
 import * as L from './linalg.js';
-import { eig2, symText, residual } from './eig2.js';
+import { eig2, symText, residual, symHTML } from './eig2.js';
 import { sci } from './numeric.js';
 import { createPlane, gridMarkup, tickMarkup, imageGridMarkup, arrowMarkup, polylineMarkup, labelMarkup, lineMarkup, addHandle } from './plane.js';
 import { $, $$, readEntry, numText, numHTML, numSpeech, isExact, announcer, reduceMotion, labProgress, investigations, collapseOnPhones, expandable } from './ui.js';
@@ -74,7 +74,7 @@ function term(c, sym, first = false) {   // "− 4λ", "+ 3"
 const polyHTML = (e) => `p(λ) = det(A − λI) = λ²${term(e.poly[1], 'λ')}${term(e.poly[2], '')}`;
 function valText(v, i, e) {
   if (v.q) return numHTML(v.q);
-  if (v.sym) return `${symText(v.sym.p, v.sym.q, v.sym.f, { pm: v.sym.pm, complex: !!v.sym.complex })} ≈ ${v.im !== undefined ? `${sci(v.num)} ${v.im < 0 ? '−' : '+'} ${sci(Math.abs(v.im))}i` : sci(v.num)}`;
+  if (v.sym) return `${symHTML(v.sym.p, v.sym.q, v.sym.f, { pm: v.sym.pm, complex: !!v.sym.complex })}${e && e.radicalComplete === false ? ' (simplified as far as checked: no square of a prime below one million is left under the root)' : ''} ≈ ${v.im !== undefined ? `${sci(v.num)} ${v.im < 0 ? '−' : '+'} ${sci(Math.abs(v.im))}i` : sci(v.num)}`;
   return v.im !== undefined ? `≈ ${sci(v.num)} ${v.im < 0 ? '−' : '+'} ${sci(Math.abs(v.im))}i` : `≈ ${sci(v.num)}`;
 }
 function symComp(z, f) { // u + w√f
@@ -128,7 +128,7 @@ function draw() {
   const f = facts; if (!f) return;
   const a1 = f.cols[0].map(num), a2 = f.cols[1].map(num);
   P.set('grid0', gridMarkup(P, { cls: 'la-grid' }) + tickMarkup(P, P.R > 6 ? 2 : 1));
-  P.set('grid1', st.showGrid ? imageGridMarkup(P, a1, a2, { rank: L.rank(f.exact ? L.EXACT : L.approx(0), f.exact ? f.A : f.A.map((r) => r.map(num))), cls: 'la-tgrid la-tgrid-soft' }).markup : '');
+  P.set('grid1', st.showGrid ? imageGridMarkup(P, a1, a2, { rank: L.rankAny(f.exact, f.exact ? f.A : f.A.map((r) => r.map(num))), cls: 'la-tgrid la-tgrid-soft' }).markup : '');
   const fill = [], lines = [], vec = [], lab = [];
   const dirs = realDirs(f.e);
   if (st.mode === 'circle') {
