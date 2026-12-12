@@ -29,6 +29,9 @@ between OGL, three.js and Canvas 2D or to simulate a graphics reset.
 - `surface-dark.png`: the dark theme.
 - `surface-phone.png`, `tangent-plane-phone.png`: 390 px.
 - `device-test-page.png`: the device test page after its automatic tests, in this workspace.
+- `ogl-three-canvas-pixel-comparison.png`: the benchmark's saddle-and-plane scene drawn by OGL, three.js and Canvas 2D,
+  left to right (report 3, §3.3).
+- `webgl1-only-ogl.png`: the tangent-plane page drawn by OGL in a browser with WebGL 2 switched off (report 3).
 
 ## Running it
 
