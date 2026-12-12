@@ -1,0 +1,78 @@
+{
+  "$comment": "Proposed explorer inventory for Milestone 3 (Calculo 3D). Not implemented. One source for the inventory document, the pathway diagram and the roadmap. prereqs: other Calculo 3D explorers by id, Calculo labs as calculo/<page>, Linearia explorers as linear-algebra/<slug>.",
+  "packages": [
+    { "id": "3A", "name": "Three-dimensional foundations", "short": "Foundations in 3D" },
+    { "id": "3B", "name": "Multivariable differentiation" },
+    { "id": "3C", "name": "Multiple integrals" },
+    { "id": "3D", "name": "Vector fields and line integrals", "short": "Fields and line integrals" },
+    { "id": "3E", "name": "Surface integrals and the integral theorems", "short": "Surfaces and the theorems" }
+  ],
+  "external": {
+    "calculo/derivative_tangent": "The derivative and tangent line (Calculo)",
+    "calculo/chain_rule": "The chain rule (Calculo)",
+    "calculo/optimization": "Optimization (Calculo)",
+    "calculo/area_riemann": "Riemann sums (Calculo)",
+    "calculo/accumulation_ftc": "Accumulation and the FTC (Calculo)",
+    "calculo/parametric_polar": "Parametric and polar curves (Calculo)",
+    "calculo/arc_length": "Arc length (Calculo)",
+    "calculo/polar_area": "Polar area (Calculo)",
+    "calculo/slope_fields": "Slope fields (Calculo)",
+    "linear-algebra/vectors-span": "Vectors and span (Linearia)",
+    "linear-algebra/matrix-transformations": "Matrix transformations (Linearia)",
+    "linear-algebra/composition-inverses": "Composition and inverses (Linearia)",
+    "linear-algebra/determinants-volume": "Determinants and volume (Linearia)",
+    "linear-algebra/eigenvalues-eigenvectors": "Eigenvalues and eigenvectors (Linearia)",
+    "linear-algebra/orthogonality-projections": "Orthogonality and projections (Linearia)"
+  },
+  "explorers": [
+    { "id": "coordinates-in-space", "pkg": "3A", "title": "Coordinates and distance in space", "prereqs": ["linear-algebra/vectors-span"] },
+    { "id": "functions-of-several-variables", "pkg": "3A", "title": "Functions of several variables", "prereqs": ["coordinates-in-space"] },
+    { "id": "surfaces-and-traces", "pkg": "3A", "title": "Interactive surfaces: traces and quadrics", "prereqs": ["functions-of-several-variables"] },
+    { "id": "contour-maps", "pkg": "3A", "title": "Contour maps and level curves", "prereqs": ["functions-of-several-variables"] },
+    { "id": "space-curves", "pkg": "3A", "title": "Parametric curves in space", "prereqs": ["coordinates-in-space", "calculo/parametric_polar"] },
+    { "id": "vector-valued-functions", "pkg": "3A", "title": "Vector-valued functions: tangents and arc length", "prereqs": ["space-curves", "calculo/derivative_tangent", "calculo/arc_length"] },
+    { "id": "motion-and-curvature", "pkg": "3A", "title": "Velocity, acceleration and curvature", "prereqs": ["vector-valued-functions", "linear-algebra/determinants-volume"] },
+    { "id": "cylindrical-spherical", "pkg": "3A", "title": "Cylindrical and spherical coordinates", "prereqs": ["coordinates-in-space", "calculo/polar_area"] },
+
+    { "id": "partial-derivatives", "pkg": "3B", "title": "Partial derivatives", "prereqs": ["surfaces-and-traces", "contour-maps", "calculo/derivative_tangent"] },
+    { "id": "tangent-planes", "pkg": "3B", "title": "Tangent planes and local linearization", "prereqs": ["partial-derivatives", "linear-algebra/matrix-transformations"] },
+    { "id": "gradient-directional", "pkg": "3B", "title": "The gradient and directional derivatives", "prereqs": ["tangent-planes", "contour-maps", "linear-algebra/orthogonality-projections"] },
+    { "id": "chain-rule-3d", "pkg": "3B", "title": "The multivariable chain rule", "prereqs": ["tangent-planes", "vector-valued-functions", "calculo/chain_rule", "linear-algebra/composition-inverses"] },
+    { "id": "hessian-critical-points", "pkg": "3B", "title": "The Hessian and critical points", "prereqs": ["gradient-directional", "calculo/optimization", "linear-algebra/eigenvalues-eigenvectors"] },
+    { "id": "optimization-region", "pkg": "3B", "title": "Extreme values on a region", "prereqs": ["hessian-critical-points", "space-curves"] },
+    { "id": "lagrange-multipliers", "pkg": "3B", "title": "Lagrange multipliers", "prereqs": ["gradient-directional", "optimization-region"] },
+
+    { "id": "double-integrals", "pkg": "3C", "title": "Double integrals as volume", "prereqs": ["functions-of-several-variables", "calculo/area_riemann"] },
+    { "id": "iterated-integrals", "pkg": "3C", "title": "Iterated integrals and the order of integration", "prereqs": ["double-integrals", "calculo/accumulation_ftc"] },
+    { "id": "polar-integrals", "pkg": "3C", "title": "Double integrals in polar coordinates", "prereqs": ["iterated-integrals", "cylindrical-spherical"] },
+    { "id": "triple-integrals", "pkg": "3C", "title": "Triple integrals", "prereqs": ["iterated-integrals", "surfaces-and-traces"] },
+    { "id": "cylindrical-spherical-integrals", "pkg": "3C", "title": "Cylindrical and spherical integrals", "prereqs": ["triple-integrals", "cylindrical-spherical"] },
+    { "id": "jacobian-lab", "pkg": "3C", "title": "Jacobian and coordinate transformation laboratory", "flagship": true, "prereqs": ["polar-integrals", "tangent-planes", "linear-algebra/determinants-volume", "linear-algebra/matrix-transformations"] },
+    { "id": "mass-centre", "pkg": "3C", "title": "Volume, mass and centre of mass", "prereqs": ["triple-integrals", "cylindrical-spherical-integrals"] },
+
+    { "id": "vector-field-lab", "pkg": "3D", "title": "Vector field laboratory", "flagship": true, "prereqs": ["partial-derivatives", "gradient-directional", "vector-valued-functions", "calculo/slope_fields"] },
+    { "id": "scalar-line-integrals", "pkg": "3D", "title": "Scalar line integrals", "prereqs": ["vector-valued-functions", "double-integrals"] },
+    { "id": "work-line-integrals", "pkg": "3D", "title": "Vector line integrals and work", "prereqs": ["vector-field-lab", "scalar-line-integrals"] },
+    { "id": "conservative-fields", "pkg": "3D", "title": "Conservative fields and path independence", "prereqs": ["work-line-integrals", "chain-rule-3d"] },
+
+    { "id": "parametric-surfaces", "pkg": "3E", "title": "Parametric surfaces and normal vectors", "prereqs": ["surfaces-and-traces", "vector-valued-functions", "linear-algebra/determinants-volume"] },
+    { "id": "surface-integrals", "pkg": "3E", "title": "Surface area and scalar surface integrals", "prereqs": ["parametric-surfaces", "iterated-integrals", "jacobian-lab"] },
+    { "id": "flux", "pkg": "3E", "title": "Flux through an oriented surface", "prereqs": ["surface-integrals", "vector-field-lab"] },
+    { "id": "greens-theorem", "pkg": "3E", "title": "Green's theorem", "prereqs": ["work-line-integrals", "iterated-integrals", "vector-field-lab"] },
+    { "id": "stokes-lab", "pkg": "3E", "title": "Stokes' theorem laboratory", "flagship": true, "prereqs": ["flux", "greens-theorem"] },
+    { "id": "divergence-theorem", "pkg": "3E", "title": "The divergence theorem", "prereqs": ["flux", "cylindrical-spherical-integrals", "vector-field-lab"] }
+  ],
+  "activities": [
+    { "id": "read-the-mountain", "pkg": "3A", "title": "Read the mountain", "explorers": ["contour-maps", "surfaces-and-traces"] },
+    { "id": "ride-the-helix", "pkg": "3A", "title": "Ride the helix", "explorers": ["vector-valued-functions", "motion-and-curvature"] },
+    { "id": "walk-uphill-fastest", "pkg": "3B", "title": "Walk uphill fastest", "explorers": ["gradient-directional"] },
+    { "id": "is-it-a-saddle", "pkg": "3B", "title": "Is it a saddle?", "explorers": ["hessian-critical-points"] },
+    { "id": "best-box-on-a-budget", "pkg": "3B", "title": "The best box on a budget", "explorers": ["lagrange-multipliers"] },
+    { "id": "turn-the-order-around", "pkg": "3C", "title": "Turn the order around", "explorers": ["iterated-integrals"] },
+    { "id": "unwrap-the-disc", "pkg": "3C", "title": "Unwrap the disc", "explorers": ["polar-integrals", "jacobian-lab"] },
+    { "id": "is-this-field-conservative", "pkg": "3D", "title": "Is this field conservative?", "explorers": ["conservative-fields", "vector-field-lab"] },
+    { "id": "work-against-the-wind", "pkg": "3D", "title": "Work against the wind", "explorers": ["work-line-integrals"] },
+    { "id": "same-boundary-different-surfaces", "pkg": "3E", "title": "Same boundary, different surfaces", "explorers": ["stokes-lab"] },
+    { "id": "what-flows-out", "pkg": "3E", "title": "What flows out", "explorers": ["divergence-theorem", "flux"] }
+  ]
+}

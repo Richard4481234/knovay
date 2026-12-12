@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>Prototype: Canvas 2D (painter's algorithm)</title>
+<style>body{margin:0;font:14px system-ui}canvas{width:640px;height:640px;display:block;background:#fff}</style>
+<canvas id="v" width="640" height="640" role="img" aria-label="Surface"></canvas>
+<script type="module">
+import { surfaceGrid, tangentGrid, fieldArrows, project, shade } from './scene.js';
+const q = new URLSearchParams(location.search), N = +(q.get('n') || 40), mode = q.get('scene') || 'surface', surf = q.get('surface') || 'wave';
+const cv = document.getElementById('v'), dpr = window.devicePixelRatio || 1; cv.width = 640 * dpr; cv.height = 640 * dpr;
+const ctx = cv.getContext('2d'), S = (640 * dpr) / 9, X = (x) => (x + 4.5) * S, Y = (y) => (4.5 - y) * S;
+let items = [];
+if (mode === 'surface') {
+  const g = surfaceGrid(surf, N), t = q.get('plane') ? tangentGrid(surf, 0.6, 0.5, Math.max(4, Math.round(N / 3))) : null;
+  for (const qd of g.quads) items.push({ kind: 'q', p: qd.map((i) => g.pts[i]), n: g.nrm[qd[0]], z: g.pts[qd[0]][2] });
+  if (t) for (const qd of t.quads) items.push({ kind: 'q', p: qd.map((i) => t.pts[i]), n: [0, 0, 1], z: 2, plane: true });
+} else for (const [p, v, m] of fieldArrows(N)) items.push({ kind: 'a', p, v, m });
+window.renderAt = (yaw, pitch = -0.5) => {
+  const pr = items.map((it) => {
+    if (it.kind === 'q') { const P = it.p.map((pt) => project(pt, yaw, pitch)); return { it, P, d: P.reduce((s, x) => s + x[2], 0) / 4 }; }
+    const a = project(it.p, yaw, pitch), b = project(it.p.map((c, i) => c + it.v[i]), yaw, pitch); return { it, P: [a, b], d: (a[2] + b[2]) / 2 };
+  });
+  pr.sort((A, B) => B.d - A.d);
+  ctx.clearRect(0, 0, cv.width, cv.height); ctx.lineJoin = 'round';
+  for (const { it, P } of pr) {
+    ctx.beginPath();
+    if (it.kind === 'q') {
+      ctx.moveTo(X(P[0][0]), Y(P[0][1])); for (let k = 1; k < 4; k++) ctx.lineTo(X(P[k][0]), Y(P[k][1])); ctx.closePath();
+      const c = it.plane ? [120, 160, 220] : shade(it.z, it.n, yaw, pitch);
+      ctx.fillStyle = it.plane ? `rgba(${c},0.75)` : `rgb(${c})`; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 0.6 * dpr; ctx.stroke();
+    } else {
+      const [a, b] = P, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-9, ux = dx / L, uy = dy / L, h = Math.min(0.12, L * 0.4);
+      ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(b[0]), Y(b[1]));
+      ctx.moveTo(X(b[0] - h * ux + h * 0.5 * uy), Y(b[1] - h * uy - h * 0.5 * ux)); ctx.lineTo(X(b[0]), Y(b[1])); ctx.lineTo(X(b[0] - h * ux - h * 0.5 * uy), Y(b[1] - h * uy + h * 0.5 * ux));
+      const t = Math.min(1, it.m / 3); ctx.strokeStyle = `rgb(${Math.round(40 + 190 * t)},${Math.round(90 + 40 * t)},${Math.round(160 - 120 * t)})`; ctx.lineWidth = 2 * dpr; ctx.stroke();
+    }
+  }
+};
+window.info = { renderer: 'canvas', primitives: items.length, domNodes: () => document.getElementsByTagName('*').length };
+window.renderAt(-0.6); window.ready = true;
+</script>

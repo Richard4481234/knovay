@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1736 1062" width="1736" height="1062" font-family="&quot;Source Sans 3&quot;, &quot;DejaVu Sans&quot;, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Calculo 3D: proposed explorers, their order and prerequisites</title>
+<desc id="d">Five columns, one per development package from 3A to 3E, list the proposed explorers in their proposed order. Arrows go from each prerequisite to the explorer that needs it. The first column lists the existing Calculo and Linearia explorers that the new ones build on (dashed arrows). Flagships have a heavy border; explorers with a proposed guided activity carry its name.</desc>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#7D8A9B"/></marker>
+<marker id="b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B3BDC9"/></marker></defs>
+<rect width="1736" height="1062" fill="#fff"/>
+<text x="20" y="34" font-size="22" font-weight="700" fill="#12305A">Calculo 3D: proposed explorers and their prerequisites</text>
+<text x="20" y="58" font-size="13" fill="#4A5566">A proposal, not implemented. Order within a column is the proposed pathway; arrows run from prerequisite to explorer.</text>
+<rect x="294" y="80" width="260" height="922" rx="10" fill="#E6F2EC"/>
+<text x="306" y="100" font-size="14" font-weight="700" fill="#1D2B3A">3A: Foundations in 3D</text>
+<rect x="580" y="80" width="260" height="922" rx="10" fill="#E3EEF8"/>
+<text x="592" y="100" font-size="14" font-weight="700" fill="#1D2B3A">3B: Multivariable differentiation</text>
+<rect x="866" y="80" width="260" height="922" rx="10" fill="#F1EAF7"/>
+<text x="878" y="100" font-size="14" font-weight="700" fill="#1D2B3A">3C: Multiple integrals</text>
+<rect x="1152" y="80" width="260" height="922" rx="10" fill="#FBEFE3"/>
+<text x="1164" y="100" font-size="14" font-weight="700" fill="#1D2B3A">3D: Fields and line integrals</text>
+<rect x="1438" y="80" width="260" height="922" rx="10" fill="#F7E8E8"/>
+<text x="1450" y="100" font-size="14" font-weight="700" fill="#1D2B3A">3E: Surfaces and the theorems</text>
+<text x="20" y="110" font-size="14" font-weight="700" fill="#1D2B3A">Calculo (existing)</text>
+<text x="20" y="626" font-size="14" font-weight="700" fill="#1D2B3A">Linearia (existing)</text>
+<path d="M256 660.0 C280.5 660.0 280.5 144.0 305 144.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M306 144.0 C283.25 144.0 283.25 214.0 305 214.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M306 214.0 C283.25 214.0 283.25 284.0 305 284.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M306 214.0 C274.5 214.0 274.5 354.0 305 354.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M306 144.0 C257.0 144.0 257.0 424.0 305 424.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M256 414.0 C280.5 414.0 280.5 424.0 305 424.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M306 424.0 C283.25 424.0 283.25 494.0 305 494.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M256 144.0 C280.5 144.0 280.5 494.0 305 494.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M256 468.0 C280.5 468.0 280.5 494.0 305 494.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M306 494.0 C283.25 494.0 283.25 564.0 305 564.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M256 822.0 C280.5 822.0 280.5 564.0 305 564.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M306 144.0 C252 144.0 252 634.0 305 634.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M256 522.0 C280.5 522.0 280.5 634.0 305 634.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M542 284.0 C566.5 284.0 566.5 144.0 591 144.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M542 354.0 C566.5 354.0 566.5 144.0 591 144.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M256 144.0 C423.5 144.0 423.5 144.0 591 144.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M592 144.0 C569.25 144.0 569.25 214.0 591 214.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M256 714.0 C423.5 714.0 423.5 214.0 591 214.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M592 214.0 C569.25 214.0 569.25 284.0 591 284.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M542 354.0 C566.5 354.0 566.5 284.0 591 284.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M256 930.0 C423.5 930.0 423.5 284.0 591 284.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M592 214.0 C560.5 214.0 560.5 354.0 591 354.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M542 494.0 C566.5 494.0 566.5 354.0 591 354.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M256 198.0 C423.5 198.0 423.5 354.0 591 354.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M256 768.0 C423.5 768.0 423.5 354.0 591 354.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M592 284.0 C560.5 284.0 560.5 424.0 591 424.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M256 252.0 C423.5 252.0 423.5 424.0 591 424.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M256 876.0 C423.5 876.0 423.5 424.0 591 424.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M592 424.0 C569.25 424.0 569.25 494.0 591 494.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M542 424.0 C566.5 424.0 566.5 494.0 591 494.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M592 284.0 C543.0 284.0 543.0 564.0 591 564.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M592 494.0 C569.25 494.0 569.25 564.0 591 564.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M542 214.0 C709.5 214.0 709.5 144.0 877 144.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M256 306.0 C566.5 306.0 566.5 144.0 877 144.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M878 144.0 C855.25 144.0 855.25 214.0 877 214.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M256 360.0 C566.5 360.0 566.5 214.0 877 214.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M878 214.0 C855.25 214.0 855.25 284.0 877 284.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M542 634.0 C709.5 634.0 709.5 284.0 877 284.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M878 214.0 C846.5 214.0 846.5 354.0 877 354.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M542 284.0 C709.5 284.0 709.5 354.0 877 354.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M878 354.0 C855.25 354.0 855.25 424.0 877 424.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M542 634.0 C709.5 634.0 709.5 424.0 877 424.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M878 284.0 C837.75 284.0 837.75 494.0 877 494.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M828 214.0 C852.5 214.0 852.5 494.0 877 494.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M256 822.0 C566.5 822.0 566.5 494.0 877 494.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M256 714.0 C566.5 714.0 566.5 494.0 877 494.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M878 354.0 C837.75 354.0 837.75 564.0 877 564.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M878 424.0 C846.5 424.0 846.5 564.0 877 564.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M828 144.0 C995.5 144.0 995.5 144.0 1163 144.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M828 284.0 C995.5 284.0 995.5 144.0 1163 144.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M542 494.0 C852.5 494.0 852.5 144.0 1163 144.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M256 576.0 C709.5 576.0 709.5 144.0 1163 144.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M542 494.0 C852.5 494.0 852.5 214.0 1163 214.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M1114 144.0 C1138.5 144.0 1138.5 214.0 1163 214.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M1164 144.0 C1132.5 144.0 1132.5 284.0 1163 284.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M1164 214.0 C1141.25 214.0 1141.25 284.0 1163 284.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M1164 284.0 C1141.25 284.0 1141.25 354.0 1163 354.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M828 354.0 C995.5 354.0 995.5 354.0 1163 354.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M542 284.0 C995.5 284.0 995.5 144.0 1449 144.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M542 494.0 C995.5 494.0 995.5 144.0 1449 144.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M256 822.0 C852.5 822.0 852.5 144.0 1449 144.0" fill="none" stroke="#B3BDC9" stroke-width="1.0" stroke-dasharray="4 3" marker-end="url(#b)" opacity="0.75"/>
+<path d="M1450 144.0 C1427.25 144.0 1427.25 214.0 1449 214.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M1114 214.0 C1281.5 214.0 1281.5 214.0 1449 214.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M1114 494.0 C1281.5 494.0 1281.5 214.0 1449 214.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M1450 214.0 C1427.25 214.0 1427.25 284.0 1449 284.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M1400 144.0 C1424.5 144.0 1424.5 284.0 1449 284.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M1400 284.0 C1424.5 284.0 1424.5 354.0 1449 354.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M1114 214.0 C1281.5 214.0 1281.5 354.0 1449 354.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M1400 144.0 C1424.5 144.0 1424.5 354.0 1449 354.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M1450 284.0 C1418.5 284.0 1418.5 424.0 1449 424.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M1450 354.0 C1427.25 354.0 1427.25 424.0 1449 424.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M1450 284.0 C1409.75 284.0 1409.75 494.0 1449 494.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M1114 424.0 C1281.5 424.0 1281.5 494.0 1449 494.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<path d="M1400 144.0 C1424.5 144.0 1424.5 494.0 1449 494.0" fill="none" stroke="#7D8A9B" stroke-width="1.2" marker-end="url(#a)" opacity="0.9"/>
+<rect x="20" y="122" width="236" height="44" rx="8" fill="#DDEFE7" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="148.0" font-size="13" font-weight="400" fill="#1D2B3A">The derivative and tangent line</text>
+<rect x="20" y="176" width="236" height="44" rx="8" fill="#DDEFE7" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="202.0" font-size="13" font-weight="400" fill="#1D2B3A">The chain rule</text>
+<rect x="20" y="230" width="236" height="44" rx="8" fill="#DDEFE7" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="256.0" font-size="13" font-weight="400" fill="#1D2B3A">Optimization</text>
+<rect x="20" y="284" width="236" height="44" rx="8" fill="#DDEFE7" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="310.0" font-size="13" font-weight="400" fill="#1D2B3A">Riemann sums</text>
+<rect x="20" y="338" width="236" height="44" rx="8" fill="#DDEFE7" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="364.0" font-size="13" font-weight="400" fill="#1D2B3A">Accumulation and the FTC</text>
+<rect x="20" y="392" width="236" height="44" rx="8" fill="#DDEFE7" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="418.0" font-size="13" font-weight="400" fill="#1D2B3A">Parametric and polar curves</text>
+<rect x="20" y="446" width="236" height="44" rx="8" fill="#DDEFE7" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="472.0" font-size="13" font-weight="400" fill="#1D2B3A">Arc length</text>
+<rect x="20" y="500" width="236" height="44" rx="8" fill="#DDEFE7" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="526.0" font-size="13" font-weight="400" fill="#1D2B3A">Polar area</text>
+<rect x="20" y="554" width="236" height="44" rx="8" fill="#DDEFE7" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="580.0" font-size="13" font-weight="400" fill="#1D2B3A">Slope fields</text>
+<rect x="20" y="638" width="236" height="44" rx="8" fill="#ECF2DC" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="664.0" font-size="13" font-weight="400" fill="#1D2B3A">Vectors and span</text>
+<rect x="20" y="692" width="236" height="44" rx="8" fill="#ECF2DC" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="718.0" font-size="13" font-weight="400" fill="#1D2B3A">Matrix transformations</text>
+<rect x="20" y="746" width="236" height="44" rx="8" fill="#ECF2DC" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="772.0" font-size="13" font-weight="400" fill="#1D2B3A">Composition and inverses</text>
+<rect x="20" y="800" width="236" height="44" rx="8" fill="#ECF2DC" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="826.0" font-size="13" font-weight="400" fill="#1D2B3A">Determinants and volume</text>
+<rect x="20" y="854" width="236" height="44" rx="8" fill="#ECF2DC" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="880.0" font-size="13" font-weight="400" fill="#1D2B3A">Eigenvalues and eigenvectors</text>
+<rect x="20" y="908" width="236" height="44" rx="8" fill="#ECF2DC" stroke="#9AA9B9" stroke-width="1"/>
+<text x="30" y="934.0" font-size="13" font-weight="400" fill="#1D2B3A">Orthogonality and projections</text>
+<rect x="306" y="122" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="316" y="148.0" font-size="13" font-weight="400" fill="#1D2B3A">Coordinates and distance in space</text>
+<rect x="306" y="192" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="316" y="218.0" font-size="13" font-weight="400" fill="#1D2B3A">Functions of several variables</text>
+<rect x="306" y="262" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="316" y="280.0" font-size="13" font-weight="400" fill="#1D2B3A">Interactive surfaces: traces and</text>
+<text x="316" y="296.0" font-size="13" font-weight="400" fill="#1D2B3A">quadrics</text>
+<rect x="306" y="332" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="316" y="358.0" font-size="13" font-weight="400" fill="#1D2B3A">Contour maps and level curves</text>
+<rect x="306" y="402" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="316" y="428.0" font-size="13" font-weight="400" fill="#1D2B3A">Parametric curves in space</text>
+<rect x="306" y="472" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="316" y="490.0" font-size="13" font-weight="400" fill="#1D2B3A">Vector-valued functions: tangents</text>
+<text x="316" y="506.0" font-size="13" font-weight="400" fill="#1D2B3A">and arc length</text>
+<rect x="306" y="542" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="316" y="560.0" font-size="13" font-weight="400" fill="#1D2B3A">Velocity, acceleration and</text>
+<text x="316" y="576.0" font-size="13" font-weight="400" fill="#1D2B3A">curvature</text>
+<rect x="306" y="612" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="316" y="630.0" font-size="13" font-weight="400" fill="#1D2B3A">Cylindrical and spherical</text>
+<text x="316" y="646.0" font-size="13" font-weight="400" fill="#1D2B3A">coordinates</text>
+<rect x="592" y="122" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="602" y="148.0" font-size="13" font-weight="400" fill="#1D2B3A">Partial derivatives</text>
+<rect x="592" y="192" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="602" y="210.0" font-size="13" font-weight="400" fill="#1D2B3A">Tangent planes and local</text>
+<text x="602" y="226.0" font-size="13" font-weight="400" fill="#1D2B3A">linearization</text>
+<rect x="592" y="262" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="602" y="280.0" font-size="13" font-weight="400" fill="#1D2B3A">The gradient and directional</text>
+<text x="602" y="296.0" font-size="13" font-weight="400" fill="#1D2B3A">derivatives</text>
+<rect x="592" y="332" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="602" y="358.0" font-size="13" font-weight="400" fill="#1D2B3A">The multivariable chain rule</text>
+<rect x="592" y="402" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="602" y="428.0" font-size="13" font-weight="400" fill="#1D2B3A">The Hessian and critical points</text>
+<rect x="592" y="472" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="602" y="498.0" font-size="13" font-weight="400" fill="#1D2B3A">Extreme values on a region</text>
+<rect x="592" y="542" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="602" y="568.0" font-size="13" font-weight="400" fill="#1D2B3A">Lagrange multipliers</text>
+<rect x="878" y="122" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="888" y="148.0" font-size="13" font-weight="400" fill="#1D2B3A">Double integrals as volume</text>
+<rect x="878" y="192" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="888" y="210.0" font-size="13" font-weight="400" fill="#1D2B3A">Iterated integrals and the order</text>
+<text x="888" y="226.0" font-size="13" font-weight="400" fill="#1D2B3A">of integration</text>
+<rect x="878" y="262" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="888" y="280.0" font-size="13" font-weight="400" fill="#1D2B3A">Double integrals in polar</text>
+<text x="888" y="296.0" font-size="13" font-weight="400" fill="#1D2B3A">coordinates</text>
+<rect x="878" y="332" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="888" y="358.0" font-size="13" font-weight="400" fill="#1D2B3A">Triple integrals</text>
+<rect x="878" y="402" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="888" y="420.0" font-size="13" font-weight="400" fill="#1D2B3A">Cylindrical and spherical</text>
+<text x="888" y="436.0" font-size="13" font-weight="400" fill="#1D2B3A">integrals</text>
+<rect x="878" y="472" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#12305A" stroke-width="2.4"/>
+<text x="888" y="490.0" font-size="13" font-weight="700" fill="#1D2B3A">Jacobian and coordinate</text>
+<text x="888" y="506.0" font-size="13" font-weight="700" fill="#1D2B3A">transformation laboratory</text>
+<text x="1104" y="486" font-size="10" text-anchor="end" font-weight="700" fill="#12305A">FLAGSHIP</text>
+<rect x="878" y="542" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="888" y="568.0" font-size="13" font-weight="400" fill="#1D2B3A">Volume, mass and centre of mass</text>
+<rect x="1164" y="122" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#12305A" stroke-width="2.4"/>
+<text x="1174" y="148.0" font-size="13" font-weight="700" fill="#1D2B3A">Vector field laboratory</text>
+<text x="1390" y="136" font-size="10" text-anchor="end" font-weight="700" fill="#12305A">FLAGSHIP</text>
+<rect x="1164" y="192" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="1174" y="218.0" font-size="13" font-weight="400" fill="#1D2B3A">Scalar line integrals</text>
+<rect x="1164" y="262" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="1174" y="288.0" font-size="13" font-weight="400" fill="#1D2B3A">Vector line integrals and work</text>
+<rect x="1164" y="332" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="1174" y="350.0" font-size="13" font-weight="400" fill="#1D2B3A">Conservative fields and path</text>
+<text x="1174" y="366.0" font-size="13" font-weight="400" fill="#1D2B3A">independence</text>
+<rect x="1450" y="122" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="1460" y="140.0" font-size="13" font-weight="400" fill="#1D2B3A">Parametric surfaces and normal</text>
+<text x="1460" y="156.0" font-size="13" font-weight="400" fill="#1D2B3A">vectors</text>
+<rect x="1450" y="192" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="1460" y="210.0" font-size="13" font-weight="400" fill="#1D2B3A">Surface area and scalar surface</text>
+<text x="1460" y="226.0" font-size="13" font-weight="400" fill="#1D2B3A">integrals</text>
+<rect x="1450" y="262" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="1460" y="288.0" font-size="13" font-weight="400" fill="#1D2B3A">Flux through an oriented surface</text>
+<rect x="1450" y="332" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="1460" y="358.0" font-size="13" font-weight="400" fill="#1D2B3A">Green&#x27;s theorem</text>
+<rect x="1450" y="402" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#12305A" stroke-width="2.4"/>
+<text x="1460" y="428.0" font-size="13" font-weight="700" fill="#1D2B3A">Stokes&#x27; theorem laboratory</text>
+<text x="1676" y="416" font-size="10" text-anchor="end" font-weight="700" fill="#12305A">FLAGSHIP</text>
+<rect x="1450" y="472" width="236" height="44" rx="8" fill="#FFFFFF" stroke="#7D8A9B" stroke-width="1"/>
+<text x="1460" y="498.0" font-size="13" font-weight="400" fill="#1D2B3A">The divergence theorem</text>
+<text x="316" y="388" font-size="11" font-style="italic" fill="#5A4A10">Activity: Read the mountain</text>
+<text x="316" y="528" font-size="11" font-style="italic" fill="#5A4A10">Activity: Ride the helix</text>
+<text x="602" y="318" font-size="11" font-style="italic" fill="#5A4A10">Activity: Walk uphill fastest</text>
+<text x="602" y="458" font-size="11" font-style="italic" fill="#5A4A10">Activity: Is it a saddle?</text>
+<text x="602" y="598" font-size="11" font-style="italic" fill="#5A4A10">Activity: The best box on a budget</text>
+<text x="888" y="248" font-size="11" font-style="italic" fill="#5A4A10">Activity: Turn the order around</text>
+<text x="888" y="318" font-size="11" font-style="italic" fill="#5A4A10">Activity: Unwrap the disc</text>
+<text x="1174" y="318" font-size="11" font-style="italic" fill="#5A4A10">Activity: Work against the wind</text>
+<text x="1174" y="388" font-size="11" font-style="italic" fill="#5A4A10">Activity: Is this field conservative?</text>
+<text x="1460" y="458" font-size="11" font-style="italic" fill="#5A4A10">Activity: Same boundary, different surfaces</text>
+<text x="1460" y="528" font-size="11" font-style="italic" fill="#5A4A10">Activity: What flows out</text>
+<text x="20" y="1042" font-size="12" fill="#4A5566">Solid arrows: within Calculo 3D. Dashed arrows: from existing Calculo and Linearia explorers. Generated from docs/m3/inventory.json by docs/m3/pathway-diagram.py.</text>
+</svg>
