@@ -85,7 +85,7 @@ jobs:
         run: npx playwright test --reporter=line
         working-directory: knovay
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: playwright-results, path: knovay/test-results, retention-days: 7 }
 
   linearia-verification:
@@ -122,7 +122,7 @@ jobs:
         if: always()
         run: |
           if [ -f "$RUNNER_TEMP/la2d-summary.json" ]; then python -I tools/verify/report_md.py "$RUNNER_TEMP/la2d-summary.json" >> "$GITHUB_STEP_SUMMARY"; else echo 'no summary: an earlier step failed'; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: linearia-verification, path: '${{ runner.temp }}/la2d-summary.json', retention-days: 14, if-no-files-found: ignore }
 
