@@ -22,7 +22,7 @@
     "verify:planted": "node tools/verify/la2c-export.mjs > /tmp/la2c.json && node tools/verify/la2d-export.mjs > /tmp/la2d.json && python3 -I tools/verify/planted_errors.py 2c /tmp/la2c.json && python3 -I tools/verify/planted_errors.py 2d /tmp/la2d.json"
   },
   "devDependencies": {
-    "@playwright/test": "1.63",
+    "@playwright/test": "1.65",
     "axe-core": "^4.14.1"
   }
 }
