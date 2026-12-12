@@ -78,10 +78,12 @@ export function createSpace(svg, { R = 3.2, onChange } = {}) {
     const labels = items.filter((it) => it.tag).map((it, i) => `<text class="la-label ${it.tagCls || 'la-label-image'}" x="14" y="${26 + 22 * i}">${it.tag}</text>`).join('');
     const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const tid = (svg.getAttribute('aria-labelledby') || '').split(' ')[0], did = (svg.getAttribute('aria-describedby') || '').split(' ')[0];
-    // a description kept outside the drawing (a page paragraph the SVG points to) is updated in place, so its id stays unique
-    const outside = did && document.getElementById(did) && !svg.contains(document.getElementById(did)) ? document.getElementById(did) : null;
+    // a description kept outside the drawing (a page paragraph the SVG points to) is updated in place, so its id stays
+    // unique; a title kept outside is the page's own wording and is left as it is (no second element with its id)
+    const away = (id) => { const el = id && document.getElementById(id); return el && !svg.contains(el) ? el : null; };
+    const outside = away(did), titleOutside = away(tid);
     if (outside && desc) outside.textContent = desc;
-    svg.innerHTML = `${tid ? `<title id="${tid}">${esc(title)}</title>` : ''}${did && !outside ? `<desc id="${did}">${esc(desc)}</desc>` : ''}${base.join('')}${drawn.map((d) => d[1]).join('')}${origin}${labels}`;
+    svg.innerHTML = `${tid && !titleOutside ? `<title id="${tid}">${esc(title)}</title>` : ''}${did && !outside ? `<desc id="${did}">${esc(desc)}</desc>` : ''}${base.join('')}${drawn.map((d) => d[1]).join('')}${origin}${labels}`;
   }
 
   // turning: drag or arrow keys; camera presets

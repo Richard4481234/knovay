@@ -612,6 +612,23 @@ test.describe('Linearia guided activities (Milestone 2D)', () => {
 });
 
 test.describe('Milestone 2D pages on every screen', () => {
+  test('every id is unique, and every aria reference points to one element', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    // found by axe ("needs review: duplicate-id-aria") on 'When volume disappears': the 3D view wrote a second
+    // <title> with the id of the page paragraph that names the drawing
+    const urls = [...NEW.map((p) => LA + p), ...['how-close-can-you-get', 'undo-the-tilt', 'which-directions-matter-most', 'when-volume-disappears'].map((p) => 'https://knovay.com/learn/' + p + '/')];
+    for (const u of urls) {
+      await page.goto('about:blank'); await page.goto(u); await page.waitForTimeout(300);
+      const bad = await page.evaluate(() => {
+        const n = {}; document.querySelectorAll('[id]').forEach((e) => { n[e.id] = (n[e.id] || 0) + 1; });
+        const dup = Object.keys(n).filter((k) => n[k] > 1);
+        const refs = [...document.querySelectorAll('[aria-labelledby],[aria-describedby],[aria-controls]')].flatMap((e) => ['aria-labelledby', 'aria-describedby', 'aria-controls'].flatMap((a) => (e.getAttribute(a) || '').split(/\s+/).filter(Boolean)));
+        return { dup, missing: refs.filter((r) => !n[r]) };
+      });
+      expect(bad, u).toEqual({ dup: [], missing: [] });
+    }
+    expect(errors).toEqual([]);
+  });
   test('no sideways scrolling on phones, 320 to 412 px', async ({ page, errors }, ti) => {
     test.skip(ti.project.name !== 'mobile', 'phone layout');
     test.setTimeout(120000);
