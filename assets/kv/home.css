@@ -65,11 +65,13 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 }
 
 /* ---------- Five labs, one platform: coloured panels (from Proposal B) ---------- */
-.kv-labpanels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--kv-s4); list-style: none; margin: 0; padding: 0; }
+/* six labs since Knovay 2.1: three across, two rows (was five across, built for five labs) */
+.kv-labpanels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--kv-s4); list-style: none; margin: 0; padding: 0; }
 .kv-labpanel { --lp: #1A5D96; --lp-ink: #fff; --lp-line: rgba(255, 255, 255, .25); display: flex; flex-direction: column; border-radius: var(--kv-r-panel); background: var(--lp); color: var(--lp-ink); overflow: hidden; }
 .kv-labpanel[data-product="geoproof"] { --lp: #1A5D96; }
 .kv-labpanel[data-product="physica"] { --lp: #5634B8; }
 .kv-labpanel[data-product="calculo"] { --lp: #0A6E52; }
+.kv-labpanel[data-product="linear-algebra"] { --lp: #4A6610; } /* Linearia's own ink (--kv-lin-ink); white text 6.6 : 1 */
 .kv-labpanel[data-product="games"] { --lp: #932F2F; }
 .kv-labpanel[data-product="uil"] { --lp: #F7C600; --lp-ink: #141518; --lp-line: rgba(0, 0, 0, .16); }
 .kv-labpanel-main { display: block; padding: 20px 20px 14px; color: inherit; text-decoration: none; }
@@ -83,8 +85,7 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 .kv-labpanel-ex { list-style: none; margin: auto 0 0; padding: 10px 20px 16px; border-top: 1px solid var(--lp-line); display: grid; gap: 2px; font-size: var(--kv-fs-sm); }
 .kv-labpanel-ex a { display: inline-block; padding: 3px 0; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 3px; }
 .kv-labpanel-ex a:hover { text-decoration-color: currentColor; }
-@media (max-width: 1150px) { .kv-labpanels { grid-template-columns: repeat(6, minmax(0, 1fr)); } .kv-labpanel { grid-column: span 2; } .kv-labpanel:nth-child(4) { grid-column: 2 / span 2; } }
-@media (max-width: 860px) { .kv-labpanels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kv-labpanel, .kv-labpanel:nth-child(4) { grid-column: auto; } .kv-labpanel:last-child { grid-column: 1 / -1; } }
+@media (max-width: 860px) { .kv-labpanels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
   .kv-labpanels { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .kv-labpanel-main { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; padding: 14px 14px 10px; }
@@ -129,6 +130,8 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 
 /* ---------- Guided paths: goal, prerequisites, the route, a start link ---------- */
 .kv-paths { gap: 0 var(--kv-s7); }
+/* Knovay 2.2: Linearia's pathway and guided activities, below the GeoProof paths */
+.kv-paths-also { margin: var(--kv-s5) 0 0; max-width: 72ch; }
 .kv-path { display: flex; flex-direction: column; gap: 8px; }
 .kv-path .kv-path-goal { margin: 0; color: var(--kv-text); font-size: var(--kv-fs-md); }
 .kv-path-facts { display: flex; flex-wrap: wrap; gap: 2px 24px; margin: 0; font-size: var(--kv-fs-sm); }

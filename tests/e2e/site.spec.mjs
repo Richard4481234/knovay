@@ -1,5 +1,5 @@
 // User workflows on the new knovay.com pages, at desktop, tablet and mobile sizes.
-import { test, expect, registry, hasProducts } from './fixtures.mjs';
+import { test, expect, registry, hasProducts, curation } from './fixtures.mjs';
 
 const sumOf = (txt) => [...txt.matchAll(/=\s*(\d+)°/g)].slice(0, 3).reduce((a, m) => a + +m[1], 0);
 const setRange = (page, sel, v) => page.locator(sel).evaluate((el, val) => { el.value = String(val); el.dispatchEvent(new Event('input', { bubbles: true })); }, v);
@@ -11,7 +11,7 @@ test('homepage renders the essentials with no script errors', async ({ page, err
   const avail = registry.subjects.filter((s) => s.status === 'available');
   await expect(page.locator('#subjects .kv-tile')).toHaveCount(avail.length);
   await expect(page.locator('#subjects .kv-coming')).toContainText(registry.subjects.filter((s) => s.status !== 'available').map((s) => s.name).join(' and '));
-  await expect(page.locator('#featured .kv-flagship')).toHaveCount(8);
+  await expect(page.locator('#featured .kv-flagship')).toHaveCount(curation.flagships.length);
   await expect(page.locator('#labs .kv-labpanel')).toHaveCount(6);
   for (const [p, n] of Object.entries(registry.counts.byProduct)) await expect(page.locator(`#labs .kv-labpanel[data-product="${p}"] .kv-labpanel-count`)).toContainText(String(n));
   await expect(page.locator('#labs .kv-section-head p')).toContainText(`${registry.counts.total} resources in all`);
