@@ -236,7 +236,7 @@ function draw3(f) {
 }
 function describe(f) {
   const w = f.kind === 'full' ? 'all of the space' : f.dim === 0 ? 'only the zero vector' : f.dim === 1 ? 'a line' : 'a plane';
-  return `W is ${w}. v = ${vecS(f.v)} projects to p = ${vecS(f.p)}; the residual r = ${vecS(f.r)} is perpendicular to W. The distance from v to W is about ${numText(Math.sqrt(num(f.rr)))}.`;
+  return `W is ${w}. v = ${vecS(f.v)} projects to p = ${vecS(f.p)}; the residual r = ${vecS(f.r)} is perpendicular to W. The distance from v to W is ${isExact(f.rr) ? `${O.radSpeech(O.rootOf(f.rr))}, about ${(+Math.sqrt(num(f.rr)).toPrecision(4))}` : numText(Math.sqrt(num(f.rr))).replace('≈', 'about ')}.`;
 }
 function draw(f) { if (st.dim === 2) draw2(f); else draw3(f); }
 
