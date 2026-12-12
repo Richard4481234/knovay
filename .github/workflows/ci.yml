@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: knovay, persist-credentials: false }
       # The four lab sites are public repositories, checked out next to this one (the layout the tools and tests expect).
       - name: Check out the four lab sites next to this one (same-named branch when it exists, else main)
@@ -61,7 +61,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { path: knovay, persist-credentials: false }
       - name: Check out the four lab sites next to this one (same-named branch when it exists, else main)
         env: { OWNER: '${{ github.repository_owner }}', BRANCH: '${{ github.head_ref || github.ref_name }}' }
@@ -98,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
@@ -131,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
