@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Prototype: SVG (painter's algorithm)</title>
+<style>body{margin:0;font:14px system-ui}svg{width:640px;height:640px;display:block;background:#fff}</style>
+<svg id="v" viewBox="-4.5 -4.5 9 9" role="img" aria-label="Surface"></svg>
+<script type="module">
+import { surfaceGrid, tangentGrid, fieldArrows, project, shade } from './scene.js';
+const q = new URLSearchParams(location.search), N = +(q.get('n') || 40), mode = q.get('scene') || 'surface', surf = q.get('surface') || 'wave';
+const svg = document.getElementById('v'), NS = 'http://www.w3.org/2000/svg';
+let items = [];
+if (mode === 'surface') {
+  const g = surfaceGrid(surf, N), t = q.get('plane') ? tangentGrid(surf, 0.6, 0.5, Math.max(4, Math.round(N / 3))) : null;
+  for (const qd of g.quads) items.push({ kind: 'q', p: qd.map((i) => g.pts[i]), n: g.nrm[qd[0]], z: g.pts[qd[0]][2] });
+  if (t) for (const qd of t.quads) items.push({ kind: 'q', p: qd.map((i) => t.pts[i]), n: [0, 0, 1], z: 2, plane: true });
+} else for (const [p, v, m] of fieldArrows(N)) items.push({ kind: 'a', p, v, m });
+const els = items.map(() => { const e = document.createElementNS(NS, 'path'); svg.appendChild(e); return e; });
+window.renderAt = (yaw, pitch = -0.5) => {
+  const pr = items.map((it) => {
+    if (it.kind === 'q') { const P = it.p.map((pt) => project(pt, yaw, pitch)); return { it, P, d: P.reduce((s, x) => s + x[2], 0) / 4 }; }
+    const a = project(it.p, yaw, pitch), b = project(it.p.map((c, i) => c + it.v[i]), yaw, pitch); return { it, P: [a, b], d: (a[2] + b[2]) / 2 };
+  });
+  pr.sort((A, B) => B.d - A.d);   // far first
+  for (let i = 0; i < pr.length; i++) {
+    const { it, P } = pr[i], e = els[i];
+    if (it.kind === 'q') {
+      e.setAttribute('d', `M${P.map((x) => `${x[0].toFixed(3)} ${(-x[1]).toFixed(3)}`).join('L')}Z`);
+      const c = it.plane ? [120, 160, 220] : shade(it.z, it.n, yaw, pitch);
+      e.setAttribute('fill', `rgb(${c})`); e.setAttribute('fill-opacity', it.plane ? '0.75' : '1'); e.setAttribute('stroke', 'rgba(0,0,0,.15)'); e.setAttribute('stroke-width', '0.01');
+    } else {
+      const [a, b] = P, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-9, ux = dx / L, uy = dy / L, h = Math.min(0.12, L * 0.4);
+      e.setAttribute('d', `M${a[0].toFixed(3)} ${(-a[1]).toFixed(3)}L${b[0].toFixed(3)} ${(-b[1]).toFixed(3)}M${(b[0] - h * ux + h * 0.5 * uy).toFixed(3)} ${(-(b[1] - h * uy - h * 0.5 * ux)).toFixed(3)}L${b[0].toFixed(3)} ${(-b[1]).toFixed(3)}L${(b[0] - h * ux - h * 0.5 * uy).toFixed(3)} ${(-(b[1] - h * uy + h * 0.5 * ux)).toFixed(3)}`);
+      const t = Math.min(1, it.m / 3); e.setAttribute('stroke', `rgb(${Math.round(40 + 190 * t)},${Math.round(90 + 40 * t)},${Math.round(160 - 120 * t)})`); e.setAttribute('stroke-width', '0.03'); e.setAttribute('fill', 'none');
+    }
+  }
+};
+window.info = { renderer: 'svg', primitives: items.length, domNodes: () => document.getElementsByTagName('*').length };
+window.renderAt(-0.6); window.ready = true;
+</script>
