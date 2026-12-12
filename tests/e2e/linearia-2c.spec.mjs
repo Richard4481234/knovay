@@ -167,6 +167,14 @@ test.describe('Links, the pathway and the interface', () => {
     await page.click('[data-preset="shear"]');
     await page.click('#la-reset');
     await expect(page.locator('#la-det')).toContainText('= 1');
+    // Enlarge: the same live drawing fills the screen; Esc brings it back and focus returns to the button
+    await page.click('.la-expand');
+    await expect(page.locator('.la-figure')).toHaveClass(/la-expanded/);
+    const box = await page.locator('#la-plane').boundingBox(), vp = page.viewportSize();
+    expect(Math.max(box.width, box.height)).toBeGreaterThan(Math.min(vp.width, vp.height) - 40);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.la-figure')).not.toHaveClass(/la-expanded/);
+    await expect(page.locator('.la-expand')).toBeFocused();
     expect(errors).toEqual([]);
   });
 });

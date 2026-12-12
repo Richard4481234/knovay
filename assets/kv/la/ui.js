@@ -145,3 +145,22 @@ export function collapseOnPhones(root = document, query = '(max-width: 600px)') 
   if (!matchMedia(query).matches) return;
   for (const d of root.querySelectorAll('details[data-collapse-phone]')) d.open = false;
 }
+
+// "Enlarge" for a drawing (Milestone 2C, interface): the figure fills the screen, which helps on a phone held
+// sideways. Not a dialog: the drawing stays the same live element, so its handles and readouts keep working. Esc or
+// the same button returns it, and focus goes back to the button. The button sits inside the figure, so it is
+// reachable in both states.
+export function expandable(fig, { name = 'drawing' } = {}) {
+  if (!fig || fig.querySelector('.la-expand')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'kv-btn kv-btn--quiet la-btn-sm la-expand';
+  const set = (on) => {
+    fig.classList.toggle('la-expanded', on); document.documentElement.classList.toggle('la-has-expanded', on);
+    btn.textContent = on ? 'Back to the page' : 'Enlarge'; btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on ? `Return the ${name} to the page` : `Enlarge the ${name} to fill the screen`);
+  };
+  btn.addEventListener('click', () => { set(!fig.classList.contains('la-expanded')); btn.focus(); });
+  fig.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fig.classList.contains('la-expanded')) { set(false); btn.focus(); } });
+  set(false);
+  fig.prepend(btn);
+}

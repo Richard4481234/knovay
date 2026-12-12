@@ -1,0 +1,134 @@
+[
+ {
+  "explorer": "fundamental-subspaces",
+  "presetClickToFrame": {
+   "tall": 55,
+   "r4": 45,
+   "wide": 35,
+   "deficient": 42
+  },
+  "arrowKeyRotation3D": {
+   "n": 30,
+   "medianMs": 17,
+   "p95Ms": 21,
+   "maxMs": 22
+  },
+  "dragRotation3D": {
+   "n": 30,
+   "medianMs": 17,
+   "p95Ms": 31,
+   "maxMs": 35
+  },
+  "typingAnEntry": {
+   "n": 6,
+   "medianMs": 46,
+   "p95Ms": 61,
+   "maxMs": 61
+  }
+ },
+ {
+  "explorer": "eigenvalues-eigenvectors",
+  "arrowKeysOnV": {
+   "n": 30,
+   "medianMs": 24,
+   "p95Ms": 30,
+   "maxMs": 39
+  },
+  "touchDragOfV": {
+   "n": 30,
+   "medianMs": 25,
+   "p95Ms": 37,
+   "maxMs": 42
+  },
+  "angleSliderKeys": {
+   "n": 60,
+   "medianMs": 23,
+   "p95Ms": 28,
+   "maxMs": 32
+  },
+  "sweepAnimation": {
+   "fps": 59.3,
+   "p95FrameMs": 16.8
+  },
+  "irrationalPresetClickToFrame": 27,
+  "largeEntriesLoadToResultMs": 48
+ },
+ {
+  "explorer": "composition-inverses",
+  "playAnimation": {
+   "fps": 60,
+   "p95FrameMs": 16.8
+  },
+  "presetClickToFrame": {
+   "rotations": 59,
+   "collapse": 45,
+   "inverse": 45
+  },
+  "typingAnEntry": {
+   "n": 5,
+   "medianMs": 43,
+   "p95Ms": 60,
+   "maxMs": 60
+  }
+ },
+ {
+  "explorer": "change-of-basis",
+  "arrowKeysOnB1": {
+   "n": 30,
+   "medianMs": 31,
+   "p95Ms": 41,
+   "maxMs": 42
+  },
+  "touchDragOfB1": {
+   "n": 30,
+   "medianMs": 28,
+   "p95Ms": 37,
+   "maxMs": 38
+  },
+  "gridMorph": {
+   "fps": 60,
+   "p95FrameMs": 16.7
+  },
+  "eigenbasisClickToFrame": 31
+ },
+ {
+  "activity": "where-does-the-dimension-go",
+  "input": "arrow keys",
+  "latency": {
+   "n": 30,
+   "medianMs": 15,
+   "p95Ms": 21,
+   "maxMs": 23
+  }
+ },
+ {
+  "activity": "discover-an-eigenvector",
+  "input": "arrow keys",
+  "latency": {
+   "n": 60,
+   "medianMs": 16,
+   "p95Ms": 24,
+   "maxMs": 26
+  }
+ },
+ {
+  "activity": "does-order-matter",
+  "input": "choosing a map",
+  "latency": {
+   "n": 12,
+   "medianMs": 17,
+   "p95Ms": 23,
+   "maxMs": 23
+  }
+ },
+ {
+  "activity": "a-new-coordinate-system",
+  "input": "arrow keys",
+  "latency": {
+   "n": 46,
+   "medianMs": 19,
+   "p95Ms": 24,
+   "maxMs": 26
+  }
+ }
+]

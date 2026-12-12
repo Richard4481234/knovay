@@ -9,7 +9,7 @@ import { power } from './spaces.js';
 import { sci } from './numeric.js';
 import { createPlane, gridMarkup, tickMarkup, imageGridMarkup, arrowMarkup, labelMarkup, lineMarkup, addHandle } from './plane.js';
 import { lerpI } from './shapes.js';
-import { $, $$, h, readEntry, numText, numHTML, numSpeech, isExact, matrixHTML, announcer, reduceMotion, labProgress, investigations, collapseOnPhones } from './ui.js';
+import { $, $$, h, readEntry, numText, numHTML, numSpeech, isExact, matrixHTML, announcer, reduceMotion, labProgress, investigations, collapseOnPhones, expandable } from './ui.js';
 import { readHash, decodeMatrix, decodeVector, link } from './share.js';
 
 const q = (n, d = 1) => Q.of(n, d);
@@ -260,3 +260,4 @@ addEventListener('hashchange', () => { if (fromHash()) { setInputs(); readAll(fa
 labProgress('change-of-basis').then((p) => { progress = p; p.visit(); checkInv = investigations(document, INV, p, live); });
 window.__la = { st, get facts() { return facts; }, load, setView };
 collapseOnPhones();
+expandable(document.querySelector('.la-figure'));

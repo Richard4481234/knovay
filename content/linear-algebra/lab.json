@@ -117,7 +117,7 @@
       "section": "Subspaces",
       "level": "Advanced",
       "description": "Type any matrix up to 4 by 5 and see its row space and null space in the domain, its column space and left null space in the codomain, their dimensions, exact bases and right angles.",
-      "lede": "An m × n matrix has four subspaces: two in the space its vectors come from, two in the space they land in. Type a matrix, split a vector into its two perpendicular parts, and see why the column space comes from the pivot columns of A while the row space comes from the rows of its RREF.",
+      "lede": "Every matrix has four subspaces, two where its inputs live and two where its outputs land. Type a matrix and see all four, with their dimensions and the right angles between them.",
       "keywords": [
         "fundamental subspaces",
         "four subspaces",
@@ -148,7 +148,7 @@
       "level": "Advanced",
       "flagship": true,
       "description": "Turn a vector until A·v lands on its own line. Exact characteristic polynomials, eigenvalues (rational, with square roots, or complex), eigenspaces, multiplicities and diagonalizability for any real 2 × 2 matrix.",
-      "lede": "Most vectors change direction when a matrix acts on them. Turn v round the circle, or drag it, and find the lines that A keeps: stretched, shrunk, reversed or sent to 0. Every answer is exact when the matrix is, and no eigenvector is invented when there is none.",
+      "lede": "Turn a vector round the circle and find the directions a matrix keeps: stretched, reversed or sent to 0. No eigenvector is invented when there is none.",
       "keywords": [
         "eigenvalue",
         "eigenvalues",
@@ -176,7 +176,7 @@
       "section": "Linear maps",
       "level": "Intermediate",
       "description": "Watch first B, then A, side by side with first A, then B: why A·B is composition, why order matters, why determinants multiply, and how an inverse puts a shape back, unless the plane was flattened.",
-      "lede": "Matrix multiplication is doing one transformation after another. Watch the letter F go through B and then A, next to A and then B, and see when the order matters, how determinants multiply, and why some transformations can never be undone.",
+      "lede": "Do one transformation after another, in both orders. See when the order matters, how determinants multiply, and why some maps can never be undone.",
       "keywords": [
         "matrix multiplication",
         "composition",
@@ -200,7 +200,7 @@
       "section": "Coordinates",
       "level": "Advanced",
       "description": "Measure one vector against two grids: its coordinates change, the arrow does not. P, P⁻¹, [v]_B = P⁻¹v and [A]_B = P⁻¹AP exactly, and the eigenvector basis in which A becomes diagonal, with matrix powers.",
-      "lede": "The same arrow has different coordinates in different grids. Choose a basis, watch the grid change while the vector stays put, and find the basis in which a matrix only stretches: its eigenvectors. Every number is exact when your entries are.",
+      "lede": "The same arrow has different coordinates in different grids. Choose a basis, keep the vector where it is, and find the grid in which a matrix only stretches.",
       "keywords": [
         "change of basis",
         "basis",

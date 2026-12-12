@@ -5,7 +5,7 @@ import { Q } from './rational.js';
 import * as L from './linalg.js';
 import { createPlane, gridMarkup, tickMarkup, arrowMarkup, labelMarkup, lineMarkup, addHandle, fmtSvg } from './plane.js';
 import { createSpace } from './space3.js';
-import { $, $$, h, readEntry, numText, numHTML, numSpeech, matrixHTML, announcer, labProgress, investigations, collapseOnPhones } from './ui.js';
+import { $, $$, h, readEntry, numText, numHTML, numSpeech, matrixHTML, announcer, labProgress, investigations, collapseOnPhones, expandable } from './ui.js';
 import { link } from './share.js';
 
 const F = L.EXACT;
@@ -295,3 +295,4 @@ document.documentElement.classList.add('la-ready');   // releases the space la.c
 labProgress('vectors-span').then((p) => { p.visit(); checkInv = investigations(document, INV, p, live); });
 window.__la = { st, analyse: () => facts, update, setMode };
 collapseOnPhones();
+expandable(document.querySelector('.la-figure'));

@@ -8,7 +8,7 @@ import { Q } from './rational.js';
 import * as L from './linalg.js';
 import { svd2, conditioning, sci } from './numeric.js';
 import { createPlane, gridMarkup, tickMarkup, imageGridMarkup, arrowMarkup, polygonMarkup, polylineMarkup, labelMarkup, lineMarkup, addHandle } from './plane.js';
-import { $, $$, readEntry, numText, numHTML, numSpeech, isExact, announcer, reduceMotion, matrixHTML, labProgress, investigations, collapseOnPhones } from './ui.js';
+import { $, $$, readEntry, numText, numHTML, numSpeech, isExact, announcer, reduceMotion, matrixHTML, labProgress, investigations, collapseOnPhones, expandable } from './ui.js';
 import { readHash, decodeMatrix, decodeVector, link } from './share.js';
 
 const q = (n, d = 1) => Q.of(n, d);
@@ -368,3 +368,4 @@ labProgress('matrix-transformations').then((p) => {
 });
 window.__la = { state, analyse: () => facts, setMatrix, update };
 collapseOnPhones();
+expandable(document.querySelector('.la-figure'));
