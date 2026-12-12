@@ -414,3 +414,26 @@ test('numerical rank and conditioning: the brief\'s examples, scale invariance, 
     assert.ok(Math.hypot(...img) <= 1e-12 * scale * Math.hypot(...kv), 'A·kernel ≈ 0 relative to the size of A');
   }
 });
+
+test('approximate elimination is scale-invariant and never refuses its own steps (2C fix)', () => {
+  let s = 4242; const r = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648) * 10 - 5;
+  for (let k = 0; k < 300; k++) {
+    const m = 2 + (k % 3), n = 2 + (k % 4);
+    const A = Array.from({ length: m }, () => Array.from({ length: n }, r));
+    const base = L.rowReduce(L.approxFor(A), A, { mode: 'rref' });
+    for (const e of [-12, -6, 6, 12, 15]) {
+      const B = A.map((row) => row.map((x) => x * 2 ** Math.round(e * 3.32)));   // powers of 2: the scaling itself is exact
+      const R = L.rowReduce(L.approxFor(B), B, { mode: 'rref' });
+      assert.deepEqual(R.pivots, base.pivots, `scale 10^${e}`);
+      for (let i = 0; i < R.R.length; i++) for (let j = 0; j < n; j++) assert.ok(Math.abs(R.R[i][j] - base.R[i][j]) < 1e-9 * Math.max(1, Math.abs(base.R[i][j])), `scale 10^${e}: RREF entries`);
+    }
+  }
+  // pivots are scaled to exactly 1, even when one is "close to 1" within a large matrix's tolerance
+  const M = [[1e15, 1], [3, 0.7]];
+  const R = L.rowReduce(L.approxFor(M), M, { mode: 'rref' });
+  for (const [i, j] of R.pivots.map((j, i) => [i, j])) assert.equal(R.R[i][j], 1);
+  // a learner's multiplier in approximate mode is refused only when it is exactly 0
+  const F = L.approxFor([[1e12, 1], [1, 1]]);
+  assert.equal(L.validOp(F, [[1, 2], [3, 4]], { op: 'scale', i: 0, c: 1e-12 }), null);
+  assert.match(L.validOp(F, [[1, 2], [3, 4]], { op: 'add', i: 0, j: 1, c: 0 }), /0 times/);
+});

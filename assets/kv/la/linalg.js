@@ -104,12 +104,16 @@ export const meq = (F, A, B) => A.length === B.length && A[0].length === B[0].le
 // { op: 'swap', i, j }      R_i ↔ R_j
 // { op: 'scale', i, c }     R_i → c·R_i, c ≠ 0
 // { op: 'add', i, j, c }    R_i → R_i + c·R_j, i ≠ j
+// A multiplier is a pure number, not an entry of the matrix: with floats only an exact 0 is "zero" here. (Milestone 2C
+// fix: the entry tolerance, which grows with the matrix, was applied to multipliers too, so eliminating in a matrix
+// with entries near 10¹² threw "Adding 0 times a row changes nothing" for a multiplier of 3.)
+const zeroFactor = (F, c) => (F.exact ? F.isZero(c) : c === 0);
 export function validOp(F, M, op) {
   const n = M.length, ok = (k) => Number.isInteger(k) && k >= 0 && k < n;
   if (!op || typeof op !== 'object') return 'Not a row operation';
   if (op.op === 'swap') return ok(op.i) && ok(op.j) ? (op.i === op.j ? 'Swapping a row with itself changes nothing' : null) : 'No such row';
-  if (op.op === 'scale') return !ok(op.i) ? 'No such row' : F.isZero(op.c) ? 'Multiplying a row by 0 is not allowed: it would erase the row and could not be undone' : null;
-  if (op.op === 'add') return !ok(op.i) || !ok(op.j) ? 'No such row' : op.i === op.j ? 'Add a multiple of a different row (adding a row to itself is scaling)' : F.isZero(op.c) ? 'Adding 0 times a row changes nothing' : null;
+  if (op.op === 'scale') return !ok(op.i) ? 'No such row' : zeroFactor(F, op.c) ? 'Multiplying a row by 0 is not allowed: it would erase the row and could not be undone' : null;
+  if (op.op === 'add') return !ok(op.i) || !ok(op.j) ? 'No such row' : op.i === op.j ? 'Add a multiple of a different row (adding a row to itself is scaling)' : zeroFactor(F, op.c) ? 'Adding 0 times a row changes nothing' : null;
   return 'Unknown row operation';
 }
 export function applyOp(F, M, op) {
@@ -139,7 +143,28 @@ export function lead(F, row, upto = row.length) { for (let j = 0; j < upto; j++)
 // only the coefficient part of an augmented matrix; the textbook RREF of [A | b] uses every column). `colName`
 // names a column in the step reasons (default "column j"). mode 'ref' stops at row echelon form (zeros below pivots only);
 // 'rref' continues to reduced row echelon form (pivots 1, zeros above and below).
-export function rowReduce(F, M, { mode = 'rref', cols, maxCols = SIZE.cols, colName = (j) => `column ${j + 1}` } = {}) {
+export function rowReduce(F, M, opts = {}) {
+  if (F.exact) return rowReduceCore(F, M, opts);
+  return rowReduceFloat(F, M, opts);
+}
+// With floats, an RREF mixes two scales: pivot rows are divided by their pivots (pure numbers), the other rows keep the
+// matrix's own units, while the zero tolerance is in the matrix's units. For a matrix with entries near 10¹⁵ the
+// tolerance is about 1, and a normalized row's entries of size 1 were then taken for zeros (Milestone 2C fix). So the
+// matrix is first scaled by a power of two to largest entry about 1 (exact, and the tolerance scales with it), reduced,
+// and the rows that are still in the matrix's units are scaled back. The recorded steps act on that scaled copy
+// (`scaledBy`); no page shows the steps of an approximate reduction.
+function rowReduceFloat(F, M, opts) {
+  check(M, { maxCols: opts.maxCols || SIZE.cols });
+  const big = Math.max(...M.flat().map((x) => Math.abs(Number(x))));
+  if (!(big > 0) || !Number.isFinite(big)) return rowReduceCore(F, M, opts);
+  const s = 2 ** -Math.ceil(Math.log2(big));
+  const out = rowReduceCore(approx((F.tol || 0) * s), M.map((r) => r.map((x) => Number(x) * s)), opts);
+  const normalized = (i) => (opts.mode || 'rref') === 'rref' && i < out.rank;
+  out.R = out.R.map((row, i) => (normalized(i) ? row : row.map((x) => x / s)));
+  out.scaledBy = s;
+  return out;
+}
+function rowReduceCore(F, M, { mode = 'rref', cols, maxCols = SIZE.cols, colName = (j) => `column ${j + 1}` } = {}) {
   check(M, { maxCols });
   const n = M.length, m = M[0].length, pc = cols == null ? m : cols;
   let R = copy(M);
@@ -151,7 +176,8 @@ export function rowReduce(F, M, { mode = 'rref', cols, maxCols = SIZE.cols, colN
     if (k < 0) continue;                                   // no pivot in this column: a free column
     const p = r + k;
     if (p !== r) run({ op: 'swap', i: r, j: p }, `bring a nonzero entry into the pivot position of ${colName(j)}`);
-    if (mode === 'rref' && !F.eq(R[r][j], F.one)) run({ op: 'scale', i: r, c: F.div(F.one, R[r][j]) }, `make the pivot in ${colName(j)} equal to 1`);
+    // (with floats, scale unless the pivot is exactly 1: "close to 1" in the matrix's own tolerance is not 1)
+    if (mode === 'rref' && (F.exact ? !F.eq(R[r][j], F.one) : R[r][j] !== 1)) run({ op: 'scale', i: r, c: F.div(F.one, R[r][j]) }, `make the pivot in ${colName(j)} equal to 1`);
     for (let i = (mode === 'rref' ? 0 : r + 1); i < n; i++) {
       if (i === r || F.isZero(R[i][j])) continue;
       run({ op: 'add', i, j: r, c: F.neg(F.div(R[i][j], R[r][j])) }, `clear the entry ${i < r ? 'above' : 'below'} the pivot in ${colName(j)}`);
