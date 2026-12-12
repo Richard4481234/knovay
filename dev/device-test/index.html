@@ -40,11 +40,11 @@ textarea{min-height:220px;font-family:ui-monospace,monospace;font-size:13px}
 <p id="no-webgl" class="warn" role="status" hidden><strong>No WebGL here.</strong> This browser, or the page hosting this test, gave no WebGL. If this device normally shows 3D web pages, this result may be about the host rather than the device: please also open the test from the standalone file <code>device-test.html</code> or the local preview, and note which one you used.</p>
 
 <h2>2. Automatic tests</h2>
-<p>About one to two minutes. Each test draws a scene with OGL, three.js and the Canvas 2D fallback, turns it once round in 90 frames, picks points, and (for WebGL) simulates a graphics reset. Keep this tab in front while it runs. Targets: at least 30 frames a second, at most 8 ms of JavaScript per frame, picking within 100 ms, recovery from a reset within 1.5 s.</p>
+<p>About one to two minutes. Each test draws a scene with OGL, three.js and the Canvas 2D fallback, turns it once round in 90 frames, picks points, moves a point, creates and destroys the view five times, and (for WebGL) simulates a graphics reset. The WebGL scenes are full-detail stress tests; the Canvas scenes are drawn as the pages draw them without WebGL (lighter meshes, lines for curves and arrows). Keep this tab in front while it runs. Targets: at least 30 frames a second, at most 8 ms of JavaScript per frame, picking and each drag step within 100 ms, recovery from a reset within 1.5 s.</p>
 <button type="button" id="run">Run the automatic tests</button>
 <p id="auto-status" role="status"></p>
 <div id="auto-stage"></div>
-<div class="scroll"><table><thead><tr><th>Library</th><th>Scene</th><th>Drawn with</th><th>Frames per second</th><th>Frame p95 (ms)</th><th>JS per frame (ms)</th><th>JS p95 (ms)</th><th>Pick p95 (ms)</th><th>Reset recovery (ms)</th><th>First frame (ms)</th><th>Verdict</th></tr></thead><tbody id="auto"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Library</th><th>Scene</th><th>Drawn with</th><th>Frames per second</th><th>Frame p95 (ms)</th><th>JS per frame (ms)</th><th>JS p95 (ms)</th><th>Pick p95 (ms)</th><th>Drag step p95 (ms)</th><th>Reset recovery (ms)</th><th>Create and destroy (ms)</th><th>First frame (ms)</th><th>Verdict</th></tr></thead><tbody id="auto"></tbody></table></div>
 
 <h2>3. Try it by hand</h2>
 <p id="hand-info"></p>
