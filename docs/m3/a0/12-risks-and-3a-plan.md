@@ -16,7 +16,7 @@ The proposal's risk list (`../13-risks.md`), updated with what 3A.0 showed. "Low
 | 8 | Progress lost on upgrade | **closed for 3A.0** | Separate stores; rollback tested |
 | 9 | 32 explorers more than can be done well | open | Unchanged; your decision to release 3A and 3B together first helps |
 | 10 | 3D pictures not fully accessible | open | Descriptions, keyboard, focusable points and announcements exist; screen-reader sessions on devices pending |
-| 11 | Pictures mislead | lower | Gaps, jumps and the window are never bridged; arrow scale stated; equal-length arrows say colour shows size |
+| 11 | Pictures mislead | lower | Cells and chords are drawn only where the domain conditions provably hold (report 13); sampling can still miss detail finer than the grid, and pages say where it may; arrow scale stated; equal-length arrows say colour shows size |
 | 12 | Calculo on two addresses | open | Unchanged; to be handled in 3A's navigation |
 | 13 | Typed expressions and links as an attack surface | lower | Limits, refusals and hostile-input tests (report 9) |
 | 14 | CI time | low | The new verification job runs in about a minute of checking (46 s locally) |

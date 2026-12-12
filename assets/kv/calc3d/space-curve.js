@@ -27,10 +27,11 @@ function read() {
   } catch (e) { $('#c3-msg').textContent = e.message; }
 }
 function draw() {
-  const pieces = sampleCurve(C.r, range, { scale: 3, box: BOUNDS, maxChord: view.detail.curveChord });
+  const pieces = sampleCurve(C.r, range, { scale: 3, box: BOUNDS, maxChord: view.detail.curveChord, conditions: C.conditions, param: C.param });
   view.set('curve', tubes(pieces, { radius: 0.035, sides: view.detail.tubeSides, color: hex('#0A6E52') }));
   const notes = [];
-  if (pieces.length > 1) notes.push(`The curve is drawn in ${pieces.length} pieces: it is undefined, jumps, or leaves the window between them.`);
+  if (pieces.length > 1) notes.push(`The curve is drawn in ${pieces.length} pieces: between them it is undefined somewhere, or leaves the window.`);
+  if (pieces.unresolved) notes.push(`${pieces.unresolved} short stretch${pieces.unresolved === 1 ? '' : 'es'} could not be shown to be defined throughout and ${pieces.unresolved === 1 ? 'is' : 'are'} not drawn.`);
   if (pieces.outside) notes.push('Parts outside the window are not drawn.');
   setText($('#c3-notes'), notes.join(' '));
   const L = length(C, range[0], range[1]);

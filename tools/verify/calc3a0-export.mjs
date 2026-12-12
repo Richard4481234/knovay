@@ -7,7 +7,10 @@ import * as S from '../../assets/kv/calc/sym.js';
 import { valueAt } from '../../assets/kv/calc/evaluate.js';
 import { quad, integratePower } from '../../assets/kv/calc/quad.js';
 import { curve, at, length } from '../../assets/kv/calc/curves.js';
-import { sampleGraph, contours } from '../../assets/kv/calc/sample.js';
+import * as SAMPLE from '../../assets/kv/calc/sample.js';
+import { gridSurface } from '../../assets/kv/view3d/meshes.js';
+
+const { sampleGraph, contours, sampleCurve } = SAMPLE;
 
 let seed = 20261212;
 const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
@@ -70,8 +73,41 @@ for (const [comps, a, b] of [[['cos(t)', 'sin(t)', 't/4'], 0, 4 * Math.PI], [['t
   const C = curve(comps), L = length(C, a, b);
   out.lengths.push({ comps: C.comps.map((c) => S.text(c.expr)), a, b, r: res(L), lower: L.lowerBound ? L.lowerBound.value : null });
 }
-for (const [src, c] of [['x^2 + y^2', 1], ['x^2 - y^2', 0.5], ['sin(x)*sin(y)', 0.3], ['y - x^2', -0.7], ['exp(-(x^2 + y^2))*2', 1]]) {
-  const F = S.fromText(src, ['x', 'y']), f = S.compileFloat(F), g = sampleGraph(f, { x: [-2, 2], y: [-2, 2] }, 32), [segs] = contours(f, g, [c]);
-  out.contours.push({ src: ptxt(F), c, vertices: segs.flat().slice(0, 400) });
+// Contours: every vertex with the grid it lies on, so the checker can tell which edge it is on and test the crossing.
+const CONTOURS = [['x^2 + y^2', [-2, 2], [32], [1]], ['x^2 - y^2', [-2, 2], [32], [0.5]], ['sin(x)*sin(y)', [-2, 2], [32], [0.3]], ['y - x^2', [-2, 2], [32], [-0.7]],
+  ['exp(-(x^2 + y^2))*2', [-2, 2], [32], [1]], ['x^30', [0, 1], [1, 2, 3, 4, 8, 16], [1e-6, 0.001, 0.1, 0.5, 0.9, 0.999]], ['(x - 0.25)*y/(x - 0.25)', [0, 1], [1, 3, 8], [0.5]]];
+for (const [src, [lo, hi], ns, levels] of CONTOURS) for (const n of ns) {
+  const F = S.fromText(src, ['x', 'y']), f = S.compileFloat(F), bounds = { x: [lo, hi], y: [lo, hi] }, g = sampleGraph(f, bounds, n, { domain: F }), segs = contours(f, g, levels);
+  levels.forEach((c, i) => out.contours.push({ src, c, bounds, n, segments: segs[i], unresolved: segs.unresolved ? segs.unresolved[i] : null }));
+}
+// Surfaces: the triangles each page would draw (from the mesh builder, in the float32 coordinates the GPU receives),
+// as their bounding boxes, and the cells the engine says meet the excluded set. The checker derives the domain from
+// the expression as typed and tests every box with mpmath's interval arithmetic.
+out.geometry = [];
+const GEOM = [['(x - 0.5)/(x - 0.5)', [0, 1], [1, 2, 3, 7, 48]], ['(x - 0.25)/(x - 0.25)', [0, 1], [1, 2, 3, 7, 48]], ['x^2/x^2', [-3, 3], [47, 48]], ['1/(x - 0.3)', [-3, 3], [47, 48]],
+  ['1/(x + 1/3)', [-3, 3], [48]], ['tan(x)', [-3, 3], [47, 48]], ['ln(x - y)', [-3, 3], [47, 48]], ['sqrt(x^2 + y^2 - 1)', [-3, 3], [47, 48]], ['1/(x^2 + y^2 - 2)', [-3, 3], [48]],
+  ['1/(y - x^2)', [-3, 3], [48]], ['1/(x^2 + y^2)', [-3, 3], [47, 48]], ['sqrt(0.01 - (x - 0.31)^2 - (y - 0.27)^2)', [0, 1], [48, 64]], ['sqrt(sin(3*x)*sin(3*y))', [-3, 3], [48]],
+  ['atan(200*(x - 0.3))', [-1, 1], [48]], ['exp(-2000*((x - 0.31)^2 + (y - 0.27)^2))', [-3, 3], [48]], ['sin(40*x)', [-3, 3], [48]], ['asin(x/2)*acos(y/2)', [-3, 3], [48]],
+  ['x^y', [-3, 3], [48]], ['sqrt(x)/(y - 1)', [-3, 3], [47]], ['ln(1 + x*y)', [-3, 3], [48]]];
+for (const [src, [lo, hi], ns] of GEOM) for (const n of ns) {
+  const F = S.fromText(src, ['x', 'y']), f = S.compileFloat(F), bounds = { x: [lo, hi], y: [lo, hi] }, g = sampleGraph(f, bounds, n, { domain: F, zWindow: [-4, 4] });
+  const m = gridSurface(g), boxes = new Map();
+  for (let i = 0; i < m.indices.length; i += 3) {
+    const xs = [0, 1, 2].map((k) => m.positions[3 * m.indices[i + k]]), ys = [0, 1, 2].map((k) => m.positions[3 * m.indices[i + k] + 1]);
+    const box = [[Math.min(...xs), Math.max(...xs)], [Math.min(...ys), Math.max(...ys)]]; boxes.set(JSON.stringify(box), box);
+  }
+  const excluded = [];
+  if (g.kinds) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (g.kinds[j * n + i] === SAMPLE.CELL.EXCLUDED) {
+    const a = j * (n + 1) + i, d = a + n + 2; excluded.push([[g.points[3 * a], g.points[3 * d]], [g.points[3 * a + 1], g.points[3 * d + 1]]]);
+  }
+  out.geometry.push({ src, n, bounds, drawn: [...boxes.values()], excluded, counts: { excluded: g.excluded ?? g.undefinedCells, unresolved: g.unresolved ?? null, clipped: g.clipped, broken: g.broken } });
+}
+// Curves: each drawn piece with the parameter of every point (a segment covers the parameters between its ends).
+out.curvePieces = [];
+const BOX = { x: [-3, 3], y: [-5, 5], z: [-5, 5] };
+for (const [comps, a, b] of [[['t', '(t - 0.5)/(t - 0.5)', '0'], 0, 1], [['t', 'tan(t)', '0'], -3, 3], [['t', 'ln(t)', '0'], -1, 2], [['cos(t)', 'sin(t)', 't/4'], 0, 4 * Math.PI],
+  [['t', '1/(t - 1/3)', 't'], -1, 1], [['sqrt(1 - t^2)', 't', '0'], -2, 2], [['t', 'sqrt(t)*sqrt(1 - t)', 'asin(t)'], -1, 2]]) {
+  const C = curve(comps), P = sampleCurve(C.r, [a, b], { box: BOX, conditions: C.conditions, param: C.param, scale: 3 });
+  out.curvePieces.push({ comps, a, b, pieces: P.map((piece) => (piece.ts ? piece.ts.map((t) => (Number.isFinite(t) ? t : null)) : null)) });
 }
 process.stdout.write(JSON.stringify(out));

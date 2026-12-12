@@ -10,15 +10,15 @@ import { curve, at, length, frame } from '../../assets/kv/calc/curves.js';
 const cells = (g) => g.cells.reduce((a, b) => a + b, 0);
 const fl = (src) => S.compileFloat(S.fromText(src, ['x', 'y']));
 
-test('surfaces: jumps, asymptotes and holes are never bridged; continuous steep functions are', () => {
+test('surfaces by sampling (no conditions): jumps, asymptotes and holes found; continuous steep functions drawn', () => {
   const floor = sampleGraph((p) => Math.floor(p[0]), { x: [-2.05, 2.05], y: [-1, 1] }, 40);
   assert.equal(floor.broken, 200, 'five jumps × 40 cells');
   const tan = sampleGraph((p) => Math.tan(p[0]), { x: [-3, 3], y: [-1, 1] }, 48);   // no window: the asymptote test itself
   assert.ok(tan.broken >= 96, `two asymptotes break at least two columns (${tan.broken})`);
   const recip = sampleGraph(fl('1/(x^2+y^2)'), { x: [-1, 1], y: [-1, 1] }, 40);   // the origin is a grid point
-  assert.ok(recip.undefinedCells >= 4);
+  assert.ok(recip.excluded >= 4);
   const half = sampleGraph(fl('ln(x - y)'), { x: [-2, 2], y: [-2, 2] }, 40);
-  assert.ok(half.undefinedCells > 700 && cells(half) > 700);
+  assert.ok(half.excluded > 700 && cells(half) > 700);
   for (const src of ['atan(50x)', 'x^2 - y^2', 'sin(5x) cos(5y)', 'e^(x+y)']) assert.equal(sampleGraph(fl(src), { x: [-1, 1], y: [-1, 1] }, 40).broken, 0, src);
   assert.equal(continuousOn((p) => Math.sign(p[0]), [-1], [1], -1, 1, 2), false);
   assert.equal(continuousOn((p) => 1000 * p[0], [-1], [1], -1000, 1000, 2000), true);

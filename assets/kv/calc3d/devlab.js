@@ -62,3 +62,17 @@ export async function view3d(el, opts) {
 }
 
 export function setText(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+
+// What a sampled graph leaves out, in words, for a page's notes and description. Each category is a different
+// reason (sample.js): undefined somewhere in the cell, not decided, outside the window, a sampled jump, or drawn but
+// possibly hiding detail finer than the grid.
+export function gridNotes(g, windowText) {
+  const out = [], drawn = g.cells.reduce((a, b) => a + b, 0), cells = (k) => `${k} cell${k === 1 ? '' : 's'}`;
+  if (g.excluded) out.push(`${cells(g.excluded)} not drawn because f is undefined somewhere in ${g.excluded === 1 ? 'it' : 'them'}${g.domainEdge ? '; at the edge of f’s domain the surface stops up to one cell short of it' : ''}`);
+  if (!drawn && g.domainEdge) out.push('f is defined only on regions too small for this grid to draw; a finer mesh may show them');
+  if (g.unresolved) out.push(`${cells(g.unresolved)} not drawn because it could not be decided whether f is defined throughout ${g.unresolved === 1 ? 'it' : 'them'}`);
+  if (g.broken) out.push(`${cells(g.broken)} not drawn because f jumps across ${g.broken === 1 ? 'it' : 'them'}`);
+  if (g.clipped) out.push(`${cells(g.clipped)} outside the window ${windowText}, not drawn`);
+  if (g.underResolved) out.push(`${g.underResolved} drawn cell${g.underResolved === 1 ? '' : 's'} may hide detail finer than the grid, such as a narrow peak or a fast oscillation; a finer mesh shows more`);
+  return out;
+}

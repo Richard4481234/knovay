@@ -16,7 +16,8 @@ export function curve(srcs, param = 't') {
   const d1 = comps.map((c) => S.derivative(c, param)), d2 = d1.map((c) => S.derivative(c, param)), d3 = d2.map((c) => S.derivative(c, param));
   const f = comps.map((c) => S.compileFloat(c)), g1 = d1.map((c) => S.compileFloat(c)), g2 = d2.map((c) => S.compileFloat(c)), g3 = d3.map((c) => S.compileFloat(c));
   const at = (fs, t) => fs.map((h) => h([t]));
-  return { param, comps, d1, d2, d3, r: (t) => at(f, t), rp: (t) => at(g1, t), rpp: (t) => at(g2, t), rppp: (t) => at(g3, t) };
+  // conditions: where the curve itself is defined (from the components as typed), for drawing (sample.sampleCurve)
+  return { param, comps, conditions: S.mergeConditions(...comps.map((c) => c.conditions)), d1, d2, d3, r: (t) => at(f, t), rp: (t) => at(g1, t), rpp: (t) => at(g2, t), rppp: (t) => at(g3, t) };
 }
 
 const cross = (a, b) => [S.sub(S.mul(a[1], b[2]), S.mul(a[2], b[1])), S.sub(S.mul(a[2], b[0]), S.mul(a[0], b[2])), S.sub(S.mul(a[0], b[1]), S.mul(a[1], b[0]))];

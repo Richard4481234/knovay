@@ -19,7 +19,7 @@ loaded only by the 3D view (§1.6).
 | A. Reusable 3D rendering interface | Yes | `assets/kv/view3d/`: one interface, three backends (OGL, three.js, Canvas 2D). |
 | B. Rendering validation | Yes | Feature-equivalent backends and a benchmark with repeated trials: reports 3, 4 and 7. |
 | B. Demand-driven rendering; hidden tabs | Yes | The view draws only after a change, never in a loop, and not while the tab is hidden (tested). |
-| C. Mathematical correctness | Yes | Six kinds of result; domains kept through simplification; no drawing across gaps or jumps; estimates and bounds kept apart. Report 5. |
+| C. Mathematical correctness | Yes | Six kinds of result; domains kept through simplification; geometry drawn only where the domain conditions provably hold (corrected after your review, report 13); estimates and bounds kept apart. Report 5. |
 | D. Progress compatibility and security | Yes | Report 9. |
 | E. Developer-only reference lab | Yes | Six pages under `dev/calculo-3d/` (report 10). |
 | Part 4. Device page and worksheet | Yes | `dev/device-test/` and report 11. Physical-device testing is **pending**: none has been done. |
@@ -31,13 +31,13 @@ Not done, as the brief says: no Milestone 3A explorers, no 3B–3E work, no publ
 | Area | Files | Size |
 |---|---|---|
 | 3D view | `assets/kv/view3d/` (core, camera, meshes, shaders, three backends, CSS) | 48 KB, 15.7 KB gzipped |
-| Mathematics engine | `assets/kv/calc/` (sym, evaluate, result, sample, quad, curves, link) | 73 KB, 23.8 KB gzipped |
+| Mathematics engine | `assets/kv/calc/` (sym, evaluate, result, sample, enclose, quad, curves, link; `enclose` added with the corrections of report 13) | 92 KB, 30.0 KB gzipped |
 | Lab storage | `assets/kv/learn/labstore.js` | 7 KB |
 | Reference lab | `content/calculo-3d/`, `assets/kv/calc3d/`, generated `dev/calculo-3d/` | six pages |
 | Vendored | `assets/kv/vendor/ogl/`, `assets/kv/vendor/three/` with licences and a hash list | 13.4 KB and 132.8 KB gzipped |
 | Developer tools | `dev/view3d-bench/`, `dev/device-test/`, `tools/perf/view3d-bench.js`, `tools/perf/device-test-build.sh`, `tools/vendor/build.sh` | not deployed |
-| Verification | `tools/verify/calc3a0-export.mjs`, `calc3a0_check.py`, `calc3a0_planted.py`, `kvcheck.py`, `requirements-calc.txt` | not deployed |
-| Tests | 4 unit files, 1 content file, 1 browser file, fixtures | report 5 and 8 |
+| Verification | `tools/verify/calc3a0-export.mjs`, `calc3a0_check.py`, `calc3a0_geometry.py` (report 13), `calc3a0_planted.py`, `kvcheck.py`, `requirements-calc.txt` | not deployed |
+| Tests | 5 unit files (`calc-sampling.test.mjs` added with report 13), 1 content file, 1 browser file, fixtures | reports 5, 8 and 13 |
 
 ## 1.3 Design decisions made while building (for your review)
 

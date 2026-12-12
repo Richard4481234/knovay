@@ -77,7 +77,9 @@ that disagreement is the lesson.
 - A function or field that is undefined at a point (1/r, (−y, x)/r²) is drawn with the point marked and excluded; no
   arrow, surface patch or contour is drawn through it, and integrals that cross it are refused or reported as
   improper, with the reason.
-- Piecewise definitions and jumps are drawn as jumps, never joined by the renderer's interpolation.
+- Piecewise definitions and jumps are drawn as jumps: a piece of geometry is drawn only where it can be shown to lie
+  on one piece, and the rest is left out rather than joined by the renderer's interpolation. Sampling is finite, so
+  the pages say what may be missed.
 - Every approximate number shows how it was obtained (for example "≈ 3.14159, adaptive quadrature, estimated error
   below 10⁻⁸") and is never rounded to look exact. When a tolerance is not met, the page says so instead of showing a
   number.

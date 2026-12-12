@@ -13,7 +13,7 @@ const view = await view3d($('#c3-view'), { bounds: BOUNDS, label: 'A surface and
 
 view.on('backend', () => { if (F) { surface(); plane(); } });
 function surface() {
-  const grid = sampleGraph(f, BOUNDS, view.detail.surface, { zWindow: BOUNDS.z });
+  const grid = sampleGraph(f, BOUNDS, view.detail.surface, { zWindow: BOUNDS.z, domain: F });
   view.set('surface', gridSurface(grid, { color: (p) => ramp((p[2] + 2) / 4) }));
 }
 function plane() {

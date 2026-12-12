@@ -12,7 +12,10 @@ Nothing here shares code with the engine (assets/kv/calc/). For each exported ca
   power integrals the exact results and divergence agree with SymPy's integrate
   curves          speed, curvature and torsion at exact parameters equal SymPy's; no value where they do not exist
   lengths         quadrature within its estimate of mpmath's length; the polygon bound below it
-  contours        every vertex lies on its level curve
+  geometry        what is drawn (calc3a0_geometry.py): surface triangles, contour segments and curve chords lie
+                  inside the domain of the expression as typed, decided by mpmath's interval arithmetic; cells
+                  called excluded meet the excluded set; contour vertices are on their level curves, or certified
+                  by a sign change within 2e-12 along their grid edge
 Comparisons are exact (simplify(a - b) == 0) where SymPy can decide; otherwise they are made numerically at 40
 digits and counted separately as "symbolic undecided, checked numerically".
 """
@@ -26,6 +29,7 @@ from sympy.parsing.sympy_parser import parse_expr, standard_transformations, con
 
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 from kvcheck import Checker  # noqa: E402
+import calc3a0_geometry as G  # noqa: E402
 
 mpmath.mp.dps = 40
 x, y, t = sp.symbols('x y t', real=True)
@@ -344,20 +348,13 @@ def check_curves(C, data):
         C.exact('lengths: the inscribed polygon is a lower bound', L['lower'] is not None and L['lower'] <= float(ref) * (1 + 1e-15), f"{L['comps']}")
 
 
-def check_contours(C, data):
-    for c in data['contours']:
-        f = sp.lambdify((x, y), real_pow(P(c['src'])), modules='mpmath')
-        worst = max((abs(f(mpmath.mpf(p[0]), mpmath.mpf(p[1])) - c['c']) for p in c['vertices']), default=0)
-        C.floating('contours: vertices lie on the level curve', float(worst), 0.0, 1e-8, c['src'])
-
-
 def run(data):
     C = Checker('Calculo 3D engine (Milestone 3A.0), independent check with SymPy and mpmath')
     check_exprs(C, data)
     check_values(C, data)
     check_quads(C, data)
     check_curves(C, data)
-    check_contours(C, data)
+    G.run(C, data)   # surfaces, contours and curves as drawn: calc3a0_geometry.py
     C.note(f"seed {data['seed']}; SymPy {sp.__version__}, mpmath {mpmath.__version__}")
     return C
 

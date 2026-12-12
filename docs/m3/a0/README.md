@@ -17,6 +17,7 @@ been started. Physical-device testing is pending.**
 | 10 | Reference implementation screenshots and runnable preview | `10-reference-implementation.md` (screenshots and preview in the review package) |
 | 11 | Physical-device testing worksheet | `11-device-testing-worksheet.md`, `dev/device-test/` |
 | 12 | Updated technical risks and Milestone 3A plan | `12-risks-and-3a-plan.md` |
+| — | Mathematical corrections after your independent testing | `13-mathematical-corrections.md` |
 
 The Knovay 2.2 release record is in the review package (`release-2.2/`).
 
@@ -33,5 +34,6 @@ The Knovay 2.2 release record is in the review package (`release-2.2/`).
   4G. This is provisional until real devices confirm it.
 - **The Canvas fallback** works and now uses lighter meshes. It meets the 8 ms target for surfaces, not yet for dense
   contours and tubes.
-- **Verification:** 1,679 exact and 106 floating-point checks, 0 failures, 12 of 12 planted errors caught. No human
-  review yet.
+- **Verification:** 65,043 exact and 101 floating-point checks, 0 failures, 16 of 16 planted errors caught. That
+  includes the geometry actually drawn, added after your independent testing found two faults (report 13). No human
+  review of the mathematics yet.

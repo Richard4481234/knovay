@@ -1,7 +1,9 @@
 # 5. Mathematical verification report
 
-**Result: on seed 20261212, 1,679 exact and 106 floating-point comparisons with SymPy 1.14.0 and mpmath 1.3.0, 0
-failures; all 12 planted errors caught.**
+**Result: on seed 20261212, 65,043 exact and 101 floating-point comparisons with SymPy 1.14.0 and mpmath 1.3.0, 0
+failures; all 16 planted errors caught.** Updated after the corrections to sampling and contour refinement that your
+independent testing found (report 13): the check now also examines the geometry that is drawn, and it fails on the
+engine as it was before those corrections (115 failures).
 
 These checks are evidence that the engine computes what it claims for the cases tested. They are not a proof, and no
 person has reviewed the mathematics.
@@ -14,6 +16,12 @@ person has reviewed the mathematics.
   - The engine's results are written in a form both accept.
 - **Seeded.** The cases are the same on every run: 20 fixed expressions chosen to probe domains and simplification
   (x²/x, (x²)^(1/2), √x², e^(ln x), xʸ, |x|³, |x|^(3/2) and others), plus 110 generated ones.
+- **Geometry as drawn** (`calc3a0_geometry.py`, added with report 13). From each expression as typed, the checker
+  derives the domain conditions itself. It then tests what the engine draws with mpmath's interval arithmetic:
+  - every box covered by a drawn surface triangle;
+  - every cell the engine calls excluded;
+  - every contour vertex and segment;
+  - every curve chord's parameter interval.
 - **Exact first.** A comparison is exact when SymPy decides `simplify(a − b) == 0`. When it cannot decide, the values
   are compared at 40 digits at points inside the domain, and counted separately.
 - **Skips are reported with their reasons, never counted as passes.**
@@ -38,7 +46,10 @@ person has reviewed the mathematics.
 | Quadrature: the error estimate covers the actual error | 10 | exact | 0 |
 | Curves: speed, curvature, torsion at exact parameters, and none where they do not exist | 150 | exact | 0 |
 | Arc length within its estimate; the polygon is a lower bound | 10 | exact | 0 |
-| Contour vertices on their level curves (within 10⁻⁸) | 5 | floating point | 0 |
+| Geometry: drawn triangles lie inside the domain as typed (35 surfaces, 1 to 64 cells per side) | 45,567 boxes | exact (interval arithmetic) | 0 |
+| Geometry: cells called excluded meet the excluded set | 15,724 | exact (interval arithmetic and witnesses) | 0 |
+| Geometry: contour vertices on their level curves (within 10⁻⁹, at 40 digits; 44 cases including x³⁰ on 1 to 16 cells) | 1,096 | exact | 0 |
+| Geometry: contour segments and curve chords inside the domain | 977 | exact (interval arithmetic) | 0 |
 
 **Skipped, with reasons:**
 - 1 expression was refused by the engine as defined nowhere (its denominator simplifies to 0).
@@ -59,7 +70,11 @@ person has reviewed the mathematics.
 - a wrong curvature (17/16 for 16/17);
 - a torsion reported for a straight line;
 - a "lower bound" above the true length;
-- a contour vertex moved by 10⁻⁶.
+- a contour vertex moved by 10⁻⁶;
+- the old refinement's unchecked vertex for x³⁰ = 0.1 (report 13);
+- the reported cell over [0, 1]² drawn for (x − 0.25)/(x − 0.25);
+- a cell of a function defined everywhere called excluded;
+- two pieces of (t, tan t) joined across a pole.
 
 ## 5.3 What the first runs found
 
@@ -85,7 +100,7 @@ person has reviewed the mathematics.
 | Preserve domains during simplification | conditions are recorded from the typed expression and travel with every simplified form and derivative (x²/x → x with x ≠ 0) | `calc-engine.test`, the domains area above |
 | Undefined, indeterminate, divergent, unresolved told apart | `result.js`: undefined (outside the domain), indeterminate (0/0, 0^0 at the point), divergent (proved: ∫₀¹ dx/x), unresolved (overflow, a sign floating point cannot decide, quadrature that did not converge) | `calc-engine.test`, `calc-numerics.test`, the reference page "Derivatives and kinds of result" |
 | Never a misleading number | `approx()` refuses non-finite values; boundaries in floating point are unresolved; `describe()` never shows an approximation without ≈ and its method | `calc-engine.test` |
-| No geometry across discontinuities or undefined regions | `sample.js` bisects each suspicious edge and leaves out cells, segments and arrows across jumps, asymptotes, holes and the window's edge | `calc-numerics.test` (floor, tan, 1/r², ln(x − y), steep but continuous functions) |
+| No geometry across discontinuities or undefined regions | A cell or chord is drawn only if the domain conditions, recorded from the expression as typed, provably hold on all of it (`enclose.js`, interval enclosures). Without conditions, edges are tested by refinement sampling. Corrected after your testing; limits in report 13 §13.5 | `calc-sampling.test` (the regression examples of report 13), `calc-numerics.test`, the geometry areas above |
 | Exact symbolic results apart from approximations | kind `exact` with its expression; kind `approx` with its method | throughout |
 | Estimated errors apart from guaranteed bounds | `estimate` (quadrature) and `bound` with its assumption (the inscribed polygon below the length) | `calc-numerics.test`, the curves area above |
 | Singularities, degenerate cases, extremes, invalid expressions | 1/x, ln 0, tan(π/2), 0/0, 0^0, a cusp (r′ = 0), a straight line (no N, B or τ), 10³⁰⁸, 5×10⁻³²⁴, NaN, ∞, hostile strings | `calc-engine.test`, `calc-numerics.test`, `view3d-camera.test` |
@@ -98,7 +113,10 @@ person has reviewed the mathematics.
 - The generated expressions are small (depth 2–3). Large expressions are covered by the size limits, not by checks.
 - Domain checks sample points: random ones, and the zero sets of polynomial denominators, logarithm arguments and
   even-root arguments. A missed condition on a non-polynomial locus could escape them.
-- The contour, field and surface sampling are checked for what they draw (vertices on level curves, no arrows at
-  undefined points, no cells across jumps in tests), not for every feature they might miss. A feature narrower than
-  1/64 of a grid step can be missed, and the pages say so.
+- The geometry checks cover the listed cases (35 surfaces, 44 contour cases, 7 curves), not every expression. They
+  show that what is drawn lies in the domain. They do not show that everything in the domain is drawn: cells at the
+  domain's edge are left out, and detail finer than the grid can be missed (report 13 §13.5).
+- Before the corrections, this report's checks passed on an engine that drew across x = 1/4 and left contour vertices
+  off their curves. The cases tested then did not include them. Passing checks are evidence for the cases tested,
+  nothing more.
 - Nothing here checks the explanations, the teaching or the wording.

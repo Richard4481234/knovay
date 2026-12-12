@@ -15,7 +15,7 @@ view.on('backend', () => { if (F) draw(); });
 
 const LEVELS = () => { const out = []; for (let k = -8; k <= 12; k++) { const v = k * 0.25; if (v >= BOUNDS.z[0] && v <= BOUNDS.z[1]) out.push(v); } return out; };
 function draw() {
-  grid = sampleGraph(f, BOUNDS, view.detail.contour, { zWindow: BOUNDS.z });
+  grid = sampleGraph(f, BOUNDS, view.detail.contour, { zWindow: BOUNDS.z, domain: F });
   view.set('surface', gridSurface(grid, { color: (p) => ramp((p[2] - BOUNDS.z[0]) / (BOUNDS.z[1] - BOUNDS.z[0])), opacity: 1 }), { pickable: true });
   levels();
 }
@@ -28,7 +28,8 @@ function levels() {
   view.set('contours', segments(pairs));
   const n = hi.length ? pieces(hi) : 0;
   setText($('#c3-c-out'), dec(c));
-  setText($('#c3-pieces'), n ? `${n} piece${n === 1 ? '' : 's'} in the window (pieces that meet at a crossing count as one)` : 'f does not take this value in the window');
+  const lost = all.unresolved[all.length - 1];
+  setText($('#c3-pieces'), `${n ? `${n} piece${n === 1 ? '' : 's'} in the window (pieces that meet at a crossing count as one)` : 'f does not take this value in the drawn part of the window'}${lost ? `; ${lost} crossing${lost === 1 ? '' : 's'} could not be located to tolerance and ${lost === 1 ? 'is' : 'are'} left out` : ''}`);
   setText($('#c3-levels'), `every 0.25 from ${dec(lv[0])} to ${dec(lv[lv.length - 1])}, drawn thin and grey`);
   map(lv, all, hi);
   view.describe();

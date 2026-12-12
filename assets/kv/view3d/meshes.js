@@ -4,7 +4,8 @@
 //                indices: Uint32Array, opacity }
 //   lines:     { kind: 'lines', positions: Float32Array (pairs of xyz), colors: Float32Array (rgb per vertex) }
 // Nothing here decides where a function is defined or continuous: the sampled grid says which cells may be drawn
-// (calc/sample.js), and a cell it marks invalid is simply not drawn, so no triangle bridges a gap or a jump.
+// (calc/sample.js), and only those are meshed. What that decision does and does not guarantee is set out at the top
+// of sample.js.
 
 // Knovay colours: navy (low), Calculo green (middle), gold (high). Height is also shown by shading and by the
 // contour lines, never by colour alone.

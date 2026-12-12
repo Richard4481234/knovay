@@ -26,7 +26,11 @@ symbolic mathematics imports the same modules; nothing in them is specific to Ca
   outside the domain.
 - `evaluate.valueAt(F, point)` returns a result of one of the six kinds in `result.js`. `describe(result)` is the only
   way a page turns one into words.
-- `sample.js` makes surfaces, contours, curves and fields that never bridge a gap or jump.
+- `sample.js` makes surfaces, contours, curves and fields. A cell or chord is drawn only if the expression's domain
+  conditions provably hold on all of it (`enclose.js`, interval enclosures); without conditions it is tested by
+  sampling, which can miss features narrower than its spacing. Report 13 has the details and limits.
+- `enclose.js` bounds an expression's values over a box (interval arithmetic) and decides whether its domain
+  conditions hold there: inside, meets the excluded set, or unresolved.
 - `quad.js` integrates with an error estimate and gives exact power integrals.
 - `curves.js` gives speed, curvature, torsion, the frame and length (estimate plus guaranteed lower bound).
 - `link.js` reads shared links as untrusted input.

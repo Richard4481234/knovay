@@ -53,13 +53,26 @@ def mutations(data):
     def m_lower_bound(d):
         L = d['lengths'][0]; L['lower'] = L['r']['value'] * 1.001; d['lengths'] = [L]
     def m_contour_vertex(d):
-        c = d['contours'][0]; c['vertices'][0] = [c['vertices'][0][0] + 1e-6, c['vertices'][0][1]]; d['contours'] = [c]
+        c = d['contours'][0]; v = c['segments'][0][0]; c['segments'][0][0] = [v[0] + 1e-6, v[1]]; d['contours'] = [c]
+    def m_contour_unchecked_midpoint(d):   # what the false-position refinement returned for x^30 = 0.1 on one cell
+        i = first(d['contours'], lambda c: c['src'] == 'x^30' and c['c'] == 0.1 and c['n'] == 1)
+        c = d['contours'][i]; c['segments'][0][0] = [0.9629808087364291, 0]; d['contours'] = [c]
+    def m_drawn_across_hole(d):            # the reported single cell over [0, 1]^2 for (x - 0.25)/(x - 0.25)
+        i = first(d['geometry'], lambda g: g['src'] == '(x - 0.25)/(x - 0.25)' and g['n'] == 1)
+        g = d['geometry'][i]; g['drawn'] = [[[0, 1], [0, 1]]]; g['excluded'] = []; d['geometry'] = [g]
+    def m_excluded_wrongly(d):             # a cell of a function defined everywhere, called excluded
+        i = first(d['geometry'], lambda g: g['src'] == 'atan(200*(x - 0.3))')
+        g = d['geometry'][i]; g['excluded'] = [g['drawn'][0]]; g['drawn'] = []; d['geometry'] = [g]
+    def m_curve_across_pole(d):            # two pieces of (t, tan t) joined across the pole at -pi/2
+        i = first(d['curvePieces'], lambda c: c['comps'] == ['t', 'tan(t)', '0'])
+        c = d['curvePieces'][i]; c['pieces'] = [c['pieces'][0] + c['pieces'][1]]; d['curvePieces'] = [c]
     return [m_derivative_sign, m_derivative_power, m_dropped_condition, m_wrong_simplification, m_exact_value, m_undefined_claimed,
-            m_estimate_too_small, m_divergent_called_convergent, m_curvature, m_torsion_of_line, m_lower_bound, m_contour_vertex]
+            m_estimate_too_small, m_divergent_called_convergent, m_curvature, m_torsion_of_line, m_lower_bound, m_contour_vertex,
+            m_contour_unchecked_midpoint, m_drawn_across_hole, m_excluded_wrongly, m_curve_across_pole]
 
 
 def only(d, keep):
-    for k in ('exprs', 'values', 'quads', 'powers', 'curves', 'lengths', 'contours'):
+    for k in ('exprs', 'values', 'quads', 'powers', 'curves', 'lengths', 'contours', 'geometry', 'curvePieces'):
         if k not in keep:
             d[k] = []
     return d
@@ -67,7 +80,8 @@ def only(d, keep):
 
 AREAS = {'m_derivative_sign': 'exprs', 'm_derivative_power': 'exprs', 'm_dropped_condition': 'exprs', 'm_wrong_simplification': 'exprs',
          'm_exact_value': 'values', 'm_undefined_claimed': 'values', 'm_estimate_too_small': 'quads', 'm_divergent_called_convergent': 'powers',
-         'm_curvature': 'curves', 'm_torsion_of_line': 'curves', 'm_lower_bound': 'lengths', 'm_contour_vertex': 'contours'}
+         'm_curvature': 'curves', 'm_torsion_of_line': 'curves', 'm_lower_bound': 'lengths', 'm_contour_vertex': 'contours',
+         'm_contour_unchecked_midpoint': 'contours', 'm_drawn_across_hole': 'geometry', 'm_excluded_wrongly': 'geometry', 'm_curve_across_pole': 'curvePieces'}
 
 if __name__ == '__main__':
     base = json.load(open(sys.argv[1]))
