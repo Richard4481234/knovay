@@ -34,7 +34,7 @@ jobs:
             echo "$repo @ $ref"
             git clone --quiet --depth 1 --branch "$ref" "$url" "$repo"
           done
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: knovay/package-lock.json }
       - run: npm ci
         working-directory: knovay
@@ -72,7 +72,7 @@ jobs:
             echo "$repo @ $ref"
             git clone --quiet --depth 1 --branch "$ref" "$url" "$repo"
           done
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: knovay/package-lock.json }
       - run: npm ci
         working-directory: knovay
@@ -100,7 +100,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.13' }
@@ -135,7 +135,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       # Test-only packages, installed without touching package.json. The "demo-" project id keeps the emulator
       # from ever contacting the real project; no credentials are available to this job.
