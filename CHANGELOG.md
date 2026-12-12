@@ -1,5 +1,48 @@
 # Changelog
 
+## Knovay 2.1 — Milestone 2C: Linearia (branch `knovay-2.1/milestone-2c`, not yet deployed)
+
+### Added
+- **Linearia**, the new name of the linear algebra laboratory ("An interactive linear algebra laboratory", from
+  Knovay; tagline "See what matrices do. Understand why they work."). URLs are unchanged. A preliminary name review
+  (web searches only; official trademark registers not searched) is in `docs/m2c/branding.md`.
+- Four explorers: **The four fundamental subspaces** (any matrix up to 4 × 5; domain and codomain drawn in 2D or a
+  turnable 3D view, algebraic above three dimensions; right-angle checks), **Eigenvalues and eigenvectors** (second
+  flagship: turn v, exact, symbolic and complex eigenvalues, multiplicities, diagonalizability, unit-circle mode),
+  **Composition and inverse transformations** (A·B next to B·A, staged animation, determinants multiply, undo), and
+  **Change of basis and diagonalization** (the B grid, [v]_B = P⁻¹v, [A]_B = P⁻¹AP, eigenbasis, PDP⁻¹, powers).
+- Four guided activities: "Where does the dimension go?", "Does order matter?", "Discover an eigenvector" and "A new
+  coordinate system", with exact simulations, predictions, tasks that need the learner, and mastery checks.
+- The **Linearia pathway**: eight steps from vectors to diagonalization, with prerequisites and objectives, on the hub
+  and on each explorer page.
+- Links between explorers that carry exact matrices (`#matrix=…`), validated (plain numbers only, size limits).
+- Engine modules `numeric.js` (singular values, numerical rank, conditioning), `spaces.js`, `eig2.js`, `space3.js`,
+  `share.js`, `shapes.js`; an independent cross-check in Python (`npm run verify:linearia`).
+- Interface: collapsible secondary readouts and explanations (closed at first on phones), Reset, Enlarge for the
+  drawings, camera presets and labelled axes in 3D.
+- Docs: `docs/m2c/` (review package, numerical review, math specs, verification, accessibility with a screen-reader
+  checklist, benchmarks, usability testing protocol, Milestone 2D proposal).
+
+### Changed
+- Approximate mode is scale-aware: numerical rank from singular values with tolerance max(m, n)·ε·σ_max, condition
+  numbers and their levels on the flagship (Stretching, Conditioning), and wording that never calls an approximate
+  matrix mathematically singular. Exact computation is unchanged.
+- Floating-point row reduction normalizes the scale first, and checks multipliers against exact 0 (it could refuse
+  its own steps for large entries, or take normalized entries for zeros).
+- Exact-to-decimal conversion no longer gives NaN for large fractions, keeps subnormals, and the drawings say when a
+  point is too far out to show; approximate values print in scientific notation instead of "≈0".
+- Corrected explanations: row operations keep the row space and null space and *can* change the column space; the
+  zero matrix's kernel is the whole plane; a nonzero determinant means invertible, not well conditioned.
+- The 2B benchmark summary no longer says every interaction responded within 100 ms ("Finish automatically" took
+  115 ms in that run).
+- Search: planned topics are now the Milestone 2D ones.
+
+### Fixed
+- The exact integer square root could freeze the eigenvalue page for very large entries.
+- Focus outlines on lesson answer boxes, stage headings and the new summaries were never drawn (an invalid CSS value).
+- Layout shift on the subspaces page, and on Linearia pages on slow phones when fonts arrived late (the two fonts
+  are preloaded on Linearia pages).
+
 ## Knovay 2.1 — Milestone 2B: Linear Algebra Lab, first three explorers (branch `knovay-2.1/milestone-2b`, not yet deployed)
 
 ### Added

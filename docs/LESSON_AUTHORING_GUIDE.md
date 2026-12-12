@@ -32,7 +32,7 @@ Stages may be any subset, in any order, of `intro`, `predict`, `explore`, `exper
   "subject": "calculus",                       // geometry, mechanics, calculus or linear-algebra (schema.js lists them)
   "level": "Intermediate",                     // Introductory, Intermediate or Advanced
   "minutes": 40,
-  "sim": "riemann",                            // right-triangle, projectile, riemann or matrix2 (assets/kv/learn/sims/manifest.js)
+  "sim": "riemann",                            // right-triangle, projectile, riemann, matrix2, subspaces23, eigen2, compose2 or basis2 (sims/manifest.js)
   "prerequisites": ["…"], "objectives": ["…"],
   "misconceptions": [{ "belief": "…", "correction": "…" }],
   "related": ["calculo-area-riemann"],         // optional: registry ids, shown as "Related simulations"
@@ -178,8 +178,23 @@ entry in `sims/manifest.js` (controls and state names, used by the validator), a
 
 The `matrix2` simulation (Milestone 2B, used by "Matrices as transformations of the plane") shows how a lesson can
 reuse a lab's code instead of copying it: `models.matrix2()` rounds the four entries to tenths and hands them to the
-Linear Algebra Lab's exact engine (`assets/kv/la/linalg.js`), so the determinant, rank and orientation the lesson
+Linearia's exact engine (the Linear Algebra Lab, named Linearia in Milestone 2C) (`assets/kv/la/linalg.js`), so the determinant, rank and orientation the lesson
 checks are exact fractions, the same numbers the lab shows; the drawing uses the lab's `plane.js`. Its controls are
 `a`, `b`, `c`, `d` (−4 to 4, step 0.1) and `letter`; its state names are `a`, `b`, `c`, `d`, `det`, `area`, `rank`,
 `orient` (1 kept, −1 reversed, 0 flattened) and `changes`. A lesson that uses it gets the lab's stylesheet
 (`assets/kv/la/la.css`) added by the build.
+
+### The four Linearia activity simulations (Milestone 2C)
+
+All four compute with Linearia's exact engine through `models.js` (no DOM there, with fact tests in
+`tests/unit/learn-la-activities.test.mjs`), draw with Linearia's `plane.js` or `space3.js`, and get `la.css` from the
+build (`LA_SIMS` in `tools/build.mjs`).
+
+| Simulation | Controls | State names | Notes |
+|---|---|---|---|
+| `subspaces23` | `a`…`f`, the entries of a 2 × 3 matrix, whole numbers −3 to 3 | `a`…`f`, `rank`, `nullity`, `rowDim`, `colDim`, `leftNullity`, `total` | the domain ℝ³ is drawn turnable (camera buttons; arrow keys on the drawing) |
+| `eigen2` | `a`…`d` (halves, −3 to 3), `theta` (0° to 359°, whole degrees), `showDirs` | `ratio` = (A·v)·v, `off` = distance of A·v from v's line, `lenAv`, `trace`, `det`, `disc`, `realCount`, `l1`, `l2`, `swept` | v's tip is dragged round the unit circle or turned with the arrow keys; `swept` is the range of angles visited since the matrix last changed; test "on the line" as `off` ≤ 10⁻⁶; eigen-lines are drawn only when `showDirs` is on and real eigenvalues exist |
+| `compose2` | `A`, `B` (choices: `rot90`, `shear`, `scale`, `stretch`, `reflect`, `proj`), `both` | `same`, `distinct`, `detA`, `detB`, `detAB`, `detBA`, `rankAB`, `rankBA`, `shown` | the second order (B·A) is drawn only when `both` is on: lock it off for a prediction first |
+| `basis2` | `p`, `q` (b₁), `r`, `s` (b₂), halves −3 to 3; `map` (`sym`, `upper`, `shear`) | `detP`, `indep`, `c1`, `c2` ([v]_B for v = (3, 1)), `m11`…`m22` ([A]_B), `off`, `diag` | b₁ and b₂ can be dragged; a dependent pair reports `indep` 0 and no coordinates |
+
+Feedback for a misconception may now use the question's placeholders (`{n}`), like prompts and hints.

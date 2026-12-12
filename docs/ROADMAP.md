@@ -17,6 +17,15 @@ Audit and rollback point; content registry; design system; new homepage; global 
 
 Simulation-page standard (equations panel, reset, full screen, share links that keep parameters, presentation mode); Learn / Explore / Experiment / Practice / Master components; 5–10 pilot lessons; local progress and bookmarks; privacy-conscious event analytics so pilots can be chosen and measured.
 
+### Status in Knovay 2.1 (December 2026)
+
+Milestones 2A (lesson framework, three pilots) and 2B (the linear algebra lab's first three explorers and a lesson)
+are built and approved; **2C** (Linearia: four more explorers, four guided activities, an eight-step pathway, the
+numerical stability review) is on branch `knovay-2.1/milestone-2c`, awaiting review (`docs/m2c/README.md`). The
+proposed **2D** (orthogonality, projections, Gram–Schmidt and QR, least squares, the SVD and low-rank approximation,
+3D determinants) is in `docs/m2c/milestone-2d-proposal.md` and will not start before approval. Nothing from 2A–2C is
+deployed yet. Linear algebra from Milestone 4 below has in effect begun early, as Linearia.
+
 ## Milestone 3: learning pathways
 
 Courses built from existing content (only labelled AP/TEKS-aligned after checking the official frameworks); practice and assessment; student dashboard (local first, export/import/reset); daily challenge across subjects; first teacher worksheets.

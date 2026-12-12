@@ -66,3 +66,20 @@ The build stops, writing nothing, if any of these fail:
 Warnings (printed, not fatal): a page whose canonical URL differs from the URL the hub links to; a guided-path step that matches no explorer title.
 
 Tests additionally check that counts match the files in each lab repository, that every Math Games ID exists in the app, and that `registry.json` is not stale.
+
+## Linearia (the linear algebra laboratory)
+
+`content/linear-algebra/lab.json` describes Linearia: `name`, `subtitle`, `parent`, `tagline`, `path`, `status`,
+`intro`, `planned`, `explorers` and (Milestone 2C) `pathway`. Each explorer has `slug`, `title`, `section`, `level`,
+`description`, `lede`, `keywords`, `script` and optionally `flagship`; its page body is
+`content/linear-algebra/<slug>.html` and its card picture `assets/kv/la/thumbs/<slug>.svg`. `tools/build.mjs` adds the
+explorers to the registry as simulations (counted like any other), builds their pages, the hub and the sitemap.
+
+`pathway` is a suggested order, not a course and not a lock: a list of steps, each with `title`, `explorer` (a
+slug; an explorer may serve two steps), an optional `lesson` (a lesson id; linked only once the lesson exists),
+`prerequisites` and `objectives`. The hub shows it as a numbered list; each explorer page says which step it is and
+links the steps before and after.
+
+Search: `data/curation.json` has Linearia's synonyms and the planned topics that still answer "planned, not available
+yet" (after 2C: orthogonality, projections, Gram–Schmidt, QR, least squares, SVD, low-rank approximation, 3D
+determinants).
