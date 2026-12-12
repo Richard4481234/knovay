@@ -38,33 +38,64 @@ kept outside the repository; see `rollback.md`).
 | Least squares | 400 (full rank, rank-deficient, the zero matrix, data fits with up to 12 points, repeated x) | rank and uniqueness; fit = A·x̂ and residual = b − A·x̂; Aᵀ(b − A·x̂) = 0; the reported SSR; A·x̂ equals the checker's own projection of b onto C(A); minimum norm (x̂ in the row space); n − r free directions, each in the null space and ⟂ x̂ | 2 185 | 0 |
 | Singular values squared | 300 matrices whose AᵀA or AAᵀ is 2 × 2 | σ² are the eigenvalues of the Gram matrix, exactly (in Q(√f)); order; repeated values | 623 | 0 |
 | 3 × 3 determinants | 500 (dependent columns, rank 0 to 3, fractions) | the three methods equal the Leibniz formula; orientation; volume; rank against independent elimination | 2 000 | 0 |
-| **Exact, total** | | | **17 675** | **0** |
+| **Exact, total** | | | **16 675** | **0** |
 
 ### Floating-point results
 
 | Area | Cases | What is checked | Checks | Failed | Skipped |
 |---|---|---|---|---|---|
 | QR in floating point | 126 (Läuchli matrices over a range of ε, random) | each method's reported QᵀQ − I and A − QR against the same quantities computed exactly from its doubles; A = QR to rounding level for all three; Householder orthogonal to rounding level; modified Gram–Schmidt's loss of orthogonality within c·κ·u | 1 390 | 0 | 0 |
-| SVD | 366 (rectangular, rank-deficient, repeated σ, zero, entries from 10⁻²⁰⁰ to 10²⁰⁰) | σ ≥ 0 and ordered; full U (m × m) and V (n × n); σ against LAPACK; A = UΣVᵀ; U and V orthogonal; numerical rank against NumPy; leading singular subspaces against LAPACK's, through projectors, across clear gaps | 3 211 | 0 | 24 |
+| SVD | 366 (rectangular, rank-deficient, repeated σ, zero, entries from 10⁻²⁰⁰ to 10²⁰⁰) | σ ≥ 0 and ordered; full U (m × m) and V (n × n); σ against LAPACK; A = UΣVᵀ; U and V orthogonal; numerical rank against NumPy; leading singular subspaces against LAPACK's, through projectors, across clear gaps | 3 210 | 0 | 24 + 242 |
 | Projections in floating point | 200 (dependent and nearly dependent spanning vectors) | numerical rank against NumPy; p against NumPy's projection; P² = P and Pᵀ = P to rounding; r ⟂ the spanning vectors; the nearly-dependent flag | 1 200 | 0 | 0 |
 | Least squares in floating point | 200 (ill-conditioned and rank-deficient included) | numerical rank against NumPy; x̂ against LAPACK's (the minimum-norm solution when rank-deficient), relative to κ; Aᵀr = 0 to rounding; the method (QR at full rank, the SVD otherwise) | 800 | 0 | 0 |
 | σ² against LAPACK | 300 | the exact σ² agree with LAPACK's σ to rounding | 300 | 0 | 0 |
 | Low-rank approximation | 120 (random, planted low rank, scaled by 10⁻¹⁰⁰ to 10¹⁰⁰, equal σ, 12 all-zero), every k from 0 to min(m, n) | ‖A − A_k‖₂ = σ_{k+1} and ‖A − A_k‖_F = √(Σσᵢ², i > k), computed from A − A_k; rank A_k ≤ k; A_k against LAPACK's truncation where it is unique; the figures the page reports (from the page's own module): both errors, the directly computed error, the energy kept, storage k(m + n + 1) against mn; errors never increase with k; A₀ = 0; k = min(m, n) reconstructs A; the zero matrix | 3 390 | 0 | 95 |
-| **Floating point, total** | | | **10 291** | **0** | **119** |
+| **Floating point, total** | | | **10 290** | **0** | **361** |
 
-**Total: 26 966 checks on 3 312 cases, 0 failed.** The summary is in `benchmarks/cross-check-summary.json`.
+**Total: 26 965 checks on 3 312 cases (16 675 exact, 10 290 floating point), 0 failed, 361 comparisons skipped with a
+stated reason.** The summary is in `benchmarks/cross-check-summary.json`.
 
-The skipped comparisons are cases where the answer is not determined at double precision (a singular value within a
-factor 2 of the rank tolerance, or two singular values too close for their directions to be defined). The other
-checks of those cases (reconstruction, orthogonality) still ran.
+*Correction (release review, December 2026).* Earlier versions of this page and of `README.md` gave the exact total as
+17 675; the rows above have always added up to 16 675, and the grand total (26 966 then, 26 965 now) was right. The
+figures above are from the release candidate: the SVD row has one check fewer than before (3 210, not 3 211) because
+the corrected SVD (see `math-specs.md`, "SVD reliability") moved one generated case's singular-value gap just below
+the point where its subspaces are compared.
 
-**The checker is not vacuous**: six errors were planted in a copy of the engine's answers (a square-free part off by
+### Skipped comparisons, by reason
+
+A comparison is skipped only when the quantity it would compare is not determined by the matrix at double precision.
+Every other check of the same case (reconstruction, orthogonality, ordering, the reported figures) still runs. No
+tolerance was changed and no case was removed for the release candidate.
+
+| Reason | Area | Skipped | Why the comparison would be meaningless |
+|---|---|---|---|
+| Rank not determined | SVD | 24 | a singular value lies within a factor 2 of the rank threshold max(m, n)·2⁻⁵²·σ₁, so either rank is defensible and the engine and NumPy may round differently |
+| Best rank-k approximation not unique | low-rank approximation | 95 | σₖ and σₖ₊₁ agree to within 10⁻⁶·σ₁, so infinitely many A_k are best and no single one can be compared with LAPACK's (the error identities are still checked) |
+| Singular subspace not determined | SVD | 242 | consecutive singular values agree to within 10⁻⁶·σ₁, so the subspace spanned by the leading singular vectors is not determined and its projector is not compared |
+
+The first two rows are the **119** skipped comparisons reported at the 2D delivery; they are unchanged. The third row
+is not new behaviour: since 2D the checker has compared singular subspaces only across clear gaps, but it did not count
+the subspace comparisons it left out. They are now counted and reported, so the total of skips rose from 119 to 361
+without any change to what is compared. The CI job prints this table in its summary.
+
+**The checker is not vacuous**: `tools/verify/planted_errors.py` plants errors in a copy of the engine's answers and
+requires the checker to report each one and to exit with an error. For 2D it plants eight (a square-free part off by
 one, a projection entry off by 10⁻⁶, an R̃ entry off by 10⁻⁶, a least-squares coefficient off by 10⁻⁶, σ₁ off by a
-relative 10⁻⁹, a determinant off by 1). The checker reported every one, 10 failures in all, and exited with an error
-(`benchmarks/cross-check-planted-errors.txt`).
+relative 10⁻⁹, a determinant off by 1, the low-rank page's reported error off by a relative 10⁻⁶, Householder's
+reported loss of orthogonality changed to 0.5); for 2C, four (a rank, a trace, a product entry and a coordinate, each
+off by 1). All twelve are caught (`benchmarks/cross-check-planted-errors.txt`).
 
-The 2C cross-check (`la2c_check.py`, 1800 cases) still passes on the 2D branch. Both cross-checks run locally
-(`npm run verify:linearia`, with Python 3 and NumPy installed); CI does not run them.
+The 2C cross-check (`la2c_check.py`, 1800 cases) still passes on the release candidate.
+
+### In CI (release review)
+
+The `linearia-verification` job in `.github/workflows/ci.yml` runs on every push and pull request: Python 3.13,
+NumPy 2.5.3 installed from `tools/verify/requirements.txt` with `--require-hashes --only-binary ':all:'` (wheels only,
+each pinned by SHA-256), fixed seeds (20261211 for 2D, 20261213 for 2C), both cross-checks, then the planted-error
+test. It fails on any verification failure or any planted error that is not caught, and writes cases, checks (exact
+and floating point separately), failures and skips by reason to the job summary. NumPy is used by this job only; it is
+not in `package.json` and nothing the site serves loads it. Locally: `npm run verify:linearia` and
+`npm run verify:planted`.
 
 ## 3. Unit and content tests (`tests/unit/`, `tests/content/`)
 

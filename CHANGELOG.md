@@ -1,5 +1,66 @@
 # Changelog
 
+## Knovay 2.1 — Release review: Linearia public beta release candidate (branch `knovay-2.1/milestone-2d`, not yet deployed)
+
+A narrow mathematical and release review of the approved Milestone 2D. No new explorers, activities or redesign.
+
+### Changed
+- **Condition numbers are named by kind.** A new `conditionFacts` gives the condition number that applies: κ₂ = σ₁/σₙ
+  for an invertible matrix; ∞ for inversion when the matrix is singular, with σ₁/σᵣ on the nonzero singular values
+  reported separately as effective conditioning; the least-squares condition number for a tall matrix with independent
+  columns; the minimum-norm one for a wide matrix with independent rows; none for the zero matrix. The SVD, least
+  squares and projection readouts, the SVD page's text and `docs/m2d/math-specs.md` use it. diag(2, 0) now reads
+  "κ₂ = ∞ … σ₁/σ₁ = 1 on the one nonzero singular value", not a condition number of 1.
+- **SVD reliability.** The one-sided Jacobi SVD stops after 80 sweeps and says so if it has not converged (every page
+  that uses it warns, and the result is not presented as confident); it reports whether its input was finite; each
+  rotation is computed with scaling, so entries near 10³⁰⁸ or 10⁻³⁰⁸ no longer overflow or stall; a matrix beyond double
+  precision gets a clear message. The page's reconstruction and orthogonality errors are measured, as before.
+- **Flat images of the cube.** When the 3 × 3 determinant is 0 with rank 2, the page and the "When volume disappears"
+  activity say whether the flattened cube is a hexagon (three different edge directions in one plane) or a
+  parallelogram, decided exactly. For columns (1, 0, 0), (0, 1, 0), (1, 1, 0) it is a hexagon; it was called a
+  parallelogram before.
+- **Floating-point wording** (`docs/m2c/numerics.md`, `docs/m2d/numerics.md`): the smallest normal double (2⁻¹⁰²²), the
+  subnormals, the smallest positive double (2⁻¹⁰⁷⁴) and rounding to zero are distinguished; values below 2⁻¹⁰⁷⁴ round
+  to 0 or to 2⁻¹⁰⁷⁴ under round-to-nearest, not always to 0. Exact fractions are now converted to doubles with correct
+  rounding (ties to even), subnormals included.
+- **Claims review** of the explorers' text and the lesson data: least-squares uniqueness only for independent columns;
+  Gram–Schmidt loses "at most about κ·u (often less)"; "a best approximation of rank k (the only one unless
+  σₖ = σₖ₊₁)"; low-rank denoising "often removes more noise than signal"; the hub's "How the numbers work" no longer
+  implies every exact input gives an exact output.
+- **Picture safety** in low-rank approximation: files over 40 MB or 50 million pixels, unsupported or damaged files are
+  refused with a message before decoding where the header allows; a newer choice cancels an older one and a stale result
+  is never shown; the same file can be chosen twice; if Web Workers are unavailable or fail, the SVD runs on the page
+  in slices of about 8 ms at 64 × 64 with a note, so the page does not freeze. The 128 px limit and local-only
+  processing are unchanged; nothing is uploaded, stored or counted.
+- **Lab strip, Option B.** At 740 px and below "Search all labs" becomes a magnifying-glass icon with the same
+  accessible name, destination and keyboard focus (an inset ring) and a target of about 28 × 43 px. The narrow layout
+  now starts at 740 px instead of 700 px, because between 701 and 717 px the desktop strip overflowed by up to 17 px;
+  below 440 px the gap between links is 8 px instead of 10 px, so the strip fits from 390 px with 12 px to spare. A
+  focused strip link is now scrolled wholly into view (browsers scroll a focused link only when it is entirely hidden,
+  so a partly hidden link stayed partly hidden; this also applied to lab links in 2.0). One canonical source
+  (`shared/kv-strip/`) propagated with `npm run nav:sync`; desktop unchanged; the strip still scrolls sideways when
+  needed (58 px at 320 px, 18 px at 360 px). The browser test now measures the strip in its real font on every
+  machine.
+- **Public beta presentation.** The hub states what the beta is, counted from the data (13 explorers, 9 activities, a
+  14-step pathway, exact arithmetic where supported, marked approximations where necessary, no account, progress and
+  pictures kept in the browser, no advertisements), names the three flagships and features low-rank approximation as
+  the practical application.
+- **Naming option.** The lab's public names come from `content/linear-algebra/lab.json`; `tools/rename-lab.mjs` can
+  switch every public mention to "Knovay Linear Algebra Lab" without changing a URL (tested, not applied).
+
+### Added
+- CI job `linearia-verification`: the Python cross-checks with NumPy pinned by hash, both seeds fixed, the planted-error
+  test, and a report of cases, checks, failures and skips by reason.
+- `docs/release-2.1/`: release report, trademark search checklist, beta testing checklist, public technical case study,
+  Search Console notes, Milestone 3 proposal (not implemented).
+- Unit and browser tests for all of the above.
+
+### Fixed
+- `docs/m2d/verification.md` and `docs/m2d/README.md` gave the exact-check total as 17 675; it is 16 675.
+- The cross-check did not count the singular-subspace comparisons it leaves out where singular values are too close
+  (242); they are now reported as skipped with their reason. The 119 skips reported at 2D are unchanged.
+- Lesson pages no longer embed authoring notes (`$comment`) in their lesson data.
+
 ## Knovay 2.1 — Milestone 2D: Linearia completion and public beta candidate (branch `knovay-2.1/milestone-2d`, not yet deployed)
 
 ### Added

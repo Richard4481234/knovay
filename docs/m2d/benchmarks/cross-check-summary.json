@@ -1,5 +1,6 @@
 {
  "seed": 20261211,
+ "cases": 3312,
  "areas": {
   "square-free radicals": {
    "kind": "exact",
@@ -28,9 +29,13 @@
   },
   "SVD in floating point": {
    "kind": "approx",
-   "checks": 3211,
+   "checks": 3210,
    "failed": 0,
-   "skipped": 24,
+   "skipped": 266,
+   "skipReasons": {
+    "rank not determined: a singular value lies within a factor 2 of the rank threshold max(m, n)\u00b72^-52\u00b7\u03c31": 24,
+    "singular subspace not determined: the gap between consecutive singular values is below 1e-6\u00b7\u03c31": 242
+   },
    "nearThreshold": 24
   },
   "projections in floating point": {
@@ -67,7 +72,10 @@
    "kind": "approx",
    "checks": 3390,
    "failed": 0,
-   "skipped": 95
+   "skipped": 95,
+   "skipReasons": {
+    "best rank-k approximation not unique: \u03c3_k and \u03c3_k+1 equal to within 1e-6\u00b7\u03c31": 95
+   }
   },
   "3 \u00d7 3 determinants (exact)": {
    "kind": "exact",
@@ -76,7 +84,9 @@
    "skipped": 0
   }
  },
- "total": 26966,
+ "total": 26965,
  "failed": 0,
- "numpy": "2.5.3"
+ "skipped": 361,
+ "numpy": "2.5.3",
+ "python": "3.13.18"
 }

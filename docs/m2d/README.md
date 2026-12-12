@@ -1,6 +1,7 @@
 # Milestone 2D review package: Linearia completion and the public beta candidate
 
-**Status: built on branch `knovay-2.1/milestone-2d` for review. Not merged, not deployed.** Nothing in production,
+**Status: approved (2D). The release review that followed is in `../release-2.1/README.md`, which supersedes the test
+figures below. Not merged, not deployed.** Nothing in production,
 DNS, Firestore rules, analytics, advertising, licensing or attribution was changed, and no data is collected. The
 navigation change for the four lab sites is prepared on branches of the same name in those repositories, not merged.
 
@@ -29,7 +30,7 @@ navigation change for the four lab sites is prepared on branches of the same nam
 | 11 | The fourteen-step pathway, in the brief's order, described as a sequence, not a course | the hub |
 | 12 | Hub: grouped quick-launch (Foundations, Transformations, Orthogonality, Numerical applications), the three flagships marked, "continue" from this browser only; no redesign | `/linear-algebra/` |
 | 13 | Links between explorers carrying exact values only | `math-specs.md` §9 |
-| 14 | Independent verification extended: 3312 cases, 26 966 checks, exact and floating-point reported separately, 0 failures; planted errors caught | `verification.md` |
+| 14 | Independent verification extended: 3312 cases, 26 966 checks at delivery (26 965 at the release candidate), exact and floating-point reported separately, 0 failures; planted errors caught | `verification.md` |
 | 15 | Accessibility (axe 0 violations in 44 runs, SVG label contrast, keyboard, spoken maths, reduced motion, 320 px, touch) and slow-phone benchmarks | `accessibility.md`, `benchmarks.md` |
 | 16 | Usability testing protocol (not run; no participants or results exist; no data collection) | `usability-testing-protocol.md` |
 | 17 | Four work packages, tests completed before each next package; problems found and fixed are listed in `CHANGELOG.md` | commits 2D.1 to 2D.4 |
@@ -43,7 +44,7 @@ navigation change for the four lab sites is prepared on branches of the same nam
 |---|---|
 | `npm test` (unit and content) | **166 of 166 passed** |
 | `npx playwright test` (desktop, tablet, phone) | **316 passed, 329 skipped, 0 failed** (skips are tests that run on one screen size only; 286 passed at the 2C baseline) |
-| `npm run verify:linearia` (Python cross-checks) | 2C: 1800 cases, 0 failures. 2D: 3312 cases, 26 966 checks (17 675 exact, 10 291 floating point), **0 failures**; 119 comparisons skipped where the answer is not determined at double precision |
+| `npm run verify:linearia` (Python cross-checks) | 2C: 1800 cases, 0 failures. 2D: 3312 cases, 26 966 checks (16 675 exact, 10 291 floating point; the exact figure was first printed here as 17 675, an addition error), **0 failures**; 119 comparisons skipped where the answer is not determined at double precision |
 | `npm run release:check` | 0 problems (deep links, sitemap, canonical URLs, outside hosts, registry, navigation order, storage keys) |
 | `npm run check`, `npm run verify`, `npm run nav:check`, secret scan | pass; generated files up to date; 185 lab pages and 5 switchers consistent; 0 possible secrets in all five repositories |
 | axe, every severity (44 runs) | 0 violations |

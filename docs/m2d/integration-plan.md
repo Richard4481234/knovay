@@ -47,7 +47,15 @@ So:
 If the labs were merged before knovay, their Linearia links would lead to a missing page until knovay is released;
 `rollback.md` says how to undo either step.
 
-## 4. A decision for the owner: the strip on narrow phones
+## 4. The strip on narrow phones (decided: Option B)
+
+**Decision (release review): Option B, applied.** At 740 px and below "Search all labs" is a magnifying-glass icon
+with the same accessible name, destination and keyboard focus (an inset ring) and a target of about 28 × 43 px; desktop
+is unchanged. The narrow layout starts at 740 px (it was 700) because the desktop strip overflowed between 701 and
+717 px, and the gap below 440 px is 8 px (it was 10). Measured in the strip's own font: everything fits from 390 px
+(12 px to spare at 390); at 320 px 58 px and at 360 px 18 px stay hidden and the strip scrolls. A focused link is
+scrolled wholly into view by a few lines added to the strip's existing head script. The analysis that led to the decision follows.
+
 
 The strip scrolls sideways when its links do not fit (its scrollbar is hidden, as in 2.0). Adding a seventh link
 changes what fits:
@@ -74,6 +82,7 @@ before release.
 ## 5. Not part of this plan
 
 - No DNS, hosting, Firestore, analytics, advertising or licensing change is needed for any step above.
-- The trademark review of the name "Linearia" is still to be done before public adoption (`docs/m2c/branding.md`). If
-  the name changes, it changes in `content/linear-algebra/lab.json`, `tools/build.mjs` (the Labs menu),
-  `shared/kv-strip/strip.html` and the five switchers, followed by a rebuild and `npm run nav:sync`. URLs stay the same.
+- The trademark review of the name "Linearia" is still to be done before public adoption (`docs/m2c/branding.md`,
+  `docs/release-2.1/trademark-checklist.md`). Since the release review the lab's public names come from
+  `content/linear-algebra/lab.json`, and `node tools/rename-lab.mjs` switches them (lab data, product entry, strip, the
+  five switchers) without changing any URL; it was tested on scratch clones and not applied.

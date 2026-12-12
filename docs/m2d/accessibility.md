@@ -77,6 +77,19 @@ within 39 ms at the 95th percentile, with the CPU slowed 4×. Dragging a 3D view
 - The guided activities' sliders use the steps of their models (quarters, whole degrees), so a screen-reader user
   hears each step; long sliders are tedious with arrow keys, and the number box next to each slider is the faster way.
 
+## 4a. The lab strip on phones (release review)
+
+At 740 px and below the strip's "Search all labs" link shows a magnifying-glass icon instead of words. Its accessible name is
+still "Search all labs" (from the link's `aria-label`, which matches the words shown on wider screens, so screen readers
+and voice control use the same name at every width), its destination is unchanged, its focus ring is drawn inside the link so the strip's edge cannot clip it,
+and its target is about 28 × 43 px. Browsers scroll a focused element into view only when it is entirely hidden, so
+a strip link that was partly hidden stayed partly hidden when focused (in 2.0 too); the strip's head script now
+scrolls the list so that a focused link is wholly visible. Browser tests at 320, 360, 390, 430, 701, 717, 740, 741,
+768 and 1280 px, in the strip's real font on any machine, check the name, the destination, the visible focus ring,
+the target size, that every link is wholly in view when reached with Tab or Shift+Tab, and that nothing is hidden at
+390 px and wider. Not yet checked: VoiceOver and TalkBack on real phones
+(`docs/release-2.1/beta-testing-checklist.md` items 6–7).
+
 ## 5. Checklist for a person who uses a screen reader (not yet done)
 
 To be run by someone who uses a screen reader daily (NVDA with Firefox or Chrome on Windows, VoiceOver with Safari on
