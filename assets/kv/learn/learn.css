@@ -244,3 +244,28 @@
 .kl-mat-v::before, .kl-mat-v::after { content: ""; position: absolute; top: 0; bottom: 0; width: .3em; border: 1.5px solid currentColor; }
 .kl-mat-c1 { grid-template-columns: auto; } .kl-mat-c3 { grid-template-columns: repeat(3, auto); } .kl-mat-c4 { grid-template-columns: repeat(4, auto); }
 .kl-mat-v::before { left: 0; border-right: 0; } .kl-mat-v::after { right: 0; border-left: 0; }
+
+/* Milestone 2C: the Linearia guided activities (two-panel simulations; the drawings use assets/kv/la/la.css) */
+.kl-sp-stage, .kl-cp-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: var(--kv-s3); align-content: start; }
+.kl-sp-fig, .kl-cp-fig { margin: 0; min-width: 0; }
+.kl-sp-fig figcaption, .kl-cp-fig figcaption { font-size: var(--kv-fs-sm); color: var(--kv-text-2); margin-top: var(--kv-s1, 4px); }
+.kl-cams { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.kl-sp-matrix { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kl-ctls--grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--kv-s2); }
+.kl-ctls--grid3 .kl-ctl { min-width: 0; }
+@media (max-width: 480px) { .kl-ctls--grid3 { grid-template-columns: minmax(0, 1fr); } }
+.kl-sim .la-shape-ghost { fill: none; stroke: #8A94A6; stroke-dasharray: 4 4; }
+.kl-sim .la-shape-mid { fill: rgba(29, 78, 216, .08); stroke: #1D4ED8; stroke-dasharray: 8 5; stroke-width: 1.5; }
+.kl-sim .la-label-small { font-size: 18px; fill: #4B5563; }
+.kl-sim .la-zero-dot { fill: #12305A; }
+.kl-sim .la-b-grid { stroke: #B45309; stroke-opacity: .55; stroke-width: 1.2; fill: none; }
+.kl-sim .la-path-b { stroke: #6B21A8; stroke-width: 2; stroke-dasharray: 6 5; fill: none; }
+.kl-sim--spaces, .kl-sim--compose { grid-template-columns: minmax(0, 1fr); }
+.kl-sim--spaces .kl-sim-panel, .kl-sim--compose .kl-sim-panel { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); align-items: start; }
+@media (max-width: 720px) { .kl-ctls--grid3 { grid-template-columns: minmax(0, 1fr); } }
+.kl-cp-stage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 560px) { .kl-cp-stage { grid-template-columns: minmax(0, 1fr); } }
+.kl-ctls--grid3 .kl-ctl { grid-template-columns: minmax(48px, 1fr) 4.2em; }
+.kl-ctls--grid3 .kl-ctl label { grid-column: 1 / -1; font-size: var(--kv-fs-sm); }
+.kl-ctls--grid3 .kl-unit { display: none; }
+.kl-cp-wait { margin: 0; padding: var(--kv-s4); border: 2px dashed #B8C0CC; border-radius: var(--kv-r-control); color: var(--kv-text-2); background: #fff; aspect-ratio: 1; display: grid; place-items: center; text-align: center; }

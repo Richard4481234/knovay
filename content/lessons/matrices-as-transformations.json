@@ -8,6 +8,7 @@
   "minutes": 35,
   "sim": "matrix2",
   "related": ["linear-algebra/matrix-transformations", "linear-algebra/vectors-span", "geoproof/rotation"],
+  "next": "where-does-the-dimension-go",
   "prerequisites": [
     "Points and vectors in the plane as pairs $(x, y)$.",
     "Multiplying and adding numbers, including negative numbers and fractions.",

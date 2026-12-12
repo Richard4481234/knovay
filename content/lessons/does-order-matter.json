@@ -1,0 +1,736 @@
+{
+  "$comment": "Guided activity (Milestone 2C), Linearia pathway step 6. The simulation (compose2) multiplies two named 2 × 2 matrices exactly; A·B means first B, then A. The second order is hidden until the learner has predicted and turns it on.",
+  "id": "does-order-matter",
+  "title": "Does order matter?",
+  "summary": "Do one transformation after another, then swap the order. Predict first, then find pairs that commute, pairs that do not, and what always multiplies: the determinant.",
+  "subject": "linear-algebra",
+  "level": "Intermediate",
+  "minutes": 25,
+  "sim": "compose2",
+  "related": [
+    "linear-algebra/composition-inverses",
+    "linear-algebra/matrix-transformations"
+  ],
+  "next": "discover-an-eigenvector",
+  "prerequisites": [
+    "Reading a 2 × 2 matrix as a transformation of the plane.",
+    "Multiplying two 2 × 2 matrices, row times column."
+  ],
+  "objectives": [
+    "Read $A·B$ as “first $B$, then $A$”, and predict where two maps in a row send a shape.",
+    "Find pairs of maps for which the order matters, and pairs for which it does not.",
+    "Use $det(A·B) = det A · det B$, and explain why a map that flattens the plane cannot be undone."
+  ],
+  "misconceptions": [
+    {
+      "belief": "“$A·B$ means do $A$ first.”",
+      "correction": "$A·B·v = A(B·v)$: $B$ acts on $v$ first. Read a product of maps from right to left."
+    },
+    {
+      "belief": "“Matrix multiplication is commutative, like multiplying numbers.”",
+      "correction": "Rotate by 90° and shear: the two orders put the F in different places. Some pairs commute, such as a scaling by 2 with anything, but most do not."
+    },
+    {
+      "belief": "“If $A·B ≠ B·A$, their determinants differ too.”",
+      "correction": "Both determinants equal $det A · det B$, a product of two numbers, which does not depend on the order."
+    },
+    {
+      "belief": "“A clever enough matrix can undo a projection.”",
+      "correction": "A projection sends many points to the same point. Undoing it would mean sending one point back to many places, which no map can do. A map with determinant 0 has no inverse."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "title": "One map after another",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Doing one transformation and then another is again a transformation, and its matrix is the product. The order of the factors is the order of the steps read from right to left: $A·B·v = A(B·v)$, so $B$ acts first."
+        },
+        {
+          "type": "text",
+          "text": "Does the order matter? You will predict before you see."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "How this activity works",
+          "text": "First a prediction, then the simulation shows one order; you reveal the other yourself. The mastery check at the end uses new numbers every time."
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "kind": "predict",
+      "title": "Make a prediction",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Let $A$ be the rotation by 90°, $[[0, −1], [1, 0]]$, and $B$ the horizontal shear $[[1, 1], [0, 1]]$."
+        },
+        {
+          "type": "predict",
+          "id": "p-order",
+          "kind": "choice",
+          "prompt": "Will “first $B$, then $A$” put the letter F in the same place as “first $A$, then $B$”?",
+          "options": [
+            "Yes, always",
+            "No, the places differ",
+            "Only if the shape is symmetric"
+          ]
+        },
+        {
+          "type": "predict",
+          "id": "p-det",
+          "kind": "number",
+          "prompt": "$det A = 1$ and $det B = 1$. What do you think $det(A·B)$ is?"
+        }
+      ]
+    },
+    {
+      "id": "explore",
+      "kind": "explore",
+      "title": "First B, then A",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The faint F is the start, the dashed F is after the first step, and the solid F is after both. For now only one order is shown."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "A": "rot90",
+              "B": "shear",
+              "both": false
+            },
+            "lock": [
+              "both"
+            ]
+          }
+        },
+        {
+          "type": "task",
+          "id": "t-choose",
+          "text": "Change $B$ to a different map and watch both the dashed and the solid F.",
+          "when": {
+            "not": {
+              "choice": "B",
+              "equals": "shear"
+            }
+          },
+          "done": "The dashed F shows $B$ alone; the solid F shows $A$ applied to that. The product $A·B$ is the one matrix that does both steps at once."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "A": "rot90",
+              "B": "shear",
+              "both": false
+            },
+            "unlock": [
+              "both"
+            ]
+          }
+        },
+        {
+          "type": "task",
+          "id": "t-both",
+          "text": "Back to the rotation and the shear. Now turn on “Show the other order too” and compare.",
+          "when": {
+            "expr": "shown",
+            "op": "=",
+            "value": 1
+          },
+          "done": "The two panels differ: $A·B = [[0, −1], [1, 1]]$ but $B·A = [[1, −1], [1, 0]]$. Shearing then rotating is not rotating then shearing."
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "When does order matter?",
+      "blocks": [
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "A": "rot90",
+              "B": "shear",
+              "both": true
+            }
+          }
+        },
+        {
+          "type": "task",
+          "id": "t-commute",
+          "text": "Find two **different** maps whose two orders give the same result.",
+          "hint": "Try a map that treats every direction the same way.",
+          "when": {
+            "all": [
+              {
+                "expr": "same",
+                "op": "=",
+                "value": 1
+              },
+              {
+                "expr": "distinct",
+                "op": "=",
+                "value": 1
+              }
+            ]
+          },
+          "done": "Scaling by 2 commutes with every map: it stretches all directions equally, before or after. Maps that only stretch along the axes (stretch, reflect, project) also commute with each other."
+        },
+        {
+          "type": "task",
+          "id": "t-differ",
+          "text": "Find another pair, without the shear, whose two orders differ.",
+          "when": {
+            "all": [
+              {
+                "expr": "same",
+                "op": "=",
+                "value": 0
+              },
+              {
+                "not": {
+                  "choice": "A",
+                  "equals": "shear"
+                }
+              },
+              {
+                "not": {
+                  "choice": "B",
+                  "equals": "shear"
+                }
+              }
+            ]
+          },
+          "done": "A rotation does not commute with a stretch, a reflection or a projection: turning first changes which direction gets stretched or flattened."
+        },
+        {
+          "type": "task",
+          "id": "t-flat",
+          "text": "Make $A·B$ flatten the plane.",
+          "when": {
+            "expr": "detAB",
+            "op": "=",
+            "value": 0
+          },
+          "done": "With a projection in the product, $det(A·B) = 0$ in either order: the whole plane lands on a line."
+        },
+        {
+          "type": "record",
+          "id": "r-det",
+          "text": "Record at least four pairs with their determinants.",
+          "min": 4,
+          "columns": [
+            {
+              "key": "a",
+              "label": "$A$",
+              "choice": "A"
+            },
+            {
+              "key": "b",
+              "label": "$B$",
+              "choice": "B"
+            },
+            {
+              "key": "deta",
+              "label": "$det A$",
+              "expr": "detA",
+              "digits": 0
+            },
+            {
+              "key": "detb",
+              "label": "$det B$",
+              "expr": "detB",
+              "digits": 0
+            },
+            {
+              "key": "detab",
+              "label": "$det(A·B)$",
+              "expr": "detAB",
+              "digits": 0
+            },
+            {
+              "key": "detba",
+              "label": "$det(B·A)$",
+              "expr": "detBA",
+              "digits": 0
+            }
+          ]
+        },
+        {
+          "type": "task",
+          "id": "t-rec",
+          "text": "Record four pairs, including two different determinants of $A·B$.",
+          "when": {
+            "all": [
+              {
+                "records": "r-det",
+                "min": 4
+              },
+              {
+                "records": "r-det",
+                "min": 2,
+                "distinct": "detab"
+              }
+            ]
+          },
+          "done": "In every row, $det(A·B) = det(B·A) = det A · det B$, even when the matrices $A·B$ and $B·A$ differ."
+        }
+      ]
+    },
+    {
+      "id": "observe",
+      "kind": "observe",
+      "title": "What did you find?",
+      "blocks": [
+        {
+          "type": "reveal",
+          "prediction": "p-order",
+          "after": [
+            "t-both"
+          ],
+          "text": "The places **differ**. Shearing then rotating gives $[[0, −1], [1, 1]]$; rotating then shearing gives $[[1, −1], [1, 0]]$. Matrix multiplication is not commutative."
+        },
+        {
+          "type": "reveal",
+          "prediction": "p-det",
+          "after": [
+            "t-rec"
+          ],
+          "text": "$det(A·B) = det A · det B = 1 · 1 = 1$: both maps keep areas, so doing both keeps areas, in either order."
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-undo",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "$A·B$ sends two different points to the same point. Can any matrix $C$ undo it, so that $C·(A·B)·x = x$ for every $x$?",
+            "options": [
+              "Yes: $C = B^{-1}·A^{-1}$",
+              "No: $C$ would have to send one point back to two places",
+              "Yes, if $A$ and $B$ are both invertible"
+            ],
+            "correct": 1,
+            "feedback": [
+              "That inverse exists only when $A$ and $B$ are invertible. Here $A·B$ merges two points, so at least one of them is not.",
+              "Right. Once two inputs share an output, no map can tell them apart again. $A·B$ is singular: its determinant is 0.",
+              "If $A$ and $B$ were both invertible, $A·B$ could not merge two points. So one of them is singular."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "kind": "explain",
+      "title": "Why it works",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "**Composition is multiplication.** Column $j$ of $A·B$ is $A$ times column $j$ of $B$: where $B$ sends a basis vector, $A$ then moves it. So the product does $B$ first."
+        },
+        {
+          "type": "math",
+          "display": "(A·B)v = A(B·v)",
+          "label": "A times B, applied to v, equals A applied to B times v"
+        },
+        {
+          "type": "text",
+          "text": "**Why order usually matters.** In $A·B$, $A$ acts on what $B$ produced; in $B·A$, $B$ acts on what $A$ produced. A rotation turns the direction that a stretch is about to stretch, so the two results differ."
+        },
+        {
+          "type": "text",
+          "text": "**Determinants multiply.** $B$ multiplies every area by $|det B|$ and then $A$ multiplies by $|det A|$; the signs combine the same way for orientation. Numbers commute, so the order does not matter here."
+        },
+        {
+          "type": "math",
+          "display": "det(A·B) = det A · det B = det(B·A)",
+          "label": "determinant of A B equals det A times det B equals determinant of B A"
+        },
+        {
+          "type": "callout",
+          "kind": "proof",
+          "title": "Inverses, in the right order",
+          "text": "If $A$ and $B$ are invertible, $(A·B)^{-1} = B^{-1}·A^{-1}$: undo the last step first, as you take off shoes before socks. If $det(A·B) = 0$, two different inputs share an output and no inverse exists."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Practise",
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "q-prod",
+            "kind": "number",
+            "type": "computation",
+            "prompt": "$A = [[{a}, {b}], [{c}, {d}]]$ and $B = [[{e}, {f}], [{g}, {k}]]$. What is the top-left entry of $A·B$?",
+            "params": {
+              "a": {
+                "int": [
+                  -3,
+                  3
+                ]
+              },
+              "b": {
+                "int": [
+                  -3,
+                  3
+                ]
+              },
+              "c": {
+                "int": [
+                  -3,
+                  3
+                ]
+              },
+              "d": {
+                "int": [
+                  -3,
+                  3
+                ]
+              },
+              "e": {
+                "int": [
+                  -3,
+                  3
+                ]
+              },
+              "f": {
+                "int": [
+                  -3,
+                  3
+                ]
+              },
+              "g": {
+                "int": [
+                  -3,
+                  3
+                ]
+              },
+              "k": {
+                "int": [
+                  -3,
+                  3
+                ]
+              }
+            },
+            "reject": "1 - min(abs(b*g - f*c), 1)",
+            "answer": "a*e + b*g",
+            "tol": {
+              "abs": 0.001
+            },
+            "misconceptions": [
+              {
+                "answer": "e*a + f*c",
+                "feedback": "That is the top-left entry of $B·A$: row 1 of $B$ times column 1 of $A$. For $A·B$ use row 1 of $A$ and column 1 of $B$."
+              }
+            ],
+            "hints": [
+              "Top-left entry = row 1 of $A$ times column 1 of $B$.",
+              "$({a})({e}) + ({b})({g})$."
+            ],
+            "solution": "Row 1 of $A$ is $({a}, {b})$ and column 1 of $B$ is $({e}, {g})$, so the entry is ${a}·{e} + {b}·{g} = {=a*e+b*g}$."
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-det",
+            "kind": "number",
+            "type": "computation",
+            "prompt": "$det A = {p}$ and $det B = {q}$. What is $det(B·A)$?",
+            "params": {
+              "p": {
+                "int": [
+                  -4,
+                  5
+                ]
+              },
+              "q": {
+                "int": [
+                  -4,
+                  5
+                ]
+              }
+            },
+            "reject": "1 - min(abs(p*q - p - q), 1)",
+            "answer": "p*q",
+            "tol": {
+              "abs": 0.001
+            },
+            "misconceptions": [
+              {
+                "answer": "p + q",
+                "feedback": "Determinants multiply, they do not add: the area factors are applied one after the other."
+              }
+            ],
+            "hints": [
+              "Each map multiplies areas by its determinant, one after the other."
+            ],
+            "solution": "$det(B·A) = det B · det A = {q} · {p} = {=p*q}$, the same as $det(A·B)$."
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-which",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "You want to shear first and then rotate. With $S$ the shear and $R$ the rotation, which product does that?",
+            "options": [
+              "$R·S$",
+              "$S·R$"
+            ],
+            "correct": 0,
+            "feedback": [
+              "Yes. In $R·S·v = R(S·v)$, the shear acts first and the rotation second.",
+              "$S·R·v = S(R·v)$ rotates first. The step written last (rightmost) happens first."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "kind": "mastery",
+      "title": "Mastery check",
+      "blocks": [
+        {
+          "type": "mastery",
+          "id": "m-order",
+          "text": "Show that you can compose maps and use determinants on your own. Each question has new numbers.",
+          "items": 4,
+          "pass": 3,
+          "pool": [
+            {
+              "id": "m-prod",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "$A = [[{a}, {b}], [{c}, {d}]]$, $B = [[{e}, {f}], [{g}, {k}]]$. Top-left entry of $A·B$?",
+              "params": {
+                "a": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "b": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "c": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "d": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "e": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "f": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "g": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "k": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                }
+              },
+              "answer": "a*e + b*g",
+              "tol": {
+                "abs": 0.001
+              }
+            },
+            {
+              "id": "m-prod2",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "$A = [[{a}, {b}], [{c}, {d}]]$, $B = [[{e}, {f}], [{g}, {k}]]$. Bottom-left entry of $A·B$?",
+              "params": {
+                "a": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "b": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "c": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "d": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "e": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "f": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "g": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                },
+                "k": {
+                  "int": [
+                    -3,
+                    3
+                  ]
+                }
+              },
+              "answer": "c*e + d*g",
+              "tol": {
+                "abs": 0.001
+              }
+            },
+            {
+              "id": "m-det",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "$det A = {p}$ and $det B = {q}$. What is $det(A·B)$?",
+              "params": {
+                "p": {
+                  "int": [
+                    -4,
+                    5
+                  ]
+                },
+                "q": {
+                  "int": [
+                    -4,
+                    5
+                  ]
+                }
+              },
+              "answer": "p*q",
+              "tol": {
+                "abs": 0.001
+              }
+            },
+            {
+              "id": "m-det2",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "$det(A·B) = {r}$ and $det A = {p}$. What is $det B$?",
+              "params": {
+                "p": {
+                  "pick": [
+                    -3,
+                    -2,
+                    -1,
+                    1,
+                    2,
+                    3,
+                    4
+                  ]
+                },
+                "q": {
+                  "int": [
+                    -3,
+                    4
+                  ]
+                },
+                "r": {
+                  "expr": "p*q"
+                }
+              },
+              "answer": "q",
+              "tol": {
+                "abs": 0.001
+              }
+            },
+            {
+              "id": "m-inv",
+              "kind": "choice",
+              "type": "concept",
+              "prompt": "$A$ and $B$ are invertible. Which is the inverse of $A·B$?",
+              "options": [
+                "$A^{-1}·B^{-1}$",
+                "$B^{-1}·A^{-1}$",
+                "$A·B$ itself",
+                "It has none"
+              ],
+              "correct": 1
+            },
+            {
+              "id": "m-commute",
+              "kind": "choice",
+              "type": "concept",
+              "prompt": "Which pair always commutes?",
+              "options": [
+                "A rotation by 90° and a shear",
+                "A scaling by 3 and any 2 × 2 matrix",
+                "A reflection and a rotation by 90°",
+                "A projection and a rotation by 90°"
+              ],
+              "correct": 1
+            },
+            {
+              "id": "m-flat",
+              "kind": "choice",
+              "type": "concept",
+              "prompt": "$det A = 0$ and $B$ is invertible. Is $A·B$ invertible?",
+              "options": [
+                "Yes, because $B$ is",
+                "No, because $det(A·B) = 0$",
+                "Only if $B·A$ is"
+              ],
+              "correct": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

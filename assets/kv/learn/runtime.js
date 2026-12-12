@@ -4,12 +4,13 @@
 // the mastery check, bookmarks and progress. Lesson data is never executed: formulas go through expr.js.
 import { validateLesson, STAGE_LABELS } from './schema.js';
 import { compile } from './expr.js';
-import { checkNumber, checkChoice, drawParams, rng, fmt } from './check.js';
+import { checkNumber, checkChoice, drawParams, rng, fmt, fill } from './check.js';
 import { createProgress, browserStorage } from './progress.js';
 import { questionHTML, inline, esc } from './render.js';
 import { SIMS } from './sims/manifest.js';
 
-const SIM_MODULES = { 'right-triangle': () => import('./sims/right-triangle.js'), projectile: () => import('./sims/projectile.js'), riemann: () => import('./sims/riemann.js'), matrix2: () => import('./sims/matrix2.js') };
+const SIM_MODULES = { 'right-triangle': () => import('./sims/right-triangle.js'), projectile: () => import('./sims/projectile.js'), riemann: () => import('./sims/riemann.js'), matrix2: () => import('./sims/matrix2.js'),
+  subspaces23: () => import('./sims/subspaces23.js'), eigen2: () => import('./sims/eigen2.js'), compose2: () => import('./sims/compose2.js'), basis2: () => import('./sims/basis2.js') };
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -240,8 +241,8 @@ export async function start() {
       if (ok) { P.activity(L, `q-${q.id}`); wrong = 0; }
       else wrong++;
       fb.className = `kl-feedback ${ok ? 'is-correct' : 'is-wrong'}`;
-      fb.innerHTML = ok ? `<strong>Correct.</strong> ${r.message ? inline(r.message) : ''}`
-        : `<strong>Not yet.</strong> ${r.message ? inline(r.message) : q.kind === 'number' ? 'Check your working and try again.' : ''}${wrong >= 2 && q.hints && hintsShown < q.hints.length ? ' A hint may help.' : ''}`;
+      fb.innerHTML = ok ? `<strong>Correct.</strong> ${r.message ? inline(fill(r.message, params)) : ''}`
+        : `<strong>Not yet.</strong> ${r.message ? inline(fill(r.message, params)) : q.kind === 'number' ? 'Check your working and try again.' : ''}${wrong >= 2 && q.hints && hintsShown < q.hints.length ? ' A hint may help.' : ''}`;
       refreshStages();
     });
     const hintBtn = $('.kl-hint-btn', form);

@@ -166,6 +166,7 @@ export function addHandle(P, svg, opts) {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
     if (!k) return;
     e.preventDefault();
+    if (opts.key) { opts.key(k[0] + k[1] > 0 ? 1 : -1, e.shiftKey); return; }   // e.g. a point that turns round a circle
     const st = opts.keyStep(e.shiftKey), p = opts.get();
     opts.set(opts.snap([p[0] + k[0] * st, p[1] + k[1] * st]), 'key');
   });

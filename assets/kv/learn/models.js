@@ -4,6 +4,8 @@
 
 import { Q } from '../la/rational.js';
 import { EXACT, describe2x2 } from '../la/linalg.js';
+import { fourSubspaces, coordinates, inBasis } from '../la/spaces.js';
+import { eig2 } from '../la/eig2.js';
 
 const DEG = Math.PI / 180;
 
@@ -103,4 +105,81 @@ export function matrix2({ a, b, c, d }) {
   const f = describe2x2(EXACT, [[t(a), t(b)], [t(c), t(d)]]);
   const det = f.det.toNumber();
   return { a: t(a).toNumber(), b: t(b).toNumber(), c: t(c).toNumber(), d: t(d).toNumber(), det, area: Math.abs(det), rank: f.rank, orient: f.orientation };
+}
+
+// ---- Milestone 2C: the four Linearia guided activities -------------------------------------------------------------
+// Each reads its controls to the controls' step, computes exactly with the Linearia engine, and reports plain numbers.
+const halves = (x) => Q.of(Math.round(x * 2), 2);
+const whole = (x) => Q.of(Math.round(x));
+
+// "Where does the dimension go?": a 2 × 3 matrix [[a, b, c], [d, e, f]] with whole-number entries.
+export function subspaces23({ a, b, c, d, e, f }) {
+  const A = [[a, b, c], [d, e, f]].map((r) => r.map(whole));
+  const S = fourSubspaces(EXACT, A);
+  const n = (x) => x.toNumber();
+  return {
+    a: n(A[0][0]), b: n(A[0][1]), c: n(A[0][2]), d: n(A[1][0]), e: n(A[1][1]), f: n(A[1][2]),
+    rank: S.rank, nullity: S.nullity, rowDim: S.rank, colDim: S.rank, leftNullity: S.leftNullity, total: S.rank + S.nullity,
+    bases: { row: S.row.map((v) => v.map(n)), null: S.null.map((v) => v.map(n)), col: S.col.map((v) => v.map(n)), leftNull: S.leftNull.map((v) => v.map(n)) },
+  };
+}
+
+// "Discover an eigenvector": a 2 × 2 matrix with entries in halves and a unit vector v at angle theta (whole degrees).
+// ratio = (A·v)·v is how far A·v reaches along v (negative: reversed); off = |v × A·v| is how far A·v is from the line
+// of v. Both are exactly 0 or the eigenvalue at an eigen-direction, up to floating-point rounding of cos and sin.
+export function eigen2({ a, b, c, d, theta }) {
+  const A = [[a, b], [c, d]].map((r) => r.map(halves));
+  const [[pa, pb], [pc, pd]] = A.map((r) => r.map((x) => x.toNumber()));
+  const th = Math.round(theta), rad = (th * Math.PI) / 180, v = [Math.cos(rad), Math.sin(rad)];
+  const Av = [pa * v[0] + pb * v[1], pc * v[0] + pd * v[1]];
+  const E = eig2(EXACT, A);
+  const realCount = E.kind === 'distinct' ? 2 : E.kind === 'repeated' ? 1 : 0;
+  const vals = E.values.map((x) => x.num).sort((p, q) => q - p);
+  const re = E.t.toNumber() / 2;
+  return {
+    a: pa, b: pb, c: pc, d: pd, theta: th, ratio: Av[0] * v[0] + Av[1] * v[1], off: Math.abs(v[0] * Av[1] - v[1] * Av[0]),
+    lenAv: Math.hypot(...Av), trace: E.t.toNumber(), det: E.D.toNumber(), disc: E.disc.toNumber(), realCount,
+    l1: realCount ? vals[0] : re, l2: realCount ? vals[vals.length - 1] : re,
+  };
+}
+
+// "Does order matter?": two named matrices; A·B means "first B, then A".
+export const COMPOSE_MAPS = {
+  rot90: { name: 'rotation by 90°', M: [[0, -1], [1, 0]] },
+  shear: { name: 'horizontal shear', M: [[1, 1], [0, 1]] },
+  scale: { name: 'scaling by 2', M: [[2, 0], [0, 2]] },
+  stretch: { name: 'stretch x by 2', M: [[2, 0], [0, 1]] },
+  reflect: { name: 'reflection in the x-axis', M: [[1, 0], [0, -1]] },
+  proj: { name: 'projection onto the x-axis', M: [[1, 0], [0, 0]] },
+};
+export function compose2({ A, B }) {
+  const q = (M) => M.map((r) => r.map((x) => Q.of(x)));
+  const MA = q(COMPOSE_MAPS[A].M), MB = q(COMPOSE_MAPS[B].M);
+  const mul = (X, Y) => [0, 1].map((i) => [0, 1].map((j) => X[i][0].mul(Y[0][j]).add(X[i][1].mul(Y[1][j]))));
+  const AB = mul(MA, MB), BA = mul(MB, MA);
+  const det = (M) => M[0][0].mul(M[1][1]).sub(M[0][1].mul(M[1][0])).toNumber();
+  const same = AB.every((r, i) => r.every((x, j) => x.sub(BA[i][j]).isZero()));
+  const rank = (M) => describe2x2(EXACT, M).rank;
+  return { A, B, same: same ? 1 : 0, distinct: A === B ? 0 : 1, detA: det(MA), detB: det(MB), detAB: det(AB), detBA: det(BA), rankAB: rank(AB), rankBA: rank(BA),
+    AB: AB.map((r) => r.map((x) => x.toNumber())), BA: BA.map((r) => r.map((x) => x.toNumber())), MA: COMPOSE_MAPS[A].M, MB: COMPOSE_MAPS[B].M };
+}
+
+// "A new coordinate system": basis b1 = (p, q), b2 = (r, s) in halves, a fixed vector v = (3, 1) and a chosen map.
+export const BASIS_MAPS = {
+  sym: { name: '[[2, 1], [1, 2]]', M: [[2, 1], [1, 2]] },
+  upper: { name: '[[3, 1], [0, 2]]', M: [[3, 1], [0, 2]] },
+  shear: { name: '[[1, 1], [0, 1]], a shear', M: [[1, 1], [0, 1]] },
+};
+export const BASIS_V = [3, 1];
+export function basis2({ p, q, r, s, map }) {
+  const P = [[halves(p), halves(r)], [halves(q), halves(s)]];
+  const A = BASIS_MAPS[map].M.map((row) => row.map((x) => Q.of(x)));
+  const detP = P[0][0].mul(P[1][1]).sub(P[0][1].mul(P[1][0]));
+  const base = { p: P[0][0].toNumber(), q: P[1][0].toNumber(), r: P[0][1].toNumber(), s: P[1][1].toNumber(), map, detP: detP.toNumber() };
+  if (detP.isZero()) return { ...base, indep: 0, c1: 0, c2: 0, m11: 0, m12: 0, m21: 0, m22: 0, off: 0, diag: 0 };
+  const co = coordinates(EXACT, P, BASIS_V.map((x) => Q.of(x))).coords;
+  const M = inBasis(EXACT, A, P).AB;
+  const n = (x) => x.toNumber();
+  const off = Math.abs(n(M[0][1])) + Math.abs(n(M[1][0]));
+  return { ...base, indep: 1, c1: n(co[0]), c2: n(co[1]), m11: n(M[0][0]), m12: n(M[0][1]), m21: n(M[1][0]), m22: n(M[1][1]), off, diag: M[0][1].isZero() && M[1][0].isZero() ? 1 : 0 };
 }

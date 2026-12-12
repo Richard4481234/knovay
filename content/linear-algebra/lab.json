@@ -6,7 +6,7 @@
   "parent": "Knovay",
   "tagline": "See what matrices do. Understand why they work.",
   "path": "/linear-algebra/",
-  "status": "Seven explorers along an eight-step pathway. Linearia is not a complete course: orthogonality, least squares and the singular value decomposition are still to come.",
+  "status": "Seven explorers along an eight-step pathway. Linearia is not complete: orthogonality, least squares and the singular value decomposition are still to come.",
   "intro": "Vectors, matrices and row reduction you can take apart with your hands. Every number is computed exactly, as a fraction, whenever what you type is exact, and every approximation is marked with ≈.",
   "planned": [
     "Orthogonality and orthogonal projections",

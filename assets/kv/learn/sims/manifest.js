@@ -45,4 +45,43 @@ export const SIMS = {
     },
     state: { a: 'number', b: 'number', c: 'number', d: 'number', det: 'number', area: 'number', rank: 'number', orient: 'number', changes: 'number' },
   },
+  // Milestone 2C: the four Linearia guided activities
+  subspaces23: {
+    title: 'A 2×3 matrix: where the dimensions go',
+    controls: Object.fromEntries([['a', 'row 1, column 1'], ['b', 'row 1, column 2'], ['c', 'row 1, column 3'], ['d', 'row 2, column 1'], ['e', 'row 2, column 2'], ['f', 'row 2, column 3']]
+      .map(([k, where]) => [k, { type: 'number', min: -3, max: 3, step: 1, label: `${k} (${where})`, unit: '' }])),
+    state: { a: 'number', b: 'number', c: 'number', d: 'number', e: 'number', f: 'number', rank: 'number', nullity: 'number', rowDim: 'number', colDim: 'number', leftNullity: 'number', total: 'number', changes: 'number' },
+  },
+  eigen2: {
+    title: 'Turning a vector v and watching A·v',
+    controls: {
+      a: { type: 'number', min: -3, max: 3, step: 0.5, label: 'a (row 1, column 1)', unit: '' },
+      b: { type: 'number', min: -3, max: 3, step: 0.5, label: 'b (row 1, column 2)', unit: '' },
+      c: { type: 'number', min: -3, max: 3, step: 0.5, label: 'c (row 2, column 1)', unit: '' },
+      d: { type: 'number', min: -3, max: 3, step: 0.5, label: 'd (row 2, column 2)', unit: '' },
+      theta: { type: 'number', min: 0, max: 359, step: 1, label: 'Direction of v', unit: '°' },
+      showDirs: { type: 'flag', label: 'Show the real eigen-directions' },
+    },
+    state: { a: 'number', b: 'number', c: 'number', d: 'number', theta: 'number', ratio: 'number', off: 'number', lenAv: 'number', trace: 'number', det: 'number', disc: 'number', realCount: 'number', l1: 'number', l2: 'number', swept: 'number', changes: 'number' },
+  },
+  compose2: {
+    title: 'Two transformations, in both orders',
+    controls: {
+      A: { type: 'choice', values: ['rot90', 'shear', 'scale', 'stretch', 'reflect', 'proj'], label: 'A' },
+      B: { type: 'choice', values: ['rot90', 'shear', 'scale', 'stretch', 'reflect', 'proj'], label: 'B' },
+      both: { type: 'flag', label: 'Show the other order too' },
+    },
+    state: { A: 'choice', B: 'choice', same: 'number', distinct: 'number', detA: 'number', detB: 'number', detAB: 'number', detBA: 'number', rankAB: 'number', rankBA: 'number', shown: 'number', changes: 'number' },
+  },
+  basis2: {
+    title: 'A basis, a vector and a map in new coordinates',
+    controls: {
+      p: { type: 'number', min: -3, max: 3, step: 0.5, label: 'b₁, first coordinate', unit: '' },
+      q: { type: 'number', min: -3, max: 3, step: 0.5, label: 'b₁, second coordinate', unit: '' },
+      r: { type: 'number', min: -3, max: 3, step: 0.5, label: 'b₂, first coordinate', unit: '' },
+      s: { type: 'number', min: -3, max: 3, step: 0.5, label: 'b₂, second coordinate', unit: '' },
+      map: { type: 'choice', values: ['sym', 'upper', 'shear'], label: 'The map A' },
+    },
+    state: { p: 'number', q: 'number', r: 'number', s: 'number', map: 'choice', detP: 'number', indep: 'number', c1: 'number', c2: 'number', m11: 'number', m12: 'number', m21: 'number', m22: 'number', off: 'number', diag: 'number', changes: 'number' },
+  },
 };
