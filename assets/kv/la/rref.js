@@ -4,7 +4,8 @@
 
 import { Q } from './rational.js';
 import * as L from './linalg.js';
-import { $, $$, h, readEntry, numHTML, numText, numSpeech, matrixHTML, announcer, labProgress, investigations } from './ui.js';
+import { $, $$, h, readEntry, numHTML, numText, numSpeech, matrixHTML, announcer, labProgress, investigations, collapseOnPhones } from './ui.js';
+import { readHash, decodeMatrix, link } from './share.js';
 
 const F = L.EXACT;
 const MAX_ROWS = 6, MAX_COLS = 7;
@@ -213,6 +214,8 @@ function render(lastOp) {
   $('#la-undo').disabled = st.pos === 0; $('#la-redo').disabled = st.pos >= st.history.length; $('#la-restart').disabled = st.history.length === 0;
   $('#la-read').innerHTML = readHTML(M, ref.ok, rref.ok);
   $('#la-compare').innerHTML = compareHTML(M);
+  const sub = st.orig.length <= 4 && coef() <= 5 ? link('/linear-algebra/fundamental-subspaces/', { matrix: st.orig.map((r) => r.slice(0, coef())) }) : null;
+  $('#la-links').innerHTML = sub ? `Open in another explorer: <a href="${sub}">the four subspaces of the ${st.rhs ? 'coefficient matrix' : 'starting matrix'}</a>` : '';
 }
 
 const vec = (v) => `(${v.map((x) => numHTML(x)).join(', ')})`;
@@ -300,14 +303,14 @@ const INV = [
 
 // ------------------------------------------------------------------ start
 
-// A matrix passed in the address, as the span explorer's "Row reduce it" link does: #matrix=1,2;3,4&rhs=0
+// A matrix passed in the address, as other explorers' links do: #matrix=1,2;3,4&rhs=0. Read with share.js: plain
+// numbers only (no expressions), within the size limits; anything else is ignored.
 function fromHash() {
-  const m = /(?:^#|&)matrix=([^&]*)/.exec(location.hash || ''); if (!m) return false;
-  let rows; try { rows = decodeURIComponent(m[1]).split(';').map((r) => r.split(',').map((t) => readEntry(t))); } catch { return false; }
-  if (!rows.length || rows.length > MAX_ROWS || rows.some((r) => r.length !== rows[0].length || r.some((x) => !x.ok)) || rows[0].length > MAX_COLS) return false;
-  const rhs = Number((/(?:^#|&)rhs=(\d)/.exec(location.hash) || [])[1] || 0);
-  st.orig = rows.map((r) => r.map((x) => x.value)); st.text = st.orig.map((r) => r.map((x) => x.toInput()));
-  st.rhs = Math.min(rhs, rows[0].length - 1); st.origin = 'link';
+  const hm = readHash(); if (!hm.has('matrix')) return false;
+  const r = decodeMatrix(hm.get('matrix'), { maxRows: MAX_ROWS, maxCols: MAX_COLS }); if (!r.ok) return false;
+  const rhs = /^[0-3]$/.test(hm.get('rhs') || '') ? Number(hm.get('rhs')) : 0;
+  st.orig = r.M; st.text = st.orig.map((row) => row.map((x) => x.toInput()));
+  st.rhs = Math.min(rhs, r.M[0].length - 1); st.origin = 'link';
   return true;
 }
 fromHash();
@@ -316,3 +319,4 @@ buildGrid(); rowOptions(); render();
 document.documentElement.classList.add('la-ready');   // releases the space la.css held for the first render
 labProgress('row-reduction').then((p) => { p.visit(); checkInv = investigations(document, INV, p, live); });
 window.__la = { st, current, doOp, nextStep };
+collapseOnPhones();

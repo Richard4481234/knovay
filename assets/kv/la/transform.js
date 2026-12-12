@@ -8,7 +8,8 @@ import { Q } from './rational.js';
 import * as L from './linalg.js';
 import { svd2, conditioning, sci } from './numeric.js';
 import { createPlane, gridMarkup, tickMarkup, imageGridMarkup, arrowMarkup, polygonMarkup, polylineMarkup, labelMarkup, lineMarkup, addHandle } from './plane.js';
-import { $, $$, readEntry, numText, numHTML, numSpeech, isExact, announcer, reduceMotion, matrixHTML, labProgress, investigations } from './ui.js';
+import { $, $$, readEntry, numText, numHTML, numSpeech, isExact, announcer, reduceMotion, matrixHTML, labProgress, investigations, collapseOnPhones } from './ui.js';
+import { readHash, decodeMatrix, decodeVector, link } from './share.js';
 
 const q = (n, d = 1) => Q.of(n, d);
 const I2 = () => [[q(1), q(0)], [q(0), q(1)]];
@@ -165,6 +166,11 @@ function factsHTML(f) {
   // the vector equation
   const [x, y] = f.v, [c1, c2] = f.cols;
   $('#la-eq').innerHTML = `<p>A·v = ${par(x)}·${vecHTML(c1)} + ${par(y)}·${vecHTML(c2)} = <b>${vecHTML(f.Av)}</b></p><p class="la-help">x times column 1, plus y times column 2.</p>`;
+  const lk = [];
+  for (const [path, text, p] of [['/linear-algebra/eigenvalues-eigenvectors/', 'Eigenvectors of A', { matrix: f.A, v: f.v }], ['/linear-algebra/fundamental-subspaces/', 'The four subspaces of A', { matrix: f.A }], ['/linear-algebra/composition-inverses/', 'Compose A with another matrix', { a: f.A }], ['/linear-algebra/row-reduction/', 'Row reduce A', { matrix: f.A }]]) {
+    const href = link(path, p); if (href) lk.push(`<a href="${href}">${text}</a>`);
+  }
+  $('#la-links').innerHTML = lk.length ? `Open in another explorer: ${lk.join(' · ')}` : 'Links to the other explorers are offered for exact matrices only.';
   const mode = $('#la-mode');
   mode.hidden = f.exact;
   mode.textContent = f.exact ? '' : 'Some entries are approximations (marked ≈), such as cos 30°. Everything computed from them is approximate too and is marked ≈; "zero" means zero within rounding.';
@@ -243,6 +249,11 @@ for (const [id, i, j] of ENTRY) {
 }
 // presets do not count for investigations
 for (const b of $$('[data-preset]')) b.addEventListener('click', () => setMatrix(PRESETS[b.dataset.preset], false));
+// Reset (Milestone 2C): the identity, v = (2, 1), at the end of the animation
+$('#la-reset').addEventListener('click', () => {
+  state.v = [q(2), q(1)]; $('#la-vx').value = '2'; $('#la-vy').value = '1'; state.t = 1;
+  setMatrix([['1', '0'], ['0', '1']], false); live('Back to the identity matrix.', true);
+});
 $('#la-rotate-go').addEventListener('click', () => {
   const r = readEntry($('#la-angle').value, { allowApprox: false });
   if (!r.ok) { $('#la-entry-msg').textContent = 'Angle: type a number of degrees, such as 30 or -45.'; return; }
@@ -338,6 +349,17 @@ const INV = [
 
 // ------------------------------------------------------------------ start
 
+// A matrix (and v) passed in the address by another explorer: #matrix=a,b;c,d&v=x,y (plain numbers only).
+function fromHash() {
+  const hm = readHash(); if (!hm.has('matrix')) return false;
+  const r = decodeMatrix(hm.get('matrix'), { rows: 2, cols: 2 });
+  if (!r.ok) { $('#la-entry-msg').textContent = 'The matrix in the link could not be read (a 2 × 2 matrix of exact numbers).'; return false; }
+  state.A = r.M; state.src = r.M.map((row) => row.map((x) => x.toInput())); writeInputs();
+  if (hm.has('v')) { const v = decodeVector(hm.get('v'), 2); if (v.ok) { state.v = v.v; $('#la-vx').value = v.v[0].toInput(); $('#la-vy').value = v.v[1].toInput(); } }
+  return true;
+}
+fromHash();
+addEventListener('hashchange', () => { if (fromHash()) update(false); });
 update(false, { announce: false });
 document.documentElement.classList.add('la-ready');   // releases the space la.css held for the first render
 labProgress('matrix-transformations').then((p) => {
@@ -345,3 +367,4 @@ labProgress('matrix-transformations').then((p) => {
   checkInv = investigations(document, INV, p, live);
 });
 window.__la = { state, analyse: () => facts, setMatrix, update };
+collapseOnPhones();

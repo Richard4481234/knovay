@@ -137,3 +137,11 @@ export function investigations(root, list, progress, announce) {
     }
   };
 }
+
+// Secondary readouts and explanations (Milestone 2C, interface): <details data-collapse-phone open> stays open on
+// wider screens and starts closed on phones, where the page is long. The summary names what is inside, and
+// nothing essential (the matrix, the main readouts, the drawing) is ever put in one.
+export function collapseOnPhones(root = document, query = '(max-width: 600px)') {
+  if (!matchMedia(query).matches) return;
+  for (const d of root.querySelectorAll('details[data-collapse-phone]')) d.open = false;
+}

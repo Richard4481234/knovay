@@ -45,8 +45,10 @@ test('search forgives typos and shows a clear message for planned topics', async
   await page.goto('/');
   await page.locator('#hero-q').fill('projectle motion');
   await expect(page.locator('#hero-q-list [role="option"]').first()).toContainText('Projectile Motion');
+  await page.locator('#hero-q').fill('gram schmidt');
+  await expect(page.locator('#hero-q-list')).toContainText('More linear algebra (orthogonality, least squares, the SVD) is planned but not available yet');
   await page.locator('#hero-q').fill('eigenvectors');
-  await expect(page.locator('#hero-q-list')).toContainText('More linear algebra (eigenvectors, orthogonality, least squares) is planned but not available yet');
+  await expect(page.locator('#hero-q-list [role="option"]').first()).toContainText('Eigenvalues');
   await page.locator('#hero-q').fill('zzqxw');
   await expect(page.locator('#hero-q-list')).toContainText('No matches for');
 });

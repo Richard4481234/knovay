@@ -5,7 +5,8 @@ import { Q } from './rational.js';
 import * as L from './linalg.js';
 import { createPlane, gridMarkup, tickMarkup, arrowMarkup, labelMarkup, lineMarkup, addHandle, fmtSvg } from './plane.js';
 import { createSpace } from './space3.js';
-import { $, $$, h, readEntry, numText, numHTML, numSpeech, matrixHTML, announcer, labProgress, investigations } from './ui.js';
+import { $, $$, h, readEntry, numText, numHTML, numSpeech, matrixHTML, announcer, labProgress, investigations, collapseOnPhones } from './ui.js';
+import { link } from './share.js';
 
 const F = L.EXACT;
 const q = (n, d = 1) => Q.of(n, d);
@@ -119,7 +120,7 @@ function writeFacts(f) {
   const extra = names.filter((_, i) => !f.basis.indices.includes(i));
   $('#la-basis').innerHTML = f.rank === 0 ? 'none needed: the span is just 0 (the empty set is its basis)' : `{${f.basis.indices.map((i) => NAMES[i]).join(', ')}} is a basis of ${f.rank === f.dim ? (f.dim === 2 ? 'ℝ²' : 'ℝ³') : 'the span'}${extra.length ? `; ${extra.join(' and ')} ${extra.length === 1 ? 'is' : 'are'} not needed` : ''}`;
   $('#la-dim').textContent = `${f.rank}${f.rank === f.dim ? ` (as large as ${f.dim === 2 ? 'the plane' : 'space'} allows)` : ''}`;
-  $('#la-mat').innerHTML = `[${names.join(' ')}] = ${matrixHTML(f.A, { label: 'matrix with the vectors as columns', cls: 'la-matrix-inline' })}, rank ${f.rank}. <a href="/linear-algebra/row-reduction/#matrix=${encodeURIComponent(f.A.map((r) => r.map((x) => x.toInput()).join(',')).join(';'))}">Row reduce it</a>.`;
+  $('#la-mat').innerHTML = `[${names.join(' ')}] = ${matrixHTML(f.A, { label: 'matrix with the vectors as columns', cls: 'la-matrix-inline' })}, rank ${f.rank}. <a href="${link('/linear-algebra/row-reduction/', { matrix: f.A })}">Row reduce it</a> or <a href="${link('/linear-algebra/fundamental-subspaces/', { matrix: f.A })}">see its four subspaces</a>.`;
   const w = weights();
   $('#la-comb').innerHTML = `<p>${w.map((_, i) => `${WEIGHTS[i]}·${NAMES[i]}`).join(' + ')} = ${w.map((x, i) => `${x.sign() < 0 ? `(${numHTML(x)})` : numHTML(x)}·${vecHTML(f.V[i])}`).join(' + ')} = <b>${vecHTML(f.comb)}</b></p>`;
   // target
@@ -282,7 +283,15 @@ const INV = [
   { id: 'fill-space', title: 'All of space', when: (s) => s.mode === '3d' && s.rank === 3 },
 ];
 
+// Reset (Milestone 2C): back to the starting vectors, weights and view
+const cloneD = (d) => ({ ...d, V: d.V.map((v) => v.slice()), w: d.w.slice(), T: d.T ? d.T.slice() : undefined });
+const INITIAL = { third: st.third, d2: cloneD(st.d2), d3: cloneD(st.d3) };
+$('#la-reset').addEventListener('click', () => {
+  st.third = INITIAL.third; st.d2 = cloneD(INITIAL.d2); st.d3 = cloneD(INITIAL.d3);
+  VIEW3.setCamera('default'); setMode(st.mode); live('Back to the starting vectors.', true);
+});
 buildInputs(); update(false, false);
 document.documentElement.classList.add('la-ready');   // releases the space la.css held for the first render
 labProgress('vectors-span').then((p) => { p.visit(); checkInv = investigations(document, INV, p, live); });
 window.__la = { st, analyse: () => facts, update, setMode };
+collapseOnPhones();

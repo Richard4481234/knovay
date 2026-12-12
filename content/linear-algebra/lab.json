@@ -1,18 +1,19 @@
 {
-  "$comment": "Linearia, the linear algebra laboratory, hosted on knovay.com under /linear-algebra/. Name chosen by the owner in Milestone 2C (docs/m2c/branding.md); a name-availability and trademark review is still to be completed before public adoption. The name appears here, in the product entry in data/curation.json and in the Labs menu in tools/build.mjs; URLs and ids do not contain it. Each explorer's page body is content/linear-algebra/<slug>.html; tools/build.mjs wraps it in the site shell, adds it to the registry, the sitemap and the subject page.",
+  "$comment": "Linearia, the linear algebra laboratory, hosted on knovay.com under /linear-algebra/. Name chosen by the owner in Milestone 2C (docs/m2c/branding.md); a name-availability and trademark review is still to be completed before public adoption. The name appears here, in the product entry in data/curation.json and in the Labs menu in tools/build.mjs; URLs and ids do not contain it. Each explorer's page body is content/linear-algebra/<slug>.html; tools/build.mjs wraps it in the site shell, adds it to the registry, the sitemap and the subject page. The pathway (Milestone 2C) orders the explorers for a learner; each step names its explorer, an optional guided lesson (linked only once it exists), prerequisites and objectives. It is a suggested order, not a course: every explorer stays open to everyone.",
   "product": "linear-algebra",
   "name": "Linearia",
   "subtitle": "An interactive linear algebra laboratory",
   "parent": "Knovay",
   "tagline": "See what matrices do. Understand why they work.",
   "path": "/linear-algebra/",
-  "status": "The first three explorers. More are planned; the lab is not complete.",
+  "status": "Seven explorers along an eight-step pathway. Linearia is not a complete course: orthogonality, least squares and the singular value decomposition are still to come.",
   "intro": "Vectors, matrices and row reduction you can take apart with your hands. Every number is computed exactly, as a fraction, whenever what you type is exact, and every approximation is marked with ≈.",
   "planned": [
-    "Eigenvectors and eigenvalues",
-    "Orthogonality, projections and least squares",
-    "Determinants and transformations in three dimensions",
-    "Change of basis and similar matrices"
+    "Orthogonality and orthogonal projections",
+    "The Gram–Schmidt process and QR factorization",
+    "Least squares: the best answer when there is no exact one",
+    "The singular value decomposition and low-rank approximation",
+    "Determinants as volume, and transformations in three dimensions"
   ],
   "explorers": [
     {
@@ -218,6 +219,104 @@
         "matrices"
       ],
       "script": "assets/kv/la/basis.js"
+    }
+  ],
+  "pathway": [
+    {
+      "title": "Vectors and linear combinations",
+      "explorer": "vectors-span",
+      "prerequisites": [
+        "Coordinates in the plane, and adding and multiplying numbers, including fractions and negative numbers."
+      ],
+      "objectives": [
+        "Write a vector as a combination a·u + b·v and find the weights.",
+        "Read a combination as a walk: so far along u, then so far along v."
+      ]
+    },
+    {
+      "title": "Span and linear independence",
+      "explorer": "vectors-span",
+      "prerequisites": [
+        "Step 1."
+      ],
+      "objectives": [
+        "Decide whether a vector is in the span of given vectors, in the plane and in space.",
+        "Tell independent vectors from dependent ones, and say what a dependent vector adds (nothing new)."
+      ]
+    },
+    {
+      "title": "Matrices as transformations",
+      "explorer": "matrix-transformations",
+      "lesson": "matrices-as-transformations",
+      "prerequisites": [
+        "Step 1.",
+        "The area of a parallelogram."
+      ],
+      "objectives": [
+        "Read the columns of a matrix as where î and ĵ land, and compute A·v from them.",
+        "Use the determinant for area scaling and orientation, and recognize a singular matrix."
+      ]
+    },
+    {
+      "title": "Gaussian elimination and RREF",
+      "explorer": "row-reduction",
+      "prerequisites": [
+        "Steps 2 and 3.",
+        "Solving two linear equations by elimination."
+      ],
+      "objectives": [
+        "Reduce a matrix to reduced row echelon form with the three row operations, step by step.",
+        "Read pivots, free variables and the solution set of a system from the RREF."
+      ]
+    },
+    {
+      "title": "The four fundamental subspaces",
+      "explorer": "fundamental-subspaces",
+      "lesson": "where-does-the-dimension-go",
+      "prerequisites": [
+        "Steps 2 and 4."
+      ],
+      "objectives": [
+        "Find bases and dimensions of the row space, column space, null space and left null space.",
+        "Use rank + nullity = number of columns, and see which spaces meet at right angles."
+      ]
+    },
+    {
+      "title": "Composition and inverses",
+      "explorer": "composition-inverses",
+      "lesson": "does-order-matter",
+      "prerequisites": [
+        "Step 3."
+      ],
+      "objectives": [
+        "Compose two maps as a matrix product, in the right order, and see when the order matters.",
+        "Explain why det(AB) = det A · det B and why a map that flattens the plane has no inverse."
+      ]
+    },
+    {
+      "title": "Eigenvalues and eigenvectors",
+      "explorer": "eigenvalues-eigenvectors",
+      "lesson": "discover-an-eigenvector",
+      "prerequisites": [
+        "Steps 3 and 6.",
+        "Solving a quadratic equation."
+      ],
+      "objectives": [
+        "Find the directions a matrix keeps, and their eigenvalues, including negative and zero ones.",
+        "Use the characteristic polynomial, and recognize matrices with no real eigenvectors or too few of them."
+      ]
+    },
+    {
+      "title": "Change of basis and diagonalization",
+      "explorer": "change-of-basis",
+      "lesson": "a-new-coordinate-system",
+      "prerequisites": [
+        "Steps 5 and 7."
+      ],
+      "objectives": [
+        "Convert between standard coordinates and coordinates in a basis B, with P and P⁻¹.",
+        "Write A = PDP⁻¹ when A has a basis of eigenvectors, and explain why some matrices cannot be diagonalized."
+      ]
     }
   ]
 }

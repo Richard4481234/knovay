@@ -573,6 +573,32 @@ function lessonItems(reg, lessons = LESSONS) {
       url: `${SITE}/learn/${l.id}/`, thumbnail: rel ? rel.thumbnail : '/logo.svg', status: 'published', source: { repo: 'knovay', file: `content/lessons/${l.id}.json` } };
   });
 }
+// The Linearia pathway (Milestone 2C): a suggested order through the explorers, with prerequisites, objectives and
+// the guided lesson for each step when it exists. Not a course, and nothing is locked: every explorer stays open.
+function pathwayHTML(lab, lessons) {
+  if (!lab.pathway) return '';
+  const steps = lab.pathway.map((p, i) => {
+    const ex = lab.explorers.find((e) => e.slug === p.explorer);
+    const ls = p.lesson && lessons.find((l) => l.id === p.lesson);
+    return `<li class="la-step"><h3 class="la-step-h"><span class="la-step-n">${i + 1}</span> ${esc(p.title)}</h3>
+<p class="la-step-go"><a href="${lab.path}${ex.slug}/">${esc(ex.title)}</a>${ls ? `, then the guided lesson <a href="/learn/${ls.id}/">${lessonInline(ls.title)}</a>` : ''}</p>
+<p class="la-step-pre"><b>Before this:</b> ${p.prerequisites.map(esc).join(' ')}</p>
+<p class="la-step-obj-h"><b>You will be able to:</b></p><ul class="la-step-obj">${p.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></li>`;
+  }).join('');
+  return `<h2 id="la-path-h">The Linearia pathway</h2>
+<p class="la-hub-intro">A suggested order through the explorers, from vectors to diagonalization. Each step says what it builds on and what you should be able to do afterwards. It covers part of a first course in linear algebra, not all of it, and you can start anywhere.</p>
+<ol class="la-path" aria-labelledby="la-path-h">${steps}</ol>`;
+}
+function pathwayNav(lab, slug) {
+  if (!lab.pathway) return '';
+  const idx = lab.pathway.map((p, i) => (p.explorer === slug ? i : -1)).filter((i) => i >= 0);
+  if (!idx.length) return '';
+  const n = lab.pathway.length, first = idx[0], last = idx[idx.length - 1];
+  const nameOf = (i) => { const p = lab.pathway[i]; return `<a href="${lab.path}${p.explorer}/">step ${i + 1}, ${esc(p.title.charAt(0).toLowerCase() + p.title.slice(1))}</a>`; };
+  const where = idx.length > 1 ? `Steps ${idx.map((i) => i + 1).join(' and ')} of ${n}` : `Step ${first + 1} of ${n}`;
+  const titles = idx.map((i) => esc(lab.pathway[i].title)).join(' and ');
+  return `<nav class="la-path-nav" aria-label="${esc(lab.name)} pathway"><p>${where} in the <a href="${lab.path}#la-path-h">${esc(lab.name)} pathway</a>: ${titles}.${first > 0 ? ` Before it: ${nameOf(first - 1)}.` : ''}${last < n - 1 ? ` Next: ${nameOf(last + 1)}.` : ' This is the last step for now.'}</p></nav>`;
+}
 function labPages(reg, year) {
   if (!LAB) return [];
   const out = [], lab = LAB, home = `${SITE}${lab.path}`;
@@ -583,10 +609,11 @@ function labPages(reg, year) {
     const trail = [['Knovay', `${SITE}/`], [lab.name, home], [e.title, url]];
     const related = [...(e.related || []).map((id) => reg.items.find((i) => i.id === id)).filter(Boolean), ...items.filter((it) => it.id !== `${lab.product}/${e.slug}`)];
     const relLessons = lessons.filter((l) => (l.related || []).includes(`${lab.product}/${e.slug}`));
+    const pathNav = pathwayNav(lab, e.slug);
     const body = `<div class="la-page" data-explorer="${e.slug}" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<p class="la-eyebrow">${esc(lab.name)}, ${esc(e.level.toLowerCase())}</p><h1>${esc(e.title)}</h1><p class="kv-lede">${esc(e.lede)}</p></div></div>
 ${read(`content/linear-algebra/${e.slug}.html`).trim()}
 <section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
-${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a href="/learn/${l.id}/">${lessonInline(l.title)}</a>`).join(', ')}.</p>` : ''}<ul class="kv-cards">${related.map((it) => cardHTML(it, reg)).join('')}</ul>
+${pathNav}${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a href="/learn/${l.id}/">${lessonInline(l.title)}</a>`).join(', ')}.</p>` : ''}<ul class="kv-cards">${related.map((it) => cardHTML(it, reg)).join('')}</ul>
 <p class="la-help">${esc(lab.status)} <a href="${lab.path}">All ${esc(lab.name)} explorers</a>.</p></div></section></div>`;
     out.push([`${lab.path.slice(1)}${e.slug}/index.html`, pageShell({ reg, year, title: `${e.title}: interactive explorer | ${lab.name} | Knovay`, description: e.description, canonical: url, current: 'subjects', body,
       styles: ['assets/kv/la/la.css'], modules: [e.script],
@@ -596,8 +623,9 @@ ${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a href="/lear
   const cards = lab.explorers.map((e) => `<li class="la-card${e.flagship ? ' la-flag' : ''}"><div class="la-card-fig"><img src="/assets/kv/la/thumbs/${e.slug}.svg" alt="" width="320" height="160" loading="lazy" decoding="async"></div><div class="la-card-body"><p class="la-card-meta">${esc(e.section)}, ${esc(e.level.toLowerCase())}${e.flagship ? '. Start here' : ''}</p><h3><a href="${lab.path}${e.slug}/">${esc(e.title)}</a></h3><p>${esc(e.description)}</p></div></li>`).join('');
   const body = `<div class="la-page" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<p class="la-eyebrow">${esc(lab.subtitle)}, from ${esc(lab.parent)}</p><h1 class="la-brand">${esc(lab.name)}</h1><p class="la-tagline">${esc(lab.tagline)}</p><p class="kv-lede la-hub-intro">${esc(lab.intro)}</p></div></div>
 <div class="kv-section"><div class="kv-wrap">
-<h2>Explorers</h2><ul class="la-cards">${cards}</ul>
-${lessons.length ? `<h2>Guided lesson</h2><p>${lessons.map((l) => `<a href="/learn/${l.id}/">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}`).join('</p><p>')}</p>` : ''}
+${pathwayHTML(lab, lessons)}
+<h2 id="la-all-h">All explorers</h2><p>Every explorer is open on its own, in any order, without an account. Start with the matrix transformations or the eigenvectors explorer if you only want to play.</p><ul class="la-cards" aria-labelledby="la-all-h">${cards}</ul>
+${lessons.length ? `<h2>Guided lessons</h2><ul class="la-lessons">${lessons.map((l) => `<li><a href="/learn/${l.id}/">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}</li>`).join('')}</ul>` : ''}
 <h2>What is still to come</h2><p class="la-planned">${esc(lab.status)} Planned next:</p><ul class="la-planned">${lab.planned.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
 <h2>How the numbers work</h2><p class="la-hub-intro">Whole numbers, fractions and decimals that you type are kept as exact fractions, so a determinant of 0 is exactly 0 and a solution such as x = 7/3 is exactly 7/3. When an entry is irrational, such as cos 30°, the explorers compute with decimals and mark every result with ≈. Sizes are limited (matrices up to 6 by 7 in the row reduction lab) so that every page stays fast.</p>
 <p><a href="/subjects/linear-algebra/">Linear algebra on Knovay</a>, or <a href="/explore/?subject=linear-algebra">search the subject</a>.</p>

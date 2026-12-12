@@ -5,7 +5,7 @@ import { Q } from './rational.js';
 import * as L from './linalg.js';
 import { createPlane, gridMarkup, imageGridMarkup, arrowMarkup, polygonMarkup, polylineMarkup } from './plane.js';
 import { F_SHAPE, SQUARE, CIRCLE, apply, lerpI, mul2 } from './shapes.js';
-import { $, $$, h, readEntry, numText, numHTML, numSpeech, isExact, matrixHTML, announcer, reduceMotion, labProgress, investigations } from './ui.js';
+import { $, $$, h, readEntry, numText, numHTML, numSpeech, isExact, matrixHTML, announcer, reduceMotion, labProgress, investigations, collapseOnPhones } from './ui.js';
 import { readHash, decodeMatrix, link } from './share.js';
 
 const q = (n, d = 1) => Q.of(n, d);
@@ -222,3 +222,4 @@ document.documentElement.classList.add('la-ready');
 addEventListener('hashchange', () => { if (fromHash()) { setInputs(); readAll(false); } });
 labProgress('composition-inverses').then((p) => { progress = p; p.visit(); checkInv = investigations(document, INV, p, live); });
 window.__la = { st, get facts() { return facts; }, load, play };
+collapseOnPhones();

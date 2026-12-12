@@ -7,7 +7,7 @@ import * as L from './linalg.js';
 import { fourSubspaces, project, dot } from './spaces.js';
 import { createPlane, gridMarkup, tickMarkup, arrowMarkup, labelMarkup, lineMarkup, fmtSvg } from './plane.js';
 import { createSpace } from './space3.js';
-import { $, $$, h, readEntry, numText, numHTML, numSpeech, matrixHTML, announcer, labProgress, investigations } from './ui.js';
+import { $, $$, h, readEntry, numText, numHTML, numSpeech, matrixHTML, announcer, labProgress, investigations, collapseOnPhones } from './ui.js';
 import { readHash, decodeMatrix, link } from './share.js';
 
 const F = L.EXACT;
@@ -308,3 +308,4 @@ document.documentElement.classList.add('la-ready');
 addEventListener('hashchange', () => { if (fromHash()) { freshExample = true; buildGrid(); buildVec('x', cols()); buildVec('y', rows()); readMatrix(false); } });
 labProgress('fundamental-subspaces').then((p) => { progress = p; p.visit(); checkInv = investigations(document, INV, p, live); });
 window.__la = { st, get facts() { return facts; }, update, loadPreset };
+collapseOnPhones();

@@ -8,7 +8,7 @@ import * as L from './linalg.js';
 import { eig2, symText, residual } from './eig2.js';
 import { sci } from './numeric.js';
 import { createPlane, gridMarkup, tickMarkup, imageGridMarkup, arrowMarkup, polylineMarkup, labelMarkup, lineMarkup, addHandle } from './plane.js';
-import { $, $$, readEntry, numText, numHTML, numSpeech, isExact, announcer, reduceMotion, labProgress, investigations } from './ui.js';
+import { $, $$, readEntry, numText, numHTML, numSpeech, isExact, announcer, reduceMotion, labProgress, investigations, collapseOnPhones } from './ui.js';
 import { readHash, decodeMatrix, decodeVector, link } from './share.js';
 
 const q = (n, d = 1) => Q.of(n, d);
@@ -339,3 +339,4 @@ document.documentElement.classList.add('la-ready');
 addEventListener('hashchange', () => { if (fromHash()) { setEntries(st.src); readMatrix(false); } });
 labProgress('eigenvalues-eigenvectors').then((p) => { progress = p; p.visit(); checkInv = investigations(document, INV, p, live); });
 window.__la = { st, get facts() { return facts; }, update, turnTo, setMode };
+collapseOnPhones();
