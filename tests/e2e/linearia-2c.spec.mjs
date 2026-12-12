@@ -46,6 +46,9 @@ test.describe('Eigenvalues and eigenvectors', () => {
     await page.goto(LA + 'eigenvalues-eigenvectors/#matrix=2,1;1,1');
     await expect(page.locator('#la-vals')).toContainText('√5');
     await expect(page.locator('#la-a')).toHaveValue('2');
+    // 40-character entries (the input limit): the exact square root finishes at once (a 2C fix; this used to freeze)
+    await page.goto(LA + 'eigenvalues-eigenvectors/#matrix=99999999999999999991/77777777777777777773,2;3,99999999999999999995/77777777777777777773');
+    await expect(page.locator('#la-vals')).toContainText('√', { timeout: 3000 });
     await page.goto(LA + 'eigenvalues-eigenvectors/#matrix=alert(1),2;3,4');
     await expect(page.locator('#la-a')).not.toHaveValue(/alert/);
     expect(errors).toEqual([]);

@@ -222,3 +222,27 @@ test('diagonalization: A = P·D·P⁻¹ exactly, matrix powers, and the refusals
   const back = L.mmul(L.approx(0), L.mmul(L.approx(0), irr.P, irr.D), irr.Pinv);
   assert.ok(Math.hypot(back[0][0] - 2, back[0][1] - 1, back[1][0] - 1, back[1][1] - 1) < 1e-14, 'approximately P·D·P⁻¹ = A');
 });
+
+test('isqrt is exact and fast for very large numbers (regression: a float start below the root froze the page)', async () => {
+  let s = 777n;
+  const next = () => (s = (s * 6364136223846793005n + 1442695040888963407n) % (1n << 64n));
+  for (let k = 0; k < 400; k++) {
+    const bits = 1 + (k % 1500);
+    let n = 0n; while (n.toString(2).length < bits) n = (n << 64n) | next();
+    n >>= BigInt(Math.max(0, n.toString(2).length - bits));
+    const r = isqrt(n);
+    assert.ok(r * r <= n && (r + 1n) * (r + 1n) > n, `isqrt wrong for a ${bits}-bit number`);
+    const sq = (r + 3n) * (r + 3n); assert.equal(isqrt(sq), r + 3n);
+  }
+  // entries at the input limit (40 characters each): finishes in well under a second
+  const big = (k) => Q.of(BigInt('9'.repeat(19) + String(k)), BigInt('7'.repeat(18) + '3'));
+  const t0 = performance.now();
+  const e = eig2(L.EXACT, [[big(1), big(2)], [big(3), big(5)]]);
+  assert.ok(performance.now() - t0 < 1000, 'eig2 with 40-character entries took too long');
+  assert.equal(e.kind, 'distinct');
+  for (const v of e.values) assert.ok(Number.isFinite(v.num));
+  for (const sp of e.spaces) for (const x of sp.approx[0]) assert.ok(Number.isFinite(x), 'eigenvector approximations stay finite');
+  const { sqrtNum } = await import('../../assets/kv/la/eig2.js');
+  for (const k of [10n, 1000n, 2n ** 1200n + 12345n, 3n ** 900n]) assert.ok(Math.abs(sqrtNum(k) / Math.sqrt(Number(k) || Infinity) - 1) < 1e-12 || !Number.isFinite(Number(k)));
+  assert.ok(Math.abs(sqrtNum(4n ** 700n) / 2 ** 700 - 1) < 1e-12);
+});

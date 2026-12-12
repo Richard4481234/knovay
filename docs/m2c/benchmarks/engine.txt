@@ -1,0 +1,17 @@
+rref of a random 8 x 9 matrix of fractions               0.88 ms 8
+det of the 8 x 8 Hilbert matrix (exact)                  0.18 ms 1/365356847125734485878112256000000
+inverse of the 8 x 8 Hilbert matrix (exact)              0.66 ms 64
+solve an 8 x 8 integer system (exact)                    0.72 ms unique
+null space of a rank-4 8 x 9 matrix                      0.53 ms dimension 5
+describe2x2 (everything the flagship shows)              0.02 ms −2
+four subspaces of a random 4 x 5 matrix (exact)          0.16 ms 4
+four subspaces of a rank-2 4 x 5 matrix (exact)          0.08 ms 3
+four subspaces, approximate (cos-type entries)           0.14 ms 4
+eig2, rational eigenvalues (exact)                       0.01 ms distinct
+eig2, irrational eigenvalues in Q(√f) (exact)            0.01 ms 2.618034
+eig2 with 30-digit fractions (exact)                     0.05 ms distinct
+eig2, approximate                                        0.01 ms distinct
+diagonalize + P·D⁵·P⁻¹ (exact)                           0.03 ms 2094 ok
+coordinates and P⁻¹AP (exact)                            0.02 ms 3 2,−1
+singular values of an 8 x 8 Hilbert matrix (numeric)     0.15 ms 1.6959
+svd2 (the flagship conditioning readout)                 0.00 ms 0.365966

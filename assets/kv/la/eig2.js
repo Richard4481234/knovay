@@ -17,12 +17,15 @@ import { EPS } from './numeric.js';
 
 // ------------------------------------------------------------------ exact square roots of rationals
 
-export function isqrt(n) {   // floor(√n) for a BigInt n ≥ 0 (Newton's method)
+// floor(√n) for a BigInt n ≥ 0 by Newton's method, started above the root (2^⌈bits/2⌉ ≥ √n), from where the iterates
+// decrease to ⌊√n⌋ and stop. (Milestone 2C fix: the first version started from a floating-point estimate; for large n
+// that estimate could fall below the root, and the final unit-step correction then ran for an astronomically long
+// time, freezing the page. It also failed for n beyond the double range.)
+export function isqrt(n) {
   if (n < 0n) throw new RangeError('negative');
   if (n < 2n) return n;
-  let x = BigInt(Math.floor(Math.sqrt(Number(n))));
-  if (x === 0n) x = 1n;
-  for (;;) { const y = (x + n / x) >> 1n; if (y >= x) { while (x * x > n) x--; while ((x + 1n) * (x + 1n) <= n) x++; return x; } x = y; }
+  let x = 1n << BigInt(Math.ceil(n.toString(2).length / 2));
+  for (;;) { const y = (x + n / x) >> 1n; if (y >= x) return x; x = y; }
 }
 const SMALL_PRIMES = (() => { const p = []; for (let k = 2; k < 2000; k++) if (p.every((q) => k % q)) p.push(k); return p; })();
 // N = s² · f with f free of square factors below 2000 (and f itself checked for being a perfect square).
@@ -48,8 +51,15 @@ export function sqrtQ(x) {
   return f === 1n ? { rational: coef } : { coef, f };
 }
 
+// √f as a double for a BigInt f of any size: beyond the double range, shift out an even number of bits first.
+export function sqrtNum(f) {
+  const bits = f.toString(2).length;
+  if (bits < 1000) return Math.sqrt(Number(f));
+  const sh = bits - 900 - ((bits - 900) % 2);
+  return Math.sqrt(Number(f >> BigInt(sh))) * 2 ** (sh / 2);
+}
 // p + q·√f as a double, for drawing and for the ≈ values (f a BigInt).
-const symNum = (p, q, f) => p.toNumber() + q.toNumber() * Math.sqrt(Number(f));
+const symNum = (p, q, f) => p.toNumber() + q.toNumber() * sqrtNum(f);
 
 // "(5 ± √13)/2", "1 ± i", "−3/2 + (1/2)√5" … for p ± q√f (or p ± i·q√f when complex).
 export function symText(p, q, f, { pm = '±', complex = false } = {}) {
@@ -112,7 +122,7 @@ function eigExact(A) {
       // eigenvector of p ± q√f, exactly in the form (x, y) with each part u + w√f: (b, λ − a) when b ≠ 0, else (λ − d, c)
       out.spaces = [1, -1].map((sg, i) => {
         const vec = !b.isZero() ? [{ u: b, w: Q.ZERO }, { u: p.sub(a), w: sg > 0 ? qq : qq.neg() }] : [{ u: p.sub(d), w: sg > 0 ? qq : qq.neg() }, { u: c, w: Q.ZERO }];
-        const approx = vec.map((z) => z.u.toNumber() + z.w.toNumber() * Math.sqrt(Number(r.f)));
+        const approx = vec.map((z) => z.u.toNumber() + z.w.toNumber() * sqrtNum(r.f));
         return { basis: [vec], kind: 'symbolic', f: r.f, approx: [approx], residual: residual(A.map((row) => row.map((x) => x.toNumber())), out.values[i].num, approx) };
       });
     }
@@ -125,8 +135,8 @@ function eigExact(A) {
     const r = sqrtQ(disc.neg()), p = t.div(two);
     out.kind = 'complex';
     const im = r.rational ? { q: r.rational.div(two), f: 1n } : { q: r.coef.div(two), f: r.f };
-    out.values = [{ sym: { p, q: im.q, f: im.f, pm: '+', complex: true }, num: p.toNumber(), im: im.q.toNumber() * Math.sqrt(Number(im.f)) },
-      { sym: { p, q: im.q, f: im.f, pm: '−', complex: true }, num: p.toNumber(), im: -im.q.toNumber() * Math.sqrt(Number(im.f)) }];
+    out.values = [{ sym: { p, q: im.q, f: im.f, pm: '+', complex: true }, num: p.toNumber(), im: im.q.toNumber() * sqrtNum(im.f) },
+      { sym: { p, q: im.q, f: im.f, pm: '−', complex: true }, num: p.toNumber(), im: -im.q.toNumber() * sqrtNum(im.f) }];
     out.spaces = []; out.alg = [1, 1]; out.geo = [0, 0];
   }
   return classify(out);
