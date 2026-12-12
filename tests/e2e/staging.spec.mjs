@@ -14,6 +14,9 @@ const PORT = +(process.env.KV_STAGING_PORT || 18471);
 const MAP = localMap(PORT);
 const O = Object.fromEntries(Object.entries(MAP).map(([k, v]) => [k, v.origin]));
 let dir, server;
+const SOURCE_SANS = fs.readFileSync(new URL('../../assets/kv/fonts/source-sans-3-var.woff2', import.meta.url));
+const SOURCE_SANS_PATH = '/s/kv-test/source-sans-3-var.woff2';
+const SOURCE_SANS_CSS = `@font-face{font-family:'Source Sans 3';font-style:normal;font-weight:200 900;font-display:swap;src:url(https://fonts.gstatic.com${SOURCE_SANS_PATH}) format('woff2')}`;
 
 const test = base.extend({
   offsite: async ({ context }, use) => {
@@ -23,8 +26,17 @@ const test = base.extend({
       if (u.hostname.endsWith('knovay.localhost') && u.port === String(PORT)) return route.continue();
       if (u.protocol === 'data:' || u.protocol === 'blob:') return route.continue();
       // Web fonts are the same third-party files in staging and production (not a Knovay site, not Firebase, not
-      // ads), so they are allowed; they are not fetched here (no network in tests).
-      if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') return route.abort('blockedbyclient');
+      // ads), so they are allowed. There is no network in tests: the lab pages' Google Fonts request for Source Sans 3
+      // is answered with the same font that knovay.com serves itself (assets/kv/fonts), so the strip is measured in
+      // the font production shows, on any machine.
+      if (u.hostname === 'fonts.googleapis.com') {
+        if (/family=Source\+Sans\+3/.test(u.search)) return route.fulfill({ status: 200, contentType: 'text/css', body: SOURCE_SANS_CSS });
+        return route.abort('blockedbyclient');
+      }
+      if (u.hostname === 'fonts.gstatic.com') {
+        if (u.pathname === SOURCE_SANS_PATH) return route.fulfill({ status: 200, contentType: 'font/woff2', body: SOURCE_SANS });
+        return route.abort('blockedbyclient');
+      }
       bad.push(u.href); return route.abort('blockedbyclient');
     });
     await use(bad);
@@ -98,36 +110,40 @@ test.describe('staging copy', () => {
     expect(offsite).toEqual([]);
   });
 
-  // Knovay 2.1 release (owner's option B): on narrow screens the strip's search link is a magnifying-glass icon named
-  // "Search all labs"; desktop is unchanged; the list scrolls sideways when the destinations do not fit.
+  // Knovay 2.1 release (owner's option B): on narrow screens (740 px and below) the strip's search link is a
+  // magnifying-glass icon named "Search all labs"; desktop is unchanged; the list scrolls sideways when the
+  // destinations do not fit. 701 and 717 px are the edges of the band in which the desktop strip used to overflow by
+  // 1 to 17 px (the reason the breakpoint is 740, not 700); 741 is just above the breakpoint.
   test('the strip on phones: a search icon with its name, focus ring and touch area; scrolling when needed', async ({ page, offsite }) => {
-    for (const w of [320, 360, 390, 430, 768, 1280]) {
+    for (const w of [320, 360, 390, 430, 701, 717, 740, 741, 768, 1280]) {
       await page.setViewportSize({ width: w, height: 700 });
       await page.goto(O['calculo.knovay.com'] + '/');
+      await page.evaluate(() => document.fonts.ready);
       const a = page.locator('nav.kv-strip a.kv-strip-search');
       await expect(a).toHaveAccessibleName('Search all labs');
       const r = await page.evaluate(() => {
         const ul = document.querySelector('.kv-strip ul'), a = document.querySelector('.kv-strip-search'), rc = a.getBoundingClientRect();
         const shown = [...a.querySelectorAll('span')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.className);
-        return { over: ul.scrollWidth - ul.clientWidth, overflowX: getComputedStyle(ul).overflowX, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, shown, w: rc.width, h: rc.height, labs: [...document.querySelectorAll('.kv-strip li a')].length };
+        return { over: ul.scrollWidth - ul.clientWidth, overflowX: getComputedStyle(ul).overflowX, page: document.documentElement.scrollWidth - document.documentElement.clientWidth, shown, w: rc.width, h: rc.height, labs: [...document.querySelectorAll('.kv-strip li a')].length, font: document.fonts.check("600 14px 'Source Sans 3'") && [...document.fonts].some((f) => f.family.replace(/["']/g, '') === 'Source Sans 3' && f.status === 'loaded') };
       });
       expect(r.labs, `${w}px`).toBe(7);                   // six labs and search
       expect(r.page, `${w}px: the page itself never scrolls sideways`).toBeLessThanOrEqual(0);
       expect(r.overflowX).toBe('auto');                   // the strip scrolls when it must
-      if (w <= 700) {
+      if (w <= 740) {
         expect(r.shown).toEqual(['kv-s']);                // the icon, not the words
         expect(r.w).toBeGreaterThanOrEqual(24); expect(r.h).toBeGreaterThanOrEqual(24);
       } else expect(r.shown).toEqual(['kv-l']);            // desktop: "Search all labs" as before
-      // with the strip's own font (Source Sans 3, as served in production) everything fits from 390 px; machines
-      // without that font (CI runners) fall back to wider letters, so the fit is asserted only where the font exists
-      const hasFont = await page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'), t = 'GeoProof Physica Calculo'; c.font = '600 14px monospace'; const a = c.measureText(t).width; c.font = '600 14px "Source Sans 3", monospace'; return c.measureText(t).width !== a; });
-      if (w >= 390 && hasFont) expect(r.over, `${w}px: everything fits`).toBeLessThanOrEqual(0);
-      // keyboard: Tab reaches the search link, its ring is drawn, and it is scrolled into view
+      // in the strip's own font (served above as in production) everything fits from 390 px
+      expect(r.font, `${w}px: the strip is measured in Source Sans 3`).toBe(true);
+      if (w >= 390) expect(r.over, `${w}px: everything fits`).toBeLessThanOrEqual(0);
+      // keyboard: Tab reaches every link and then the search link; each focused link shows its ring and is scrolled
+      // wholly into view, including one that was only partly hidden (browsers scroll a focused element only when it
+      // is entirely out of view; the strip's own focus handler does the rest), and Shift+Tab brings the first back
       await page.focus('nav.kv-strip a.kv-strip-home');
-      for (let i = 0; i < 7; i++) await page.keyboard.press('Tab');
+      const seen = async () => page.evaluate(() => { const a = document.activeElement, st = getComputedStyle(a), rc = a.getBoundingClientRect(), ul = a.closest('ul').getBoundingClientRect(); return { ring: st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) >= 2, inView: rc.left >= ul.left - 1 && rc.right <= ul.right + 1 }; });
+      for (let i = 1; i <= 7; i++) { await page.keyboard.press('Tab'); expect(await seen(), `${w}px, link ${i}`).toEqual({ ring: true, inView: true }); }
       await expect(a).toBeFocused();
-      const f = await page.evaluate(() => { const a = document.activeElement, st = getComputedStyle(a), rc = a.getBoundingClientRect(), ul = a.closest('ul').getBoundingClientRect(); return { ring: st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) >= 2, inView: rc.left >= ul.left - 1 && rc.right <= ul.right + 1 }; });
-      expect(f, `${w}px`).toEqual({ ring: true, inView: true });
+      for (let i = 6; i >= 1; i--) { await page.keyboard.press('Shift+Tab'); expect(await seen(), `${w}px, back to link ${i}`).toEqual({ ring: true, inView: true }); }
       await a.click();
       await expect(page).toHaveURL(O['knovay.com'] + '/explore/');
     }
