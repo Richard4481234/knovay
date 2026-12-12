@@ -128,4 +128,15 @@ export const SIMS = {
     },
     state: { view: 'choice', a: 'number', b: 'number', c: 'number', d: 'number', theta: 'number', stretch: 'number', off: 'number', s1: 'number', s2: 'number', isMax: 'number', isMin: 'number', eigdir: 'number', realEig: 'number', ratio: 'number', pic: 'choice', k: 'number', rank: 'number', relErr: 'number', energy: 'number', exactK: 'number', store: 'number', full: 'number', sk1: 'number', swept: 'number', changes: 'number' },
   },
+  vol3: {
+    title: 'A box in space: its volume, its orientation, and when it collapses',
+    controls: {
+      box: { type: 'choice', values: ['A', 'B', 'C'], label: 'The first two columns' },
+      x: { type: 'number', min: -3, max: 3, step: 0.5, label: 'a₃, first coordinate (x)', unit: '' },
+      y: { type: 'number', min: -3, max: 3, step: 0.5, label: 'a₃, second coordinate (y)', unit: '' },
+      z: { type: 'number', min: -3, max: 3, step: 0.5, label: 'a₃, third coordinate (z)', unit: '' },
+      s: { type: 'number', min: -3, max: 3, step: 0.5, label: 's: a₁ is multiplied by s', unit: '' },
+    },
+    state: { box: 'choice', x: 'number', y: 'number', z: 'number', s: 'number', det: 'number', det1: 'number', vol: 'number', sign: 'number', rank: 'number', a3zero: 'number', par: 'number', changes: 'number' },
+  },
 };

@@ -507,3 +507,25 @@ html[data-dark] .la-label-p { fill: #3F570C; } html[data-dark] .la-label-r { fil
 @media (max-width: 560px) { .la-lr-grid { grid-template-columns: 1fr 1fr; } }
 .la-lr-grid .la-svd-cap { min-height: 3.2em; }
 .la-sv-line { stroke: var(--la-v); stroke-width: 2; stroke-dasharray: 2 6; fill: none; }
+
+/* Milestone 2D: determinants and volume */
+.la-cube-edge { fill: none; stroke: #94A3B8; stroke-width: 1.5; stroke-dasharray: 4 5; }
+.la-box-face { fill: rgba(18, 48, 90, .13); stroke: #12305A; stroke-width: 2; stroke-linejoin: round; }
+.la-box-flat { fill: rgba(185, 28, 28, .16); stroke: #B91C1C; }
+.la-key-c3::before { border-color: #0F766E; } .la-key-cube::before { border-color: #94A3B8; border-top-style: dashed; } .la-key-box::before { border-color: #12305A; border-top-width: 6px; opacity: .5; }
+.la-colmove { border: 1px solid var(--kv-line); border-radius: 8px; padding: 8px 12px 12px; margin: var(--kv-s3) 0; }
+.la-colsliders { display: grid; grid-template-columns: auto 1fr 3.5em; gap: 6px 10px; align-items: center; margin-top: 8px; font-size: var(--kv-fs-sm); }
+.la-colsliders output { font-variant-numeric: tabular-nums; font-weight: 700; }
+.la-box-seg { fill: none; stroke: #B91C1C; stroke-width: 6; stroke-linecap: round; }
+
+/* Milestone 2D: the hub's quick-launch directory */
+.la-quick { margin-bottom: var(--kv-s6, 48px); }
+.la-quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: var(--kv-s3); }
+.la-qgroup { border: 1px solid var(--kv-line); border-top: 3px solid var(--kv-lin); border-radius: 10px; padding: 12px 14px; background: var(--kv-paper); }
+.la-qgroup h3 { margin: 0 0 2px; font-size: var(--kv-fs-md); }
+.la-qblurb { margin: 0 0 8px; font-size: var(--kv-fs-sm); color: var(--kv-text-2); }
+.la-qgroup ul { list-style: none; margin: 0; padding: 0; }
+.la-qgroup li { padding: 7px 0; border-top: 1px solid var(--kv-line); font-weight: 600; }
+.la-qgroup li:first-child { border-top: 0; }
+.la-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--kv-lin-tint, #EEF5E0); color: var(--kv-lin-ink, #3F570C); vertical-align: 1px; }
+.la-resume { padding: 10px 14px; border-radius: 8px; background: var(--kv-lin-tint, #EEF5E0); font-weight: 600; }

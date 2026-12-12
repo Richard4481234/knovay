@@ -10,13 +10,16 @@
 //          directions flagged, Vᵀ/Σ/U steps (animated or stepped), rectangular sizes, links
 //        • Low-rank: the picture's SVD in a worker, rank slider, errors from σ agree with A − Aₖ, energy, storage,
 //          the learner's own image processed in the browser, matrix mode with Eckart–Young, the zero matrix
+//   2D.4 • 3D determinants: three exact methods agree, orientation, plane/line/point collapse drawn as such
+//        • the hub: grouped quick-launch, flagships, "continue" from local progress only; the 14-step pathway; §13 links
 //   every new page: no console errors, nothing scrolls sideways at 320–412 px, no serious axe issues (light and dark)
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const LA = 'https://knovay.com/linear-algebra/';
-const NEW = ['orthogonality-projections/', 'gram-schmidt-qr/', 'least-squares/', 'singular-value-decomposition/', 'low-rank-approximation/'];
+const NEW = ['orthogonality-projections/', 'gram-schmidt-qr/', 'least-squares/', 'singular-value-decomposition/', 'low-rank-approximation/', 'determinants-volume/', ''];
+const LAB = JSON.parse(fs.readFileSync(new URL('../../content/linear-algebra/lab.json', import.meta.url), 'utf8'));
 
 // tips of arrows of a class, in plane units relative to the origin (y up); [] when there is none
 const tips = (page, cls) => page.evaluate((cls) => {
@@ -397,6 +400,79 @@ test.describe('Low-rank approximation', () => {
   });
 });
 
+test.describe('Determinants and volume in three dimensions', () => {
+  test('exact det three ways, orientation, and the collapse to a plane, a line and a point', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'determinants-volume/');
+    await expect(page.locator('#la-det')).toContainText('det A = 9');
+    await expect(page.locator('#la-elim')).toContainText('All three methods agree exactly');
+    await expect(page.locator('#la-space .la-box-face')).toHaveCount(6);
+    await page.click('[data-preset="mirror"]');
+    await expect(page.locator('#la-orient')).toContainText('left-handed');
+    await page.click('[data-preset="plane"]');
+    await expect(page.locator('#la-rank')).toContainText('flattened into a plane');
+    await expect(page.locator('#la-orient')).toContainText('Undefined');
+    await expect(page.locator('#la-space .la-box-flat')).toHaveCount(1);
+    await page.click('[data-preset="line"]');
+    await expect(page.locator('#la-space .la-box-seg')).toHaveCount(1);
+    await page.click('[data-preset="zero"]');
+    await expect(page.locator('#la-rank')).toContainText('a single point');
+    await page.click('[data-preset="frac"]');
+    await expect(page.locator('#la-elim')).toContainText('All three methods agree exactly');
+    // the investigations need the learner: start positive, then make det negative with the column sliders
+    await page.click('[data-preset="ident"]');
+    await page.click('[data-col="2"]');
+    await page.locator('#la-cs-2').fill('-1'); await page.locator('#la-cs-2').dispatchEvent('input');
+    await expect(page.locator('#la-det')).toContainText('−1');
+    await expect(page.locator('li[data-inv="flip"] .la-inv-status')).not.toContainText('Not done');
+    // approximate input is refused here: the page is exact
+    await page.fill('#la-e-0-0', 'sqrt(2)'); await page.locator('#la-e-0-0').press('Tab');
+    await expect(page.locator('#la-msg')).not.toBeEmpty();
+    // the 2 × 2 flagship links here with the same map embedded in space
+    await page.goto(LA + 'matrix-transformations/#matrix=2,1;1,3');
+    await page.locator('#la-links a', { hasText: 'determinants and volume' }).click();
+    await expect(page.locator('#la-det')).toContainText('det A = 5');
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('The Linearia hub and pathway (Milestone 2D)', () => {
+  test('grouped quick-launch with the three flagships, the 14-step pathway, and "continue" from this browser only', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA);
+    await expect(page.locator('.la-qgroup')).toHaveCount(4);
+    await expect(page.locator('.la-qgroup h3')).toHaveText(['Foundations', 'Transformations', 'Orthogonality', 'Numerical applications']);
+    await expect(page.locator('.la-quick a[data-slug]')).toHaveCount(LAB.explorers.length);
+    await expect(page.locator('.la-badge')).toHaveCount(3);
+    await expect(page.locator('.la-path > li')).toHaveCount(14);
+    await expect(page.locator('.la-path > li').nth(3)).toContainText('Determinants and volume');
+    await expect(page.locator('.la-path > li').nth(13)).toContainText('Low-rank approximation');
+    await expect(page.locator('#la-resume')).toBeHidden();   // no progress yet
+    // use an explorer, come back: the hub offers to continue there
+    await page.goto(LA + 'least-squares/');
+    await page.waitForTimeout(300);
+    await page.goto(LA);
+    await expect(page.locator('#la-resume')).toBeVisible();
+    await expect(page.locator('#la-resume a')).toHaveText('Least squares and data fitting');
+    await page.goto(LA + 'determinants-volume/');
+    await expect(page.locator('.la-path-nav')).toContainText('Step 4 of 14');
+    expect(errors).toEqual([]);
+  });
+  test('§13 links: subspaces to projections and least squares, transformations to the SVD', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'once');
+    await page.goto(LA + 'fundamental-subspaces/#matrix=1,2;2,4;0,1');
+    await page.locator('#la-links a', { hasText: 'Project y onto the column space' }).click();
+    await expect(page).toHaveURL(/orthogonality-projections\/#v=/);
+    await expect(page.locator('#la-dim3')).toHaveAttribute('aria-pressed', 'true');
+    await page.goto(LA + 'matrix-transformations/#matrix=3,0;4,5');
+    await page.locator('#la-links a', { hasText: 'singular value decomposition' }).click();
+    await expect(page.locator('#la-sig')).toContainText('3√5');
+    await page.locator('#la-links a', { hasText: 'Low-rank' }).click();
+    await expect(page.locator('#la-modeMat')).toHaveAttribute('aria-pressed', 'true');
+    expect(errors).toEqual([]);
+  });
+});
+
 // ---------------------------------------------------------------- the guided activities
 const setNum = async (page, key, value) => {
   const box = page.locator(`.kl-stage:not([hidden]) [data-ctl="${key}"] input[type=number]`).first();
@@ -482,6 +558,27 @@ test.describe('Linearia guided activities (Milestone 2D)', () => {
     }
     expect(errors).toEqual([]);
   });
+  test('When volume disappears: height, shear, mirror, flat, scale and line, each from the learner', async ({ page, errors }, ti) => {
+    test.skip(ti.project.name !== 'desktop', 'walk-throughs on desktop; phones are checked below');
+    await page.goto('https://knovay.com/learn/when-volume-disappears/');
+    await go(page, 'explore');
+    await setNum(page, 'x', 1); await notDone(page, 't-double');
+    await setNum(page, 'z', 2); await taskDone(page, 't-double');
+    await setNum(page, 'z', 1); await taskDone(page, 't-slide');
+    await setNum(page, 'z', -1); await taskDone(page, 't-mirror');
+    await go(page, 'experiment');
+    for (const [x, y, z] of [[0, 0, 1], [0, 0, 2], [1, 0, 0], [0, 0, 3]]) { await setNum(page, 'x', x); await setNum(page, 'y', y); await setNum(page, 'z', z); await record(page, 'r-vol'); }
+    await taskDone(page, 't-rec');
+    await setNum(page, 'x', 1); await setNum(page, 'y', 1); await setNum(page, 'z', 2); await taskDone(page, 't-flat');
+    await expect(page.locator('#experiment .la-box-flat')).toHaveCount(1);
+    await here(page, 'experiment', 1);
+    await setNum(page, 's', 2); await notDone(page, 't-scale');
+    await setNum(page, 's', -2); await taskDone(page, 't-scale');
+    await here(page, 'experiment', 2);
+    await setNum(page, 'x', 0); await setNum(page, 'y', 0); await setNum(page, 'z', 0); await notDone(page, 't-line');
+    await setNum(page, 'x', -1); await setNum(page, 'y', -1); await taskDone(page, 't-line');
+    expect(errors).toEqual([]);
+  });
   test('Which directions matter most? Only the exact extreme directions count; eigen-directions are different; pictures rebuild', async ({ page, errors }, ti) => {
     test.skip(ti.project.name !== 'desktop', 'walk-throughs on desktop; phones are checked below');
     await page.goto('https://knovay.com/learn/which-directions-matter-most/');
@@ -512,7 +609,7 @@ test.describe('Milestone 2D pages on every screen', () => {
   test('no sideways scrolling on phones, 320 to 412 px', async ({ page, errors }, ti) => {
     test.skip(ti.project.name !== 'mobile', 'phone layout');
     test.setTimeout(120000);
-    const urls = [...NEW.map((p) => LA + p), LA + 'gram-schmidt-qr/#matrix=1,2,3,4;5,6,7,8;1,0,1,0;2,1,0,3', ...['how-close-can-you-get/#explore', 'undo-the-tilt/#experiment', 'which-directions-matter-most/#explore', 'which-directions-matter-most/#experiment'].map((p) => 'https://knovay.com/learn/' + p), LA + 'singular-value-decomposition/#matrix=1,0,1;0,1,1'];
+    const urls = [...NEW.map((p) => LA + p), LA + 'gram-schmidt-qr/#matrix=1,2,3,4;5,6,7,8;1,0,1,0;2,1,0,3', ...['how-close-can-you-get/#explore', 'undo-the-tilt/#experiment', 'which-directions-matter-most/#explore', 'which-directions-matter-most/#experiment', 'when-volume-disappears/#experiment'].map((p) => 'https://knovay.com/learn/' + p), LA + 'singular-value-decomposition/#matrix=1,0,1;0,1,1'];
     for (const width of [412, 360, 320]) {
       await page.setViewportSize({ width, height: 800 });
       for (const u of urls) {
@@ -530,7 +627,7 @@ test.describe('Milestone 2D pages: accessibility checks', () => {
       test.skip(ti.project.name === 'tablet', 'desktop and phone cover it');
       test.setTimeout(150000);   // many pages, each with a full axe run
       if (scheme === 'dark') await context.addCookies([{ name: 'kv_look', value: 'dark', domain: '.knovay.com', path: '/', secure: true, sameSite: 'Lax' }]);
-      const urls = [...NEW.map((p) => LA + p), LA + 'orthogonality-projections/#v=1,2,3&s1=1,1,0&s2=1,0,1&kind=2', LA + 'gram-schmidt-qr/#matrix=1,2;2,4;0,1', LA + 'least-squares/#matrix=1,0;1,1;1,2&b=6,0,0', ...['how-close-can-you-get/#explore', 'how-close-can-you-get/#experiment', 'undo-the-tilt/#explore', 'undo-the-tilt/#experiment', 'which-directions-matter-most/#experiment'].map((p) => 'https://knovay.com/learn/' + p), LA + 'singular-value-decomposition/#matrix=1,0;1,1;0,1', LA + 'low-rank-approximation/#matrix=1,2;3,4'];
+      const urls = [...NEW.map((p) => LA + p), LA + 'orthogonality-projections/#v=1,2,3&s1=1,1,0&s2=1,0,1&kind=2', LA + 'gram-schmidt-qr/#matrix=1,2;2,4;0,1', LA + 'least-squares/#matrix=1,0;1,1;1,2&b=6,0,0', ...['how-close-can-you-get/#explore', 'how-close-can-you-get/#experiment', 'undo-the-tilt/#explore', 'undo-the-tilt/#experiment', 'which-directions-matter-most/#experiment', 'when-volume-disappears/#explore'].map((p) => 'https://knovay.com/learn/' + p), LA + 'singular-value-decomposition/#matrix=1,0;1,1;0,1', LA + 'low-rank-approximation/#matrix=1,2;3,4', LA + 'determinants-volume/#matrix=1,0,1;0,1,1;1,1,2'];
       for (const u of urls) {
         await page.goto(u); await page.waitForTimeout(300);
         await page.addScriptTag({ content: AXE });

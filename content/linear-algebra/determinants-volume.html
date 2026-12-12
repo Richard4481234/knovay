@@ -1,0 +1,103 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the boxes and compute the determinants. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-stage-h">
+    <h2 id="la-stage-h" class="kv-visually-hidden">The unit cube and its image</h2>
+    <figure class="la-figure">
+      <svg id="la-space" class="la-space" viewBox="0 0 600 600" role="application" tabindex="0" aria-labelledby="la-space-title" aria-describedby="la-space-desc la-space-keys">
+        <title id="la-space-title">The unit cube and the box that A makes of it</title>
+      </svg>
+      <p class="kv-visually-hidden" id="la-space-desc"></p>
+      <figcaption class="la-legend">
+        <span class="la-key la-key-c1">a₁ = A·e₁</span>
+        <span class="la-key la-key-c2">a₂ = A·e₂</span>
+        <span class="la-key la-key-c3">a₃ = A·e₃</span>
+        <span class="la-key la-key-cube">the unit cube</span>
+        <span class="la-key la-key-box">its image, the box spanned by a₁, a₂, a₃</span>
+      </figcaption>
+    </figure>
+    <div class="la-cams" id="la-cams"></div>
+    <p class="la-help" id="la-space-keys">Turn the view by dragging it, or focus it and use the arrow keys; the buttons give a front, side or top view. Faces nearer to you are drawn darker.</p>
+    <div class="la-warning" id="la-warning" role="status" hidden></div>
+  </section>
+
+  <section class="la-panelcol" aria-labelledby="la-matrix-h">
+    <h2 id="la-matrix-h" class="la-h2">The matrix A</h2>
+    <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Entries of A; its columns are a₁, a₂, a₃"><div class="la-rr-grid la-grid-cols3" id="la-grid"></div></div>
+    <p class="la-help" id="la-grid-help">The columns of A are where e₁, e₂, e₃ go. Whole numbers, fractions and decimals are kept exact.</p>
+    <p class="la-msg" id="la-msg" role="alert"></p>
+    <fieldset class="la-colmove">
+      <legend>Move one column</legend>
+      <span class="la-seg" role="group" aria-label="Which column">
+        <button type="button" class="la-chip" data-col="0" aria-pressed="false">a₁</button>
+        <button type="button" class="la-chip" data-col="1" aria-pressed="false">a₂</button>
+        <button type="button" class="la-chip" data-col="2" aria-pressed="true">a₃</button>
+      </span>
+      <div class="la-colsliders" id="la-colsliders"></div>
+    </fieldset>
+    <fieldset class="la-presets">
+      <legend>Start from</legend>
+      <div class="la-preset-row">
+        <button type="button" class="la-chip" data-preset="ident">The unit cube</button>
+        <button type="button" class="la-chip" data-preset="stretch">A stretch</button>
+        <button type="button" class="la-chip" data-preset="shear">A shear</button>
+        <button type="button" class="la-chip" data-preset="tilt">A tilted box</button>
+        <button type="button" class="la-chip" data-preset="mirror">A mirror</button>
+        <button type="button" class="la-chip" data-preset="plane">Flattened into a plane</button>
+        <button type="button" class="la-chip" data-preset="line">Squashed onto a line</button>
+        <button type="button" class="la-chip" data-preset="zero">The zero matrix</button>
+        <button type="button" class="la-chip" data-preset="frac">Fractions</button>
+      </div>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-reset">Reset</button>
+    </fieldset>
+    <h2 class="la-h2" id="la-facts-h">Volume and orientation</h2>
+    <dl class="la-facts" aria-labelledby="la-facts-h">
+      <div><dt>det A, the signed volume</dt><dd id="la-det"></dd></div>
+      <div><dt>Volume of the box</dt><dd id="la-vol"></dd></div>
+      <div><dt>Orientation</dt><dd id="la-orient"></dd></div>
+      <div><dt>Rank: what the cube becomes</dt><dd id="la-rank"></dd></div>
+    </dl>
+    <details class="la-more" id="la-more" data-collapse-phone open>
+      <summary>More: three ways to compute det A, and why they agree</summary>
+      <dl class="la-facts" aria-label="Three ways to compute the determinant">
+        <div><dt>Scalar triple product</dt><dd id="la-triple"></dd></div>
+        <div><dt>Cofactor expansion</dt><dd id="la-cofactor"></dd></div>
+        <div><dt>Elimination</dt><dd id="la-elim"></dd></div>
+      </dl>
+    </details>
+    <p class="la-links" id="la-links"></p>
+    <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you type and do, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="flip"><b>Through the looking glass.</b> Starting from any box with positive volume, change entries until det A is negative. What happened to the box on the way? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="plane"><b>Flat.</b> Make the volume 0 with three nonzero columns, no two of them on one line. What does the cube become? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="line"><b>Flatter.</b> Make all three columns nonzero and the rank 1. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="skew"><b>Same volume, new shape.</b> Make a box of volume exactly 1 whose edges are not all at right angles. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <details class="la-more la-why-more" data-collapse-phone open>
+  <summary>The explanation: volume, orientation, collapse, and three ways to compute</summary>
+  <h3>The determinant is a signed volume</h3>
+  <p>A 3 × 3 matrix A sends the unit cube, spanned by e₁, e₂, e₃, to the box (a parallelepiped) spanned by its columns a₁, a₂, a₃. The volume of that box is |det A|, so every solid's volume is multiplied by |det A|. The sign of det A says whether a₁, a₂, a₃ are in the same order as e₁, e₂, e₃ (positive: right-handed, like the x, y and z axes) or mirrored (negative: left-handed).</p>
+  <p class="la-display">det A = a₁ · (a₂ × a₃).</p>
+  <p>The cross product a₂ × a₃ is perpendicular to the face spanned by a₂ and a₃, and its length is that face's area. Its dot product with a₁ is that area times the height of a₁ above the face: the volume, with a sign telling on which side of the face a₁ lies.</p>
+  <h3>When the volume disappears</h3>
+  <p>det A = 0 exactly when the columns are dependent. Then the box has no volume: if the rank is 2 it is flattened into a plane, if the rank is 1 it is squashed onto a line, and if the rank is 0 (the zero matrix) it is a single point. A flattened box has no orientation: there is no "inside" from which to tell right-handed from left-handed, so the orientation is undefined, and A has no inverse.</p>
+  <h3>Three ways to compute it</h3>
+  <ul>
+    <li><b>Cofactor expansion</b> along the first row: det A = a₁₁·M₁₁ − a₁₂·M₁₂ + a₁₃·M₁₃, where M₁ⱼ is the determinant of the 2 × 2 matrix left after deleting row 1 and column j.</li>
+    <li><b>Elimination</b>: subtracting a multiple of one row from another leaves the determinant unchanged, and swapping two rows changes its sign. Reduce A to an upper triangular U; then det A = (−1)<sup>s</sup> × (product of the diagonal of U), with s the number of swaps. This is how computers do it, because it takes far fewer steps for large matrices.</li>
+    <li><b>The scalar triple product</b> a₁·(a₂ × a₃), as above.</li>
+  </ul>
+  <p>With exact fractions the three give exactly the same number, and the page checks that they do.</p>
+  <h3>Properties you can see</h3>
+  <p>Doubling one column doubles the volume (det is linear in each column). Adding a multiple of one column to another is a shear: it slides the box without changing its volume. Swapping two columns mirrors the box: the volume stays and the sign flips. And det(AB) = det A · det B: volumes multiply when maps are composed.</p>
+  </details>
+</div></section>

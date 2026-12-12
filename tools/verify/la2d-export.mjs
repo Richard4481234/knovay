@@ -9,6 +9,7 @@ import * as L from '../../assets/kv/la/linalg.js';
 import * as O from '../../assets/kv/la/ortho.js';
 import { svd, svdChecks } from '../../assets/kv/la/numeric.js';
 import { squareSplit, eig2 } from '../../assets/kv/la/eig2.js';
+import { det3All } from '../../assets/kv/la/det3math.js';
 
 const SEED = 20261211;
 let seed = SEED;
@@ -21,7 +22,7 @@ const SV = (v) => v.map(S);
 const SM = (M) => M.map(SV);
 const RAD = (t) => [S(t.r), String(t.f), t.complete !== false];
 const E = L.EXACT;
-const out = { seed: SEED, squares: [], proj: [], gs: [], qrFloat: [], svd: [], projApprox: [], lsq: [], lsqApprox: [], sigma2: [], lowRank: [] };
+const out = { seed: SEED, squares: [], proj: [], gs: [], qrFloat: [], svd: [], projApprox: [], lsq: [], lsqApprox: [], sigma2: [], lowRank: [], det3: [] };
 
 // ------------------------------------------------------------------ square-free parts (bounded, partial results flagged)
 const P = [2, 3, 5, 7, 11, 13, 999983, 1000003, 1000033, 2147483647];
@@ -161,6 +162,17 @@ for (let k = 0; k < 120; k++) {
     approx.push({ k: kk, Ak, e2: left[0] || 0, eF: Math.sqrt(left.reduce((s, x) => s + x * x, 0)) });
   }
   out.lowRank.push({ kind: ['random', 'planted-rank', 'scaled', 'equal-sigma'][kind], A, S: d.S.slice(0, K), approx });
+}
+// ------------------------------------------------------------------ 3 × 3 determinants, three ways (2D.4)
+for (let k = 0; k < 500; k++) {
+  const kind = k % 5;
+  let A = Array.from({ length: 3 }, () => Array.from({ length: 3 }, frac));
+  if (kind === 1) for (const r of A) r[2] = r[0].mul(frac()).add(r[1].mul(frac()));                    // rank ≤ 2
+  if (kind === 2) for (const r of A) { r[1] = r[0].mul(frac()); r[2] = r[0].mul(frac()); }              // rank ≤ 1
+  if (kind === 3) A = A.map((r, i) => r.map((x, j) => (j < i ? Q.ZERO : x)));                           // triangular
+  if (kind === 4) { const p = [[0, 1, 2], [1, 0, 2], [2, 1, 0], [0, 2, 1], [1, 2, 0], [2, 0, 1]][int(0, 5)]; A = p.map((c) => [0, 1, 2].map((j) => Q.of(j === c ? int(1, 3) : 0))); }   // scaled permutation: sign from the permutation
+  const r = det3All(A);
+  out.det3.push({ A: SM(A), det: S(r.det), triple: S(r.triple), cof: S(r.cof), elim: S(r.el.det), swaps: r.el.swaps, U: SM(r.el.U), rank: r.rank, agree: r.agree });
 }
 
 process.stdout.write(JSON.stringify(out));

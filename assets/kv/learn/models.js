@@ -269,3 +269,24 @@ export function svd2({ a, b, c, d, theta, pic, k }) {
   const kk = Math.max(0, Math.min(Math.round(k), Math.min(m, n))), tot = S.reduce((s, x) => s + x * x, 0), left = S.slice(kk).reduce((s, x) => s + x * x, 0);
   return { ...out, pic, k: kk, rank: r, relErr: tot ? Math.sqrt(left / tot) : 0, energy: tot ? 1 - left / tot : 1, exactK: kk >= r ? 1 : 0, store: kk * (m + n + 1), full: m * n, sk1: S[kk] || 0 };
 }
+
+// "When volume disappears": a₁ and a₂ fixed by the lesson (box A: a floor in the xy-plane; B: a tilted floor; C: two
+// columns on one line), a₃ = (x, y, z) moved by the learner in halves, and a₁ scaled by s. Exact: det A by the
+// triple product, rank by elimination.
+export const VOL_BOXES = {
+  A: { name: 'a floor in the xy-plane', a1: [2, 0, 0], a2: [1, 2, 0] },
+  B: { name: 'a tilted floor', a1: [1, 0, 1], a2: [0, 1, 1] },
+  C: { name: 'two columns on one line', a1: [1, 1, 0], a2: [2, 2, 0] },
+};
+export function vol3({ box, x, y, z, s }) {
+  const B = VOL_BOXES[box] || VOL_BOXES.A, sq = halves(s);
+  const a1 = B.a1.map((v) => Q.of(v).mul(sq)), a1u = B.a1.map((v) => Q.of(v)), a2 = B.a2.map((v) => Q.of(v)), a3 = [x, y, z].map(halves);
+  const cr = (u, v) => [u[1].mul(v[2]).sub(u[2].mul(v[1])), u[2].mul(v[0]).sub(u[0].mul(v[2])), u[0].mul(v[1]).sub(u[1].mul(v[0]))];
+  const dt = (u, v) => u.reduce((acc, w, i) => acc.add(w.mul(v[i])), Q.ZERO);
+  const det = dt(a1, cr(a2, a3)), det1 = dt(a1u, cr(a2, a3));
+  const A = [0, 1, 2].map((i) => [a1[i], a2[i], a3[i]]), r = rankOf(EXACT, A);
+  const par = (u, v) => cr(u, v).every((w) => w.isZero());
+  const N = (v) => v.toNumber();
+  return { box, x: N(a3[0]), y: N(a3[1]), z: N(a3[2]), s: N(sq), det: N(det), det1: N(det1), vol: Math.abs(N(det)), sign: det.sign(), rank: r,
+    a3zero: a3.every((w) => w.isZero()) ? 1 : 0, par: a3.some((w) => !w.isZero()) && (par(a3, a1u) || par(a3, a2)) ? 1 : 0 };
+}

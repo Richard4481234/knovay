@@ -310,6 +310,24 @@ for i, c in enumerate(data['lowRank']):
             check(A_, 'approx', float(np.abs(Ak - ref).max()) <= (1e-12 / gap + 1e-12) * smax, f'{tag} k={k}: A_k agrees with LAPACK where it is unique')
         elif 0 < k < K: skip(A_, 'approx')
 
+# ---------------------------------------------------------------- 3 × 3 determinants
+def det3(A): return A[0][0]*(A[1][1]*A[2][2]-A[1][2]*A[2][1]) - A[0][1]*(A[1][0]*A[2][2]-A[1][2]*A[2][0]) + A[0][2]*(A[1][0]*A[2][1]-A[1][1]*A[2][0])
+from itertools import permutations
+def leibniz(A):
+    tot = Fr(0)
+    for p in permutations(range(3)):
+        inv = sum(1 for i in range(3) for j in range(i+1, 3) if p[i] > p[j])
+        tot += (-1)**inv * A[0][p[0]] * A[1][p[1]] * A[2][p[2]]
+    return tot
+for i, c in enumerate(data['det3']):
+    tag = f'det3[{i}]'; A_ = '3 × 3 determinants (exact)'
+    A = M(c['A']); d = leibniz(A)
+    check(A_, 'exact', F(c['det']) == d and F(c['triple']) == d and F(c['cof']) == d and F(c['elim']) == d and c['agree'], f'{tag}: all three methods equal the Leibniz formula')
+    U = M(c['U']); check(A_, 'exact', all(U[r][k] == 0 for r in range(3) for k in range(r)) and (-1) ** c['swaps'] * U[0][0] * U[1][1] * U[2][2] == d, f'{tag}: U is upper triangular and gives det')
+    check(A_, 'exact', c['rank'] == rank(A) and ((d == 0) == (c['rank'] < 3)), f'{tag}: rank, and det = 0 exactly when the rank is below 3')
+    # the volume: |det| equals the volume of the parallelepiped, computed here from a Gram determinant (det(AᵀA) = det(A)²)
+    check(A_, 'exact', det3(mul(T(A), A)) == d * d, f'{tag}: det(AᵀA) = (det A)², the squared volume')
+
 # ---------------------------------------------------------------- report
 total = sum(s['checks'] for s in stats.values()); failed = sum(s['failed'] for s in stats.values())
 for area, s in stats.items():

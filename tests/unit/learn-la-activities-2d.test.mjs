@@ -116,3 +116,26 @@ test('which directions matter most: the quoted singular and eigen-directions are
   // the default settings complete nothing: θ = 0 is neither extreme nor an eigen-direction
   assert.deepEqual([at(0).isMax, at(0).isMin, at(0).eigdir], [0, 0, 0]);
 });
+
+test('when volume disappears: the quoted formulas, and every task has exactly the answers the texts give', async () => {
+  const { vol3 } = await import('../../assets/kv/learn/models.js');
+  const H = Array.from({ length: 13 }, (_, i) => -3 + i / 2);
+  const all = (box, s = 1) => H.flatMap((x) => H.flatMap((y) => H.map((z) => vol3({ box, x, y, z, s }))));
+  // box A: det A = 4z (only the height counts)
+  for (const st of all('A')) assert.equal(st.det, 4 * st.z);
+  assert.ok(all('A').filter((st) => st.det === 8).every((st) => st.z === 2));
+  // box B: det A = z − x − y, 0 exactly on the plane z = x + y
+  for (const st of all('B')) assert.equal(st.det, st.z - st.x - st.y);
+  for (const st of all('B')) assert.equal(st.rank === 3, st.det !== 0);
+  // scaling a₁ by s multiplies det by s; the task's answer s = −2 is on the grid and unique
+  const sols = H.filter((s) => { const st = vol3({ box: 'B', x: 0, y: 0, z: 2, s }); return st.det1 !== 0 && st.det + 2 * st.det1 === 0; });
+  assert.deepEqual(sols, [-2]);
+  // box C: rank ≤ 2 always; rank 1 exactly when a₃ is on the line of (1, 1, 0) (and not 0, for the task)
+  for (const st of all('C')) { assert.ok(st.rank <= 2); assert.equal(st.det, 0); if (st.rank === 1 && !st.a3zero) assert.ok(st.x === st.y && st.z === 0); }
+  // the explanation's cross products
+  assert.equal(vol3({ box: 'A', x: 0, y: 0, z: 1, s: 1 }).det, 4);
+  // the starting settings complete nothing: A starts at det 4 (not 8, not negative), B at det 2 (not flat), C not rank 1
+  assert.equal(vol3({ box: 'A', x: 0, y: 0, z: 1, s: 1 }).det, 4);
+  assert.equal(vol3({ box: 'B', x: 0, y: 0, z: 2, s: 1 }).rank, 3);
+  assert.equal(vol3({ box: 'C', x: 0, y: 0, z: 1, s: 1 }).rank, 2);
+});

@@ -498,7 +498,7 @@ function loadLessons(reg) {
     if (f !== `${d.id}.json`) { errors.push(`${f}: file name must be ${d.id}.json`); continue; }
     lessons.push(d);
   }
-  const order = ['pythagorean-theorem', 'projectile-motion', 'riemann-sums', 'matrices-as-transformations', 'where-does-the-dimension-go', 'does-order-matter', 'discover-an-eigenvector', 'a-new-coordinate-system', 'how-close-can-you-get', 'undo-the-tilt', 'which-directions-matter-most'];
+  const order = ['pythagorean-theorem', 'projectile-motion', 'riemann-sums', 'matrices-as-transformations', 'where-does-the-dimension-go', 'does-order-matter', 'discover-an-eigenvector', 'a-new-coordinate-system', 'how-close-can-you-get', 'undo-the-tilt', 'which-directions-matter-most', 'when-volume-disappears'];
   lessons.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
   for (const l of lessons) if (l.next && !lessons.some((x) => x.id === l.next)) errors.push(`${l.id}.json: next lesson "${l.next}" does not exist`);
   return { lessons, errors };
@@ -569,7 +569,7 @@ function labItems(lab) {
 // The guided lessons as registry items, so search, Explore and the subject pages know them. They are guides, not
 // counted resources; each borrows the picture of the first simulation it builds on.
 // Lesson simulations that draw with Linearia's code, and so need its stylesheet.
-const LA_SIMS = new Set(['matrix2', 'subspaces23', 'eigen2', 'compose2', 'basis2', 'fit2', 'gs2', 'svd2']);
+const LA_SIMS = new Set(['matrix2', 'subspaces23', 'eigen2', 'compose2', 'basis2', 'fit2', 'gs2', 'svd2', 'vol3']);
 function lessonItems(reg, lessons = LESSONS) {
   return lessons.map((l) => {
     const rel = (l.related || []).map((id) => reg.items.find((i) => i.id === id)).find(Boolean);
@@ -591,7 +591,7 @@ function pathwayHTML(lab, lessons) {
 <p class="la-step-obj-h"><b>You will be able to:</b></p><ul class="la-step-obj">${p.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></li>`;
   }).join('');
   return `<h2 id="la-path-h">The Linearia pathway</h2>
-<p class="la-hub-intro">A suggested order through the explorers, from vectors to diagonalization. Each step says what it builds on and what you should be able to do afterwards. It covers part of a first course in linear algebra, not all of it, and you can start anywhere.</p>
+<p class="la-hub-intro">A suggested order through the explorers, from vectors to the singular value decomposition. Each step says what it builds on and what you should be able to do afterwards. It covers the geometric core of a first course in linear algebra, not all of it, and you can start anywhere.</p>
 <ol class="la-path" aria-labelledby="la-path-h">${steps}</ol>`;
 }
 function pathwayNav(lab, slug) {
@@ -625,17 +625,27 @@ ${pathNav}${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a h
       jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'LearningResource', name: e.title, description: e.description, url, learningResourceType: 'Interactive simulation', educationalLevel: e.level, isAccessibleForFree: true, inLanguage: 'en', isPartOf: { '@type': 'CreativeWork', name: lab.name, url: home }, about: 'Linear algebra' }] })]);
   }
   const trail = [['Knovay', `${SITE}/`], [lab.name, home]];
+  // Milestone 2D: a compact directory near the top, grouped, with the flagships marked and a "continue" line filled in
+  // by hub.js from this browser's own progress (nothing is sent anywhere)
+  const pathIndex = (slug) => { const i = (lab.pathway || []).findIndex((p) => p.explorer === slug); return i < 0 ? 99 : i; };
+  const groups = (lab.groups || []).map((g) => ({ ...g, list: lab.explorers.filter((e) => e.group === g.name).sort((a, b) => pathIndex(a.slug) - pathIndex(b.slug)) })).filter((g) => g.list.length);
+  const flags = lab.explorers.filter((e) => e.flagship);
+  const quick = groups.length ? `<section class="la-quick" aria-labelledby="la-quick-h"><h2 id="la-quick-h">Jump to an explorer</h2>
+<p class="la-help">${flags.length ? `New here? Start with a flagship: ${flags.map((e) => `<a href="${lab.path}${e.slug}/">${esc(e.title)}</a>`).join(', ').replace(/, ([^,]*)$/, ' or $1')}.` : ''}</p>
+<p class="la-resume" id="la-resume" hidden></p>
+<div class="la-quick-grid">${groups.map((g) => `<section class="la-qgroup" aria-labelledby="la-q-${slugify(g.name)}"><h3 id="la-q-${slugify(g.name)}">${esc(g.name)}</h3><p class="la-qblurb">${esc(g.blurb)}</p><ul>${g.list.map((e) => `<li><a href="${lab.path}${e.slug}/" data-slug="${e.slug}">${esc(e.title)}</a>${e.flagship ? ' <span class="la-badge">Flagship</span>' : ''}</li>`).join('')}</ul></section>`).join('')}</div></section>` : '';
   const cards = lab.explorers.map((e) => `<li class="la-card${e.flagship ? ' la-flag' : ''}"><div class="la-card-fig"><img src="/assets/kv/la/thumbs/${e.slug}.svg" alt="" width="320" height="160" loading="lazy" decoding="async"></div><div class="la-card-body"><p class="la-card-meta">${esc(e.section)}, ${esc(e.level.toLowerCase())}${e.flagship ? '. Start here' : ''}</p><h3><a href="${lab.path}${e.slug}/">${esc(e.title)}</a></h3><p>${esc(e.description)}</p></div></li>`).join('');
   const body = `<div class="la-page" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<p class="la-eyebrow">${esc(lab.subtitle)}, from ${esc(lab.parent)}</p><h1 class="la-brand">${esc(lab.name)}</h1><p class="la-tagline">${esc(lab.tagline)}</p><p class="kv-lede la-hub-intro">${esc(lab.intro)}</p></div></div>
 <div class="kv-section"><div class="kv-wrap">
+${quick}
 ${pathwayHTML(lab, lessons)}
 <h2 id="la-all-h">All explorers</h2><p>Every explorer is open on its own, in any order, without an account. Start with the matrix transformations or the eigenvectors explorer if you only want to play.</p><ul class="la-cards" aria-labelledby="la-all-h">${cards}</ul>
-${lessons.length ? `<h2>Guided lessons</h2><ul class="la-lessons">${lessons.map((l) => `<li><a href="/learn/${l.id}/">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}</li>`).join('')}</ul>` : ''}
-<h2>What is still to come</h2><p class="la-planned">${esc(lab.status)} Planned next:</p><ul class="la-planned">${lab.planned.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-<h2>How the numbers work</h2><p class="la-hub-intro">Whole numbers, fractions and decimals that you type are kept as exact fractions, so a determinant of 0 is exactly 0 and a solution such as x = 7/3 is exactly 7/3. When an entry is irrational, such as cos 30°, the explorers compute with decimals and mark every result with ≈. Sizes are limited (matrices up to 6 by 7 in the row reduction lab) so that every page stays fast.</p>
+${lessons.length ? `<h2>Guided lessons</h2><ul class="la-lessons">${lessons.map((l) => `<li><a href="/learn/${l.id}/" data-lesson="${l.id}">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}</li>`).join('')}</ul>` : ''}
+<h2>What Linearia does not cover</h2><p class="la-planned">${esc(lab.status)}</p><ul class="la-planned">${lab.planned.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+<h2>How the numbers work</h2><p class="la-hub-intro">Whole numbers, fractions and decimals that you type are kept as exact fractions, so a determinant of 0 is exactly 0 and a solution such as x = 7/3 is exactly 7/3. When an entry is irrational, such as cos 30°, the explorers compute with decimals and mark every result with ≈. Sizes are limited (matrices up to 6 by 7 in the row reduction lab, pictures up to 128 pixels on a side) so that every page stays fast.</p>
 <p><a href="/subjects/linear-algebra/">Linear algebra on Knovay</a>, or <a href="/explore/?subject=linear-algebra">search the subject</a>.</p>
 </div></div></div>`;
-  out.push([`${lab.path.slice(1)}index.html`, pageShell({ reg, year, title: `${lab.name}: ${lab.subtitle.toLowerCase()} | Knovay`, description: `${lab.intro} Free, in the browser, no account needed.`.slice(0, 300), canonical: home, current: 'subjects', body, styles: ['assets/kv/la/la.css'], preloadFonts: true,
+  out.push([`${lab.path.slice(1)}index.html`, pageShell({ reg, year, title: `${lab.name}: ${lab.subtitle.toLowerCase()} | Knovay`, description: `${lab.intro} Free, in the browser, no account needed.`.slice(0, 300), canonical: home, current: 'subjects', body, styles: ['assets/kv/la/la.css'], modules: ['assets/kv/la/hub.js'], preloadFonts: true,
     jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'CollectionPage', name: lab.name, alternateName: lab.subtitle, description: lab.tagline, url: home, isPartOf: { '@type': 'WebSite', name: 'Knovay', url: `${SITE}/` }, mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: it.url, name: it.title })) } }] })]);
   return out;
 }

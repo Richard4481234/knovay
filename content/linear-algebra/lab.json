@@ -6,10 +6,12 @@
   "parent": "Knovay",
   "tagline": "See what matrices do. Understand why they work.",
   "path": "/linear-algebra/",
-  "status": "Twelve explorers along a thirteen-step pathway. Linearia is not complete: determinants as volume in three dimensions are still to come.",
+  "status": "Thirteen explorers along a fourteen-step pathway, with nine guided activities. Linearia is not complete, and it is not a whole university course: the topics below are not covered.",
   "intro": "Vectors, matrices, subspaces and eigenvectors you can take apart with your hands. Every number is computed exactly, as a fraction, whenever what you type is exact, and every approximation is marked with ≈.",
   "planned": [
-    "Determinants as volume, and transformations in three dimensions"
+    "Abstract vector spaces, linear maps between them, and proofs",
+    "Complex numbers in linear algebra: complex eigenvectors, inner products and the spectral theorem",
+    "Large matrices: iterative methods and the eigenvalue algorithms used in practice"
   ],
   "explorers": [
     {
@@ -43,7 +45,8 @@
         "matrices",
         "nullspace"
       ],
-      "script": "assets/kv/la/transform.js"
+      "script": "assets/kv/la/transform.js",
+      "group": "Transformations"
     },
     {
       "slug": "vectors-span",
@@ -71,7 +74,8 @@
         "cross product",
         "plane through the origin"
       ],
-      "script": "assets/kv/la/span.js"
+      "script": "assets/kv/la/span.js",
+      "group": "Foundations"
     },
     {
       "slug": "row-reduction",
@@ -105,7 +109,8 @@
         "kernel",
         "matrices"
       ],
-      "script": "assets/kv/la/rref.js"
+      "script": "assets/kv/la/rref.js",
+      "group": "Foundations"
     },
     {
       "slug": "fundamental-subspaces",
@@ -135,7 +140,8 @@
         "rectangular matrix",
         "matrices"
       ],
-      "script": "assets/kv/la/four.js"
+      "script": "assets/kv/la/four.js",
+      "group": "Foundations"
     },
     {
       "slug": "eigenvalues-eigenvectors",
@@ -164,7 +170,8 @@
         "determinant",
         "matrices"
       ],
-      "script": "assets/kv/la/eigen.js"
+      "script": "assets/kv/la/eigen.js",
+      "group": "Transformations"
     },
     {
       "slug": "composition-inverses",
@@ -188,7 +195,8 @@
         "singular matrix",
         "matrices"
       ],
-      "script": "assets/kv/la/compose.js"
+      "script": "assets/kv/la/compose.js",
+      "group": "Transformations"
     },
     {
       "slug": "change-of-basis",
@@ -214,7 +222,8 @@
         "defective matrix",
         "matrices"
       ],
-      "script": "assets/kv/la/basis.js"
+      "script": "assets/kv/la/basis.js",
+      "group": "Transformations"
     },
     {
       "slug": "orthogonality-projections",
@@ -243,7 +252,8 @@
         "oblique projection",
         "matrices"
       ],
-      "script": "assets/kv/la/proj.js"
+      "script": "assets/kv/la/proj.js",
+      "group": "Orthogonality"
     },
     {
       "slug": "gram-schmidt-qr",
@@ -270,7 +280,8 @@
         "unit vector",
         "matrices"
       ],
-      "script": "assets/kv/la/gs.js"
+      "script": "assets/kv/la/gs.js",
+      "group": "Orthogonality"
     },
     {
       "slug": "least-squares",
@@ -300,7 +311,8 @@
         "total least squares",
         "matrices"
       ],
-      "script": "assets/kv/la/lsq.js"
+      "script": "assets/kv/la/lsq.js",
+      "group": "Orthogonality"
     },
     {
       "slug": "singular-value-decomposition",
@@ -328,7 +340,8 @@
         "polar",
         "matrices"
       ],
-      "script": "assets/kv/la/svdx.js"
+      "script": "assets/kv/la/svdx.js",
+      "group": "Numerical applications"
     },
     {
       "slug": "low-rank-approximation",
@@ -354,7 +367,35 @@
         "spectral norm",
         "matrices"
       ],
-      "script": "assets/kv/la/lowrank.js"
+      "script": "assets/kv/la/lowrank.js",
+      "group": "Numerical applications"
+    },
+    {
+      "slug": "determinants-volume",
+      "title": "Determinants and volume in three dimensions",
+      "section": "Linear maps",
+      "level": "Intermediate",
+      "description": "A 3 × 3 matrix turns the unit cube into a box spanned by its columns: det A is its signed volume. Move the columns and watch the box flip, flatten into a plane or collapse onto a line, with det A computed exactly three ways: the triple product, cofactors and elimination.",
+      "lede": "See the determinant as the volume of a box in space, positive or mirrored, and watch the volume disappear when the columns stop spanning space.",
+      "keywords": [
+        "determinant",
+        "3x3 determinant",
+        "three dimensional determinant",
+        "volume",
+        "volume scaling",
+        "parallelepiped",
+        "orientation",
+        "right-handed",
+        "scalar triple product",
+        "cross product",
+        "cofactor expansion",
+        "Laplace expansion",
+        "rank",
+        "singular matrix",
+        "matrices"
+      ],
+      "script": "assets/kv/la/det3.js",
+      "group": "Transformations"
     }
   ],
   "pathway": [
@@ -394,6 +435,19 @@
       ]
     },
     {
+      "title": "Determinants and volume",
+      "explorer": "determinants-volume",
+      "lesson": "when-volume-disappears",
+      "prerequisites": [
+        "Step 3.",
+        "The volume of a box, and the cross product (it is explained on the page)."
+      ],
+      "objectives": [
+        "Read det A of a 3 × 3 matrix as the signed volume of the box spanned by its columns, and its sign as orientation.",
+        "Recognize from the rank whether the cube collapses into a plane, a line or a point, and compute det A by cofactors, elimination or the triple product."
+      ]
+    },
+    {
       "title": "Gaussian elimination and RREF",
       "explorer": "row-reduction",
       "prerequisites": [
@@ -410,7 +464,7 @@
       "explorer": "fundamental-subspaces",
       "lesson": "where-does-the-dimension-go",
       "prerequisites": [
-        "Steps 2 and 4."
+        "Steps 2 and 5."
       ],
       "objectives": [
         "Find bases and dimensions of the row space, column space, null space and left null space.",
@@ -434,7 +488,7 @@
       "explorer": "eigenvalues-eigenvectors",
       "lesson": "discover-an-eigenvector",
       "prerequisites": [
-        "Steps 3 and 6.",
+        "Steps 3 and 7.",
         "Solving a quadratic equation."
       ],
       "objectives": [
@@ -447,7 +501,7 @@
       "explorer": "change-of-basis",
       "lesson": "a-new-coordinate-system",
       "prerequisites": [
-        "Steps 5 and 7."
+        "Steps 6 and 8."
       ],
       "objectives": [
         "Convert between standard coordinates and coordinates in a basis B, with P and P⁻¹.",
@@ -458,7 +512,7 @@
       "title": "Orthogonality and projections",
       "explorer": "orthogonality-projections",
       "prerequisites": [
-        "Steps 2 and 5.",
+        "Steps 2 and 6.",
         "Pythagoras' theorem."
       ],
       "objectives": [
@@ -470,45 +524,66 @@
       "title": "Gram–Schmidt and QR",
       "explorer": "gram-schmidt-qr",
       "prerequisites": [
-        "Step 9."
+        "Step 10."
       ],
       "objectives": [
         "Turn independent vectors into an orthonormal basis of the same span by subtracting projections and normalizing.",
         "Read A = QR from the steps, say when it is unique, and explain why modified Gram–Schmidt and Householder QR are preferred with rounding."
-      ]
+      ],
+      "lesson": "undo-the-tilt"
     },
     {
       "title": "Least squares",
       "explorer": "least-squares",
       "prerequisites": [
-        "Steps 9 and 10."
+        "Steps 10 and 11."
       ],
       "objectives": [
         "Find the least-squares solution x̂ from the normal equations AᵀA·x̂ = Aᵀb, and explain it as the projection of b onto the column space of A.",
         "Fit a line or a parabola to data, read residuals, SSR and RMSE, and recognize fits that are not unique or are badly conditioned."
-      ]
+      ],
+      "lesson": "how-close-can-you-get"
     },
     {
       "title": "The singular value decomposition",
       "explorer": "singular-value-decomposition",
       "prerequisites": [
-        "Steps 3, 7 and 9."
+        "Steps 3, 8 and 10."
       ],
       "objectives": [
         "Read σ₁ ≥ σ₂ ≥ … ≥ 0 as the semi-axes of the image of the unit circle or sphere, and find vᵢ and uᵢ with A·vᵢ = σᵢuᵢ.",
         "Explain A = UΣVᵀ as an orthogonal transformation, a stretch and another orthogonal transformation, and how it differs from diagonalization."
-      ]
+      ],
+      "lesson": "which-directions-matter-most"
     },
     {
       "title": "Low-rank approximation",
       "explorer": "low-rank-approximation",
       "prerequisites": [
-        "Step 12."
+        "Step 13."
       ],
       "objectives": [
         "Build Aₖ from the first k terms σᵢuᵢvᵢᵀ, and give its errors σₖ₊₁ and √(σₖ₊₁² + …) in the two norms.",
         "Choose a rank from the spectrum, the energy kept and the storage, and say why energy is not the same as how good a picture looks."
       ]
+    }
+  ],
+  "groups": [
+    {
+      "name": "Foundations",
+      "blurb": "Vectors, span, solving systems and the four subspaces."
+    },
+    {
+      "name": "Transformations",
+      "blurb": "Matrices as maps: area and volume, composition, eigenvectors, new coordinates."
+    },
+    {
+      "name": "Orthogonality",
+      "blurb": "Right angles: projections, orthonormal bases and least squares."
+    },
+    {
+      "name": "Numerical applications",
+      "blurb": "The SVD and approximating matrices and pictures by low rank."
     }
   ]
 }

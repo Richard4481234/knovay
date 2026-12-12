@@ -167,7 +167,7 @@ function factsHTML(f) {
   const [x, y] = f.v, [c1, c2] = f.cols;
   $('#la-eq').innerHTML = `<p>A·v = ${par(x)}·${vecHTML(c1)} + ${par(y)}·${vecHTML(c2)} = <b>${vecHTML(f.Av)}</b></p><p class="la-help">x times column 1, plus y times column 2.</p>`;
   const lk = [];
-  for (const [path, text, p] of [['/linear-algebra/eigenvalues-eigenvectors/', 'Eigenvectors of A', { matrix: f.A, v: f.v }], ['/linear-algebra/fundamental-subspaces/', 'The four subspaces of A', { matrix: f.A }], ['/linear-algebra/composition-inverses/', 'Compose A with another matrix', { a: f.A }], ['/linear-algebra/row-reduction/', 'Row reduce A', { matrix: f.A }]]) {
+  for (const [path, text, p] of [['/linear-algebra/eigenvalues-eigenvectors/', 'Eigenvectors of A', { matrix: f.A, v: f.v }], ['/linear-algebra/fundamental-subspaces/', 'The four subspaces of A', { matrix: f.A }], ['/linear-algebra/composition-inverses/', 'Compose A with another matrix', { a: f.A }], ['/linear-algebra/row-reduction/', 'Row reduce A', { matrix: f.A }], ['/linear-algebra/singular-value-decomposition/', 'The singular value decomposition of A', { matrix: f.A }], ['/linear-algebra/determinants-volume/', 'The same map in space: determinants and volume', { matrix: f.exact ? [[f.A[0][0], f.A[0][1], Q.ZERO], [f.A[1][0], f.A[1][1], Q.ZERO], [Q.ZERO, Q.ZERO, Q.ONE]] : f.A }]]) {
     const href = link(path, p); if (href) lk.push(`<a href="${href}">${text}</a>`);
   }
   $('#la-links').innerHTML = lk.length ? `Open in another explorer: ${lk.join(' · ')}` : 'Links to the other explorers are offered for exact matrices only.';

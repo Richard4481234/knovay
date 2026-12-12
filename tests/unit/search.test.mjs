@@ -105,7 +105,9 @@ test('the linear algebra lab and the guided lessons are found, simulations befor
   assert.equal(first('linear independence'), 'linear-algebra/vectors-span');
   assert.equal(first('span'), 'linear-algebra/vectors-span');
   assert.equal(first('matrix transformation'), 'linear-algebra/matrix-transformations');
-  assert.equal(first('determinant'), 'linear-algebra/matrix-transformations');
+  assert.ok(['linear-algebra/determinants-volume', 'linear-algebra/matrix-transformations'].includes(first('determinant')));
+  assert.ok(top('determinant', 3).includes('linear-algebra/matrix-transformations'), 'the 2D flagship is still near the top');
+  assert.equal(first('3x3 determinant volume'), 'linear-algebra/determinants-volume');
   const nLA = reg.items.filter((i) => i.product === 'linear-algebra').length;
   assert.ok(top('matrices', nLA + 2).includes('learn/matrices-as-transformations'), 'the lesson comes right after the explorers, which match too');
   assert.ok(top('matrices as transformations', 2).includes('learn/matrices-as-transformations'));

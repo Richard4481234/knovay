@@ -215,6 +215,12 @@ function readouts(f) {
     if (t) lk.push(`<a href="${t}">See A as a transformation of the plane</a>`);
     if (e) lk.push(`<a href="${e}">Find the eigenvectors of A</a>`);
   }
+  // Milestone 2D: project y onto the column space, or find the least-squares x for A·x = y
+  if ((f.m === 2 || f.m === 3) && f.rank >= 1 && f.rank < f.m && f.rank <= 2) {
+    const pj = link('/linear-algebra/orthogonality-projections/', { v: f.y, s1: f.col[0], ...(f.rank === 2 ? { s2: f.col[1] } : {}) });
+    if (pj) lk.push(`<a href="${pj}">Project y onto the column space</a>`);
+  }
+  if (f.m >= 2 && f.m <= 5 && f.n <= 3) { const ls = link('/linear-algebra/least-squares/', { matrix: f.A, b: f.y }); if (ls) lk.push(`<a href="${ls}">The least-squares solution of A·x = y</a>`); }
   $('#la-links').innerHTML = lk.length ? `Open in another explorer: ${lk.join(' · ')}` : '';
 }
 function whyPivots(f) {
