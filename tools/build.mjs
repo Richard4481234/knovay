@@ -292,7 +292,10 @@ const ADSENSE_UNIT = `<div class="kv-ad">
         <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
       </div>`;
 
-function pageShell({ title, description, canonical, current, body, jsonld = [], scripts = [], modules = [], styles = [], noindex = false, reg, year, ogImage = `${SITE}/og-image.png` }) {
+// preloadFonts (Milestone 2C, Linearia pages only): fetch the two text fonts with the HTML, so they usually arrive before
+// the first paint and the heading does not reflow when they swap in (measured CLS 0.11 on slow phones without it).
+const FONT_PRELOADS = ['source-sans-3-var.woff2', 'source-serif-4-600.woff2'].map((f) => `<link rel="preload" href="/assets/kv/fonts/${f}" as="font" type="font/woff2" crossorigin>`).join('\n');
+function pageShell({ title, description, canonical, current, body, jsonld = [], scripts = [], modules = [], styles = [], noindex = false, reg, year, ogImage = `${SITE}/og-image.png`, preloadFonts = false }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -313,7 +316,7 @@ ${KV_DARK}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-${headAssets(styles)}
+${preloadFonts ? FONT_PRELOADS + '\n' : ''}${headAssets(styles)}
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
 </head>
 <body>
@@ -618,7 +621,7 @@ ${read(`content/linear-algebra/${e.slug}.html`).trim()}
 ${pathNav}${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a href="/learn/${l.id}/">${lessonInline(l.title)}</a>`).join(', ')}.</p>` : ''}<ul class="kv-cards">${related.map((it) => cardHTML(it, reg)).join('')}</ul>
 <p class="la-help">${esc(lab.status)} <a href="${lab.path}">All ${esc(lab.name)} explorers</a>.</p></div></section></div>`;
     out.push([`${lab.path.slice(1)}${e.slug}/index.html`, pageShell({ reg, year, title: `${e.title}: interactive explorer | ${lab.name} | Knovay`, description: e.description, canonical: url, current: 'subjects', body,
-      styles: ['assets/kv/la/la.css'], modules: [e.script],
+      styles: ['assets/kv/la/la.css'], modules: [e.script], preloadFonts: true,
       jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'LearningResource', name: e.title, description: e.description, url, learningResourceType: 'Interactive simulation', educationalLevel: e.level, isAccessibleForFree: true, inLanguage: 'en', isPartOf: { '@type': 'CreativeWork', name: lab.name, url: home }, about: 'Linear algebra' }] })]);
   }
   const trail = [['Knovay', `${SITE}/`], [lab.name, home]];
@@ -632,7 +635,7 @@ ${lessons.length ? `<h2>Guided lessons</h2><ul class="la-lessons">${lessons.map(
 <h2>How the numbers work</h2><p class="la-hub-intro">Whole numbers, fractions and decimals that you type are kept as exact fractions, so a determinant of 0 is exactly 0 and a solution such as x = 7/3 is exactly 7/3. When an entry is irrational, such as cos 30°, the explorers compute with decimals and mark every result with ≈. Sizes are limited (matrices up to 6 by 7 in the row reduction lab) so that every page stays fast.</p>
 <p><a href="/subjects/linear-algebra/">Linear algebra on Knovay</a>, or <a href="/explore/?subject=linear-algebra">search the subject</a>.</p>
 </div></div></div>`;
-  out.push([`${lab.path.slice(1)}index.html`, pageShell({ reg, year, title: `${lab.name}: ${lab.subtitle.toLowerCase()} | Knovay`, description: `${lab.intro} Free, in the browser, no account needed.`.slice(0, 300), canonical: home, current: 'subjects', body, styles: ['assets/kv/la/la.css'],
+  out.push([`${lab.path.slice(1)}index.html`, pageShell({ reg, year, title: `${lab.name}: ${lab.subtitle.toLowerCase()} | Knovay`, description: `${lab.intro} Free, in the browser, no account needed.`.slice(0, 300), canonical: home, current: 'subjects', body, styles: ['assets/kv/la/la.css'], preloadFonts: true,
     jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'CollectionPage', name: lab.name, alternateName: lab.subtitle, description: lab.tagline, url: home, isPartOf: { '@type': 'WebSite', name: 'Knovay', url: `${SITE}/` }, mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: it.url, name: it.title })) } }] })]);
   return out;
 }

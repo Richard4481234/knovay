@@ -402,3 +402,9 @@ html[data-dark] .la-chip[aria-pressed="true"] { background: #E7ECF3; color: #0E1
 /* text on the drawing panels' white background keeps its light-theme colour in the dark theme */
 html[data-dark] .la-view .la-c-row { color: #1E40AF; } html[data-dark] .la-view .la-c-null { color: #991B1B; }
 html[data-dark] .la-view .la-c-col { color: #3F570C; } html[data-dark] .la-view .la-c-lnull { color: #6B21A8; }
+/* the subspaces explorer: hold the space of its default 3D views (a 3 × 3 example) until the first render, so the
+   matrix editor below does not jump when the drawings appear (2C: measured CLS 0.16 desktop, 0.21 phone before) */
+/* The default 3D views are in the page from the start (not hidden), so their space is there at first paint; without
+   JavaScript they would be empty, so they are hidden then. */
+@media (scripting: none) { #la-dom3, #la-cod3, #la-cams-dom, #la-cams-cod { display: none; } }
+@media (scripting: enabled) { html:not(.la-ready) #la-cams-dom, html:not(.la-ready) #la-cams-cod { min-height: 46px; } }
