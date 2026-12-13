@@ -140,6 +140,7 @@ test('the three new activities: nothing done on opening, answers not shown while
   await expect(page.locator('#explore .kl-readouts tr', { hasText: 'The best possible' })).toBeHidden();
   await expect(page.locator('#explore .kl-readouts tr', { hasText: 'λ at the best box' })).toBeHidden();
   await expect(page.locator('#explore .kl-readouts tr', { hasText: 'Volume V = xyz' })).toBeVisible();
+  await expect(page.locator('#explore .v3d-desc')).not.toContainText('best possible');   // nor in the view's description
   expect(await storageKeys(page)).toEqual(['kv-learn:lessons:calculo-3d']);
   expect(blocked.filter((u) => /firebase|googleapis|gstatic/.test(u))).toEqual([]);
   expect(errors).toEqual([]);

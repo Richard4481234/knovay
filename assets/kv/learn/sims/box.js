@@ -61,7 +61,8 @@ export function mount(slotParent, init = {}) {
     map.innerHTML = s;
     mapDesc.textContent = `x from 0.2 to 3.5 left to right, y from 0.2 to 3.5 bottom to top. Each point is a choice of base; its height z is then fixed by the budget. Grey curves: equal volume, in ninths of the best possible; orange: the volume of your box.`;
   }
-  const describe = (st) => (st.feasible ? `Base ${fmt(st.x, 2)} by ${fmt(st.y, 2)}, height ${fmt(st.z, 3)}: volume ${fmt(st.V, 4)} (the best possible is ${fmt(st.Vbest, 4)}).` : `A base of ${fmt(st.x, 2)} by ${fmt(st.y, 2)} uses up the whole budget of ${fmt(st.S, 0)}: no material is left for the sides.`);
+  // the best possible volume is said only while its readout is shown (a task may ask the learner to find it)
+  const describe = (st) => (st.feasible ? `Base ${fmt(st.x, 2)} by ${fmt(st.y, 2)}, height ${fmt(st.z, 3)}: volume ${fmt(st.V, 4)}${ro.visible('Vbest') ? ` (the best possible is ${fmt(st.Vbest, 4)})` : ''}.` : `A base of ${fmt(st.x, 2)} by ${fmt(st.y, 2)} uses up the whole budget of ${fmt(st.S, 0)}: no material is left for the sides.`);
   const F = {
     z: (st) => (st.feasible ? fmt(st.z, 4) : 'none: the base alone uses the whole budget'),
     V: (st) => (st.feasible ? fmt(st.V, 4) : '0'),
@@ -70,6 +71,8 @@ export function mount(slotParent, init = {}) {
     lam: (st) => fmt(st.lam, 4),
   };
   const ad = adapter({ root, controls: c, values, ro, compute: (v) => boxState(v), draw, describe, readout: (st) => ro.update(st, F) });
+  // hiding or showing a readout changes what the view's description may say
+  for (const k of ['hide', 'show']) { const base = ad[k]; ad[k] = (keys) => { base(keys); if (view) view.describe(); }; }
   ad.update(false);
   return ad;
 }

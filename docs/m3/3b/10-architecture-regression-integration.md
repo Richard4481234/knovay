@@ -58,9 +58,31 @@
 
 ## 10.2 Regression
 
-See the regression section of the review package's README for the final numbers. These include the unit and content
-tests, the browser suite, the verification suites, and the comparison of every published page's built HTML with
-production `main`.
+| Check | 3B branch | Release candidate |
+|---|---|---|
+| Unit and content tests (`npm test`) | 256 pass, 0 fail | 256 pass, 0 fail (tests updated for the public state, report 11) |
+| Browser suite (`npm run test:e2e`, desktop, tablet and phone) | 548 passed, 0 failed, 526 skipped | 547 passed, 0 failed, 527 skipped |
+| Build check (`npm run check`) | passes | passes |
+| 3A.0 engine verification | 0 failures; 24 of 24 planted errors caught | (same engine) |
+| 3A explorers verification | 0 failures; 27 of 27 planted errors caught | (same engine) |
+| 3B verification | 0 failures; 54 of 54 planted errors caught | (same engine) |
+| Linearia 2C and 2D verification | 0 failures in every area; 4 of 4 and 8 of 8 planted errors caught | (unchanged) |
+
+- **Skipped tests.** These are tests that apply to another screen size, the visual tests' other projects, and tests
+  that need the product repositories beside this one. The same tests are skipped on `main`.
+- **A flaky test.** One reference-lab test (3A.0's tangent plane in Canvas) failed once on the release candidate while
+  the machine was busy, and passed on rerun and in the next full run.
+
+**Published pages against production.** These were compared on the 3B branch's build against production `main`
+(`f0c7d55`), ignoring asset version tokens:
+- The 13 published lesson pages differ **only** in the version token of the lesson runtime. Its simulation manifest
+  gained the three new simulations.
+- `index.html`, `data/registry.json` and `sitemap.xml` are byte-identical to production.
+- No other published page changed.
+
+The changed shared assets (the lesson runtime's manifest and the new simulations, the view, `calc3d.css`) are loaded
+only by Calculo 3D pages. The exception is the manifest, which every lesson page loads to know the simulations' names.
+Linearia's lessons were run in the browser suite and pass.
 
 ## 10.3 Integration (preview)
 

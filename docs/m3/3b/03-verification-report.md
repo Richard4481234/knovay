@@ -133,7 +133,7 @@ The full list is in `calc3b_planted.py`.
 |---|---|
 | 3A.0 engine (`verify:calc3a0`) | 66 425 exact, 101 floating point, 0 failures; 24 of 24 planted errors caught |
 | 3A explorers (`verify:calc3a`) | 30 392 exact, 46 531 floating point, 176 heuristic, 1 unresolved, 0 failures; 27 of 27 planted errors caught |
-| Linearia 2C and 2D (`verify:linearia`) | see the regression report (report 10) |
+| Linearia 2C and 2D (`verify:linearia`) | 0 failures in every area; 4 of 4 and 8 of 8 planted errors caught |
 
 ## 3.7 Limits of this evidence
 
