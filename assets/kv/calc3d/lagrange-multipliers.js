@@ -57,7 +57,9 @@ async function update(byLearner) {
   await nextTask(); if (tok !== updating) return;
   await ensureView({ ...B0, z: st.B && st.B.__f === st.f.src ? st.B.z : W.z }); st.B.__f = st.f.src;
   await nextTask(); if (tok !== updating) return;
-  draw();
+  if (view) drawSurface(view, 'surface', st.f, st.B);
+  await nextTask(); if (tok !== updating) return;
+  drawCurve();
 }
 let updating = 0;
 function finish(res) {
@@ -121,7 +123,8 @@ function drawCurve() {
   const B = st.B;
   if (!curve) { view.remove('lifted'); view.remove('floor'); view.labels([]); view.describe(); return; }
   const pts = [], fl = []; let piece = [];
-  for (let i = 0; i <= 600; i++) { const q = curve.at(i / 600), z = st.f.f(q); fl.push([...q, B.z[0]]); if (Number.isFinite(z) && z >= B.z[0] && z <= B.z[1] && Math.abs(q[0]) <= 3 && Math.abs(q[1]) <= 3) piece.push([...q, z]); else { if (piece.length > 1) pts.push(piece); piece = []; } }
+  // 300 points along the curve: within 10⁻⁴ of a circle of radius 1.5, and half the tube triangles of 600 (3B.1, performance)
+  for (let i = 0; i <= 300; i++) { const q = curve.at(i / 300), z = st.f.f(q); fl.push([...q, B.z[0]]); if (Number.isFinite(z) && z >= B.z[0] && z <= B.z[1] && Math.abs(q[0]) <= 3 && Math.abs(q[1]) <= 3) piece.push([...q, z]); else { if (piece.length > 1) pts.push(piece); piece = []; } }
   if (piece.length > 1) pts.push(piece);
   view.set('lifted', curveMesh(view, pts, { radius: 0.035, color: '#7E22CE' }));
   view.set('floor', curveMesh(view, [fl.filter((q) => Math.abs(q[0]) <= 3 && Math.abs(q[1]) <= 3)], { radius: 0.02, color: '#7E22CE' }));
