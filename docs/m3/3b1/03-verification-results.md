@@ -60,7 +60,29 @@ Among the mutations:
 
 ## 3.3 Browser tests
 
-{{E2E}}
+**Full suite, local, three screen sizes (desktop, phone, tablet).**
+
+| Branch, commit | Passed | Failed | Skipped |
+|---|---|---|---|
+| hardening, `30deabd` | 551 | 0 | 532 |
+| release candidate, `19d9a42` | 550 | 0 | 533 |
+
+- A skipped test is written to run at one screen size only (most run once, on desktop), or applies only to the other
+  configuration (for example, tests of the published `/calculo-3d/` pages run only in the release candidate).
+- **After the last change** (B7 clears its map, graph and readouts while it calculates; commit `b7dc461`), the tests
+  that touch it were run again locally: the 3B tests and the B7, accessibility (axe) and device-check tests in the
+  hardening branch (125 passed, 0 failed), and the 3B, site and home-page tests in the release candidate (102 passed, 0
+  failed). The full suite runs on both final commits in CI (report 1, §1.2).
+- New browser tests in 3B.1:
+  - the review case, with exactly two solutions and no singular point;
+  - "Calculating…" while a worker computes, and only the newest request's result shown;
+  - B6 and B7 with workers turned off: the same results on the page;
+  - the device check: it runs its automatic checks, saves locally, and produces the summary and the file.
+- Two existing browser tests changed, and neither was loosened:
+  - the device-test page test now checks the new device check, and still opens the old library test at its new
+    address (`dev/device-test/libraries/`);
+  - in the release candidate, the home-page test still requires exactly six lab panels, and now also requires the
+    Calculo 3D card right after Calculo's, linking to `/calculo-3d/`.
 
 ## 3.4 What the corrected solver changes on unscaled problems
 
@@ -98,7 +120,25 @@ constraint (λ = 0). That draft normalised stationarity by |∇f| alone; the win
 - **The live About release** (`f0c7d55`, 2.2.1) is contained unchanged in both 3B.1 branches. `about/index.html` is
   identical to production.
 
-{{RC}}
+- **Release-candidate configuration (`knovay-3/3b1-public-beta-rc`, `d12937f`), against the 3B release candidate
+  (`8a5de85`):**
+  - **Registry:** the same 292 item ids. The only field that changed is `thumbnail`, for the 20 Calculo 3D items
+    (Calculo's mark replaced by Calculo 3D's). The only other change is the multivariable-calculus subject's
+    introduction, which is now your wording.
+  - **Sitemap:** byte-identical.
+  - **Search:** the top five results are identical for "lagrange", "calculo 3d", "gradient", "multivariable",
+    "partial derivative", "saddle", "tangent plane", "calculus", "derivative" and "contour".
+  - **Pages that differ:** the home page (the Calculo 3D card), the explore page and the subject pages (the new
+    thumbnail), the 16 Calculo 3D pages (the corrected code, the new hub sections and the principal-curvature
+    paragraph), and five activity pages (version tokens only). No other published page changed.
+  - **Home page:** six lab panels as before, plus the Calculo 3D card right after Calculo: "Multivariable calculus",
+    "Public beta", **"15 explorers and 5 guided activities"**, your introduction word for word, three examples and the
+    link `/calculo-3d/`. Calculo keeps **"23 labs"** and is labelled "Single-variable calculus". The counts come from
+    the registry at build time; a content test fails if they disagree with it.
+  - **Routes:** every Calculo 3D page and activity, the hub, the subject page and the device check open without a
+    page error at all three screen sizes (browser suite).
+- **Lab sites (GeoProof, Physica, Calculo, UIL):** checked out next to Knovay locally and in CI; the browser tests
+  that cover them pass. None of their repositories was changed.
 
 ## 3.7 What these checks do not establish
 
