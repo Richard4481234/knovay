@@ -465,10 +465,37 @@ function homeRegions(reg, year, cur) {
 // Hand-written content lives in content/*.html; the build wraps it in the shared page shell. /about/ stays out of
 // the sitemap and carries noindex until curation.site.aboutPublished is true (the owner approves the wording);
 // /about/technology/ names no one and is indexed normally.
+// The architecture diagram on /about/, drawn from the registry (the labs in PRODUCT_ORDER, with their names and
+// addresses), so it cannot fall behind the labs. The figure scrolls sideways on narrow screens, so it is a labelled,
+// focusable region (keyboard users can scroll it; axe: scrollable-region-focusable).
+function architectureSVG(reg) {
+  const labs = PRODUCT_ORDER.filter((p) => reg.products[p]).map((p) => ({ name: reg.products[p].name, where: reg.products[p].home.replace(/^https:\/\//, '').replace(/\/$/, '') }));
+  const n = labs.length, top = 20, step = 46, bottom = top + (n - 1) * step + 40, mid = Math.round((top + bottom) / 2), H = bottom + 80;
+  const names = labs.map((l) => l.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const boxes = labs.map((l, i) => { const y = top + i * step; return `<rect x="10" y="${y}" width="210" height="40" rx="6"/>`; }).join('');
+  const texts = labs.map((l, i) => { const y = top + i * step; return `<text x="22" y="${y + 17}" fill="#0E1B2E" font-weight="700">${esc(l.name)}</text><text x="22" y="${y + 33}" fill="#5F6B7D" font-size="11">${esc(l.where)}</text>`; }).join('');
+  const arrows = labs.map((l, i) => { const y = top + i * step + 20; return `<path d="M220 ${y} C 252 ${y} 252 ${mid} 276 ${mid}"/>`; }).join('');
+  return `<figure class="kv-diagram" tabindex="0" role="region" aria-label="Diagram: how Knovay fits together (scrolls sideways on narrow screens)">
+<svg viewBox="0 0 800 ${H}" role="img" aria-labelledby="arch-t arch-d"><title id="arch-t">How Knovay fits together</title><desc id="arch-d">${n < 11 ? ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'][n] : n} labs, ${esc(names)}, are read by a build step that produces one content registry. The registry generates knovay.com's search, subject pages and homepage counts. Every site is served as static files; an optional Firebase service stores accounts, feedback and UIL team data.</desc>
+<g font-family="Source Sans 3, Source Sans 3 Fallback, Arial, sans-serif" font-size="14">
+<g fill="#fff" stroke="#B4BFCD" stroke-width="1.5">${boxes}</g>
+${texts}
+<g stroke="#485466" stroke-width="1.5" fill="none" marker-end="url(#ah)">${arrows}</g>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#485466"/></marker></defs>
+<rect x="280" y="${mid - 35}" width="190" height="70" rx="6" fill="#0B1F3A"/><text x="375" y="${mid - 6}" fill="#fff" font-weight="700" text-anchor="middle">Content registry</text><text x="375" y="${mid + 15}" fill="#C9D5E6" font-size="12" text-anchor="middle">one record per resource</text>
+<path d="M470 ${mid} L 526 ${mid}" stroke="#485466" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="530" y="${mid - 60}" width="260" height="120" rx="6" fill="#fff" stroke="#F2B632" stroke-width="2"/><text x="660" y="${mid - 32}" fill="#0E1B2E" font-weight="700" text-anchor="middle">knovay.com</text>
+<g fill="#485466" font-size="13" text-anchor="middle"><text x="660" y="${mid - 8}">search across every lab</text><text x="660" y="${mid + 12}">subject pages, homepage counts</text><text x="660" y="${mid + 32}">sitemap and checks</text></g>
+<rect x="530" y="${mid + 80}" width="260" height="56" rx="6" fill="#F4F6F9" stroke="#B4BFCD" stroke-dasharray="5 4"/><text x="660" y="${mid + 104}" fill="#0E1B2E" font-weight="700" text-anchor="middle">Firebase (optional)</text><text x="660" y="${mid + 124}" fill="#485466" font-size="12" text-anchor="middle">accounts, feedback, UIL teams</text>
+<text x="10" y="${H - 28}" fill="#5F6B7D" font-size="12">Every site is plain HTML, CSS and JavaScript, served as static files.</text>
+<text x="10" y="${H - 10}" fill="#5F6B7D" font-size="12">The labs work fully without Firebase; only sign-in and sending feedback need it.</text>
+</g></svg>
+</figure>`;
+}
 function aboutPages(reg, year, cur) {
   const pub = !!(cur.site && cur.site.aboutPublished);
   const out = [];
-  const fill = (html) => html.replace(/\{\{count:(\w+)(?::([\w-]+))?\}\}/g, (_, k, p) => {
+  const fill = (html) => html.replace('{{architecture}}', () => architectureSVG(reg)).replace(/\{\{count:(\w+)(?::([\w-]+))?\}\}/g, (_, k, p) => {
     const c = reg.counts;
     const v = k === 'total' ? c.total : k === 'sims' ? c.byTypeGroup.simulation : k === 'product' ? c.byProduct[p] : k === 'items' ? reg.items.length : k === 'subjects' ? reg.subjects.filter((s) => s.status === 'available').length : k === 'paths' ? reg.paths.length : null;
     if (v == null) throw new Error('unknown count ' + k);
