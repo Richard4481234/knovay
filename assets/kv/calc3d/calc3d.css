@@ -94,3 +94,47 @@ html[data-dark] .kl-sim .c3-map .kl-mt-path { stroke: #C084FC; }
 /* Display formulas (a paragraph of mathematics) may break at their spaces on a narrow screen; Knovay's .kv-math keeps
    inline mathematics on one line, which made these wider than a phone (390 px) and scrolled the whole page sideways. */
 p.kv-math { white-space: normal; }
+
+/* Milestone 3B: maps and graphs */
+.c3-plot { display: block; width: 100%; height: auto; aspect-ratio: 400 / 220; background: #fff; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); }
+.c3-plot .c3-plotbg { fill: transparent; }
+.c3-plot .c3-curve, .c3-map .c3-curve { fill: none; stroke: #0A6E52; stroke-width: 2.5; }
+.c3-plot .c3-tan, .c3-map .c3-tan { fill: none; stroke: #C2410C; stroke-width: 2; }
+.c3-plot .c3-sec, .c3-map .c3-sec { fill: none; stroke: #1D4ED8; stroke-width: 2; stroke-dasharray: 6 4; }
+.c3-plot .c3-mark { stroke: #9AA3B2; stroke-width: 1; stroke-dasharray: 3 3; }
+.c3-plot .c3-pt, .c3-map .c3-pt { fill: #C2410C; stroke: #fff; stroke-width: 2; }
+.c3-plot .c3-pt2, .c3-map .c3-pt2 { fill: #1D4ED8; stroke: #fff; stroke-width: 2; }
+.c3-plot .c3-axis { stroke: #1b2433; stroke-width: 1; }
+.c3-plot .c3-tick { font: 12px var(--kv-sans, sans-serif); fill: #3b4352; }
+.c3-map .c3-grad { stroke: #12305a; stroke-width: 3; } .c3-map .c3-grad .c3-head { fill: #12305a; stroke: none; }
+.c3-map .c3-dir { stroke: #C2410C; stroke-width: 3; } .c3-map .c3-dir .c3-head { fill: #C2410C; stroke: none; }
+.c3-map .c3-vel { stroke: #0A6E52; stroke-width: 3; } .c3-map .c3-vel .c3-head { fill: #0A6E52; stroke: none; }
+.c3-map .c3-gg { stroke: #7E22CE; stroke-width: 3; } .c3-map .c3-gg .c3-head { fill: #7E22CE; stroke: none; }
+.c3-map .c3-path { fill: none; stroke: #0A6E52; stroke-width: 2.5; }
+.c3-map .c3-constraint { fill: none; stroke: #7E22CE; stroke-width: 3.5; }
+.c3-map .c3-region { fill: rgba(10, 110, 82, 0.10); stroke: #0A6E52; stroke-width: 2.5; }
+.c3-map .c3-region-open { fill: rgba(10, 110, 82, 0.10); stroke: #0A6E52; stroke-width: 2.5; stroke-dasharray: 6 5; }
+.c3-map .c3-level-on { fill: none; stroke: #C2410C; stroke-width: 2.5; }
+.c3-map .c3-cand { fill: #fff; stroke: #1b2433; stroke-width: 2; }
+.c3-map .c3-cand-max, .c3-plot .c3-cand-max { fill: #C2410C; stroke: #1b2433; stroke-width: 1.5; }
+.c3-map .c3-cand-min, .c3-plot .c3-cand-min { fill: #1D4ED8; stroke: #1b2433; stroke-width: 1.5; }
+.c3-map .c3-sing { fill: #fff; stroke: #B42318; stroke-width: 3; }
+.c3-map .c3-eig { stroke: #7E22CE; stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
+.c3-formula { font-variant-numeric: tabular-nums; }
+.c3-verdict { border-left: 4px solid var(--kv-line); padding: var(--kv-s1, 6px) var(--kv-s2, 10px); margin: var(--kv-s2, 10px) 0; }
+.c3-verdict[data-kind="proved"] { border-color: #0A6E52; } .c3-verdict[data-kind="disproved"] { border-color: #B42318; } .c3-verdict[data-kind="evidence"] { border-color: #B45309; }
+html[data-dark] .c3-plot { background: #0f1724; border-color: #2b3646; }
+html[data-dark] .c3-plot .c3-axis { stroke: #c9d1dd; } html[data-dark] .c3-plot .c3-tick, html[data-dark] .c3-map .c3-tick { fill: #c9d1dd; }
+html[data-dark] .c3-plot .c3-curve, html[data-dark] .c3-map .c3-curve, html[data-dark] .c3-map .c3-path { stroke: #34D399; }
+html[data-dark] .c3-plot .c3-tan, html[data-dark] .c3-map .c3-tan, html[data-dark] .c3-map .c3-level-on { stroke: #FB923C; }
+html[data-dark] .c3-plot .c3-sec, html[data-dark] .c3-map .c3-sec { stroke: #93C5FD; }
+html[data-dark] .c3-map .c3-grad { stroke: #BFDBFE; } html[data-dark] .c3-map .c3-grad .c3-head { fill: #BFDBFE; }
+html[data-dark] .c3-map .c3-dir { stroke: #FB923C; } html[data-dark] .c3-map .c3-dir .c3-head { fill: #FB923C; }
+html[data-dark] .c3-map .c3-vel { stroke: #34D399; } html[data-dark] .c3-map .c3-vel .c3-head { fill: #34D399; }
+html[data-dark] .c3-map .c3-gg, html[data-dark] .c3-map .c3-constraint, html[data-dark] .c3-map .c3-eig { stroke: #D8B4FE; } html[data-dark] .c3-map .c3-gg .c3-head { fill: #D8B4FE; }
+html[data-dark] .c3-map .c3-region, html[data-dark] .c3-map .c3-region-open { fill: rgba(52, 211, 153, 0.12); stroke: #34D399; }
+html[data-dark] .c3-map .c3-cand, html[data-dark] .c3-map .c3-sing { fill: #0f1724; }
+.c3-key-tan { --c3-key: #C2410C; } .c3-key-secb { --c3-key: #1D4ED8; } .c3-key-grad { --c3-key: #12305A; } .c3-key-u { --c3-key: #C2410C; }
+.c3-key-path { --c3-key: #0A6E52; } .c3-key-con { --c3-key: #7E22CE; } .c3-key-quad { --c3-key: #7E22CE; } .c3-key-region { --c3-key: #0A6E52; }
+.c3-radios { border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); padding: 6px 12px 10px; margin: var(--kv-s2, 10px) 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.c3-radios legend { padding: 0 4px; }

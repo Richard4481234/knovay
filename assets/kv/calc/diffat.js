@@ -21,7 +21,7 @@
 // on a whole neighbourhood (continuous partial derivatives, so f is differentiable).
 import * as S from './sym.js';
 import { Q } from '../la/rational.js';
-import { valueAt } from './evaluate.js';
+import { valueAt, coordinate } from './evaluate.js';
 import { exact, undef, unresolved, isNumber, describe as describeResult } from './result.js';
 
 const isEvenInt = (e) => e.t === 'n' && e.q.isInteger() && e.q.n % 2n === 0n;
@@ -205,6 +205,25 @@ export function derivativeAt(F, v, point) {
       if (lt1 && provedNonzero(du)) {
         const edge = !form.abs && form.p.d % 2n === 0n;
         return undef(`the derivative does not exist here: u = ${S.pretty(form.u)} is 0 and u′ ≠ 0, so the difference quotient of ${form.abs ? '|u|' : 'u'}^${pw(form.p)} grows without bound${edge ? ' from inside the domain (a vertical tangent at its edge)' : ' (a vertical tangent)'}`, { existence: 'nonexistent', how: 'rule', oneSided: edge, formulaApplies: false });
+      }
+    }
+  }
+  // 4. a partial derivative is the derivative of the one-variable function obtained by holding the other variables at
+  //    the point's values (3B): substitute them exactly and decide that function (√(x² + y²) at (0, 0) along x is
+  //    √(x²) = |x|, which has no derivative at 0). The conditions are substituted too, so the domain along the line
+  //    is kept.
+  const others = (F.variables || []).filter((w) => w !== v);
+  if (others.length) {
+    const vals = {};
+    for (const w of others) { const c = coordinate(point[w]); if (!c.node) { vals.bad = true; break; } vals[w] = c.node; }
+    if (!vals.bad) {
+      const G = { expr: S.subst(F.expr, vals), conditions: (F.conditions || []).map((c) => ({ ...c, expr: S.subst(c.expr, vals) })), variables: [v] };
+      if (S.key(G.expr) !== S.key(F.expr)) {
+        const r1 = derivativeAt(G, v, { [v]: point[v] });
+        if (r1.existence !== 'unresolved') {
+          const held = `with ${others.map((w) => `${w} = ${point[w]}`).join(', ')} held, f is ${S.pretty(G.expr)} along this line`;
+          return r1.kind === 'undefined' ? { ...r1, reason: `${r1.reason} (${held})` } : { ...r1, note: `${held}${r1.note ? `; ${r1.note}` : ''}` };
+        }
       }
     }
   }

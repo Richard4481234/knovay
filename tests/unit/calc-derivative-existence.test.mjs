@@ -50,7 +50,10 @@ test('identities keep the domain; rules use u′ at a zero of u', () => {
 test('partial derivatives: the other variables are held fixed', () => {
   assert.equal(at('abs(x - y)', 1, 'x', 1).existence, 'nonexistent');
   assert.equal(at('sqrt(x^2 + y^2)', 0, 'x', 1).value, 0);
-  assert.equal(at('sqrt(x^2 + y^2)', 0, 'x', 0).existence, 'unresolved', 'not decided by these rules (it does not exist: the independent check says so)');
+  // 3B: holding y = 0 gives √(x²) = |x|, which has no derivative at 0 (before 3B this was "not decided")
+  const cone = at('sqrt(x^2 + y^2)', 0, 'x', 0); assert.equal(cone.existence, 'nonexistent'); assert.match(cone.reason, /y = 0 held/);
+  assert.equal(at('sqrt(abs(x*y))', 0, 'x', 0).value, 0, 'f is 0 along the x-axis');
+  assert.equal(at('(x^2 + y^2)^(1/3)', 0, 'x', 0).existence, 'unresolved', 'still not decided by these rules: never a guess');
   assert.equal(at('x^2*y', 1, 'y', 2).value, 1);
 });
 

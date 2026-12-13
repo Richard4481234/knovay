@@ -35,7 +35,7 @@
     "numbersNote": "Coordinates, parameters and typed numbers are exact: 3/2 is three halves, and sqrt(2) and pi are the exact numbers. Results are exact where the mathematics allows (√14, 2π/3, κ = 4/17) and marked ≈ otherwise, with how they were obtained. Drawings are approximations: each page says what its picture can miss.",
     "devLabel": "Private preview, not published.",
     "lessonWord": "activity",
-    "devNote": "Milestone 3A private preview, generated for review only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site."
+    "devNote": "Milestone 3B private preview (packages 3A and 3B), generated for review only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site."
   },
   "explorers": [
     {
@@ -185,6 +185,97 @@
       ],
       "script": "assets/kv/calc3d/cylindrical-spherical.js",
       "group": "Space and coordinates"
+    },
+    {
+      "slug": "partial-derivatives",
+      "title": "Partial derivatives",
+      "section": "Differentiation",
+      "level": "Intermediate",
+      "group": "Derivatives",
+      "description": "Partial derivatives as slopes of traces: a secant turning into the tangent as h shrinks, computed exactly where f is exact; second partial derivatives, and Clairaut's theorem with the hypothesis that makes it true.",
+      "lede": "Hold one variable constant and the surface becomes a curve. Its slope is a partial derivative.",
+      "keywords": [
+        "partial derivative",
+        "trace",
+        "difference quotient",
+        "second partial derivatives",
+        "mixed partial derivatives",
+        "Clairaut's theorem"
+      ],
+      "script": "assets/kv/calc3d/partial-derivatives.js"
+    },
+    {
+      "slug": "tangent-planes",
+      "title": "Tangent planes and local linearization",
+      "section": "Differentiation",
+      "level": "Intermediate",
+      "group": "Derivatives",
+      "description": "The plane built from the partial derivatives, the linear approximation and its error, and differentiability as the error shrinking faster than the distance: proved where it can be, shown as evidence where it cannot, with functions whose partial derivatives exist but which are not differentiable.",
+      "lede": "Zoom in on a differentiable surface and it looks flat. Zoom in on √|xy| at the origin and it never does.",
+      "keywords": [
+        "tangent plane",
+        "linear approximation",
+        "linearization",
+        "differentiability",
+        "error ratio"
+      ],
+      "script": "assets/kv/calc3d/tangent-planes.js"
+    },
+    {
+      "slug": "gradient-directional",
+      "title": "The gradient and directional derivatives",
+      "section": "Differentiation",
+      "level": "Intermediate",
+      "group": "Derivatives",
+      "description": "The slope of a surface in any direction, from the vertical section through a point; the gradient on the contour map, perpendicular to the level curves; steepest ascent and descent; and a function whose directional derivatives all exist but are not given by the gradient.",
+      "lede": "Turn to face any direction: the slope you meet is ∇f · u, wherever f is differentiable.",
+      "keywords": [
+        "gradient",
+        "directional derivative",
+        "unit vector",
+        "steepest ascent",
+        "steepest descent",
+        "level curves",
+        "orthogonality"
+      ],
+      "script": "assets/kv/calc3d/gradient-directional.js"
+    },
+    {
+      "slug": "chain-rule",
+      "title": "The multivariable chain rule",
+      "section": "Differentiation",
+      "level": "Intermediate",
+      "group": "Derivatives",
+      "description": "The rate of climb along a path as the gradient dotted with the velocity, checked against the derivative of the composite; the chain rule as a product of Jacobian matrices; and implicit differentiation, with the points where it says nothing.",
+      "lede": "Walk along a path on a contour map. How fast you climb is ∇f · r′(t).",
+      "keywords": [
+        "chain rule",
+        "composite function",
+        "Jacobian matrix",
+        "implicit differentiation",
+        "rate of change along a path",
+        "tree diagram"
+      ],
+      "script": "assets/kv/calc3d/chain-rule.js"
+    },
+    {
+      "slug": "hessian-critical-points",
+      "title": "The Hessian and critical points",
+      "section": "Optimization",
+      "level": "Intermediate",
+      "group": "Optimization",
+      "description": "Critical points, exact for the examples; the Hessian, its determinant and its eigenvalues, exact; the second-derivative test as eigenvalue signs, with its inconclusive cases; and the second-order Taylor approximation at any point.",
+      "lede": "Bowl, cap or saddle? The signs of the Hessian’s eigenvalues decide, unless one of them is 0.",
+      "keywords": [
+        "critical point",
+        "Hessian matrix",
+        "second derivative test",
+        "eigenvalues",
+        "quadratic form",
+        "saddle point",
+        "Taylor approximation"
+      ],
+      "script": "assets/kv/calc3d/hessian-critical-points.js"
     }
   ],
   "groups": [
@@ -199,6 +290,14 @@
     {
       "name": "Curves in space",
       "blurb": "Parametric curves, tangents and length, velocity, acceleration and curvature."
+    },
+    {
+      "name": "Derivatives",
+      "blurb": "Partial derivatives, tangent planes, the gradient and the chain rule."
+    },
+    {
+      "name": "Optimization",
+      "blurb": "Critical points and the Hessian, extreme values on regions, and Lagrange multipliers."
     }
   ],
   "pathway": [
