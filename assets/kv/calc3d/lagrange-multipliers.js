@@ -44,6 +44,16 @@ const PANELS = ['#c3-sols', '#c3-sing', '#c3-along', '#c3-rate', '#c3-agree', '#
 function busy(on) {
   for (const id of PANELS) $(id).setAttribute('aria-busy', on ? 'true' : 'false');
   if (on) { $('#c3-sols').innerHTML = '<p class="la-help">Calculating the solutions of ∇f = λ∇g…</p>'; for (const id of PANELS.slice(1)) setText($(id), 'Calculating…'); }
+  // until the worker sends the constraint curve, clear the drawings and readouts of the previous problem (3B.1: no stale results)
+  if (on && !curve) noCurve('Calculating…');
+}
+function noCurve(text) {
+  for (const [id, w, h] of [['#c3-map', 400, 400], ['#c3-plot', 400, 220]]) {
+    const svg = $(id), title = svg.querySelector('title'); svg.replaceChildren(...(title ? [title] : []));
+    if (text) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'); t.setAttribute('x', w / 2); t.setAttribute('y', h / 2); t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'c3-wait'); t.textContent = text; svg.append(t); }
+  }
+  for (const id of ['#c3-mp', '#c3-mf', '#c3-mg']) setText($(id), text || '—');
+  setText($('#c3-ang'), ''); // a live region: left empty rather than announcing every recalculation
 }
 async function update(byLearner) {
   const pr = st.preset && !st.cByLearner && !st.custom ? st.preset : null;
@@ -63,7 +73,7 @@ async function update(byLearner) {
 }
 let updating = 0;
 function finish(res) {
-  if (res.curve && res.curve.error) { curve = null; busy(false); setText($('#c3-g-msg'), res.curve.error); for (const id of PANELS) setText($(id), '—'); $('#c3-sols').innerHTML = ''; if (view) draw(); return; }
+  if (res.curve && res.curve.error) { curve = null; busy(false); noCurve(''); setText($('#c3-g-msg'), res.curve.error); for (const id of PANELS) setText($(id), '—'); $('#c3-sols').innerHTML = ''; if (view) draw(); return; }
   curve = curveFromData(res.curve);
   const R = res.R, byLearner = cur && cur.byLearner, pr = st.preset && !st.cByLearner && !st.custom ? st.preset : null;
   cur = { R, rate: res.rate ? res.rate.rate : NaN, rateLam: res.rate ? res.rate.lam : NaN };

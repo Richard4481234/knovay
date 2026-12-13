@@ -1,0 +1,603 @@
+{
+ "ranOn": "2026-12-13T16:38:13.337Z",
+ "note": "Headless Chrome in a cloud workspace, software-rendered WebGL (no GPU). Not a device measurement.",
+ "trials": 3,
+ "rows": [
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "ogl",
+   "cpu": 1,
+   "trial": 0,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 731,
+   "vitals": {
+    "lcp": 220,
+    "cls": 0.0155,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 388.29999999981374,
+    "load": 397.29999999981374,
+    "transfer": 484794
+   },
+   "frameJs": {
+    "median": 0.5,
+    "p95": 0.9
+   },
+   "frameInterval": {
+    "median": 20.6,
+    "p95": 27.5
+   },
+   "interaction": {
+    "median": 7.7,
+    "p95": 16.4,
+    "max": 16.4
+   },
+   "toFrame": {
+    "median": 45.9,
+    "p95": 74.6,
+    "max": 74.6,
+    "noFrame": 0
+   },
+   "heapMB": 4,
+   "worker": null,
+   "recovery": {
+    "ms": 21.40000000037253,
+    "restored": true,
+    "backend": "ogl"
+   },
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "ogl",
+   "cpu": 1,
+   "trial": 1,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 686,
+   "vitals": {
+    "lcp": 208,
+    "cls": 0.0155,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 389.70000000018626,
+    "load": 397.5,
+    "transfer": 484794
+   },
+   "frameJs": {
+    "median": 0.5,
+    "p95": 0.9
+   },
+   "frameInterval": {
+    "median": 20.6,
+    "p95": 26.6
+   },
+   "interaction": {
+    "median": 5.4,
+    "p95": 15.3,
+    "max": 15.3
+   },
+   "toFrame": {
+    "median": 45.7,
+    "p95": 110.1,
+    "max": 110.1,
+    "noFrame": 0
+   },
+   "heapMB": 4,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "ogl",
+   "cpu": 1,
+   "trial": 2,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 638,
+   "vitals": {
+    "lcp": 200,
+    "cls": 0.0155,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 369.29999999981374,
+    "load": 374.29999999981374,
+    "transfer": 484794
+   },
+   "frameJs": {
+    "median": 0.5,
+    "p95": 0.9
+   },
+   "frameInterval": {
+    "median": 17.7,
+    "p95": 24.3
+   },
+   "interaction": {
+    "median": 4.1,
+    "p95": 11.3,
+    "max": 11.3
+   },
+   "toFrame": {
+    "median": 40.4,
+    "p95": 76.9,
+    "max": 76.9,
+    "noFrame": 0
+   },
+   "heapMB": 4,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "ogl",
+   "cpu": 4,
+   "trial": 0,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 1144,
+   "vitals": {
+    "lcp": 368,
+    "cls": 0.0155,
+    "tbt": 137,
+    "longTasks": 5,
+    "longest": 86
+   },
+   "nav": {
+    "domContentLoaded": 550.6000000005588,
+    "load": 566.6000000005588,
+    "transfer": 484794
+   },
+   "frameJs": {
+    "median": 2.2,
+    "p95": 5.7
+   },
+   "frameInterval": {
+    "median": 28,
+    "p95": 37.6
+   },
+   "interaction": {
+    "median": 25.4,
+    "p95": 51.4,
+    "max": 51.4
+   },
+   "toFrame": {
+    "median": 124.1,
+    "p95": 223.5,
+    "max": 223.5,
+    "noFrame": 0
+   },
+   "heapMB": 4,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "ogl",
+   "cpu": 4,
+   "trial": 1,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 1381,
+   "vitals": {
+    "lcp": 464,
+    "cls": 0.0155,
+    "tbt": 237,
+    "longTasks": 8,
+    "longest": 142
+   },
+   "nav": {
+    "domContentLoaded": 619.5,
+    "load": 636,
+    "transfer": 484794
+   },
+   "frameJs": {
+    "median": 2.1,
+    "p95": 5.8
+   },
+   "frameInterval": {
+    "median": 29.1,
+    "p95": 44.5
+   },
+   "interaction": {
+    "median": 21.1,
+    "p95": 47.2,
+    "max": 47.2
+   },
+   "toFrame": {
+    "median": 129.2,
+    "p95": 197.2,
+    "max": 197.2,
+    "noFrame": 0
+   },
+   "heapMB": 4,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "ogl",
+   "cpu": 4,
+   "trial": 2,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 1055,
+   "vitals": {
+    "lcp": 344,
+    "cls": 0.0155,
+    "tbt": 100,
+    "longTasks": 3,
+    "longest": 89
+   },
+   "nav": {
+    "domContentLoaded": 547.5999999996275,
+    "load": 566.5,
+    "transfer": 484794
+   },
+   "frameJs": {
+    "median": 1.7,
+    "p95": 4
+   },
+   "frameInterval": {
+    "median": 21.8,
+    "p95": 28.2
+   },
+   "interaction": {
+    "median": 16,
+    "p95": 34.4,
+    "max": 34.4
+   },
+   "toFrame": {
+    "median": 75.1,
+    "p95": 133.7,
+    "max": 133.7,
+    "noFrame": 0
+   },
+   "heapMB": 4,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "canvas",
+   "cpu": 1,
+   "trial": 0,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 521,
+   "vitals": {
+    "lcp": 164,
+    "cls": 0.0155,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 361.6000000005588,
+    "load": 365.5,
+    "transfer": 472920
+   },
+   "frameJs": {
+    "median": 1.2,
+    "p95": 2.1
+   },
+   "frameInterval": {
+    "median": 16.6,
+    "p95": 17.1
+   },
+   "interaction": {
+    "median": 7.4,
+    "p95": 13.8,
+    "max": 13.8
+   },
+   "toFrame": {
+    "median": 28.4,
+    "p95": 46.3,
+    "max": 46.3,
+    "noFrame": 0
+   },
+   "heapMB": 3.9,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "canvas",
+   "cpu": 1,
+   "trial": 1,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 583,
+   "vitals": {
+    "lcp": 212,
+    "cls": 0.0155,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 366.90000000037253,
+    "load": 373.1000000005588,
+    "transfer": 472920
+   },
+   "frameJs": {
+    "median": 1.8,
+    "p95": 3.3
+   },
+   "frameInterval": {
+    "median": 16.7,
+    "p95": 17.9
+   },
+   "interaction": {
+    "median": 5.3,
+    "p95": 15.2,
+    "max": 15.2
+   },
+   "toFrame": {
+    "median": 26.4,
+    "p95": 47.3,
+    "max": 47.3,
+    "noFrame": 0
+   },
+   "heapMB": 3.9,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "canvas",
+   "cpu": 1,
+   "trial": 2,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 638,
+   "vitals": {
+    "lcp": 236,
+    "cls": 0.0155,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 388.70000000018626,
+    "load": 397.5,
+    "transfer": 472920
+   },
+   "frameJs": {
+    "median": 1.4,
+    "p95": 3.5
+   },
+   "frameInterval": {
+    "median": 16.6,
+    "p95": 18.4
+   },
+   "interaction": {
+    "median": 7.3,
+    "p95": 13.9,
+    "max": 13.9
+   },
+   "toFrame": {
+    "median": 27.3,
+    "p95": 40.8,
+    "max": 40.8,
+    "noFrame": 0
+   },
+   "heapMB": 3.9,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "canvas",
+   "cpu": 4,
+   "trial": 0,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 903,
+   "vitals": {
+    "lcp": 392,
+    "cls": 0.0155,
+    "tbt": 40,
+    "longTasks": 4,
+    "longest": 88
+   },
+   "nav": {
+    "domContentLoaded": 557.3999999994412,
+    "load": 571.0999999996275,
+    "transfer": 472920
+   },
+   "frameJs": {
+    "median": 4.4,
+    "p95": 9.4
+   },
+   "frameInterval": {
+    "median": 23.2,
+    "p95": 34.1
+   },
+   "interaction": {
+    "median": 16.3,
+    "p95": 33.9,
+    "max": 33.9
+   },
+   "toFrame": {
+    "median": 76.6,
+    "p95": 133.3,
+    "max": 133.3,
+    "noFrame": 0
+   },
+   "heapMB": 3.9,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "canvas",
+   "cpu": 4,
+   "trial": 1,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 916,
+   "vitals": {
+    "lcp": 404,
+    "cls": 0.0155,
+    "tbt": 23,
+    "longTasks": 2,
+    "longest": 72
+   },
+   "nav": {
+    "domContentLoaded": 543.1000000005588,
+    "load": 556.7000000001863,
+    "transfer": 472920
+   },
+   "frameJs": {
+    "median": 6.5,
+    "p95": 17
+   },
+   "frameInterval": {
+    "median": 25,
+    "p95": 56
+   },
+   "interaction": {
+    "median": 19.9,
+    "p95": 60.3,
+    "max": 60.3
+   },
+   "toFrame": {
+    "median": 96.8,
+    "p95": 195.2,
+    "max": 195.2,
+    "noFrame": 0
+   },
+   "heapMB": 3.9,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "backend": "canvas",
+   "cpu": 4,
+   "trial": 2,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 1263,
+   "vitals": {
+    "lcp": 424,
+    "cls": 0.0155,
+    "tbt": 63,
+    "longTasks": 3,
+    "longest": 93
+   },
+   "nav": {
+    "domContentLoaded": 660.2999999998137,
+    "load": 677.7999999998137,
+    "transfer": 472920
+   },
+   "frameJs": {
+    "median": 6.8,
+    "p95": 14.4
+   },
+   "frameInterval": {
+    "median": 23.2,
+    "p95": 46.4
+   },
+   "interaction": {
+    "median": 10.8,
+    "p95": 40.5,
+    "max": 40.5
+   },
+   "toFrame": {
+    "median": 89.5,
+    "p95": 159.8,
+    "max": 159.8,
+    "noFrame": 0
+   },
+   "heapMB": 3.9,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  }
+ ],
+ "load": [
+  {
+   "slug": "lagrange-multipliers",
+   "cpu": 1,
+   "firstFrame": 2455,
+   "vitals": {
+    "lcp": 764,
+    "cls": 0.0119,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "transferKB": 473
+  },
+  {
+   "slug": "lagrange-multipliers",
+   "cpu": 4,
+   "firstFrame": 2680,
+   "vitals": {
+    "lcp": 872,
+    "cls": 0.0119,
+    "tbt": 21,
+    "longTasks": 3,
+    "longest": 67
+   },
+   "transferKB": 473
+  }
+ ]
+}

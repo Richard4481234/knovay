@@ -73,6 +73,19 @@ interaction produced a new frame.
 - The two controls moved by amounts of the size seen between trials (A1's Canvas TBT 53 → 98, B2's Canvas 105 → 33):
   that is the measurement's noise in this environment.
 
+**B7 after the final change** (`bench-b7-final.json`, three trials). The last change cleared B7's contour map, its graph
+of f along the constraint, and the P readouts while a new problem is calculated, so that the previous problem's
+drawings are never shown with the new one. It was measured again with the same benchmark at 1× and 4×:
+
+| B7, 4× | TBT | Longest task | To frame p95 | Input p95 | JS/frame p95 |
+|---|---|---|---|---|---|
+| OGL | 137 | 89 | 197 | 47 | 5.7 |
+| Canvas | 40 | 88 | 160 | 41 | **14.4 ✗** |
+
+At 1× every B7 figure is within budget (TBT 0, to frame p95 ≤ 77 ms). The Canvas JavaScript per frame is over budget at
+4×, as for the other explorers in §4.5 (item 1). This run is from a different session than the table above, so it is
+not a before/after comparison.
+
 ## 4.4 All fifteen explorers, 4× CPU (after; medians of two trials)
 
 Budgets as your brief set them. ✗ marks a figure over its budget.
@@ -113,7 +126,7 @@ the seven explorers measured.
    - Lowering it would mean drawing fewer triangles in the fallback, which changes the pictures. I have not done that
      without your decision.
 2. **Time to the drawn frame on OGL at 4×:** A2 (227 ms) and B4 (229 ms) over 200 ms. B7 was 217 before its last
-   change and 182 after, measured back to back.
+   change and 182 after, measured back to back, and 197 in the final run (§4.3), under 200 but close to it.
    - A2 and B4 were not in the list of explorers to change, and are unchanged since 3B.
    - B4's TBT, 267 ms in this run, is also over budget (196 ms in 3B, under its earlier slug).
 3. **The longest task** is still 52–111 ms for the five changed explorers (budget: 50 ms per task). The remaining long

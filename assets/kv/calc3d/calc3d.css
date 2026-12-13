@@ -22,6 +22,7 @@ html[data-dark] .la-page[data-product="calculo"] .la-badge { background: #0F2A22
 .c3-map .c3-level-hi { fill: none; stroke: #C2410C; stroke-width: 3; }
 .c3-map .c3-probe { fill: #C2410C; stroke: #fff; stroke-width: 2; }
 .c3-map .c3-axis { stroke: #1b2433; stroke-width: 1; }
+.c3-map .c3-wait, .c3-plot .c3-wait { fill: #5b6473; font-size: 16px; }
 .c3-table { border-collapse: collapse; margin: var(--kv-s2) 0; }
 .c3-table th, .c3-table td { border: 1px solid var(--kv-line); padding: 6px 10px; text-align: left; vertical-align: top; }
 .la-devlist { columns: 2; }
