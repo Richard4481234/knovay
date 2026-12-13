@@ -163,4 +163,33 @@ export const SIMS = {
     },
     state: { a: 'number', b: 'number', t: 'number', kind: 'choice', speed: 'number', aT: 'number', aN: 'number', accel: 'number', kappa: 'number', tau: 'number', arc: 'number', changes: 'number' },
   },
+  uphill: {
+    title: 'Facing every direction on a hill',
+    controls: {
+      px: { type: 'number', min: -2, max: 2, step: 0.5, label: 'Point P, x', unit: '' },
+      py: { type: 'number', min: -2, max: 2, step: 0.5, label: 'Point P, y', unit: '' },
+      theta: { type: 'number', min: 0, max: 359, step: 1, label: 'Direction θ (degrees from the x-axis)', unit: '°' },
+      showGrad: { type: 'flag', label: 'Show the gradient' },
+    },
+    state: { px: 'number', py: 'number', theta: 'number', z: 'number', gx: 'number', gy: 'number', grad: 'number', du: 'number', upErr: 'number', downErr: 'number', levelErr: 'number', ratio: 'number', showGrad: 'number', changes: 'number' },
+  },
+  saddle: {
+    title: 'Critical points and the second-derivative test',
+    controls: {
+      surf: { type: 'choice', values: ['family', 'cubic', 'quartic+', 'quartic-'], label: 'The surface' },
+      k: { type: 'number', min: -3, max: 3, step: 0.25, label: 'k in x² + kxy + y²', unit: '' },
+      which: { type: 'choice', values: ['left', 'right'], label: 'Which critical point of x³ − 3x + y²' },
+      verdict: { type: 'choice', values: ['none', 'minimum', 'maximum', 'saddle', 'inconclusive'], label: 'Your verdict' },
+    },
+    state: { surf: 'choice', k: 'number', which: 'choice', px: 'number', py: 'number', z: 'number', fxx: 'number', fxy: 'number', fyy: 'number', D: 'number', l1: 'number', l2: 'number', test: 'number', verdict: 'choice', right: 'number', line: 'number', changes: 'number' },
+  },
+  box: {
+    title: 'An open box made from a fixed amount of material',
+    controls: {
+      x: { type: 'number', min: 0.25, max: 3.4, step: 0.05, label: 'Length of the base, x', unit: 'm' },
+      y: { type: 'number', min: 0.25, max: 3.4, step: 0.05, label: 'Width of the base, y', unit: 'm' },
+      S: { type: 'number', min: 6, max: 48, step: 1, label: 'Budget of material, S', unit: 'm²' },
+    },
+    state: { x: 'number', y: 'number', S: 'number', z: 'number', V: 'number', feasible: 'number', angle: 'number', lamHere: 'number', Vbest: 'number', xbest: 'number', lam: 'number', gap: 'number', changes: 'number' },
+  },
 };

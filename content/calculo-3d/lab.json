@@ -21,7 +21,10 @@
     ],
     "lessonSims": [
       "mountain",
-      "helix"
+      "helix",
+      "uphill",
+      "saddle",
+      "box"
     ],
     "hubModule": "assets/kv/calc3d/hub.js",
     "facts": [
@@ -439,6 +442,99 @@
         "Convert points between Cartesian, cylindrical and spherical coordinates, with φ measured from the positive z-axis.",
         "Handle the z-axis and the origin, where θ (and φ) are undefined.",
         "Describe symmetric regions, such as an ice-cream cone, by bounds."
+      ]
+    },
+    {
+      "title": "Partial derivatives",
+      "explorer": "partial-derivatives",
+      "prerequisites": [
+        "Steps 2–4.",
+        "The derivative as a slope (Calculo’s The derivative and tangent line)."
+      ],
+      "objectives": [
+        "Read ∂f/∂x and ∂f/∂y as slopes of traces, holding the other variable at the point’s value.",
+        "Compute second partial derivatives, and state Clairaut’s theorem with its hypothesis.",
+        "Recognise points where a partial derivative does not exist."
+      ]
+    },
+    {
+      "title": "Tangent planes and local linearization",
+      "explorer": "tangent-planes",
+      "prerequisites": [
+        "Step 9.",
+        "Matrix transformations (Linearia), helpful, not required."
+      ],
+      "objectives": [
+        "Write the tangent plane and the linear approximation at a point.",
+        "Explain differentiability as the error shrinking faster than the distance.",
+        "Give a function whose partial derivatives exist but which is not differentiable."
+      ]
+    },
+    {
+      "title": "The gradient and directional derivatives",
+      "explorer": "gradient-directional",
+      "lesson": "walk-uphill-fastest",
+      "prerequisites": [
+        "Step 10.",
+        "Orthogonality and projections (Linearia), helpful, not required."
+      ],
+      "objectives": [
+        "Compute D_u f = ∇f · u for a unit vector u.",
+        "Find the directions of steepest ascent and descent, and explain why ∇f is perpendicular to level curves.",
+        "Tell when a directional derivative exists but is not ∇f · u."
+      ]
+    },
+    {
+      "title": "The multivariable chain rule",
+      "explorer": "chain-rule",
+      "prerequisites": [
+        "Step 10.",
+        "The chain rule (Calculo); Composition and inverse transformations (Linearia), helpful, not required."
+      ],
+      "objectives": [
+        "Compute rates of change along a path as ∇f · r′(t).",
+        "Write the chain rule as a product of Jacobian matrices, in the right order.",
+        "Differentiate implicitly, and say where the method fails."
+      ]
+    },
+    {
+      "title": "The Hessian and critical points",
+      "explorer": "hessian-critical-points",
+      "lesson": "is-it-a-saddle",
+      "prerequisites": [
+        "Step 11.",
+        "Eigenvalues and eigenvectors (Linearia), helpful, not required."
+      ],
+      "objectives": [
+        "Find critical points and classify them by the Hessian’s eigenvalues.",
+        "Write the second-order Taylor approximation at a point.",
+        "Recognise an inconclusive second-derivative test."
+      ]
+    },
+    {
+      "title": "Extreme values on a region",
+      "explorer": "extreme-values",
+      "prerequisites": [
+        "Step 13.",
+        "Optimization in one variable (Calculo)."
+      ],
+      "objectives": [
+        "State the extreme value theorem and its hypotheses.",
+        "Find the largest and smallest values on a region from interior, boundary and corner candidates.",
+        "Distinguish a complete exact list from a numerical search."
+      ]
+    },
+    {
+      "title": "Lagrange multipliers",
+      "explorer": "lagrange-multipliers",
+      "lesson": "best-box-on-a-budget",
+      "prerequisites": [
+        "Steps 11 and 14."
+      ],
+      "objectives": [
+        "Solve ∇f = λ∇g, g = c, and check the solutions.",
+        "Explain the method’s need for ∇g ≠ 0, and local against global extrema.",
+        "Interpret λ as the rate of change of the optimum."
       ]
     }
   ]
