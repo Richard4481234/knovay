@@ -11,7 +11,7 @@ import { kindText } from '../calc/critical.js';
 import { gridSurface, tubes, hex } from '../view3d/meshes.js';
 import { sampleGraph } from '../calc/sample.js';
 import { $, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
-import { fn2, drawSurface, SvgMap, levelHeights, mapPointer, windowAround, num, node, t2, esc } from './diffkit.js';
+import { fn2, drawSurface, SvgMap, levelHeights, mapPointer, windowAround, num, node, t2, esc, curveMesh } from './diffkit.js';
 import { findCritical as findCriticalIn, hessianAt as hessianAtPoint, gradientAt, fl } from './diffcalc.js';
 
 const K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
@@ -55,7 +55,7 @@ function compute(byLearner) {
   const fn = st.fn, C = findCritical(); st.cps = C.points; if (st.sel >= C.points.length) st.sel = 0;
   setText($('#c3-crit'), C.text);
   const list = $('#c3-cplist'); list.innerHTML = '';
-  C.points.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'la-chip'; b.setAttribute('aria-pressed', String(!st.probe && i === st.sel)); b.textContent = `(${p.map((v) => (v.length > 9 ? sig(num(v), 5) : v)).join(', ')})`; b.addEventListener('click', () => { st.sel = i; st.probe = null; compute(true); draw(); announce(`Critical point ${b.textContent}: ${$('#c3-kind').textContent}`); }); list.append(b); });
+  C.points.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'la-chip'; b.setAttribute('aria-pressed', String(!st.probe && i === st.sel)); b.textContent = `(${p.map((v) => (v.length > 9 ? sig(Number(v), 5) : v)).join(', ')})`; b.addEventListener('click', () => { st.sel = i; st.probe = null; compute(true); draw(); announce(`Critical point ${b.textContent}: ${$('#c3-kind').textContent}`); }); list.append(b); });
   const p = st.probe || C.points[st.sel] || ['0', '0'], [x, y] = p, pf = !st.probe && C.floats ? C.floats[st.sel] : null, H = hessianAt(x, y, pf);
   const { gx, gy, f0 } = gradientAt(fn, x, y, pf);
   const isCrit = isNumber(gx) && isNumber(gy) && ((gx.kind === 'exact' && gy.kind === 'exact' && gx.value === 0 && gy.value === 0) || (!st.probe && !C.exact));
@@ -92,7 +92,7 @@ function draw() {
     const grid = sampleGraph(Qf, { x: [a - r, a + r], y: [b - r, b + r] }, 18, { zWindow: B.z });
     if ($('#c3-showq').checked) view.set('quad', gridSurface(grid, { color: () => [0.6, 0.38, 0.85], opacity: 0.55, clipZ: B.z })); else view.remove('quad');
     const e = cur.H.vec.map((v) => [[a - r * v[0], b - r * v[1]], [a + r * v[0], b + r * v[1]]].map((q) => [...q, Qf(q)]));
-    view.set('eigs', tubes(e.map(([p, q]) => [p, [a, b, f0], q]), { radius: 0.018, color: hex('#7E22CE') }));
+    view.set('eigs', curveMesh(view, e.map(([p, q]) => [p, [a, b, f0], q]), { radius: 0.018, color: '#7E22CE' }));
     labels.push(...markPoint([a, b, f0], st.probe ? 'P' : 'critical point'));
   }
   view.labels(labels);

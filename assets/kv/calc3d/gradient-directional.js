@@ -10,7 +10,7 @@ import { isNumber, describe as describeResult } from '../calc/result.js';
 import { describeDerivativeAt } from '../calc/diffat.js';
 import { patch, tubes, arrows, hex } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
-import { fn2, value, partialAt, provedDifferentiable, drawSurface, SvgMap, levelHeights, mapPointer, windowAround, num, node, t2 } from './diffkit.js';
+import { fn2, value, partialAt, provedDifferentiable, drawSurface, SvgMap, levelHeights, mapPointer, windowAround, num, node, t2, curveMesh } from './diffkit.js';
 import { unitDirection, directionalAt } from './diffcalc.js';
 
 const HALF = S.fromText('1/2', []).expr, sq = (x) => S.mul(x, x), K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
@@ -95,10 +95,10 @@ function draw() {
   const pieces = [], n = 160; let curP = [];
   for (let i = 0; i <= n; i++) { const s = s0 + (s1 - s0) * i / n, q = [a + s * u[0], b + s * u[1]], z = st.fn.f(q); if (Number.isFinite(z) && z >= B.z[0] && z <= B.z[1]) curP.push([...q, z]); else { if (curP.length > 1) pieces.push(curP); curP = []; } }
   if (curP.length > 1) pieces.push(curP);
-  view.set('section', tubes(pieces, { radius: W * 0.007, color: hex('#0A6E52') }));
+  view.set('section', curveMesh(view, pieces, { radius: W * 0.007, color: '#0A6E52' }));
   const mid = (s0 + s1) / 2, H = B.z[1] - B.z[0];
   view.set('vplane', patch([a + mid * u[0], b + mid * u[1], (B.z[0] + B.z[1]) / 2], [u[0] * (s1 - s0), u[1] * (s1 - s0), 0], [0, 0, H], { color: [0.55, 0.62, 0.72], opacity: 0.22, n: 4 }));
-  if (isNumber(cur.Du) && Number.isFinite(f0)) { const L = W * 0.3; view.set('tangent', tubes([[[a - L * u[0], b - L * u[1], f0 - L * cur.Du.value], [a + L * u[0], b + L * u[1], f0 + L * cur.Du.value]]], { radius: W * 0.006, color: hex('#C2410C') })); } else view.remove('tangent');
+  if (isNumber(cur.Du) && Number.isFinite(f0)) { const L = W * 0.3; view.set('tangent', curveMesh(view, [[[a - L * u[0], b - L * u[1], f0 - L * cur.Du.value], [a + L * u[0], b + L * u[1], f0 + L * cur.Du.value]]], { radius: W * 0.006, color: '#C2410C' })); } else view.remove('tangent');
   // ∇f and u on the floor, under P: the gradient is a vector in the (x, y)-plane, not on the surface
   const floor = B.z[0], arr = [{ origin: [a, b, floor], vector: [u[0] * W * 0.18, u[1] * W * 0.18, 0], color: '#C2410C' }];
   if (cur.grad && cur.len.value > 0) { const g = [cur.gx.value, cur.gy.value], k = Math.min(1, W * 0.3 / cur.len.value); arr.push({ origin: [a, b, floor], vector: [g[0] * k, g[1] * k, 0], color: '#12305A' }); }

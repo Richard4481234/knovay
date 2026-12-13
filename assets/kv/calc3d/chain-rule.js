@@ -8,7 +8,7 @@ import { isNumber, describe as describeResult } from '../calc/result.js';
 import { describeDerivativeAt } from '../calc/diffat.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, $$, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
-import { fn2, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, mapPointer, windowAround, num, node, t2, esc } from './diffkit.js';
+import { fn2, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, mapPointer, windowAround, num, node, t2, esc, curveMesh } from './diffkit.js';
 import { chainPath, chainJacobian, implicitSlope } from './diffcalc.js';
 
 const B0 = { x: [-2.5, 2.5], y: [-2.5, 2.5] };
@@ -77,7 +77,7 @@ function drawPath() {
   const pieces = []; let c = [];
   for (let i = 0; i <= 240; i++) { const t = a + (b - a) * i / 240, x = P.x([t]), y = P.y([t]), z = fn.f([x, y]); pts.push([t, z]); if ([x, y, z].every(Number.isFinite) && x >= B.x[0] && x <= B.x[1] && y >= B.y[0] && y <= B.y[1] && z >= B.z[0] && z <= B.z[1]) c.push([x, y, z]); else { if (c.length > 1) pieces.push(c); c = []; } }
   if (c.length > 1) pieces.push(c);
-  view.set('path', tubes(pieces, { radius: 0.035, color: hex('#0A6E52') }));
+  view.set('path', curveMesh(view, pieces, { radius: 0.035, color: '#0A6E52' }));
   const p = [P.x([tv]), P.y([tv])], z = fn.f(p);
   view.labels(Number.isFinite(z) ? markPoint([...p, z], `t = ${sp.t}`) : []);
   // map
@@ -122,7 +122,7 @@ function drawJac() {
     const pts = []; for (let i = -10; i <= 10; i++) { const uu = u0 + (dir ? k * d : i * d / 5), vv = v0 + (dir ? i * d / 5 : k * d), x = sj.G[0]([uu, vv]), y = sj.G[1]([uu, vv]), z = sj.fn.f([x, y]); if ([x, y, z].every(Number.isFinite)) pts.push([x, y, z]); }
     if (pts.length > 1) lines.push(pts);
   }
-  view.set('grid', tubes(lines, { radius: 0.02, color: hex('#0A6E52') }));
+  view.set('grid', curveMesh(view, lines, { radius: 0.02, color: '#0A6E52' }));
   const x = sj.G[0]([u0, v0]), y = sj.G[1]([u0, v0]); view.labels(markPoint([x, y, sj.fn.f([x, y])], 'g(u, v)'));
   const M = new SvgMap($('#c3-map'), B0); M.axes(); M.levels(sj.fn.f, levelHeights(sj.fn.f, B0, 12), 'c3-level');
   for (const l of lines) M.line(l, 'c3-path');

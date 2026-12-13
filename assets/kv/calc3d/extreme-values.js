@@ -8,7 +8,7 @@
 import * as S from '../calc/sym.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
-import { fn2, value, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, num, node, esc } from './diffkit.js';
+import { fn2, value, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, num, node, esc, curveMesh } from './diffkit.js';
 import { regionOf, searchRegion, gridCheck } from './optkit.js';
 
 const B0 = { x: [-3, 3], y: [-3, 3] };
@@ -78,7 +78,7 @@ function draw() {
   const fn = st.fn, B = st.B, Rg = cur.Rg;
   drawSurface(view, 'surface', fn, B, { inside: (x, y) => Rg.inside(x, y) });
   const pieces = []; for (const piece of Rg.pieces) { const pts = []; for (let i = 0; i <= 120; i++) { const q = piece.at(i / 120), z = fn.f(q); if (Number.isFinite(z) && z >= B.z[0] && z <= B.z[1]) pts.push([...q, z]); } if (pts.length > 1) pieces.push(pts); }
-  view.set('boundary', tubes(pieces, { radius: 0.03, color: hex('#0A6E52') }));
+  view.set('boundary', curveMesh(view, pieces, { radius: 0.03, color: '#0A6E52' }));
   const labels = [];
   if (cur.mx) labels.push(...markPoint([...cur.mx.p, cur.mx.v.value], 'max'));
   if (cur.mn) labels.push(...markPoint([...cur.mn.p, cur.mn.v.value], 'min'));

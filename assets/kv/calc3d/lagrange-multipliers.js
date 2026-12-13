@@ -9,7 +9,7 @@ import * as S from '../calc/sym.js';
 import { valueAt } from '../calc/evaluate.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
-import { fn2, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, windowAround, num, node, esc } from './diffkit.js';
+import { fn2, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, windowAround, num, node, esc, curveMesh } from './diffkit.js';
 import { constraintCurve, grad, lagrangeSolve, followSolution } from './optkit.js';
 
 const B0 = { x: [-3, 3], y: [-3, 3] };
@@ -88,8 +88,8 @@ function draw() {
   const pts = [], fl = []; let piece = [];
   for (let i = 0; i <= 600; i++) { const q = curve.at(i / 600), z = st.f.f(q); fl.push([...q, B.z[0]]); if (Number.isFinite(z) && z >= B.z[0] && z <= B.z[1] && Math.abs(q[0]) <= 3 && Math.abs(q[1]) <= 3) piece.push([...q, z]); else { if (piece.length > 1) pts.push(piece); piece = []; } }
   if (piece.length > 1) pts.push(piece);
-  view.set('lifted', tubes(pts, { radius: 0.035, color: hex('#7E22CE') }));
-  view.set('floor', tubes([fl.filter((q) => Math.abs(q[0]) <= 3 && Math.abs(q[1]) <= 3)], { radius: 0.02, color: hex('#7E22CE') }));
+  view.set('lifted', curveMesh(view, pts, { radius: 0.035, color: '#7E22CE' }));
+  view.set('floor', curveMesh(view, [fl.filter((q) => Math.abs(q[0]) <= 3 && Math.abs(q[1]) <= 3)], { radius: 0.02, color: '#7E22CE' }));
   labels();
   setText($('#c3-notes'), view.isFallback ? 'Drawn without WebGL: the constraint curve is drawn over the surface.' : '');
   view.describe();

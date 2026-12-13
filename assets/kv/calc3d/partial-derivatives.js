@@ -8,7 +8,7 @@ import { isNumber, describe as describeResult } from '../calc/result.js';
 import { describeDerivativeAt } from '../calc/diffat.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
-import { fn2, value, partialAt, secondAt, quotient, drawSurface, SvgPlot, rangeOf, windowAround, num, node, esc } from './diffkit.js';
+import { fn2, value, partialAt, secondAt, quotient, drawSurface, SvgPlot, rangeOf, windowAround, num, node, esc, curveMesh } from './diffkit.js';
 import { secondPartials, clairautHypothesis } from './diffcalc.js';
 
 // The counterexample's facts at the origin, each proved in the explanation and checked independently (SymPy):
@@ -101,14 +101,14 @@ function draw() {
   const B = st.B, v = st.v, [x, y] = st.p, a = num(x), b = num(y), W = B.x[1] - B.x[0], r = W * 0.008;
   drawSurface(view, 'surface', st.fn, B);
   const fixed = v === 'x' ? b : a;
-  view.set('trace', tubes(tracePts(v, fixed, B), { radius: r * 1.4, color: hex('#0A6E52') }));
+  view.set('trace', curveMesh(view, tracePts(v, fixed, B), { radius: r * 1.4, color: '#0A6E52' }));
   const f0 = value(st.fn, x, y).value, D = partials()[v], h = num(st.h), u = v === 'x' ? [1, 0] : [0, 1];
   const P = [a, b, f0], Qp = [a + h * u[0], b + h * u[1]], fq = st.fn.f(Qp), lines = [], labels = Number.isFinite(f0) ? markPoint(P, 'P') : [];
   if (isNumber(D) && Number.isFinite(f0)) { const L = clipLine(P, [u[0], u[1], D.value], B); if (L) lines.push({ seg: L, color: '#C2410C' }); }
   if (Number.isFinite(fq) && Number.isFinite(f0) && h !== 0) { const L = clipLine(P, [u[0] * h, u[1] * h, fq - f0], B); if (L) lines.push({ seg: L, color: '#1D4ED8' }); if (Math.abs(h) > W * 0.02) labels.push({ position: [...Qp, fq], text: 'Q' }); }
   const tan = lines.find((l) => l.color === '#C2410C'), sec = lines.find((l) => l.color === '#1D4ED8');
-  if (tan) view.set('tangent', tubes([tan.seg], { radius: r, color: hex(tan.color) })); else view.remove('tangent');
-  if (sec) view.set('secant', tubes([sec.seg], { radius: r * 0.8, color: hex(sec.color) })); else view.remove('secant');
+  if (tan) view.set('tangent', curveMesh(view, [tan.seg], { radius: r, color: tan.color })); else view.remove('tangent');
+  if (sec) view.set('secant', curveMesh(view, [sec.seg], { radius: r * 0.8, color: sec.color })); else view.remove('secant');
   view.labels(labels);
   plot(D, f0, fq);
   setText($('#c3-notes'), view.isFallback ? 'Drawn without WebGL: the trace and lines are drawn as lines over the surface.' : '');

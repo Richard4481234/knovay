@@ -10,7 +10,7 @@ import { isNumber, describe as describeResult } from '../calc/result.js';
 import { describeDerivativeAt } from '../calc/diffat.js';
 import { patch, tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
-import { fn2, value, partialAt, quotient, provedDifferentiable, drawSurface, SvgPlot, num, node, esc } from './diffkit.js';
+import { fn2, value, partialAt, quotient, provedDifferentiable, drawSurface, SvgPlot, num, node, esc, curveMesh } from './diffkit.js';
 import { linearization, differentiabilityVerdict, errorRatio } from './diffcalc.js';
 
 // Facts at separately defined points, each proved in the explanation and checked independently: the partial
@@ -96,7 +96,7 @@ function draw(Lr = linear()) {
   const labels = isNumber(Lr.f0) ? markPoint([a, b, Lr.f0.value], 'P') : [], qv = st.q.map(num), fq = st.fn.f(qv);
   if (Number.isFinite(fq) && qv[0] >= B.x[0] && qv[0] <= B.x[1] && qv[1] >= B.y[0] && qv[1] <= B.y[1]) {
     labels.push({ position: [...qv, fq], text: 'Q' });
-    if (Lr.ok) { const lq = Lr.f0.value + Lr.px.value * (qv[0] - a) + Lr.py.value * (qv[1] - b); view.set('gapline', tubes([[[...qv, fq], [...qv, lq]]], { radius: W * 0.006, color: hex('#C2410C') })); } else view.remove('gapline');
+    if (Lr.ok) { const lq = Lr.f0.value + Lr.px.value * (qv[0] - a) + Lr.py.value * (qv[1] - b); view.set('gapline', curveMesh(view, [[[...qv, fq], [...qv, lq]]], { radius: W * 0.006, color: '#C2410C' })); } else view.remove('gapline');
   } else view.remove('gapline');
   view.labels(labels);
   ratioPlot(Lr);

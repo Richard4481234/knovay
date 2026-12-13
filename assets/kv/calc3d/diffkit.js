@@ -10,7 +10,7 @@ import { isNumber, exact } from '../calc/result.js';
 import { derivativeAt } from '../calc/diffat.js';
 import { domainDecider } from '../calc/enclose.js';
 import { sampleGraph, contours } from '../calc/sample.js';
-import { gridSurface, ramp } from '../view3d/meshes.js';
+import { gridSurface, ramp, tubes, polylines, hex } from '../view3d/meshes.js';
 import { sqrtQ, symText, symSpeech } from '../la/eig2.js';
 import { sig, dec, readNumber, $ } from './explorer.js';
 
@@ -22,7 +22,18 @@ const isZeroNode = (n) => n && n.t === 'n' && n.q.isZero();
 // ---------------------------------------------------------------- functions of (x, y)
 // A function: its expression, a float version, derivative expressions on demand, and optionally a value defined
 // separately at one point where the formula does not apply (f(0, 0) = 0 for xy/(x² + y²)): { x, y, value } as texts.
+// Parsed functions are kept (the last 24, by their text and special value), so switching back to an example reuses its
+// derivatives, compiled forms and, through SvgMap's cache, its map (Milestone 3B, performance). They are never changed
+// after they are made.
+const FN2 = new Map();
 export function fn2(src, special = null) {
+  const key = `${src}|${special ? `${special.x},${special.y},${special.value}` : ''}`;
+  if (FN2.has(key)) { const hit = FN2.get(key); FN2.delete(key); FN2.set(key, hit); return hit; }
+  const made = makeFn2(src, special);
+  FN2.set(key, made); if (FN2.size > 24) FN2.delete(FN2.keys().next().value);
+  return made;
+}
+function makeFn2(src, special) {
   const F = S.fromText(src, ['x', 'y']), f0 = S.compileFloat(F), cache = new Map();
   const sp = special && { x: node(special.x), y: node(special.y), value: node(special.value), text: special };
   const spx = sp && S.toFloat(sp.x, {}), spy = sp && S.toFloat(sp.y, {}), spv = sp && S.toFloat(sp.value, {});
@@ -89,6 +100,13 @@ export function eigSym2(a, b, d) {
   return { exact: true, values: [lo, hi], text: symText(p, q, r.f), speech: symSpeech(p, q, r.f), p, q, f: r.f, signs: [Math.sign(lo), Math.sign(hi)] };
 }
 
+// A curve (pieces of points) as the view draws curves: tubes with WebGL, or haloed lines in the Canvas fallback, where
+// thousands of tube triangles would make every frame slow (Milestone 3B, performance).
+export function curveMesh(view, pieces, { radius = 0.03, color = '#0A6E52' } = {}) {
+  const c = typeof color === 'string' ? hex(color) : color;
+  return view.detail.lines ? Object.assign(polylines(pieces, { color: c }), { width: 3, halo: true }) : tubes(pieces, { radius, sides: view.detail.tubeSides, color: c });
+}
+
 // ---------------------------------------------------------------- drawing
 export const zColor = (B) => (p) => ramp((p[2] - B.z[0]) / (B.z[1] - B.z[0]));
 // The graph z = f(x, y) over the window, optionally only where inside(x, y) (a region), as a pickable surface.
@@ -100,6 +118,7 @@ export function drawSurface(view, name, fn, B, { inside = null, color = null, op
 }
 
 // A map of the (x, y) window in an SVG of 400 × 400 user units. Collect parts, then render once.
+const LEVELS = new WeakMap();   // f → (window and grid size → { grid, levels: height → segments })
 export class SvgMap {
   constructor(svg, B, { size = 400 } = {}) { this.svg = svg; this.B = B; this.size = size; this.parts = []; }
   X(x) { return ((x - this.B.x[0]) / (this.B.x[1] - this.B.x[0])) * this.size; }
@@ -121,10 +140,17 @@ export class SvgMap {
     const bx = x1 - ux * hl, by = y1 - uy * hl;
     return this.add(`<g class="${cls}"><path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${bx.toFixed(1)} ${by.toFixed(1)}"/><path class="c3-head" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${(bx - uy * hw).toFixed(1)} ${(by + ux * hw).toFixed(1)}L${(bx + uy * hw).toFixed(1)} ${(by - ux * hw).toFixed(1)}Z"/></g>`);
   }
-  // level curves of f at the given heights (sampled on a grid, crossings located on f itself)
+  // level curves of f at the given heights (sampled on a grid, crossings located on f itself). The grid and each
+  // level's curve are kept for the same function (Milestone 3B, performance): moving a point redraws the map without
+  // tracing the same levels again; only a new height (the level through the point) is traced.
   levels(f, list, cls = 'c3-level', { n = 72, domain = null } = {}) {
-    const grid = sampleGraph(f, { x: this.B.x, y: this.B.y }, n, { domain });
-    const all = contours(f, grid, list);
+    let byF = LEVELS.get(f); if (!byF) { byF = new Map(); LEVELS.set(f, byF); }
+    const key = `${this.B.x}|${this.B.y}|${n}|${domain ? 1 : 0}`;
+    let e = byF.get(key);
+    if (!e) { e = { grid: sampleGraph(f, { x: this.B.x, y: this.B.y }, n, { domain }), levels: new Map() }; byF.set(key, e); if (byF.size > 8) byF.delete(byF.keys().next().value); }
+    const miss = [...new Set(list.filter((h) => !e.levels.has(h)))];
+    if (miss.length) { const all = contours(f, e.grid, miss); miss.forEach((h, i) => e.levels.set(h, all[i])); while (e.levels.size > 64) e.levels.delete(e.levels.keys().next().value); }
+    const all = list.map((h) => e.levels.get(h));
     all.forEach((segs) => this.segs(segs, cls));
     return all;
   }

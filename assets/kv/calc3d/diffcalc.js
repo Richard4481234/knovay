@@ -136,7 +136,8 @@ export function findCritical(fn, pr, k, B) {
     const ok = list.every(([x, y]) => [fn.d('x'), fn.d('y')].every((E) => { const r = valueAt(E, { x, y }); return r.kind === 'exact' && r.value === 0; }));
     return { exact: ok, points: list, text: `${list.length} critical point${list.length === 1 ? '' : 's'} in the window, solved exactly${ok ? ' (checked here: ∇f = 0 exactly at each)' : ''}; there are no others` };
   }
-  const r = criticalPoints(fn.F, B), pts = r.map((q) => q.p.map((v) => String(+v.toPrecision(6))));
+  // coordinates within 10⁻⁹ of the window's width of 0 are written as 0 (Newton's rounding, like 6·10⁻¹⁷); the floats are kept
+  const W = Math.max(B.x[1] - B.x[0], B.y[1] - B.y[0]), r = criticalPoints(fn.F, B), pts = r.map((q) => q.p.map((v) => String(Math.abs(v) < 1e-9 * W ? 0 : +v.toPrecision(6))));
   return { exact: false, points: pts, floats: r.map((q) => q.p), numeric: r, search: r.search, text: r.search && r.search.constant ? 'f is constant: every point is critical' : `found ${pts.length} by Newton's method from ${r.search.starts} starting points (${r.search.converged} converged); others may exist` };
 }
 // The Hessian at a point: exact entries where possible, the determinant, eigenvalues and the test (pf: floating-point
@@ -146,7 +147,7 @@ export function hessianAt(fn, x, y, pf = null) {
   const H = [['x', 'x'], ['x', 'y'], ['y', 'y']].map(([a, b]) => (pf ? fl(fn.d(a, b), pf) : valueAt(fn.d(a, b), { x, y })));
   if (!H.every(isNumber)) return { error: 'a second partial derivative is not available here' };
   const exact = H.every((r) => r.kind === 'exact' && r.node), [a, b, d] = H;
-  const det = exact ? K(S.sub(S.mul(a.node, d.node), S.mul(b.node, b.node))) : { kind: 'approx', value: a.value * d.value - b.value * b.value };
+  const det = exact ? K(S.sub(S.mul(a.node, d.node), S.mul(b.node, b.node))) : approx(a.value * d.value - b.value * b.value, 'floating point');
   const eigE = exact ? eigSym2(a.node, b.node, d.node) : null, num2 = symEig2(a.value, b.value, d.value);
   const lam = eigE ? eigE.values : num2.values;
   // eigenvalue signs: exact for exact entries (a rational eigenvalue's own sign; p ± q√f with √f irrational is never 0,
