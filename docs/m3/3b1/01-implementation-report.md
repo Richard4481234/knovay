@@ -169,9 +169,9 @@ to the `dev/` pages to the published copies, and a rebuild changed nothing furth
 
 | # | Decision | My recommendation |
 |---|---|---|
-| D1 | Approve 3B.1 as built (the corrections, workers, wording and card) | — |
+| D1 | Approve 3B.1 as built (the corrections, workers, wording and card) | **approved by you, 13 December 2026** |
 | D2 | The home page: a seventh card for Calculo 3D under "Six labs, one platform" (Calculo 3D is part of Calculo), Calculo's card labelled "Single-variable calculus", the card's deeper green | keep "Six labs": Calculo 3D is not a separate product |
-| D3 | Accept the remaining performance exceptions for the beta (report 4, §4.5), or ask for the Canvas fallback to draw less, or for B4 and A2 to get the same treatment | accept for the beta; revisit with device results |
+| D3 | Accept the remaining performance exceptions for the beta (report 4, §4.5), or ask for the Canvas fallback to draw less, or for B4 and A2 to get the same treatment | **accepted by you for the beta, 13 December 2026**; revisit with device results |
 | D4 | Representative physical-device testing (report 6) and the manual accessibility check (report 8) before the public beta | required |
 | D5 | Whether you want the device check also published as a private claude.ai artifact (no computer needed; it would be a copy of the pages on another host) | your choice |
 | D6 | Release without a human mathematical review (the hub now says none has been done), or wait for one | your choice |
