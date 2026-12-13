@@ -14,7 +14,11 @@ test('homepage renders the essentials with no script errors', async ({ page, err
   if (planned.length) await expect(page.locator('#subjects .kv-coming')).toContainText(planned.map((s) => s.name).join(' and '));
   else await expect(page.locator('#subjects .kv-coming')).toHaveCount(0);   // release candidate: no subject is planned
   await expect(page.locator('#featured .kv-flagship')).toHaveCount(curation.flagships.length);
-  await expect(page.locator('#labs .kv-labpanel')).toHaveCount(6);
+  // one panel per lab (product), and (3B.1) a card for Calculo 3D, a lab inside Calculo, right after Calculo's
+  await expect(page.locator('#labs .kv-labpanel:not(.kv-labpanel--sub)')).toHaveCount(6);
+  await expect(page.locator('#labs .kv-labpanel--sub')).toHaveCount(1);
+  await expect(page.locator('#labs .kv-labpanel[data-product="calculo"] + .kv-labpanel--sub[data-lab="calculo-3d"]')).toHaveCount(1);
+  await expect(page.locator('#labs .kv-labpanel--sub .kv-labpanel-main')).toHaveAttribute('href', 'https://knovay.com/calculo-3d/');
   // each panel counts what lives at its own address (Calculo 3D is product calculo but at knovay.com/calculo-3d/)
   for (const p of Object.keys(registry.counts.byProduct)) {
     const n = registry.items.filter((i) => i.product === p && ['simulation', 'game', 'practice'].includes(i.type) && registry.products[p] && i.url.startsWith(registry.products[p].home)).length;
