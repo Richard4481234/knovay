@@ -51,12 +51,12 @@ Measured on `knovay-3/3b1-public-beta-rc` at `d12937f` (report 3 has the details
 
 | # | Item | Status |
 |---|---|---|
-| B1 | Approve Milestone 3B.1 as built | **open: you** |
+| B1 | Approve Milestone 3B.1 as built | **approved by you, 13 December 2026** |
 | B2 | **Representative physical-device testing** (report 6): at least an iPhone with Safari, a mid-range Android phone with Chrome, and a tablet, through the device check | **open: required, not done** |
 | B3 | Manual accessibility check (report 8) on at least one phone screen reader and one desktop screen reader | **open: not done** |
 | B4 | Human mathematical review (worksheet, report 7), or a decision to release without one; the hub already says that none has been done | open: you |
 | B5 | The home page's Calculo 3D card: its look, its place, and "Six labs" in the heading (decision D2) | open: you |
-| B6 | Remaining performance budget exceptions (report 4, §4.5): accept them for the beta, or ask for more work first | open: you |
+| B6 | Remaining performance budget exceptions (report 4, §4.5): accept them for the beta, or ask for more work first | **accepted by you for the beta, 13 December 2026**; to be revisited with the device results |
 | B7 | Merge the release candidate into `main` (this deploys it) | not done (needs your approval) |
 | B8 | After it is live, apply `docs/m3/3b/calculo-link.patch` in the calculo repository and deploy Calculo | not done (needs your approval) |
 | B9 | Check the live site: the home page's card, `/calculo-3d/`, B6 and B7 with a typed function, one activity, search for "gradient", the subject page, `/sitemap.xml` | after B7 |
