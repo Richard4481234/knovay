@@ -206,16 +206,28 @@ test.describe('accessibility (axe-core, WCAG 2.2 A and AA)', () => {
   }
 });
 
-test('device test page: loads without errors, lists the device, and warns when there is no WebGL at all', async ({ page }, info) => {
+test('device check page (3B.1): describes the device, warns without WebGL, checks a route page, and gives a summary and a JSON report', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
+  test.setTimeout(120000);
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  await page.goto('/dev/device-test/');
-  await expect(page.locator('#device tr', { hasText: 'openedFrom' })).toHaveCount(1);
-  const hasGL = await page.evaluate(() => !!(document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl')));
-  await expect(page.locator('#no-webgl')).toBeVisible({ visible: !hasGL });
+  await page.goto('/dev/device-test/?only=B7');
+  await expect(page.locator('#device tr', { hasText: '3D graphics' })).toHaveCount(1);
+  await expect(page.locator('#route li', { hasText: 'Lagrange multipliers' }).first()).toBeVisible();
+  await page.fill('#device-name', 'browser test');
+  await page.click('#run');
+  await expect(page.locator('#auto-status')).toContainText('Done: 1 pages checked', { timeout: 90000 });
+  await expect(page.locator('#auto tr')).toHaveCount(1);
+  await expect(page.locator('#out')).toHaveValue(/B7: WebGL|B7: Canvas/);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
+  const json = JSON.parse(await (await import('node:fs')).promises.readFile(await dl.path(), 'utf8'));
+  expect(json.kind).toBe('Calculo 3D device check');
+  expect(json.automatic[0].page).toBe('B7');
+  expect(json.deviceName).toBe('browser test');
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, o) { return /webgl/.test(t) ? null : g.call(this, t, o); }; });
   await page.goto('/dev/device-test/');
   await expect(page.locator('#no-webgl')).toBeVisible();
+  await page.goto('/dev/device-test/libraries/');
+  await expect(page.locator('#device tr', { hasText: 'openedFrom' })).toHaveCount(1);
   expect(errs).toEqual([]);
 });
 

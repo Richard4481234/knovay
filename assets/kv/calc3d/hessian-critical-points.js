@@ -11,8 +11,12 @@ import { kindText } from '../calc/critical.js';
 import { gridSurface, tubes, hex } from '../view3d/meshes.js';
 import { sampleGraph } from '../calc/sample.js';
 import { $, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
-import { fn2, drawSurface, SvgMap, levelHeights, mapPointer, windowAround, num, node, t2, esc, curveMesh } from './diffkit.js';
+import { fn2, drawSurface, SvgMap, levelHeights, nextTask, mapPointer, windowAround, num, node, t2, esc, curveMesh } from './diffkit.js';
 import { findCritical as findCriticalIn, hessianAt as hessianAtPoint, gradientAt, fl } from './diffcalc.js';
+
+// 3B.1 (performance): the map's grey level curves are computed in a worker; the map is redrawn when they arrive
+SvgMap.background = true;
+document.addEventListener('kv-levels-ready', () => { drawMap(); });
 
 const K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
 const B0 = { x: [-2, 2], y: [-2, 2] };
@@ -45,10 +49,14 @@ const srcOf = () => (st.preset && st.preset.family ? `x^2 + (${st.k})*x*y + y^2`
 // the critical points and the Hessian at a point: diffcalc.js
 function findCritical() { const C = findCriticalIn(st.fn, st.preset, st.k, B0); if (C.search) st.search = C.search; return C; }
 const hessianAt = (x, y, pf = null) => hessianAtPoint(st.fn, x, y, pf, pf && st.search ? st.search.Hscale : null);
+// 3B.1 (performance): the view, the readouts and the drawing run as separate tasks; an update overtaken by a newer one
+// stops at its next step
+let updating = 0;
 async function update(byLearner) {
   if (!st.fn) return;
-  if (!st.B) { const W = windowAround(st.fn, 0, 0, 2); await ensureView({ ...B0, z: W.z }); }
-  compute(byLearner); draw();
+  const tok = ++updating;
+  if (!st.B) { const W = windowAround(st.fn, 0, 0, 2); await ensureView({ ...B0, z: W.z }); await nextTask(); if (tok !== updating) return; }
+  compute(byLearner); await nextTask(); if (tok !== updating) return; draw();
 }
 let cur = null;
 function compute(byLearner) {
@@ -96,15 +104,20 @@ function draw() {
     labels.push(...markPoint([a, b, f0], st.probe ? 'P' : 'critical point'));
   }
   view.labels(labels);
-  // the map
-  const M = new SvgMap($('#c3-map'), B0); M.axes(); M.levels(fn.f, levelHeights(fn.f, B0, 16), 'c3-level', { domain: fn.F });
+  drawMap(a, b);
+  setText($('#c3-notes'), view.isFallback ? 'Drawn without WebGL: the quadratic approximation is drawn over the surface.' : '');
+  view.describe();
+}
+function drawMap(a, b) {
+  if (!cur || !st.fn) return;
+  const fn = st.fn;
+  if (a === undefined) { const [x, y] = cur.p; [a, b] = cur.pf || [num(x), num(y)]; }
+  const M = new SvgMap($('#c3-map'), B0); M.axes(); M.levels(fn.f, levelHeights(fn.f, B0, 16), 'c3-level', { domain: fn.F, src: fn.special ? null : fn.src });
   if (cur.C.line) M.line(cur.C.line === 'y = −x' ? [[-2, 2], [2, -2]] : [[-2, -2], [2, 2]], 'c3-level-on');
   cur.C.points.forEach((p, i) => { const k = hessianAt(...p, cur.C.floats ? cur.C.floats[i] : null); const cls = k.kind === 'minimum' ? 'c3-cand-min' : k.kind === 'maximum' ? 'c3-cand-max' : k.kind === 'saddle' ? 'c3-cand' : 'c3-sing'; M.dot(cur.C.floats ? cur.C.floats[i] : p.map(num), cls, i === st.sel && !st.probe ? 7 : 5, kindText({ kind: k.kind })); });
   if (!cur.H.error) for (const v of cur.H.vec) M.line([[a - 0.7 * v[0], b - 0.7 * v[1]], [a + 0.7 * v[0], b + 0.7 * v[1]]], 'c3-eig');
   if (st.probe) M.dot([a, b], 'c3-pt', 5, 'P');
   M.render('Contour map with the critical points: blue a minimum, orange a maximum, white a saddle, red-ringed inconclusive; dashed purple: the Hessian’s eigenvector directions at the selected point', 'c3-map-t');
-  setText($('#c3-notes'), view.isFallback ? 'Drawn without WebGL: the quadratic approximation is drawn over the surface.' : '');
-  view.describe();
 }
 function describe() {
   if (!st.fn || !cur) return '';

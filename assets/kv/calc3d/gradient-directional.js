@@ -10,8 +10,12 @@ import { isNumber, describe as describeResult } from '../calc/result.js';
 import { describeDerivativeAt } from '../calc/diffat.js';
 import { patch, tubes, arrows, hex } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
-import { fn2, value, partialAt, provedDifferentiable, drawSurface, SvgMap, levelHeights, mapPointer, windowAround, num, node, t2, curveMesh } from './diffkit.js';
+import { fn2, value, partialAt, provedDifferentiable, drawSurface, SvgMap, nextTask, levelHeights, mapPointer, windowAround, num, node, t2, curveMesh } from './diffkit.js';
 import { unitDirection, directionalAt, agreeRel } from './diffcalc.js';
+
+// 3B.1 (performance): the map's grey level curves are computed in a worker; the map is redrawn when they arrive
+SvgMap.background = true;
+document.addEventListener('kv-levels-ready', () => { if (cur && st.fn) drawMap(); });
 
 const HALF = S.fromText('1/2', []).expr, sq = (x) => S.mul(x, x), K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
 // x²y/(x⁴ + y²) with f(0, 0) = 0: from the definition, D_u f(0, 0) = u₁²/u₂ for u₂ ≠ 0 and 0 for u₂ = 0 (proved in the
@@ -42,10 +46,14 @@ async function ensureView(B) {
 // the unit vector u and D_u f: diffcalc.js
 const direction = () => unitDirection(st.mode, st.deg, st.vec);
 const directional = (u) => directionalAt(st.fn, st.p, u, st.facts);
+// 3B.1 (performance): the view, the readouts and the drawing run as separate tasks, so that none of them holds up the
+// page for long; an update overtaken by a newer one stops at its next step
+let updating = 0;
 async function update(byLearner) {
   if (!st.fn) return;
-  if (!st.B) { const v = value(st.fn, ...st.p).value, W = windowAround(st.fn, 0, 0, 2.5, Number.isFinite(v) ? v : null); await ensureView({ ...B0, z: W.z }); }
-  compute(byLearner); draw();
+  const tok = ++updating;
+  if (!st.B) { const v = value(st.fn, ...st.p).value, W = windowAround(st.fn, 0, 0, 2.5, Number.isFinite(v) ? v : null); await ensureView({ ...B0, z: W.z }); await nextTask(); if (tok !== updating) return; }
+  compute(byLearner); await nextTask(); if (tok !== updating) return; draw();
 }
 let cur = null;
 function compute(byLearner) {
@@ -110,8 +118,9 @@ function draw() {
 }
 function drawMap() {
   const fn = st.fn, B = st.B, [x, y] = st.p, a = num(x), b = num(y), M = map || (map = new SvgMap($('#c3-map'), B0));
-  M.axes(); M.levels(fn.f, levelHeights(fn.f, B0, 14), 'c3-level', { domain: fn.F });
-  if (Number.isFinite(cur.f0.value)) M.levels(fn.f, [cur.f0.value], 'c3-level-on', { domain: fn.F });
+  const src = fn.special ? null : fn.src;
+  M.axes(); M.levels(fn.f, levelHeights(fn.f, B0, 14), 'c3-level', { domain: fn.F, src });
+  if (Number.isFinite(cur.f0.value)) M.levels(fn.f, [cur.f0.value], 'c3-level-on', { domain: fn.F, src });
   const W = B0.x[1] - B0.x[0], u = cur.u;
   M.arrow([a, b], [u[0] * W * 0.14, u[1] * W * 0.14], 'c3-dir');
   if (cur.grad && cur.len.value > 0) { const k = Math.min(1, W * 0.25 / cur.len.value); M.arrow([a, b], [cur.gx.value * k, cur.gy.value * k], 'c3-grad'); }

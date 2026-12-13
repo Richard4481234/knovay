@@ -8,9 +8,13 @@
 import * as S from '../calc/sym.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
-import { fn2, value, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, num, node, esc, curveMesh } from './diffkit.js';
+import { fn2, value, drawSurface, SvgMap, nextTask, SvgPlot, rangeOf, levelHeights, num, node, esc, curveMesh } from './diffkit.js';
 import { regionOf, extremeSummary, runOptJob } from './optkit.js';
 import { jobRunner } from './jobs.js';
+
+// 3B.1 (performance): the map's grey level curves are computed in a worker; the map is redrawn when they arrive
+SvgMap.background = true;
+document.addEventListener('kv-levels-ready', () => { drawMap(); });
 
 const B0 = { x: [-3, 3], y: [-3, 3] };
 // Exact candidates: [x, y, kind] with kind interior | nondiff | boundary | corner.
@@ -62,9 +66,12 @@ async function update(byLearner) {
   const xs = Rg.outline.map((q) => q[0]), ys = Rg.outline.map((q) => q[1]), px = 0.08 * Math.max(...xs) - 0.08 * Math.min(...xs) + 0.05, py = 0.08 * Math.max(...ys) - 0.08 * Math.min(...ys) + 0.05;
   const C = coarseRange(fn, Rg), zr = Number.isFinite(C.lo) && Number.isFinite(C.hi) ? [C.lo, C.hi] : [-1, 1], pz = Math.max(0.05 * (zr[1] - zr[0]), 0.1);
   const r4 = (v) => Math.round(v * 1000) / 1000;
+  const tok = ++updating;
   await ensureView({ x: [r4(Math.min(...xs) - px), r4(Math.max(...xs) + px)], y: [r4(Math.min(...ys) - py), r4(Math.max(...ys) + py)], z: [r4(zr[0] - pz), r4(zr[1] + pz)] });
+  await nextTask(); if (tok !== updating) return;
   draw();
 }
+let updating = 0;
 function finish(res) {
   if (res.error) { busy(false); setText($('#c3-r-msg'), res.error); return; }
   const Rg = regionOf(st.region); if (Rg.error) return;
@@ -93,7 +100,7 @@ function finish(res) {
   $('#c3-cands').innerHTML = `<table class="c3-table"><caption>Candidates for the extreme values on ${esc(Rg.text)}${st.open ? ' (open: boundary left out)' : ''}</caption><thead><tr><th scope="col">Point</th><th scope="col">Why it is a candidate</th><th scope="col">f there</th></tr></thead><tbody>${cands.map((q) => `<tr${q === mx || q === mn ? ' class="c3-best"' : ''}><th scope="row">(${esc(ptText(q))})</th><td>${esc(KIND[q.kind])}</td><td>${esc(valText(q.v))}${mx && !cur.noMax && Sm.maxTies.includes(q) ? ' <b>largest</b>' : ''}${mn && !cur.noMin && Sm.minTies.includes(q) ? ' <b>smallest</b>' : ''}</td></tr>`).join('')}</tbody></table>`;
   const el = $('#c3-verdict'); setText(el, verdict); el.dataset.kind = st.open ? 'disproved' : exactCands ? 'proved' : 'evidence';
   setText($('#c3-grid'), G.n ? `A grid of ${G.n} points of the region gives values from ≈${sig(G.lo, 6)} to ≈${sig(G.hi, 6)}${!st.open && Sm.gridAbove ? ': larger than the largest candidate, so the search missed one' : !st.open && Sm.gridBelow ? ': smaller than the smallest candidate, so the search missed one' : ', consistent with the candidates'} (inexact: a grid can miss a narrow peak).` : '—');
-  if (view) draw();
+  if (view && st.B) drawMarks();
   check({ fn, cur, open: st.open, fromPreset: st.fromPreset, regionByLearner: st.regionByLearner }, byLearner);
 }
 function draw() {
@@ -102,16 +109,18 @@ function draw() {
   drawSurface(view, 'surface', fn, B, { inside: (x, y) => Rg.inside(x, y) });
   const pieces = []; for (const piece of Rg.pieces) { const pts = []; for (let i = 0; i <= 120; i++) { const q = piece.at(i / 120), z = fn.f(q); if (Number.isFinite(z) && z >= B.z[0] && z <= B.z[1]) pts.push([...q, z]); } if (pts.length > 1) pieces.push(pts); }
   view.set('boundary', curveMesh(view, pieces, { radius: 0.03, color: '#0A6E52' }));
+  drawMarks();
+}
+// what depends on the candidates: the labels in the view, the map, the plot and the description (redrawn when the
+// worker's result arrives, without rebuilding the surface)
+function drawMarks() {
+  if (!view || !cur) return;
+  const fn = st.fn, B = st.B, Rg = cur.Rg;
   const labels = [];
   if (cur.mx) labels.push(...markPoint([...cur.mx.p, cur.mx.v.value], 'max'));
   if (cur.mn) labels.push(...markPoint([...cur.mn.p, cur.mn.v.value], 'min'));
   view.labels(labels.filter((l) => l.position[2] >= B.z[0] && l.position[2] <= B.z[1]));
-  // map
-  const M = new SvgMap($('#c3-map'), B0); M.axes(); M.levels(fn.f, levelHeights(fn.f, B0, 14), 'c3-level', { domain: fn.F });
-  const cls = st.open ? 'c3-region-open' : 'c3-region';
-  if (Rg.circle) M.circle(...Rg.circle, cls); else M.polygon(Rg.outline, cls);
-  for (const q of cur.cands) M.dot(q.p, q === cur.mx ? 'c3-cand-max' : q === cur.mn ? 'c3-cand-min' : q.kind === 'nondiff' ? 'c3-sing' : 'c3-cand', q === cur.mx || q === cur.mn ? 7 : 4.5, KIND[q.kind]);
-  M.render(`Contour map with the region (green${st.open ? ', dashed: the boundary is not included' : ''}) and the candidates: orange the largest, blue the smallest`, 'c3-map-t');
+  drawMap();
   // f along the boundary, piece after piece
   const pts = [], marks = []; let s0 = 0; const total = Rg.pieces.reduce((a, p) => a + p.len, 0);
   for (const piece of Rg.pieces) { for (let i = 0; i <= 160; i++) pts.push([s0 + piece.len * i / 160, fn.f(piece.at(i / 160))]); s0 += piece.len; marks.push(s0); }
@@ -121,6 +130,15 @@ function draw() {
   P.render('f along the boundary, starting at the first corner (or at the rightmost point of a disc) and going round anticlockwise; dashed lines mark the corners', 'c3-plot-t');
   setText($('#c3-notes'), view.isFallback ? 'Drawn without WebGL: the boundary curve is drawn over the surface.' : '');
   view.describe();
+}
+function drawMap() {
+  if (!cur || !st.fn) return;
+  const fn = st.fn, Rg = cur.Rg;
+  const M = new SvgMap($('#c3-map'), B0); M.axes(); M.levels(fn.f, levelHeights(fn.f, B0, 14), 'c3-level', { domain: fn.F, src: fn.special ? null : fn.src });
+  const cls = st.open ? 'c3-region-open' : 'c3-region';
+  if (Rg.circle) M.circle(...Rg.circle, cls); else M.polygon(Rg.outline, cls);
+  for (const q of cur.cands) M.dot(q.p, q === cur.mx ? 'c3-cand-max' : q === cur.mn ? 'c3-cand-min' : q.kind === 'nondiff' ? 'c3-sing' : 'c3-cand', q === cur.mx || q === cur.mn ? 7 : 4.5, KIND[q.kind]);
+  M.render(`Contour map with the region (green${st.open ? ', dashed: the boundary is not included' : ''}) and the candidates: orange the largest, blue the smallest`, 'c3-map-t');
 }
 function describe() { if (!cur) return ''; return `The surface z = ${S.pretty(st.fn.F.expr)} over ${cur.Rg.text}, with its boundary in green. ${$('#c3-verdict').textContent}`; }
 function showRegion() {

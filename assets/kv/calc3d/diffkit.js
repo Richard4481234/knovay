@@ -13,6 +13,7 @@ import { sampleGraph, contours } from '../calc/sample.js';
 import { gridSurface, ramp, tubes, polylines, hex } from '../view3d/meshes.js';
 import { sqrtQ, symText, symSpeech } from '../la/eig2.js';
 import { sig, dec, readNumber, $ } from './explorer.js';
+import { jobRunner } from './jobs.js';
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const num = (t) => readNumber(t).value;
@@ -115,15 +116,38 @@ export function curveMesh(view, pieces, { radius = 0.03, color = '#0A6E52' } = {
 }
 
 // ---------------------------------------------------------------- drawing
+// Lets the browser paint and handle input before the next part of a page's first computation (3B.1, performance).
+export const nextTask = () => new Promise((r) => setTimeout(r, 0));
 export const zColor = (B) => (p) => ramp((p[2] - B.z[0]) / (B.z[1] - B.z[0]));
 // The graph z = f(x, y) over the window, optionally only where inside(x, y) (a region), as a pickable surface.
 export function drawSurface(view, name, fn, B, { inside = null, color = null, opacity = 1, pickable = true } = {}) {
   const f = inside ? (p) => (inside(p[0], p[1]) ? fn.f(p) : NaN) : fn.f;
-  const grid = sampleGraph(f, B, view.detail.surface, { zWindow: B.z, domain: inside ? null : fn.F });
+  // with a region, cells with a corner outside it are left out like cells where f is undefined; f's own domain is still
+  // decided by its conditions (3B.1: without them every edge was sampled for jumps, several times slower)
+  const grid = sampleGraph(f, B, view.detail.surface, { zWindow: B.z, domain: fn.F, detail: false });   // the explorers B1–B7 do not report underResolved
   view.set(name, gridSurface(grid, { color: color || zColor(B), clipZ: B.z, opacity }), { pickable });
   return grid;
 }
 
+// The background levels of the maps (map-worker.js): f → the request waiting for its grid and levels.
+const MAPJOBS = { runner: null, pending: new Map() };
+export function runMapJob({ src, bounds, n, levels }) {
+  const F = S.fromText(String(src), ['x', 'y']), f = S.compileFloat(F), grid = sampleGraph(f, bounds, n, { domain: F, detail: false });
+  return { grid, heights: levels, segs: contours(f, grid, levels) };
+}
+function mapRunner() {
+  if (!MAPJOBS.runner) MAPJOBS.runner = jobRunner(new URL('./map-worker.js', import.meta.url), runMapJob, {
+    onDone: (res, r) => {
+      const hit = [...MAPJOBS.pending.entries()].find(([, p]) => p.id === r.id); if (!hit) return;
+      const [f, p] = hit, e = { grid: res.grid, levels: new Map(res.heights.map((h, i) => [h, res.segs[i]])) };
+      p.byF.set(p.key, e); if (p.byF.size > 8) p.byF.delete(p.byF.keys().next().value);
+      MAPJOBS.pending.delete(f);
+      if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('kv-levels-ready', { detail: { f } }));
+    },
+    onError: () => { MAPJOBS.pending.clear(); SvgMap.background = false; if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('kv-levels-ready', { detail: {} })); },
+  });
+  return MAPJOBS.runner;
+}
 // A map of the (x, y) window in an SVG of 400 × 400 user units. Collect parts, then render once.
 const LEVELS = new WeakMap();   // f → (window and grid size → { grid, levels: height → segments })
 export class SvgMap {
@@ -150,11 +174,20 @@ export class SvgMap {
   // level curves of f at the given heights (sampled on a grid, crossings located on f itself). The grid and each
   // level's curve are kept for the same function (Milestone 3B, performance): moving a point redraws the map without
   // tracing the same levels again; only a new height (the level through the point) is traced.
-  levels(f, list, cls = 'c3-level', { n = 72, domain = null } = {}) {
+  // Milestone 3B.1 (performance): where a page has turned on SvgMap.background and passes f's source text (src), a
+  // missing grid and its levels are computed in map-worker.js instead, the levels asked for are drawn when they arrive,
+  // and 'kv-levels-ready' tells the page to redraw its map. Same functions, same numbers; without workers, as before.
+  levels(f, list, cls = 'c3-level', { n = 72, domain = null, src = null } = {}) {
     let byF = LEVELS.get(f); if (!byF) { byF = new Map(); LEVELS.set(f, byF); }
     const key = `${this.B.x}|${this.B.y}|${n}|${domain ? 1 : 0}`;
     let e = byF.get(key);
-    if (!e) { e = { grid: sampleGraph(f, { x: this.B.x, y: this.B.y }, n, { domain }), levels: new Map() }; byF.set(key, e); if (byF.size > 8) byF.delete(byF.keys().next().value); }
+    if (!e && src && domain && SvgMap.background && typeof Worker !== 'undefined') {
+      const pend = MAPJOBS.pending.get(f);
+      if (!pend || pend.key !== key) MAPJOBS.pending.set(f, { key, byF, id: mapRunner().request({ src, bounds: { x: this.B.x, y: this.B.y }, n, levels: [...new Set(list)] }) });
+      this.waiting = true;
+      return list.map(() => []);
+    }
+    if (!e) { e = { grid: sampleGraph(f, { x: this.B.x, y: this.B.y }, n, { domain, detail: false }), levels: new Map() }; byF.set(key, e); if (byF.size > 8) byF.delete(byF.keys().next().value); }
     const miss = [...new Set(list.filter((h) => !e.levels.has(h)))];
     if (miss.length) { const all = contours(f, e.grid, miss); miss.forEach((h, i) => e.levels.set(h, all[i])); while (e.levels.size > 64) e.levels.delete(e.levels.keys().next().value); }
     const all = list.map((h) => e.levels.get(h));

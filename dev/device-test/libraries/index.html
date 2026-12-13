@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Calculo 3D device test</title>
+<meta name="claude:search" content="A test page for real phones, tablets, Chromebooks and laptops: it measures how smoothly a 3D math view turns with two WebGL libraries and a Canvas fallback, lets the tester try the view by touch and keyboard, records a checklist, and gives a text summary to copy.">
+<link rel="stylesheet" href="../../../assets/kv/view3d/view3d.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#111827,#e5e7eb);--line:light-dark(#d1d5db,#374151);--calc:#0E8A67;--kv-line:var(--line);--kv-line-strong:light-dark(#9ca3af,#6b7280);--kv-paper:var(--bg);--kv-paper-2:light-dark(#f3f4f6,#1f2937);--kv-ink:var(--ink);--kv-gold:#F2B632;--kv-l2:light-dark(#4b5563,#9ca3af);--kv-r-panel:10px;--kv-r-control:8px;--kv-s2:8px;--kv-fs-sm:15px;--kv-fs-xs:13px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:clamp(26px,5vw,38px);line-height:1.1;margin:8px 0 4px}h2{font-size:22px;margin:28px 0 8px;border-top:3px solid var(--calc);padding-top:12px}
+.lede{max-width:70ch}.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px}th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}th{font-weight:600}
+button{min-height:44px;padding:8px 16px;font:inherit;font-weight:600;border-radius:8px;border:2px solid var(--calc);background:var(--calc);color:#fff;cursor:pointer}button:disabled{opacity:.6}
+:focus-visible{outline:3px solid #F2B632;outline-offset:2px}
+#auto-stage{width:min(560px,100%);margin-top:12px}#hand{width:min(640px,100%)}
+fieldset.check{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:8px 12px}fieldset.check label{display:inline-flex;gap:6px;align-items:center;min-height:44px;margin-right:12px}.note{display:flex!important;width:100%}.note input{flex:1}
+input[type=text],textarea{font:16px/1.4 inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:220px;font-family:ui-monospace,monospace;font-size:13px}
+.kv-visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.warn{border-left:4px solid #B7791F;background:#FFF8E6;color:#3D2A00;padding:.6rem .9rem;border-radius:4px}
+@media (prefers-color-scheme: dark){.warn{background:#3A2C0A;color:#FCEFD0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Calculo 3D device test</h1>
+<p class="lede">For trying Knovay’s 3D view on a real device (Milestone 3A.0). Run the automatic tests, try the view by hand, answer the checks, then copy the summary and send it on. Nothing on this page is sent anywhere by itself.</p>
+<form id="sheet">
+<label for="device-name"><b>Which device is this?</b> (for example “school Chromebook”, “Android phone, 2021”)</label>
+<input type="text" id="device-name" name="device" autocomplete="off">
+
+<h2>1. This device</h2>
+<div class="scroll"><table><tbody id="device"></tbody></table></div>
+<p id="no-webgl" class="warn" role="status" hidden><strong>No WebGL here.</strong> This browser, or the page hosting this test, gave no WebGL. If this device normally shows 3D web pages, this result may be about the host rather than the device: please also open the test from the standalone file <code>device-test.html</code> or the local preview, and note which one you used.</p>
+
+<h2>2. Automatic tests</h2>
+<p>About one to two minutes. Each test draws a scene with OGL, three.js and the Canvas 2D fallback, turns it once round in 90 frames, picks points, moves a point, creates and destroys the view five times, and (for WebGL) simulates a graphics reset. The WebGL scenes are full-detail stress tests; the Canvas scenes are drawn as the pages draw them without WebGL (lighter meshes, lines for curves and arrows). Keep this tab in front while it runs. Targets: at least 30 frames a second, at most 8 ms of JavaScript per frame, picking and each drag step within 100 ms, recovery from a reset within 1.5 s.</p>
+<button type="button" id="run">Run the automatic tests</button>
+<p id="auto-status" role="status"></p>
+<div id="auto-stage"></div>
+<div class="scroll"><table><thead><tr><th>Library</th><th>Scene</th><th>Drawn with</th><th>Frames per second</th><th>Frame p95 (ms)</th><th>JS per frame (ms)</th><th>JS p95 (ms)</th><th>Pick p95 (ms)</th><th>Drag step p95 (ms)</th><th>Reset recovery (ms)</th><th>Create and destroy (ms)</th><th>First frame (ms)</th><th>Verdict</th></tr></thead><tbody id="auto"></tbody></table></div>
+
+<h2>3. Try it by hand</h2>
+<p id="hand-info"></p>
+<div id="hand"></div>
+
+<h2>4. Checks</h2>
+<div id="checks"></div>
+<label for="other"><b>Anything else you noticed</b></label>
+<input type="text" id="other" name="other" autocomplete="off">
+</form>
+
+<h2>5. Results to send</h2>
+<p><button type="button" id="copy">Copy the results</button> <span id="copied" role="status"></span></p>
+<label for="out" class="kv-visually-hidden">Results</label>
+<textarea id="out" readonly></textarea>
+</main>
+<script type="module" src="device-test.js"></script>
+</body>
+</html>

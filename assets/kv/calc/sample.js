@@ -62,7 +62,7 @@ export const CELL = Object.freeze({ DRAWN: 1, EXCLUDED: 2, UNRESOLVED: 3, CLIPPE
 //   counts: excluded (meets the excluded set), domainEdge (of those, cells with a defined corner, where the surface
 //   stops short of the edge of f's domain), unresolved, clipped, broken (a jump or pole found by sampling, without
 //   conditions), underResolved (drawn, but f may have detail finer than the cell), budgetExhausted }.
-export function sampleGraph(f, { x: [x0, x1], y: [y0, y1] }, n = 48, { zWindow = null, domain = null, budget = null } = {}) {
+export function sampleGraph(f, { x: [x0, x1], y: [y0, y1] }, n = 48, { zWindow = null, domain = null, budget = null, detail = true } = {}) {
   const nx = n + 1, ny = n + 1, points = new Float64Array(nx * ny * 3), values = new Float64Array(nx * ny);
   const X = (i) => x0 + (x1 - x0) * i / n, Y = (j) => y0 + (y1 - y0) * j / n;
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
@@ -74,7 +74,8 @@ export function sampleGraph(f, { x: [x0, x1], y: [y0, y1] }, n = 48, { zWindow =
   const scale = zWindow ? zWindow[1] - zWindow[0] : hi >= lo ? Math.max(1e-9, hi - lo) : 1;
   const order = domain ? domain.variables || ['x', 'y'] : null;
   const decide = domain ? domainDecider(domain.conditions || [], order, { budget: budget ?? Math.max(20000, 12 * n * n) }) : null;
-  const encF = domain && domain.expr ? compileEnclosure(domain.expr, order) : null;
+  // detail: false skips the test for detail finer than the grid (underResolved), for a caller that never reports it
+  const encF = detail && domain && domain.expr ? compileEnclosure(domain.expr, order) : null;
   const cells = new Uint8Array(n * n), kinds = new Uint8Array(n * n);
   const count = { excluded: 0, domainEdge: 0, unresolved: 0, clipped: 0, broken: 0, underResolved: 0 };
   const edgeMemo = new Map();

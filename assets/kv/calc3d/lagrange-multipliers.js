@@ -9,9 +9,13 @@ import * as S from '../calc/sym.js';
 import { valueAt } from '../calc/evaluate.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
-import { fn2, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, windowAround, num, node, esc, curveMesh } from './diffkit.js';
+import { fn2, drawSurface, SvgMap, SvgPlot, nextTask, rangeOf, levelHeights, windowAround, num, node, esc, curveMesh } from './diffkit.js';
 import { constraintCurve, curveFromData, grad, runOptJob, LAGRANGE } from './optkit.js';
 import { jobRunner } from './jobs.js';
+
+// 3B.1 (performance): the map's grey level curves are computed in a worker; the map is redrawn when they arrive
+SvgMap.background = true;
+document.addEventListener('kv-levels-ready', () => { if (cur && cur.move && curve) drawMap(); });
 
 const B0 = { x: [-3, 3], y: [-3, 3] };
 // Examples: the constraint's parametrization (for moving along it), whether it is closed and bounded, the exact
@@ -49,10 +53,13 @@ async function update(byLearner) {
   jobs.request({ kind: 'lagrange', f: st.f.src, g: st.g.src, c: st.c, preset: pr });
   writeHash({ f: st.f.src, g: st.g.src, c: st.c, s: st.s.toFixed(4) });
   if (curve) moving(false);
-  const W = windowAround(st.f, 0, 0, 3);
+  const W = windowAround(st.f, 0, 0, 3), tok = ++updating;
+  await nextTask(); if (tok !== updating) return;
   await ensureView({ ...B0, z: st.B && st.B.__f === st.f.src ? st.B.z : W.z }); st.B.__f = st.f.src;
+  await nextTask(); if (tok !== updating) return;
   draw();
 }
+let updating = 0;
 function finish(res) {
   if (res.curve && res.curve.error) { curve = null; busy(false); setText($('#c3-g-msg'), res.curve.error); for (const id of PANELS) setText($(id), '—'); $('#c3-sols').innerHTML = ''; if (view) draw(); return; }
   curve = curveFromData(res.curve);
@@ -77,7 +84,7 @@ function finish(res) {
   const r = res.rate;
   setText($('#c3-rate'), !r ? 'no confirmed Lagrange solution on the drawn curve to follow' : Number.isFinite(r.rate) ? `following the solution at ${r.x != null ? `(${S.pretty(node(r.x))}, ${S.pretty(node(r.y))})` : `≈ (${sig(r.p[0], 4)}, ${sig(r.p[1], 4)})`}: when c changes by ±${sig(r.d, 2)}, its value of f changes at the rate ≈ ${sig(r.rate, 6)}, and λ ${r.l != null ? `= ${S.pretty(node(r.l))}` : `≈ ${sig(r.lam, 6)}`}: λ is the rate of change of the optimum with c` : 'could not follow the solution as c changes');
   moving(false);
-  if (view) draw();
+  if (view && st.B && !pr) drawCurve();
   check({ R, cur, f: st.f, g: st.g, fromPreset: st.fromPreset, cByLearner: st.cByLearner, preset: st.preset, custom: st.custom }, byLearner);
 }
 function moving(byLearner) {
@@ -105,6 +112,13 @@ function labels() {
 function draw() {
   if (!view || !cur) return;
   const B = st.B; drawSurface(view, 'surface', st.f, B);
+  drawCurve();
+}
+// the constraint on the floor and lifted onto the surface, and the labels (redrawn when the worker's result arrives,
+// without rebuilding the surface)
+function drawCurve() {
+  if (!view || !st.B) return;
+  const B = st.B;
   if (!curve) { view.remove('lifted'); view.remove('floor'); view.labels([]); view.describe(); return; }
   const pts = [], fl = []; let piece = [];
   for (let i = 0; i <= 600; i++) { const q = curve.at(i / 600), z = st.f.f(q); fl.push([...q, B.z[0]]); if (Number.isFinite(z) && z >= B.z[0] && z <= B.z[1] && Math.abs(q[0]) <= 3 && Math.abs(q[1]) <= 3) piece.push([...q, z]); else { if (piece.length > 1) pts.push(piece); piece = []; } }
@@ -116,8 +130,8 @@ function draw() {
   view.describe();
 }
 function drawMap() {
-  const M = new SvgMap($('#c3-map'), B0); M.axes(); M.levels(st.f.f, levelHeights(st.f.f, B0, 14), 'c3-level', { domain: st.f.F });
-  const p = cur.move.p, fv = st.f.f(p); if (Number.isFinite(fv)) M.levels(st.f.f, [fv], 'c3-level-on', { domain: st.f.F });
+  const src = st.f.special ? null : st.f.src, M = new SvgMap($('#c3-map'), B0); M.axes(); M.levels(st.f.f, levelHeights(st.f.f, B0, 14), 'c3-level', { domain: st.f.F, src });
+  const p = cur.move.p, fv = st.f.f(p); if (Number.isFinite(fv)) M.levels(st.f.f, [fv], 'c3-level-on', { domain: st.f.F, src });
   if (curve.lines) for (const l of curve.lines) M.line(l, 'c3-constraint'); else M.line(Array.from({ length: 401 }, (_, i) => curve.at(i / 400)), 'c3-constraint');
   const [fx, fy] = grad(st.f), [gx, gy] = grad(st.g), F = [fx(p), fy(p)], G = [gx(p), gy(p)], k = (v) => { const L = Math.hypot(...v); return L > 0 ? Math.min(1, 1.1 / L) : 0; };
   M.arrow(p, [F[0] * k(F), F[1] * k(F)], 'c3-grad'); M.arrow(p, [G[0] * k(G), G[1] * k(G)], 'c3-gg');

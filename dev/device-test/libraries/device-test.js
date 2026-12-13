@@ -1,10 +1,10 @@
 // Calculo 3D physical-device test (Milestone 3A.0, developer only). Open on a real phone, tablet, Chromebook or
 // laptop; run the automatic tests; try the view by hand; fill in the checks; copy the results. Nothing is sent
 // anywhere: results stay on the page (and in this browser's storage, if it allows) until you copy them.
-import { createView3d } from '../../assets/kv/view3d/view3d.js';
-import * as M from '../../assets/kv/view3d/meshes.js';
-import * as S from '../../assets/kv/calc/sym.js';
-import { sampleGraph, sampleField, sampleCurve } from '../../assets/kv/calc/sample.js';
+import { createView3d } from '../../../assets/kv/view3d/view3d.js';
+import * as M from '../../../assets/kv/view3d/meshes.js';
+import * as S from '../../../assets/kv/calc/sym.js';
+import { sampleGraph, sampleField, sampleCurve } from '../../../assets/kv/calc/sample.js';
 
 const $ = (s) => document.querySelector(s);
 const B = { x: [-2, 2], y: [-2, 2], z: [-2, 2] };

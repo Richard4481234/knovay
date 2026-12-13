@@ -56,15 +56,24 @@ function levelList() {
   const out = []; for (let k = Math.ceil(lo / s2.step); k * s2.step <= hi && out.length < 200; k++) out.push(k * s2.step);
   return { list: out, step: s2.step };
 }
-function draw2() {
+// 3B.1 (performance): the surface and the table first, then (as a separate task) the critical points and the levels,
+// so that neither holds up the page for long; a draw overtaken by a newer one stops before its second part
+let drawing = 0;
+async function draw2() {
   if (!s2.F || !view || mode !== '2' || view.__mode !== '2') return;
-  s2.grid = sampleGraph(s2.f, B2, view.detail.contour, { zWindow: B2.z, domain: s2.F });
+  const tok = ++drawing; s2.crit = [];
+  await new Promise((r) => setTimeout(r, 0)); if (tok !== drawing || !view || mode !== '2') return;
+  const grid = sampleGraph(s2.f, B2, view.detail.contour, { zWindow: B2.z, domain: s2.F, detail: false });
+  await new Promise((r) => setTimeout(r, 0)); if (tok !== drawing || !view || mode !== '2') return;
+  s2.grid = grid;
   view.set('surface', gridSurface(s2.grid, { color: (p) => ramp((p[2] - B2.z[0]) / (B2.z[1] - B2.z[0])), clipZ: B2.z }), { pickable: true });
   const xs = [-2, -1, 0, 1, 2].map((v) => ({ v, label: `x = ${v}`.replace('-', '−') })), ys = [2, 1, 0, -1, -2].map((v) => ({ v, label: `y = ${v}`.replace('-', '−') }));
   valueTable($('#c3-table'), { caption: 'f(x, y) at whole-number points (to 4 significant figures)', rowHead: 'y', colHead: 'x', rows: ys, cols: xs, cell: (r, c) => { const v = s2.f([c.v, r.v]); return Number.isFinite(v) ? sig(v, 4) : 'undefined'; } });
+  await new Promise((r) => setTimeout(r, 0)); if (tok !== drawing || !view || mode !== '2') return;
   const cps = criticalPoints(s2.F, B2), W2 = Math.max(B2.x[1] - B2.x[0], B2.y[1] - B2.y[0]);
   s2.crit = cps.filter((q) => Number.isFinite(q.value)).map((q) => ({ ...q, p: q.p.map((v) => (Math.abs(v) < 1e-9 * W2 ? 0 : v)) }));
   setText($('#c3-crit'), cps.search && cps.search.constant ? 'f is constant on the window, so every point is a critical point' : s2.crit.length ? `${s2.crit.map((q) => `${kindText(q)} at about (${sig(q.p[0], 4)}, ${sig(q.p[1], 4)}), height ≈${sig(q.value, 6)}`).join('; ')}. Found by Newton's method from a grid of starting points; others may exist.` : 'none found in the window by Newton’s method from a grid of starting points (one could still be missed)');
+  await new Promise((r) => setTimeout(r, 0)); if (tok !== drawing || !view || mode !== '2') return;
   levels();
 }
 // The grey levels are traced in a worker (contourRunner) and kept until the function, the levels or the detail
@@ -197,7 +206,7 @@ async function setMode(m, focus) {
   $('#c3-mapfig').hidden = m !== '2';
   if (focus) $(m === '2' ? '#c3-tab-2' : '#c3-tab-3').focus();
   await ensureView();
-  if (m === '2') draw2(); else run3();
+  if (m === '2') await draw2(); else run3();
 }
 for (const [id, m] of [['#c3-tab-2', '2'], ['#c3-tab-3', '3']]) {
   $(id).addEventListener('click', () => setMode(m));
@@ -205,7 +214,7 @@ for (const [id, m] of [['#c3-tab-2', '2'], ['#c3-tab-3', '3']]) {
 }
 chips($('#c3-presets'), PRESETS2, (p) => { s2.fromPreset = true; in2.set(p.src, false); setLevel(p.c, false); announce(p.name); });
 chips($('#c3-presets3'), PRESETS3, (p) => { s3.fromPreset = true; in3.set(p.src, false); setLevel3(p.c, false); announce(p.name); });
-const in2 = expressionInput($('#c3-f'), { variables: ['x', 'y'], msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: async (G, { byLearner }) => { s2.F = G; s2.src = $('#c3-f').value; s2.f = S.compileFloat(G); if (byLearner) s2.fromPreset = false; if (mode !== '2') return; await ensureView(); draw2(); checkAll(byLearner); } });
+const in2 = expressionInput($('#c3-f'), { variables: ['x', 'y'], msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: async (G, { byLearner }) => { s2.F = G; s2.src = $('#c3-f').value; s2.f = S.compileFloat(G); if (byLearner) s2.fromPreset = false; if (mode !== '2') return; await ensureView(); await draw2(); checkAll(byLearner); } });
 const in3 = expressionInput($('#c3-g'), { variables: ['x', 'y', 'z'], msg: $('#c3-g-msg'), readAs: $('#c3-g-read'), onChange: (G, { byLearner }) => { s3.F = G; if (byLearner) s3.fromPreset = false; if (mode === '3') { run3(); checkAll(byLearner); } } });
 $('#c3-c').addEventListener('input', (e) => setLevel(dec(+e.target.value, 2).replace('−', '-'), true));
 $('#c3-ct').addEventListener('change', (e) => setLevel(e.target.value.trim(), true));
