@@ -30,7 +30,7 @@ the renderer.
 
 | Branch | Head | What it is | CI (GitHub Actions) |
 |---|---|---|---|
-| `main` | `f0c7d55` | production, About maintenance 2.2.1. **Unchanged** | (not run by this work) |
+| `main` | `f0c7d55`, then `dbefd19` | production. Unchanged by 3B.1. On 13 December 2026 the homepage video (2.2.2) was published on its own, at your request, and `main` was then merged into both 3B.1 branches | (not run by this work) |
 | `knovay-3/3b-explorers` | `fdfe4dc` | the 3B checkpoint. **Unchanged** | — |
 | `knovay-3/3b-public-beta-rc` | `8a5de85` | the 3B public-beta release candidate. **Unchanged** | — |
 | `knovay-3/3b1-release-hardening` | `b7dc461` (code), then one commit that fills in these reports | 3B.1, private-preview configuration (Calculo 3D under `dev/`, not published) | run 49135363755: **success** (9 min 36 s; every job, the 3B.1 scaling checks included) |

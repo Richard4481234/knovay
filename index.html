@@ -187,12 +187,27 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 .kv-fbbox-body .kv-label { font-size: 1.0625rem; margin: 16px 0 12px; }
 @media (max-width: 560px) { .kv-fbbox > summary { padding: 14px 16px; } .kv-fbbox-btn { width: 100%; justify-content: center; } .kv-fbbox-body { padding: 4px 16px 16px; } }
 #labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback { content-visibility: auto; contain-intrinsic-size: auto 900px; }
-#labs { contain-intrinsic-size: auto 1050px; } #featured { contain-intrinsic-size: auto 1150px; } #subjects { contain-intrinsic-size: auto 1250px; }
-#paths { contain-intrinsic-size: auto 1400px; } #teachers { contain-intrinsic-size: auto 560px; } #about-knovay { contain-intrinsic-size: auto 270px; } #feedback { contain-intrinsic-size: auto 170px; }
+#labs { contain-intrinsic-size: auto 980px; } #featured { contain-intrinsic-size: auto 1550px; } #subjects { contain-intrinsic-size: auto 1200px; }
+#paths { contain-intrinsic-size: auto 1480px; } #teachers { contain-intrinsic-size: auto 550px; } #about-knovay { contain-intrinsic-size: auto 260px; } #feedback { contain-intrinsic-size: auto 170px; }
 @media (max-width: 960px) {
-#labs { contain-intrinsic-size: auto 1600px; } #featured { contain-intrinsic-size: auto 1900px; } #subjects { contain-intrinsic-size: auto 1850px; }
-#paths { contain-intrinsic-size: auto 2200px; } #teachers { contain-intrinsic-size: auto 820px; } #about-knovay { contain-intrinsic-size: auto 430px; } #feedback { contain-intrinsic-size: auto 250px; }
+#labs { contain-intrinsic-size: auto 1300px; } #featured { contain-intrinsic-size: auto 2700px; } #subjects { contain-intrinsic-size: auto 1450px; }
+#paths { contain-intrinsic-size: auto 2150px; } #teachers { contain-intrinsic-size: auto 560px; } #about-knovay { contain-intrinsic-size: auto 340px; } #feedback { contain-intrinsic-size: auto 180px; }
 }
+@media (max-width: 640px) {
+#labs { contain-intrinsic-size: auto 1620px; } #featured { contain-intrinsic-size: auto 2230px; } #subjects { contain-intrinsic-size: auto 1780px; }
+#paths { contain-intrinsic-size: auto 2390px; } #teachers { contain-intrinsic-size: auto 820px; } #about-knovay { contain-intrinsic-size: auto 430px; } #feedback { contain-intrinsic-size: auto 250px; }
+}
+.kv-intro-video .kv-wrap { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "copy video" "words video"; grid-template-rows: auto 1fr; gap: var(--kv-s3) var(--kv-s7); align-items: start; }
+.kv-video-copy { grid-area: copy; } .kv-video { grid-area: video; } .kv-video-words { grid-area: words; }
+.kv-video-copy h2 { font-size: var(--kv-fs-2xl); margin: 0 0 var(--kv-s3); }
+.kv-video-copy > p { margin: 0; color: var(--kv-text-2); max-width: 34em; }
+.kv-video { overflow: hidden; }
+.kv-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0B1F3A; }
+.kv-video-words > summary { cursor: pointer; font-weight: 600; color: var(--kv-link, var(--kv-ink)); padding: 6px 0; min-height: 32px; }
+.kv-video-words ol { margin: var(--kv-s2) 0 0; padding-left: 1.3em; font-size: var(--kv-fs-sm); color: var(--kv-text-2); }
+.kv-video-words li { margin: 0 0 var(--kv-s2); }
+.kv-video-words b { color: var(--kv-ink); }
+@media (max-width: 980px) { .kv-intro-video .kv-wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "video" "words"; grid-template-rows: auto; gap: var(--kv-s4); } }
 html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback) { content-visibility: visible; }</style>
 <style>.kv-labpanel--sub { --lp: #075A43; }
 .kv-labpanel-kind { margin: 0 0 2px !important; font-size: var(--kv-fs-sm); font-weight: 600; opacity: .92; }
@@ -290,6 +305,35 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
         <figcaption class="kv-figcaption" id="lab-cap"><span id="lab-cap-title"><b>Figure 1.</b> <span data-cap="geo">The angles of any triangle add to 180°.</span><span data-cap="calc" hidden>Riemann sums approach the exact area as the rectangles narrow.</span><span data-cap="phys" hidden>Range and height of an ideal projectile.</span></span>
           <a class="kv-btn kv-btn--small" data-product="geoproof" data-cap="geo" href="https://geoproof.knovay.com/TriangleAngleSum-Visual.html">Open the full explorer in GeoProof</a><a class="kv-btn kv-btn--small" data-product="calculo" data-cap="calc" hidden href="https://calculo.knovay.com/area_riemann.html">Open the full lab in Calculo</a><a class="kv-btn kv-btn--small" data-product="physica" data-cap="phys" hidden href="https://physica.knovay.com/projectile_simulator.html">Open the full experiment in Physica</a></figcaption>
       </figure>
+    </div>
+  </section>
+
+  <section class="kv-section kv-section--alt kv-intro-video" id="intro-video" aria-labelledby="video-h">
+    <div class="kv-wrap">
+      <div class="kv-video-copy">
+        <h2 id="video-h">Knovay in 40 seconds</h2>
+        <p>One question from each of four labs: which launch angle sends a ball farther, what the angles of any triangle add up to, how thinner rectangles close in on an area, and why a sheared square keeps its area. It ends with the launch you can try in Figure 1 above.</p>
+      </div>
+      <figure class="kv-figure kv-video">
+        <video controls preload="none" playsinline width="1280" height="720" poster="/assets/kv/media/knovay-intro-poster.webp" aria-label="Knovay in 40 seconds">
+          <source src="/assets/kv/media/knovay-intro.mp4" type="video/mp4">
+          <track kind="captions" src="/assets/kv/media/knovay-intro.en.vtt" srclang="en" label="English">
+          <p>Your browser cannot play this video here. <a href="/assets/kv/media/knovay-intro.mp4">Download it (MP4, 5.7 MB)</a>.</p>
+        </video>
+        <figcaption class="kv-figcaption"><span><b>Video.</b> 40 seconds, with music and no narration.</span><a href="/assets/kv/media/knovay-intro.mp4" type="video/mp4">Download (MP4, 5.7 MB)</a></figcaption>
+      </figure>
+      <details class="kv-video-words">
+        <summary>What the video shows, in words</summary>
+        <ol>
+          <li><b>Physica: “Which goes farther?”</b> Two balls are launched at 20 m/s over level ground with no air resistance, one at 30° and one at 60°. Both land at 35.3 m.</li>
+          <li><b>Knovay:</b> interactive math and science labs.</li>
+          <li><b>GeoProof: “Drag any corner.”</b> As a corner of a triangle is dragged, its angles change (80°, 55°, 45°, then 111°, 39°, 30°), and their sum stays 180°.</li>
+          <li><b>Calculo: “Add more rectangles.”</b> Left Riemann sums under a curve from 0 to 4, with 4, 16 and 40 rectangles, give 6.3, 6.09375 and 6.039 (shown rounded). The exact area is 6.</li>
+          <li><b>Linearia: “Shear a square.”</b> The top of a unit square slides sideways into a parallelogram. Its area stays 1 square unit: same base, same height.</li>
+          <li><b>The Knovay homepage:</b> the triangle in Figure 1, then the Physics tab, where a launch at 20 m/s and 30° lands at 35.3 m.</li>
+          <li><b>“Can you beat 35.3 m?”</b> Keep the speed at 20 m/s and change the angle. knovay.com: free in your browser, no sign-up needed.</li>
+        </ol>
+      </details>
     </div>
   </section>
 

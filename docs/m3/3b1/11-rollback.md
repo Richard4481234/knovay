@@ -76,3 +76,14 @@ It is in production (`f0c7d55`) and is part of neither 3B nor 3B.1. Both 3B.1 br
 git revert -m 1 f0c7d55
 git push origin main
 ```
+
+## 11.6 The live homepage video (2.2.2)
+
+Published on 13 December 2026 at your request (`main` = `dbefd19`, merging `knovay-2.3/home-intro-video`). It is part
+of neither 3B nor 3B.1; both 3B.1 branches now contain it, because `main` was merged into them afterwards. Do not
+revert it inside a 3B.1 branch. If it ever needs undoing on its own:
+
+```
+git revert -m 1 dbefd19
+git push origin main
+```
