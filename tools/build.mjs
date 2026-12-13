@@ -256,7 +256,9 @@ export function labPanelsHTML(reg, cur, labs = LABS, lessons = LESSONS) {
     return panelHTML(p, subs.length ? (labs || []).find((l) => isPublic(l) && l.product === p && l.pages.panel && l.pages.panel.parentKind).pages.panel.parentKind : null) + subs.join('');
   }).join('')}</ul>`;
   function panelHTML(p, kind) {
-    const pr = reg.products[p], n = reg.counts.byProduct[p] || 0;
+    // what lives at the panel's address (the same numbers as before for every lab; Calculo 3D, part of Calculo but
+    // at knovay.com/calculo-3d/, has its own card, hub, subject tile and search entries, and is in the site's totals)
+    const pr = reg.products[p], n = reg.items.filter((it) => it.product === p && COUNTABLE.has(it.type) && it.url.startsWith(pr.home)).length;
     const ex = (cur.labExamples[p] || []).map((id) => reg.items.find((i) => i.id === id)).filter(Boolean);
     return `<li class="kv-labpanel" data-product="${p}"><a class="kv-labpanel-main" href="${pr.home}">${PRODUCT_MARK[p]}${kind ? `<p class="kv-labpanel-kind">${esc(kind)}</p>` : ''}<h3>${esc(pr.name)}</h3><span class="kv-labpanel-count">${plural(n, pr.noun)}</span><p>${esc(pr.blurb)}</p></a><ul class="kv-labpanel-ex" aria-label="Examples from ${esc(pr.name)}">${ex.map((it) => `<li><a href="${esc(it.url)}">${esc(it.title.replace(/^UIL /, ''))}</a></li>`).join('')}</ul></li>`;
   }
@@ -388,7 +390,7 @@ function slugify(s) { return String(s).toLowerCase().replace(/&/g, 'and').replac
 function subjectsIndexPage(reg, year) {
   const url = `${SITE}/subjects/`;
   const trail = [['Knovay', `${SITE}/`], ['Subjects', url]];
-  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Subjects</h1><p>Every Knovay simulation, game and contest, sorted by what it teaches. ${reg.counts.total.toLocaleString('en-US')} resources in ${reg.subjects.filter((s) => s.status === 'available').length} subjects, with more subjects planned.</p></div></div>
+  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Subjects</h1><p>Every Knovay simulation, game and contest, sorted by what it teaches. ${reg.counts.total.toLocaleString('en-US')} resources in ${reg.subjects.filter((s) => s.status === 'available').length} subjects${reg.subjects.some((s) => s.status !== 'available') ? ', with more subjects planned' : ''}.</p></div></div>
 <div class="kv-section"><div class="kv-wrap">${subjectIndexHTML(reg, 'h2')}</div></div>`;
   return pageShell({ reg, year, title: 'Subjects: math, physics and competition practice | Knovay', description: `Browse ${reg.counts.total} free interactive math and science resources by subject: geometry, calculus, mechanics, optics, electricity and magnetism, probability and UIL contest practice.`, canonical: url, current: 'subjects', body, jsonld: [crumbsLD(trail)] });
 }

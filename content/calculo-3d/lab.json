@@ -1,17 +1,17 @@
 {
-  "$comment": "Calculo 3D (Milestones 3A and 3B): the fifteen explorers of packages 3A and 3B, part of Calculo (product \"calculo\"), not a separate Knovay product. Development only until the combined 3A/3B public beta is approved: generated under dev/calculo-3d/, noindex, in no menu, search or sitemap. On release, pages.visibility becomes \"public\" and the lab moves to /calculo-3d/ unchanged. The 3A.0 reference pages are a separate development lab (content/calculo-3d-reference/).",
+  "$comment": "Calculo 3D (Milestones 3A and 3B): the fifteen explorers of packages 3A and 3B, part of Calculo (product \"calculo\"), not a separate Knovay product. RELEASE CANDIDATE for the combined 3A + 3B public beta, with the 3B.1 release hardening (branch knovay-3/3b1-public-beta-rc, not merged, not deployed): pages.visibility is \"public\", so the build writes the lab to /calculo-3d/ and its activities to /learn/, and lists them in the registry, search and sitemap. The 3A.0 reference pages stay a separate development lab (content/calculo-3d-reference/).",
   "product": "calculo",
   "name": "Calculo 3D",
   "subtitle": "Interactive Multivariable and Vector Calculus",
   "parent": "Calculo",
   "tagline": "See space, surfaces and curves, and work with them exactly.",
   "path": "/calculo-3d/",
-  "stage": "Private preview",
-  "note": "Calculo 3D is in development: these pages are a private preview and are not published.",
+  "stage": "Public beta",
+  "note": "Calculo 3D is in public beta and is not complete: these fifteen explorers cover space, surfaces, curves, derivatives and optimization. Multiple integrals and vector calculus are planned and not available yet.",
   "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, and optimization. Multiple integrals and vector calculus are planned for future releases.",
   "pages": {
-    "$comment": "Development only: generated under dev/calculo-3d/, noindex, not in the registry, menus, search or sitemap.",
-    "visibility": "development",
+    "$comment": "Public (release candidate): generated under /calculo-3d/, in the registry, search and sitemap.",
+    "visibility": "public",
     "subject": "multivariable-calculus",
     "about": "Multivariable calculus",
     "styles": [
@@ -31,14 +31,12 @@
       "{explorers} explorers and {lessons} guided activities",
       "Exact where the method allows; approximations marked ≈ with how they were obtained",
       "Drawn with WebGL, with a simpler drawing for browsers without it",
-      "Private preview: not in the menus, search or sitemap"
+      "Public beta: multiple integrals and vector calculus come later"
     ],
     "pathwayIntro": "A suggested order. Nothing is locked: every explorer stays open, and each says what it builds on.",
     "allIntro": "Every explorer has examples, exact readouts, a description of its drawing in words, keyboard controls, and investigations that are checked from what you set.",
     "numbersNote": "Coordinates, parameters and typed numbers are exact: 3/2 is three halves, and sqrt(2) and pi are the exact numbers. Results are exact where the mathematics allows (√14, 2π/3, κ = 4/17) and marked ≈ otherwise, with how they were obtained. Drawings are approximations: each page says what its picture can miss.",
-    "devLabel": "Private preview, not published.",
     "lessonWord": "activity",
-    "devNote": "Milestone 3B private preview (packages 3A and 3B), generated for review only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site.",
     "thumb": "assets/kv/thumbs/calculo-3d/mark.svg",
     "panel": {
       "$comment": "The home page's card for this lab, shown only when the lab is public (Milestone 3B.1): counts come from the registry and the lessons.",

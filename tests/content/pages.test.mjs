@@ -69,7 +69,10 @@ test('Proposal C homepage: sections in the agreed order, every flagship has a pr
   assert.equal((h.match(/class="kv-labpanel"/g) || []).length, 6, 'six lab panels, the linear algebra lab included');
   assert.ok(!/class="kv-table"/.test(h), 'the count table is gone from the homepage');
   assert.ok(!/class="kv-tile kv-tile--planned"/.test(h), 'planned subjects are not shown as tiles');
-  assert.match(h, /Coming next:<\/b> Multivariable calculus/);
+  // release candidate: Multivariable calculus is available (Calculo 3D), so it is a tile, not "coming next"
+  assert.ok(!/Coming next:<\/b> Multivariable calculus/.test(h));
+  assert.match(h, /href="\/subjects\/multivariable-calculus\/"/);
+  assert.match(h, /data-product="calculo"[^]*?<span class="kv-labpanel-count">23 labs<\/span>/, 'Calculo\'s panel counts what is at calculo.knovay.com');
 });
 test('ads follow the site switch (site.ads in data/curation.json)', () => {
   const cur = JSON.parse(read('data/curation.json'));
