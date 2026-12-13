@@ -7,7 +7,7 @@ import { describe as describeResult, sig } from '../calc/result.js';
 import { sampleGraph, contours } from '../calc/sample.js';
 import { domainDecider } from '../calc/enclose.js';
 import { gridSurface, ramp } from '../view3d/meshes.js';
-import { $, explorerView, expressionInput, setText, snap, dec, exactText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, gridNotes, conditionTester, readNumber, markPoint } from './explorer.js';
+import { $, explorerView, expressionInput, setText, snap, dec, exactText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, gridNotes, conditionTester, readNumber, markPoint, valueTable, shortResult } from './explorer.js';
 
 const PRESETS = [
   { name: 'A paraboloid cap: 4 − x² − y²', src: '4 - x^2 - y^2', domain: 'all of ℝ² (a polynomial is defined everywhere)', range: '(−∞, 4]: the largest value is 4, at the origin, and the values fall without bound' },
@@ -46,6 +46,8 @@ function draw() {
   setText($('#c3-notes'), notes.length ? `${notes.join('; ')}.`.replace(/^./, (c) => c.toUpperCase()) : '');
   domainMap();
   showProbe(false);
+  const xs = [-2, -1, 0, 1, 2].map((v) => ({ v: String(v), label: `x = ${v}`.replace('-', '−') })), ys = [2, 1, 0, -1, -2].map((v) => ({ v: String(v), label: `y = ${v}`.replace('-', '−') }));
+  valueTable($('#c3-table'), { caption: `f(x, y) at whole-number points, exact where possible (“undefined” outside the domain)`, rowHead: 'y', colHead: 'x', rows: ys, cols: xs, cell: (r, c) => { const v = valueAt(F, { x: c.v, y: r.v }); return Number.isFinite(v.value) ? shortResult(v, 18) : 'undefined'; } });
   view.describe();
 }
 // The domain on a 100 × 100 grid of cells, from the conditions alone: dark where every condition provably holds on

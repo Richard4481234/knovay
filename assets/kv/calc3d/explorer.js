@@ -156,3 +156,11 @@ export function shortResult(r, max = 36) {
 }
 // A point marked in the view: a dot centred on it, and its name beside it.
 export const markPoint = (p, text) => [{ position: p, text: '●', dx: -4.5, dy: 5, cls: 'c3-dot' }, ...(text ? [{ position: p, text }] : [])];
+
+// A table of values (the drawing's numbers as text), inside a <details> the page provides: rows × columns, each cell
+// filled by cell(row, column). Used for f on a grid of points and for r(t) at evenly spaced t.
+export function valueTable(el, { caption, rowHead, colHead, rows, cols, cell }) {
+  if (!el) return;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  el.innerHTML = `<table class="c3-table c3-values"><caption>${esc(caption)}</caption><thead><tr><th scope="col">${esc(rowHead)} \\ ${esc(colHead)}</th>${cols.map((c) => `<th scope="col">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th>${cols.map((c) => `<td>${esc(cell(r, c))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}

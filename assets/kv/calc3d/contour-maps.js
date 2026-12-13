@@ -9,7 +9,7 @@ import { sampleGraph, contours, pieces } from '../calc/sample.js';
 import { criticalPoints, crossings } from '../calc/critical.js';
 import { gridSurface, segments, indexedMesh, ramp, hex } from '../view3d/meshes.js';
 import { levelRunner } from './levels.js';
-import { $, $$, explorerView, expressionInput, setText, snap, dec, exactText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, markPoint } from './explorer.js';
+import { $, $$, explorerView, expressionInput, setText, snap, dec, exactText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, markPoint, valueTable } from './explorer.js';
 
 const B2 = { x: [-3, 3], y: [-3, 3], z: [-3, 3] }, B3 = { x: [-3, 3], y: [-3, 3], z: [-3, 3] };
 const PRESETS2 = [
@@ -60,6 +60,8 @@ function draw2() {
   if (!s2.F || !view || mode !== '2' || view.__mode !== '2') return;
   s2.grid = sampleGraph(s2.f, B2, view.detail.contour, { zWindow: B2.z, domain: s2.F });
   view.set('surface', gridSurface(s2.grid, { color: (p) => ramp((p[2] - B2.z[0]) / (B2.z[1] - B2.z[0])), clipZ: B2.z }), { pickable: true });
+  const xs = [-2, -1, 0, 1, 2].map((v) => ({ v, label: `x = ${v}`.replace('-', '−') })), ys = [2, 1, 0, -1, -2].map((v) => ({ v, label: `y = ${v}`.replace('-', '−') }));
+  valueTable($('#c3-table'), { caption: 'f(x, y) at whole-number points (to 4 significant figures)', rowHead: 'y', colHead: 'x', rows: ys, cols: xs, cell: (r, c) => { const v = s2.f([c.v, r.v]); return Number.isFinite(v) ? sig(v, 4) : 'undefined'; } });
   s2.crit = criticalPoints(s2.F, B2).filter((q) => Number.isFinite(q.value)).map((q) => ({ ...q, p: q.p.map((v) => (Math.abs(v) < 1e-12 ? 0 : v)) }));
   setText($('#c3-crit'), s2.crit.length ? `${s2.crit.map((q) => `${q.kind === 'degenerate' ? 'a degenerate critical point (the test cannot decide)' : `a ${q.kind}`} at about (${sig(q.p[0], 4)}, ${sig(q.p[1], 4)}), height ≈${sig(q.value, 6)}`).join('; ')}. Found by Newton's method from a grid of starting points; others may exist.` : 'none found in the window by Newton’s method from a grid of starting points (one could still be missed)');
   levels();

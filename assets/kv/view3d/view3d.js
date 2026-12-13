@@ -82,6 +82,7 @@ export async function createView3d(container, opts = {}) {
   async function start(name, reason) {
     try {
       const mod = await BACKENDS[name]();
+      if (destroyed) return false;   // destroyed while the backend's module loaded
       const b = mod.createBackend(canvas);
       if (backend) backend.dispose();
       backend = b; backendName = name;
@@ -117,13 +118,15 @@ export async function createView3d(container, opts = {}) {
   // rebuild on a fresh canvas. If nothing comes back within 3 seconds, draw with Canvas 2D instead.
   let lostTimer = null;
   function watchContext(c) {
+    // A destroyed view ignores both events: freeing its context on destroy fires 'webglcontextlost' afterwards, which
+    // must not start a recovery (and a 'backend' event) on a view the page has already replaced.
     c.addEventListener('webglcontextlost', (e) => {
-      if (c !== canvas) return;
+      if (c !== canvas || destroyed) return;
       e.preventDefault(); stats.contextLosses++; setNote('restoring');
-      lostTimer = setTimeout(() => { lostTimer = null; if (c === canvas) { replaceCanvas(); start('canvas', 'lost'); } }, opts.restoreTimeout ?? 3000);
+      lostTimer = setTimeout(() => { lostTimer = null; if (c === canvas && !destroyed) { replaceCanvas(); start('canvas', 'lost'); } }, opts.restoreTimeout ?? 3000);
     });
     c.addEventListener('webglcontextrestored', () => {
-      if (c !== canvas) return;
+      if (c !== canvas || destroyed) return;
       clearTimeout(lostTimer); lostTimer = null; stats.restores++;
       const name = backendName; backend = null; replaceCanvas();
       start(name).then(() => { setNote(null); say('The 3D view was restored.'); });
@@ -341,7 +344,7 @@ export async function createView3d(container, opts = {}) {
     project: (p) => (vm || viewMatrix(cam, fitted, size.w, size.h)).toScreen(p),
     async useBackend(name) { replaceCanvas(); return start(name); },   // for tests and the benchmark pages
     destroy() {
-      destroyed = true; clearTimeout(lostTimer); clearTimeout(settleTimer); ro.disconnect(); document.removeEventListener('visibilitychange', onVisible);
+      destroyed = true; clearTimeout(lostTimer); clearTimeout(settleTimer); for (const k of Object.keys(listeners)) listeners[k].clear(); ro.disconnect(); document.removeEventListener('visibilitychange', onVisible);
       if (backend) backend.dispose(); backend = null; objects.clear();
       container.replaceChildren(); container.classList.remove('v3d');
     },

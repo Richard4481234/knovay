@@ -84,3 +84,13 @@ html[data-dark] .kl-sim .c3-map .kl-mt-path { stroke: #C084FC; }
 .la-page[data-product="calculo"] .la-step-n { background: var(--kv-calc); }
 .la-page[data-product="calculo"] .la-path { border-left-color: var(--kv-calc); }
 .la-page[data-product="calculo"] .la-qgroup { border-top-color: var(--kv-calc); }
+.c3-tablebox { margin: var(--kv-s3) 0; }
+.c3-tablebox summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.c3-tablebox > div { overflow-x: auto; }
+.c3-values { font-variant-numeric: tabular-nums; font-size: var(--kv-fs-sm); }
+.c3-values caption { text-align: left; color: var(--kv-text-2); padding-bottom: 4px; }
+.c3-coords { width: 100%; }
+
+/* Display formulas (a paragraph of mathematics) may break at their spaces on a narrow screen; Knovay's .kv-math keeps
+   inline mathematics on one line, which made these wider than a phone (390 px) and scrolled the whole page sideways. */
+p.kv-math { white-space: normal; }

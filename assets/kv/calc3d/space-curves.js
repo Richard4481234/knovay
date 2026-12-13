@@ -4,7 +4,7 @@ import * as S from '../calc/sym.js';
 import { valueAt } from '../calc/evaluate.js';
 import { describe as describeResult } from '../calc/result.js';
 import { readCurve, windowFor, sample, drawTube, drawArrows, directionArrows, shadows, substituted } from './curvekit.js';
-import { $, explorerView, setText, dec, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
+import { $, explorerView, setText, dec, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
 
 const PRESETS = [
   { name: 'Helix', r: ['cos(t)', 'sin(t)', 't/4'], ab: ['0', '4pi'], t: '2' },
@@ -41,6 +41,8 @@ async function update(byLearner) {
 }
 function draw() {
   if (!view || !st.R) return;
+  { const [a, b] = st.R.range, ts = Array.from({ length: 9 }, (_, k) => a + (b - a) * k / 8);
+    valueTable($('#c3-table'), { caption: 'r(t) at nine evenly spaced values of t (to 4 significant figures)', rowHead: 't', colHead: 'coordinate', rows: ts.map((t) => ({ t, label: sig(t, 4) })), cols: ['x', 'y', 'z'].map((n, i) => ({ i, label: n })), cell: (r, c) => { const v = st.R.C.r(r.t)[c.i]; return Number.isFinite(v) ? sig(v, 4) : 'undefined'; } }); }
   const { C, range } = st.R, W = st.W, tv = readNumber(st.t).value;
   const done = sample(view, C, [range[0], Math.max(range[0], tv)], W), rest = sample(view, C, [Math.min(range[1], tv), range[1]], W);
   drawTube(view, 'done', done, { W }); drawTube(view, 'rest', rest, { color: '#9AA3B2', W, radius: 0.025 });

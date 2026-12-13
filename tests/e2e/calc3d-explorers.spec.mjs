@@ -160,6 +160,16 @@ test('the activities: progress in Calculo 3D\'s own store, tasks only from the l
   expect(errors).toEqual([]);
 });
 
+// On a phone no page scrolls sideways: wide content (display formulas, tables) wraps or scrolls inside its own box.
+test('phone width: no Calculo 3D page is wider than the screen', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'phone');
+  for (const p of [...SLUGS.map((s) => `/dev/calculo-3d/${s}/`), '/dev/calculo-3d/', '/dev/learn/read-the-mountain/', '/dev/learn/ride-the-helix/']) {
+    await page.goto(p); await page.waitForTimeout(600);
+    const w = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(w[0], p).toBeLessThanOrEqual(w[1]);
+  }
+});
+
 // axe is injected as an inline script, which the pages' Content Security Policy rightly blocks (the policy is tested
 // in csp.spec.mjs), so these audits run with CSP bypassed, as in a11y.spec.mjs.
 test.describe('accessibility scans', () => {

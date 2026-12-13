@@ -7,7 +7,7 @@ import { valueAt } from '../calc/evaluate.js';
 import { at as invariantsAt, frame, acceleration } from '../calc/curves.js';
 import { polylines, tubes, ramp, hex } from '../view3d/meshes.js';
 import { readCurve, windowFor, sample, drawTube, drawArrows, mergeMeshes } from './curvekit.js';
-import { $, explorerView, setText, dec, sig, vecText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
+import { $, explorerView, setText, dec, sig, vecText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
 
 const PRESETS = [
   { name: 'Helix', r: ['cos(t)', 'sin(t)', 't/4'], ab: ['0', '4pi'], t: '1', helix: ['1', '1/4'] },
@@ -44,6 +44,8 @@ async function update(byLearner) {
 }
 function draw() {
   if (!view || !st.R) return;
+  { const [a, b] = st.R.range, ts = Array.from({ length: 9 }, (_, k) => a + (b - a) * k / 8);
+    valueTable($('#c3-table'), { caption: 'r(t) at nine evenly spaced values of t (to 4 significant figures)', rowHead: 't', colHead: 'coordinate', rows: ts.map((t) => ({ t, label: sig(t, 4) })), cols: ['x', 'y', 'z'].map((n, i) => ({ i, label: n })), cell: (r, c) => { const v = st.R.C.r(r.t)[c.i]; return Number.isFinite(v) ? sig(v, 4) : 'undefined'; } }); }
   const { C, range } = st.R, W = st.W, pieces = sample(view, C, range, W);
   if ($('#c3-sk').checked && !view.detail.lines) {
     // each sampled point coloured by κ at its own parameter value (navy: straightest, gold: most curved)

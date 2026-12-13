@@ -7,7 +7,7 @@ import { describe as describeResult } from '../calc/result.js';
 import { length, invariants } from '../calc/curves.js';
 import { segments, hex } from '../view3d/meshes.js';
 import { readCurve, windowFor, sample, drawTube, drawArrows, substituted } from './curvekit.js';
-import { $, explorerView, setText, dec, sig, vecText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
+import { $, explorerView, setText, dec, sig, vecText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
 
 const PRESETS = [
   { name: 'Helix', r: ['cos(t)', 'sin(t)', 't/4'], ab: ['0', '4pi'], t: '1', exact: { text: '√17·π ≈ 12.9531', why: '|r′(t)| = √(sin²t + cos²t + 1/16) = √17/4 is constant, so L = (√17/4)·4π = √17·π.', value: Math.sqrt(17) * Math.PI } },
@@ -51,6 +51,8 @@ async function update(byLearner, why = '') {
 function polygonLength(C, [a, b], n) { let L = 0, prev = C.r(a); for (let i = 1; i <= n; i++) { const p = C.r(a + (b - a) * i / n); L += Math.hypot(p[0] - prev[0], p[1] - prev[1], p[2] - prev[2]); prev = p; } return L; }
 function draw() {
   if (!view || !st.R) return;
+  { const [a, b] = st.R.range, ts = Array.from({ length: 9 }, (_, k) => a + (b - a) * k / 8);
+    valueTable($('#c3-table'), { caption: 'r(t) at nine evenly spaced values of t (to 4 significant figures)', rowHead: 't', colHead: 'coordinate', rows: ts.map((t) => ({ t, label: sig(t, 4) })), cols: ['x', 'y', 'z'].map((n, i) => ({ i, label: n })), cell: (r, c) => { const v = st.R.C.r(r.t)[c.i]; return Number.isFinite(v) ? sig(v, 4) : 'undefined'; } }); }
   const { C, range } = st.R, W = st.W;
   drawTube(view, 'curve', sample(view, C, range, W), { W, color: '#0A6E52' });
   const pts = Array.from({ length: st.n + 1 }, (_, i) => C.r(range[0] + (range[1] - range[0]) * i / st.n));
