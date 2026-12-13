@@ -7,7 +7,9 @@
 // The copy holds each route page with every file it loads (styles, fonts, pictures, modules, workers), with the
 // site's root-relative addresses made relative, the version queries dropped, and the feedback script left out (it
 // writes to the feedback database, which a copy must not do). Links to the other route pages stay inside the copy;
-// every other site link goes to https://knovay.com. The device check is told where the pages are through
+// every other site link goes to https://knovay.com. Left out as well: the three.js backend (only for ?renderer=three,
+// which the route does not use) and the site's font files (binary files; the pages fall back to the system fonts
+// that kv.css already sizes to match). The device check is told where the pages are through
 // window.KV_DEVICE_CHECK_COPY (see device-check.js). It prints the list of files, which must stay under 256.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +25,8 @@ if (PAGES.length !== 8) throw new Error(`expected the 8 route pages in device-ch
 for (const p of PAGES) if (!fs.existsSync(path.join(ROOT, p, 'index.html'))) throw new Error(`${p}/index.html is not in ${ROOT}: build the release candidate (Calculo 3D public) first`);
 // activities load their simulation by name; only these three are needed
 const SIMS = PAGES.filter((p) => p.startsWith('learn/')).map((p) => fs.readFileSync(path.join(ROOT, p, 'index.html'), 'utf8').match(/"sim":"([a-z0-9-]+)"/)[1]);
-const DROP = /<script[^>]*src="\/assets\/kv\/kv-feedback\.js[^"]*"[^>]*><\/script>\s*/g;
+const DROP = /<script[^>]*src="\/assets\/kv\/kv-feedback\.js[^"]*"[^>]*><\/script>\s*|<link rel="preload" href="\/assets\/kv\/fonts\/[^"]*"[^>]*>\s*/g;
+const SKIP = [/^assets\/kv\/view3d\/backend-three\.js$/, /^assets\/kv\/fonts\//];
 
 const files = new Map(); // path in the copy -> contents
 const todo = [];
@@ -31,6 +34,7 @@ const rel = (from, to) => { const r = path.posix.relative(path.posix.dirname(fro
 const isFile = (p) => fs.existsSync(path.join(ROOT, p)) && fs.statSync(path.join(ROOT, p)).isFile();
 function need(p, why) {
   p = path.posix.normalize(p);
+  if (SKIP.some((re) => re.test(p))) return;
   if (files.has(p) || todo.includes(p)) return;
   if (!isFile(p)) throw new Error(`${p} (needed by ${why}) is not a file in ${ROOT}`);
   todo.push(p);
@@ -53,7 +57,7 @@ function html(page) {
   files.set(me, s);
 }
 function css(p) {
-  const s = fs.readFileSync(path.join(ROOT, p), 'utf8');
+  const s = fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/@font-face\s*\{[^}]*url\(\s*["']?fonts\/[^}]*\}\s*/g, '');
   for (const m of s.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)|@import\s+["']([^"']+)["']/g)) {
     const u = m[1] || m[2]; if (/^(data:|https?:|#)/.test(u)) continue;
     if (u.startsWith('/')) throw new Error(`${p}: root-relative ${u}`);
@@ -96,7 +100,7 @@ swap('<title>Calculo 3D device check</title>', `<title>Calculo 3D device test</t
 swap('<p class="muted">Nothing on this page is sent anywhere by itself.', `<p class="warn"><b>This is a copy running inside claude.ai.</b> It holds the eight pages of the testing route as
 they are in the public-beta release candidate (commit <code>${commit}</code>), which is not on knovay.com yet. Because
 the pages run inside this claude.ai page, times and behaviour can differ a little from the real site. The site's
-feedback button is left out of this copy.</p>
+own fonts and its feedback button are left out of this copy: the pages use this device's fonts instead.</p>
 <p class="muted">Nothing on this page is sent anywhere by itself.`);
 swap('Open each page with its link (it opens in a new tab), try what it says, come back to this tab and answer.',
   'Open each page with its button (it opens under its item, on this page), try what it says, close it, and answer.');
