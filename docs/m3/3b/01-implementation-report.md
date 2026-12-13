@@ -32,7 +32,9 @@ production `main` merged in (`b54368f`), so the About 2.2.1 maintenance is kept 
 | `700d7a0` | performance work (report 5) |
 | `fc87449`, `5be9596` | B1–B7's computations moved into `diffcalc.js` and `optkit.js` (same behaviour, verified in a browser), so that the verification runs the pages' own code |
 | `045a995` | the independent verification, and the fix it found (report 3) |
-| later | the browser tests, the B5 display fixes, documents and screenshots |
+| `e9997a0` | the browser tests, the B5 display fixes, curves as lines in the Canvas fallback, caches, the lab's introduction |
+| `3b799bb` | B4's slug renamed `multivariable-chain-rule` (its first slug would have clashed with Calculo's single-variable *chain-rule* in the registry) |
+| last | the box activity's view description no longer states the best volume while it is hidden; documents and screenshots |
 
 ## 1.3 The seven explorers
 
