@@ -7,10 +7,11 @@
 import * as S from '../calc/sym.js';
 import { valueAt } from '../calc/evaluate.js';
 import { isNumber, describe as describeResult } from '../calc/result.js';
-import { derivativeAt, describeDerivativeAt } from '../calc/diffat.js';
+import { describeDerivativeAt } from '../calc/diffat.js';
 import { patch, tubes, arrows, hex } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
 import { fn2, value, partialAt, provedDifferentiable, drawSurface, SvgMap, levelHeights, mapPointer, windowAround, num, node, t2 } from './diffkit.js';
+import { unitDirection, directionalAt } from './diffcalc.js';
 
 const HALF = S.fromText('1/2', []).expr, sq = (x) => S.mul(x, x), K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
 // x²y/(x⁴ + y²) with f(0, 0) = 0: from the definition, D_u f(0, 0) = u₁²/u₂ for u₂ ≠ 0 and 0 for u₂ = 0 (proved in the
@@ -38,23 +39,9 @@ async function ensureView(B) {
   })();
   await making; making = null;
 }
-// the unit vector u, exactly, and how it was obtained
-function direction() {
-  if (st.mode === 'vector') {
-    const v = st.vec.map(node), len = S.pow(S.add(sq(v[0]), sq(v[1])), HALF);
-    if (K(len).value === 0) return { error: 'The zero vector has no direction.' };
-    return { u: v.map((c) => S.div(c, len)), v, len, text: `v = (${st.vec.join(', ')}), |v| = ${S.pretty(len)}, so u = v/|v| = (${v.map((c) => S.pretty(S.div(c, len))).join(', ')})` };
-  }
-  const t = S.mul(node(st.deg), S.div(S.constant('pi'), S.int(180))), u = [S.fn('cos', t), S.fn('sin', t)];
-  return { u, text: `u = (cos ${st.deg}°, sin ${st.deg}°) = (${u.map(S.pretty).join(', ')}), a unit vector` };
-}
-function directional(u) {
-  const fn = st.fn, [x, y] = st.p;
-  if (fn.isSpecial(x, y) && st.facts && st.facts.dir) { const n = st.facts.dir(u), r = K(n); return { ...r, existence: 'exists', note: 'from the definition (see the explanation)' }; }
-  const s = S.variable('s'), vals = { x: S.add(node(x), S.mul(s, u[0])), y: S.add(node(y), S.mul(s, u[1])) };
-  const G = { expr: S.subst(fn.F.expr, vals), conditions: fn.F.conditions.map((c) => ({ ...c, expr: S.subst(c.expr, vals) })), variables: ['s'] };
-  return derivativeAt(G, 's', { s: '0' });
-}
+// the unit vector u and D_u f: diffcalc.js
+const direction = () => unitDirection(st.mode, st.deg, st.vec);
+const directional = (u) => directionalAt(st.fn, st.p, u, st.facts);
 async function update(byLearner) {
   if (!st.fn) return;
   if (!st.B) { const v = value(st.fn, ...st.p).value, W = windowAround(st.fn, 0, 0, 2.5, Number.isFinite(v) ? v : null); await ensureView({ ...B0, z: W.z }); }

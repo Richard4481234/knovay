@@ -6,12 +6,10 @@
 // piece. A search can miss a candidate, so the page never claims that a search found every extremum, and a dense grid
 // of the region is shown beside it as an independent, inexact check.
 import * as S from '../calc/sym.js';
-import { valueAt } from '../calc/evaluate.js';
-import { isNumber, describe as describeResult } from '../calc/result.js';
-import { criticalPoints } from '../calc/critical.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
 import { fn2, value, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, num, node, esc } from './diffkit.js';
+import { regionOf, searchRegion, gridCheck } from './optkit.js';
 
 const B0 = { x: [-3, 3], y: [-3, 3] };
 // Exact candidates: [x, y, kind] with kind interior | nondiff | boundary | corner.
@@ -25,51 +23,6 @@ const PRESETS = [
 const st = { fn: null, preset: null, region: PRESETS[0].region, open: false, exact: true, fromPreset: true, regionByLearner: false, B: null };
 let view = null, making = null, check = () => {};
 
-// ---------------------------------------------------------------- regions
-function regionOf(R) {
-  const p = R.p.map(num);
-  if (R.type === 'rect') { const [x0, x1, y0, y1] = p; if (!(x1 > x0 && y1 > y0)) return { error: 'Give x from < to and y from < to.' };
-    const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], ce = [[R.p[0], R.p[2]], [R.p[1], R.p[2]], [R.p[1], R.p[3]], [R.p[0], R.p[3]]];
-    return { inside: (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1, strict: (x, y) => x > x0 && x < x1 && y > y0 && y < y1, pieces: [0, 1, 2, 3].map((i) => ({ a: c[i], b: c[(i + 1) % 4], at: (t) => [c[i][0] + t * (c[(i + 1) % 4][0] - c[i][0]), c[i][1] + t * (c[(i + 1) % 4][1] - c[i][1])], len: Math.hypot(c[(i + 1) % 4][0] - c[i][0], c[(i + 1) % 4][1] - c[i][1]) })), corners: c, cornersExact: ce, outline: c, text: `the rectangle ${R.p[0]} ≤ x ≤ ${R.p[1]}, ${R.p[2]} ≤ y ≤ ${R.p[3]}` }; }
-  if (R.type === 'disc') { const [cx, cy, r] = p; if (!(r > 0)) return { error: 'The radius must be positive.' };
-    const at = (t) => [cx + r * Math.cos(2 * Math.PI * t), cy + r * Math.sin(2 * Math.PI * t)];
-    return { inside: (x, y) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r, strict: (x, y) => (x - cx) ** 2 + (y - cy) ** 2 < r * r, pieces: [{ at, len: 2 * Math.PI * r, closed: true }], corners: [], cornersExact: [], outline: Array.from({ length: 97 }, (_, i) => at(i / 96)), circle: [[cx, cy], r], text: `the disc ${cx === 0 ? 'x²' : `(x ${cx < 0 ? '+' : '−'} ${R.p[0].replace(/^-/, '')})²`} + ${cy === 0 ? 'y²' : `(y ${cy < 0 ? '+' : '−'} ${R.p[1].replace(/^-/, '')})²`} ≤ ${/^[\d.]+$/.test(R.p[2]) ? `${R.p[2]}²` : `(${R.p[2]})²`}` }; }
-  const [ax, ay, bx, by, cx, cy] = p, area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
-  if (Math.abs(area) < 1e-12) return { error: 'The three corners must not lie on one line.' };
-  const c = [[ax, ay], [bx, by], [cx, cy]], s = Math.sign(area), side = (P, Q, x, y) => s * ((Q[0] - P[0]) * (y - P[1]) - (Q[1] - P[1]) * (x - P[0]));
-  return { inside: (x, y) => [0, 1, 2].every((i) => side(c[i], c[(i + 1) % 3], x, y) >= -1e-12), strict: (x, y) => [0, 1, 2].every((i) => side(c[i], c[(i + 1) % 3], x, y) > 1e-12), pieces: [0, 1, 2].map((i) => ({ a: c[i], b: c[(i + 1) % 3], at: (t) => [c[i][0] + t * (c[(i + 1) % 3][0] - c[i][0]), c[i][1] + t * (c[(i + 1) % 3][1] - c[i][1])], len: Math.hypot(c[(i + 1) % 3][0] - c[i][0], c[(i + 1) % 3][1] - c[i][1]) })), corners: c, cornersExact: [[R.p[0], R.p[1]], [R.p[2], R.p[3]], [R.p[4], R.p[5]]], outline: c, text: `the triangle with corners (${R.p[0]}, ${R.p[1]}), (${R.p[2]}, ${R.p[3]}), (${R.p[4]}, ${R.p[5]})` };
-}
-// ---------------------------------------------------------------- the search (for typed functions or changed regions)
-function golden(g, a, b, sign) {   // maximise sign·g on [a, b]
-  const r = (Math.sqrt(5) - 1) / 2; let c = b - r * (b - a), d = a + r * (b - a), fc = sign * g(c), fd = sign * g(d);
-  for (let i = 0; i < 80 && b - a > 1e-13; i++) { if (fc > fd) { b = d; d = c; fd = fc; c = b - r * (b - a); fc = sign * g(c); } else { a = c; c = d; fc = fd; d = a + r * (b - a); fd = sign * g(d); } }
-  return (a + b) / 2;
-}
-function search(fn, Rg) {
-  const out = [], f = fn.f;
-  const box = { x: [Math.min(...Rg.outline.map((p) => p[0])), Math.max(...Rg.outline.map((p) => p[0]))], y: [Math.min(...Rg.outline.map((p) => p[1])), Math.max(...Rg.outline.map((p) => p[1]))] };
-  const cps = criticalPoints(fn.F, box);
-  for (const q of cps) if (Rg.strict(...q.p)) out.push({ p: q.p, kind: 'interior', how: `Newton (${q.kind === 'inconclusive' || q.kind === 'curve' ? 'second-derivative test inconclusive' : q.kind})` });
-  // points where ∇f is undefined but f is defined: from a 121 × 121 grid, the extreme ones (approximate)
-  const gx = S.compileFloat(fn.d('x'), ['x', 'y']), gy = S.compileFloat(fn.d('y'), ['x', 'y']), nd = [];
-  for (let j = 0; j <= 120; j++) for (let i = 0; i <= 120; i++) { const x = box.x[0] + (box.x[1] - box.x[0]) * i / 120, y = box.y[0] + (box.y[1] - box.y[0]) * j / 120; if (!Rg.strict(x, y)) continue; const v = f([x, y]); if (Number.isFinite(v) && !(Number.isFinite(gx([x, y])) && Number.isFinite(gy([x, y])))) nd.push([x, y, v]); }
-  if (nd.length) { nd.sort((u, v) => u[2] - v[2]); for (const q of [nd[0], nd[nd.length - 1]]) out.push({ p: [q[0], q[1]], kind: 'nondiff', how: 'grid: ∇f is undefined here (approximate location)' }); }
-  for (const piece of Rg.pieces) {
-    const n = 400, g = (t) => f(piece.at(t)), vals = Array.from({ length: n + 1 }, (_, i) => g(i / n));
-    for (let i = 1; i < n; i++) { const a = vals[i - 1], b = vals[i], c = vals[i + 1]; if (![a, b, c].every(Number.isFinite)) continue; if ((b >= a && b >= c && (b > a || b > c)) || (b <= a && b <= c && (b < a || b < c))) { const sign = b >= a ? 1 : -1, t = golden(g, (i - 1) / n, (i + 1) / n, sign); if (t > 1e-9 && t < 1 - 1e-9) out.push({ p: piece.at(t), kind: 'boundary', how: 'sampling, then golden-section search along the boundary' }); } }
-    if (piece.closed) { const t = [0, 1].map((k) => vals[k === 0 ? 0 : n]); if (Number.isFinite(t[0]) && Number.isFinite(vals[1]) && Number.isFinite(vals[n - 1])) { const b = vals[0], a = vals[n - 1], c = vals[1]; if ((b >= a && b >= c) || (b <= a && b <= c)) out.push({ p: piece.at(0), kind: 'boundary', how: 'sampling along the boundary' }); } }
-  }
-  Rg.corners.forEach((c) => out.push({ p: c, kind: 'corner', how: 'a corner' }));
-  const uniq = []; for (const q of out) if (!uniq.some((u) => Math.hypot(u.p[0] - q.p[0], u.p[1] - q.p[1]) < 1e-7)) uniq.push(q);
-  return { cands: uniq, stats: cps.search };
-}
-// a dense grid of the region: an independent, inexact check
-function gridCheck(fn, Rg) {
-  let lo = Infinity, hi = -Infinity, n = 0, pl = null, ph = null;
-  const xs = Rg.outline.map((p) => p[0]), ys = Rg.outline.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  for (let j = 0; j <= 200; j++) for (let i = 0; i <= 200; i++) { const x = x0 + (x1 - x0) * i / 200, y = y0 + (y1 - y0) * j / 200; if (!Rg.inside(x, y)) continue; const v = fn.f([x, y]); if (!Number.isFinite(v)) continue; n++; if (v < lo) { lo = v; pl = [x, y]; } if (v > hi) { hi = v; ph = [x, y]; } }
-  return { lo, hi, n, pl, ph };
-}
 // ---------------------------------------------------------------- page
 async function ensureView(B) {
   while (making) await making;
@@ -89,7 +42,7 @@ async function update(byLearner) {
     cands = st.preset.cands.map(([x, y, kind]) => { const v = value(fn, x, y); return { p: [num(x), num(y)], pe: [x, y], kind, v, how: 'solved exactly' }; });
     how = `Every candidate was solved exactly (and checked independently); the list is complete, so the extreme value theorem's maximum and minimum are among them.`;
   } else {
-    const r = search(fn, Rg); cands = r.cands.map((q) => ({ ...q, v: { kind: 'approx', method: 'floating point', value: fn.f(q.p) } }));
+    const r = searchRegion(fn, Rg); cands = r.cands.map((q) => ({ ...q, v: { kind: 'approx', method: 'floating point', value: fn.f(q.p) } }));
     how = `Found by searching (Newton's method inside from a grid of starts, ${r.stats ? `${r.stats.converged} of ${r.stats.starts} converging` : ''}; sampling and golden-section search along each boundary piece; the corners). A search can miss a candidate: these are the largest and smallest values FOUND.`;
   }
   cands = cands.filter((q) => Number.isFinite(q.v.value));

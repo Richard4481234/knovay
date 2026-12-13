@@ -7,13 +7,11 @@
 // closed and bounded, and λ is shown as the rate at which the best value changes with c.
 import * as S from '../calc/sym.js';
 import { valueAt } from '../calc/evaluate.js';
-import { isNumber } from '../calc/result.js';
-import { sampleGraph, contours } from '../calc/sample.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
 import { fn2, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, windowAround, num, node, esc } from './diffkit.js';
+import { constraintCurve, grad, lagrangeSolve, followSolution } from './optkit.js';
 
-const K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
 const B0 = { x: [-3, 3], y: [-3, 3] };
 // Examples: the constraint's parametrization (for moving along it), whether it is closed and bounded, the exact
 // solutions of the Lagrange system [x, y, λ] and the singular points of the constraint, all checked independently.
@@ -27,117 +25,6 @@ const PRESETS = [
 const st = { f: null, g: null, c: '2', preset: PRESETS[0], s: 0.15, fromPreset: true, cByLearner: false, B: null };
 let view = null, making = null, check = () => {}, curve = null, cur = null;
 
-// ---------------------------------------------------------------- the constraint as a curve to move along
-function joinSegments(segs) {   // contour segments → polylines
-  const key = (p) => `${Math.round(p[0] * 1e7)},${Math.round(p[1] * 1e7)}`, adj = new Map(), used = new Set();
-  segs.forEach(([a, b], i) => { for (const p of [a, b]) { const k = key(p); if (!adj.has(k)) adj.set(k, []); adj.get(k).push(i); } });
-  const lines = [];
-  segs.forEach((sg, i) => {
-    if (used.has(i)) return; used.add(i); const line = [sg[0], sg[1]];
-    for (const end of [1, 0]) { let p = end ? line[line.length - 1] : line[0]; for (;;) { const nx = (adj.get(key(p)) || []).find((j) => !used.has(j)); if (nx == null) break; used.add(nx); const [a, b] = segs[nx], q = key(a) === key(p) ? b : a; if (end) line.push(q); else line.unshift(q); p = q; } }
-    lines.push(line);
-  });
-  return lines.sort((u, v) => v.length - u.length);
-}
-function buildCurve() {
-  const pr = st.preset && !st.cByLearner && !st.custom ? st.preset : null, c = num(st.c);
-  if (pr) {
-    const X = S.compileFloat(S.fromText(pr.param[0], ['t'])), Y = S.compileFloat(S.fromText(pr.param[1], ['t'])), [a, b] = pr.tr;
-    const at = (s) => { const t = a + (b - a) * s; return [X([t]), Y([t])]; };
-    return { at, n: 1, closed: !!pr.closed, how: `the parametrization (${pr.param.join(', ')})${pr.branchNote ? `, ${pr.branchNote}` : ''}` };
-  }
-  const grid = sampleGraph(st.g.f, B0, 160, { domain: st.g.F }), segs = contours(st.g.f, grid, [c])[0], lines = joinSegments(segs);
-  if (!lines.length) return { error: `g does not take the value ${st.c} in the window, so the constraint is empty here.` };
-  const L = lines[0], cum = [0]; for (let i = 1; i < L.length; i++) cum.push(cum[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
-  const tot = cum[cum.length - 1], closed = Math.hypot(L[0][0] - L[L.length - 1][0], L[0][1] - L[L.length - 1][1]) < 1e-6;
-  const at = (s) => { const d = s * tot; let i = 1; while (i < cum.length - 1 && cum[i] < d) i++; const u = (d - cum[i - 1]) / Math.max(1e-300, cum[i] - cum[i - 1]); return [L[i - 1][0] + u * (L[i][0] - L[i - 1][0]), L[i - 1][1] + u * (L[i][1] - L[i - 1][1])]; };
-  return { at, n: lines.length, closed, how: `the sampled curve g = ${st.c} (the longest of ${lines.length} piece${lines.length === 1 ? '' : 's'} in the window)`, lines };
-}
-// ---------------------------------------------------------------- solving
-const grad = (fn) => [S.compileFloat(fn.d('x'), ['x', 'y']), S.compileFloat(fn.d('y'), ['x', 'y'])];
-const hess = (fn) => [['x', 'x'], ['x', 'y'], ['y', 'y']].map(([a, b]) => S.compileFloat(fn.d(a, b), ['x', 'y']));
-function newtonLagrange(c) {
-  const [fx, fy] = grad(st.f), [gx, gy] = grad(st.g), [fxx, fxy, fyy] = hess(st.f), [gxx, gxy, gyy] = hess(st.g), g = st.g.f, out = [];
-  let scale = 0; for (let j = 0; j <= 12; j++) for (let i = 0; i <= 12; i++) { const p = [-3 + i / 2, -3 + j / 2]; for (const v of [fx(p), fy(p), gx(p), gy(p), g(p) - c]) if (Number.isFinite(v)) scale = Math.max(scale, Math.abs(v)); }
-  for (let j = 0; j <= 12; j++) for (let i = 0; i <= 12; i++) {
-    let x = -3 + (i + 0.37) / 2.1, y = -3 + (j + 0.41) / 2.1, p0 = [x, y], G0 = [gx(p0), gy(p0)], n0 = G0[0] ** 2 + G0[1] ** 2, l = n0 > 0 ? (fx(p0) * G0[0] + fy(p0) * G0[1]) / n0 : 0, ok = false;
-    for (let it = 0; it < 60; it++) {
-      const p = [x, y], F = [fx(p) - l * gx(p), fy(p) - l * gy(p), g(p) - c];
-      if (!F.every(Number.isFinite)) break;
-      if (Math.hypot(...F) <= 1e-12 * Math.max(1, scale)) { ok = true; break; }
-      const a11 = fxx(p) - l * gxx(p), a12 = fxy(p) - l * gxy(p), a22 = fyy(p) - l * gyy(p), b1 = -gx(p), b2 = -gy(p);
-      // the 3 × 3 Jacobian [[a11, a12, b1], [a12, a22, b2], [−b1, −b2, 0]] solved by Cramer's rule
-      const M = [[a11, a12, b1], [a12, a22, b2], [-b1, -b2, 0]], det3 = (A) => A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
-      const D = det3(M); if (!(Math.abs(D) > 1e-300)) break;
-      const d = [0, 1, 2].map((k) => det3(M.map((row, r) => row.map((v, cI) => (cI === k ? -F[r] : v)))) / D);
-      x += d[0]; y += d[1]; l += d[2];
-      if (Math.abs(x) > 6 || Math.abs(y) > 6) break;
-    }
-    if (ok && Math.abs(x) <= 3 && Math.abs(y) <= 3 && !out.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1e-7)) out.push([x, y, l]);
-  }
-  return out;
-}
-function singularNumeric(c) {   // points of g = c where ∇g = 0, by Newton on ∇g = 0 then the check g = c
-  const [gx, gy] = grad(st.g), [gxx, gxy, gyy] = hess(st.g), out = [];
-  for (let j = 0; j <= 10; j++) for (let i = 0; i <= 10; i++) {
-    let p = [-3 + (i + 0.37) * 0.6, -3 + (j + 0.41) * 0.6], ok = false;
-    for (let it = 0; it < 80; it++) { const G = [gx(p), gy(p)], a = gxx(p), b = gxy(p), d = gyy(p), det = a * d - b * b; if (![...G, a, b, d].every(Number.isFinite)) break; if (Math.hypot(...G) < 1e-13) { ok = true; break; } const sc = Math.max(Math.abs(a), Math.abs(d), Math.abs(b)); if (!(Math.abs(det) > 1e-14 * sc * sc)) { p = [p[0] - G[0] / (sc || 1), p[1] - G[1] / (sc || 1)]; continue; } p = [p[0] - (d * G[0] - b * G[1]) / det, p[1] - (a * G[1] - b * G[0]) / det]; }
-    if (ok && Math.abs(st.g.f(p) - c) < 1e-9 * Math.max(1, Math.abs(c)) && !out.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6)) out.push(p);
-  }
-  return out;
-}
-function alongSearch() {   // independent: f along the constraint, local extremes by sampling then golden-section
-  const g = (s) => st.f.f(curve.at(s)), n = 600, v = Array.from({ length: n + 1 }, (_, i) => g(i / n)), out = [];
-  const golden = (a, b, sg) => { const r = 0.6180339887498949; let c = b - r * (b - a), d = a + r * (b - a), fc = sg * g(c), fd = sg * g(d); for (let i = 0; i < 90 && b - a > 1e-14; i++) { if (fc > fd) { b = d; d = c; fd = fc; c = b - r * (b - a); fc = sg * g(c); } else { a = c; c = d; fc = fd; d = a + r * (b - a); fd = sg * g(d); } } return (a + b) / 2; };
-  for (let i = 0; i <= n; i++) {
-    const l = curve.closed ? v[(i - 1 + n) % n] : v[i - 1], r = curve.closed ? v[(i + 1) % n] : v[i + 1], m = v[i];
-    if (l === undefined || r === undefined || ![l, m, r].every(Number.isFinite)) continue;
-    if ((m > l && m >= r) || (m < l && m <= r)) {
-      const sg = m > l ? 1 : -1, s = golden(Math.max(0, (i - 1) / n), Math.min(1, (i + 1) / n), sg);
-      const p = curve.lines ? refineOnCurve(curve.at(s), sg) : curve.at(s);
-      out.push({ s, p, v: st.f.f(p), kind: sg > 0 ? 'local maximum' : 'local minimum' });
-    }
-  }
-  return out;
-}
-// A point of the sampled curve moved onto the true curve g = c (Newton along ∇g), then a golden-section search for the
-// extreme of f along the curve near it (steps along the tangent, each projected back onto g = c). Uses g only, never
-// ∇f, so this method stays independent of the Lagrange equations.
-function refineOnCurve(p0, sg) {
-  const [gx, gy] = grad(st.g), c = num(st.c);
-  const project = (p) => { for (let i = 0; i < 40; i++) { const G = [gx(p), gy(p)], n2 = G[0] * G[0] + G[1] * G[1], v = st.g.f(p) - c; if (!(n2 > 0) || !Number.isFinite(v)) return null; p = [p[0] - v * G[0] / n2, p[1] - v * G[1] / n2]; if (Math.abs(v) <= 1e-15 * Math.max(1, Math.abs(c))) break; } return p; };
-  const q = project(p0); if (!q) return p0;
-  const G = [gx(q), gy(q)], L = Math.hypot(...G); if (!(L > 0)) return q;
-  const T = [-G[1] / L, G[0] / L], at = (t) => project([q[0] + t * T[0], q[1] + t * T[1]]), val = (t) => { const r = at(t); return r ? sg * st.f.f(r) : -Infinity; };
-  const R = 0.6180339887498949; let a = -0.03, b = 0.03, c1 = b - R * (b - a), d1 = a + R * (b - a), f1 = val(c1), f2 = val(d1);
-  for (let i = 0; i < 100 && b - a > 1e-15; i++) { if (f1 > f2) { b = d1; d1 = c1; f2 = f1; c1 = b - R * (b - a); f1 = val(c1); } else { a = c1; c1 = d1; f1 = f2; d1 = a + R * (b - a); f2 = val(d1); } }
-  return at((a + b) / 2) || q;
-}
-function solve() {
-  const c = num(st.c), pr = st.preset && !st.cByLearner && !st.custom ? st.preset : null;
-  let sols, exact = false, sing;
-  if (pr) {
-    sols = pr.sols.map(([x, y, l]) => ({ x, y, l, p: [num(x), num(y)], lam: num(l) }));
-    // checked here exactly: g = c and ∇f = λ∇g at each, and ∇g = 0 at each singular point
-    exact = sols.every(({ x, y, l }) => { const pt = { x, y }, z = (r) => r.kind === 'exact' && r.value === 0; const gc = valueAt(st.g.F, pt); return gc.kind === 'exact' && K(S.sub(gc.node, node(st.c))).value === 0 && ['x', 'y'].every((v) => { const a = valueAt(st.f.d(v), pt), b = valueAt(st.g.d(v), pt); return a.kind === 'exact' && b.kind === 'exact' && z(K(S.sub(a.node, S.mul(node(l), b.node)))); }); });
-    sing = pr.sing.map(([x, y]) => ({ x, y, p: [num(x), num(y)] }));
-  } else {
-    sols = newtonLagrange(c).map(([x, y, l]) => ({ p: [x, y], lam: l }));
-    sing = singularNumeric(c).map((p) => ({ p }));
-  }
-  const along = alongSearch();
-  // local character of each Lagrange solution along the constraint: f at nearby constraint points
-  const nearS = (p) => { let best = null; for (let i = 0; i <= 2000; i++) { const s = i / 2000, q = curve.at(s), d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (!best || d < best.d) best = { s, d }; } return best; };
-  for (const q of sols) {
-    const b = nearS(q.p); q.onCurve = b && b.d < 0.02; q.v = st.f.f(q.p);
-    if (q.onCurve) { const h = 2e-3, vs = [b.s - h, b.s + h].filter((s) => s >= 0 && s <= 1).map((s) => st.f.f(curve.at(s))); q.kind = vs.every((v) => v < q.v) ? 'local maximum' : vs.every((v) => v > q.v) ? 'local minimum' : 'neither'; }
-    else q.kind = 'on another piece of the constraint';
-  }
-  for (const q of sing) q.v = st.f.f(q.p);
-  // agreement of the two methods (Lagrange solutions against the search's extremes, by position)
-  const matched = along.map((a) => ({ ...a, lagrange: sols.some((q) => Math.hypot(q.p[0] - a.p[0], q.p[1] - a.p[1]) < 1e-5 * Math.max(1, Math.hypot(...q.p))), singular: sing.some((q) => Math.hypot(q.p[0] - a.p[0], q.p[1] - a.p[1]) < 1e-3) }));
-  return { sols, sing, along: matched, exact, pr };
-}
 // ---------------------------------------------------------------- page
 async function ensureView(B) {
   while (making) await making;
@@ -146,8 +33,8 @@ async function ensureView(B) {
   await making; making = null;
 }
 async function update(byLearner) {
-  curve = buildCurve(); setText($('#c3-g-msg'), curve.error || ''); if (curve.error) return;
-  const R = solve(), c = num(st.c);
+  curve = constraintCurve(st.g, st.c, st.preset && !st.cByLearner && !st.custom ? st.preset : null); setText($('#c3-g-msg'), curve.error || ''); if (curve.error) return;
+  const R = lagrangeSolve(st.f, st.g, st.c, st.preset && !st.cByLearner && !st.custom ? st.preset : null, curve), c = num(st.c);
   cur = { R }; moving(false);
   const pt = (q) => (q.x != null ? `(${S.pretty(node(q.x))}, ${S.pretty(node(q.y))})` : `≈ (${sig(q.p[0], 6)}, ${sig(q.p[1], 6)})`);
   const lam = (q) => (q.l != null ? S.pretty(node(q.l)) : `≈ ${sig(q.lam, 6)}`), fv = (q) => (q.x != null ? `${shortResult(valueAt(st.f.F, { x: q.x, y: q.y }), 20)}` : `≈ ${sig(q.v, 6)}`);
@@ -171,10 +58,10 @@ async function update(byLearner) {
 function rate() {
   const R = cur.R, q = R.sols.find((s) => s.onCurve);
   if (!q) { setText($('#c3-rate'), 'no Lagrange solution on the drawn curve to follow'); return; }
-  const [fx, fy] = grad(st.f), [gx, gy] = grad(st.g), [fxx, fxy, fyy] = hess(st.f), [gxx, gxy, gyy] = hess(st.g), c0 = num(st.c), d = 1e-4 * Math.max(1, Math.abs(c0));
-  const follow = (c) => { let [x, y] = q.p, l = q.lam; for (let it = 0; it < 50; it++) { const p = [x, y], F = [fx(p) - l * gx(p), fy(p) - l * gy(p), st.g.f(p) - c]; if (Math.hypot(...F) < 1e-14) break; const M = [[fxx(p) - l * gxx(p), fxy(p) - l * gxy(p), -gx(p)], [fxy(p) - l * gxy(p), fyy(p) - l * gyy(p), -gy(p)], [gx(p), gy(p), 0]], det3 = (A) => A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]), D = det3(M); if (!(Math.abs(D) > 1e-300)) return NaN; const dd = [0, 1, 2].map((k) => det3(M.map((row, r) => row.map((v, ci) => (ci === k ? -F[r] : v)))) / D); x += dd[0]; y += dd[1]; l += dd[2]; } return st.f.f([x, y]); };
+  const c0 = num(st.c), d = 1e-4 * Math.max(1, Math.abs(c0));
+  const follow = (c) => followSolution(st.f, st.g, q, c);
   const r = (follow(c0 + d) - follow(c0 - d)) / (2 * d);
-  setText($('#c3-rate'), Number.isFinite(r) ? `following the solution at ${q.x != null ? `(${S.pretty(node(q.x))}, ${S.pretty(node(q.y))})` : `≈ (${sig(q.p[0], 4)}, ${sig(q.p[1], 4)})`}: when c changes by ±${sig(d, 2)}, its value of f changes at the rate ≈ ${sig(r, 6)}, and λ = ${q.l != null ? S.pretty(node(q.l)) : `≈ ${sig(q.lam, 6)}`}: λ is the rate of change of the optimum with c` : 'could not follow the solution as c changes');
+  setText($('#c3-rate'), Number.isFinite(r) ? `following the solution at ${q.x != null ? `(${S.pretty(node(q.x))}, ${S.pretty(node(q.y))})` : `≈ (${sig(q.p[0], 4)}, ${sig(q.p[1], 4)})`}: when c changes by ±${sig(d, 2)}, its value of f changes at the rate ≈ ${sig(r, 6)}, and λ ${q.l != null ? `= ${S.pretty(node(q.l))}` : `≈ ${sig(q.lam, 6)}`}: λ is the rate of change of the optimum with c` : 'could not follow the solution as c changes');
   cur.rate = r; cur.rateLam = q.lam;
 }
 function moving(byLearner) {

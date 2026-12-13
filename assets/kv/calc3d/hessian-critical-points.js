@@ -7,11 +7,12 @@
 import * as S from '../calc/sym.js';
 import { valueAt } from '../calc/evaluate.js';
 import { isNumber, approx, describe as describeResult } from '../calc/result.js';
-import { criticalPoints, kindText, symEig2 } from '../calc/critical.js';
+import { kindText } from '../calc/critical.js';
 import { gridSurface, tubes, hex } from '../view3d/meshes.js';
 import { sampleGraph } from '../calc/sample.js';
 import { $, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
-import { fn2, value, drawSurface, eigSym2, SvgMap, levelHeights, mapPointer, windowAround, num, node, t2, esc } from './diffkit.js';
+import { fn2, drawSurface, SvgMap, levelHeights, mapPointer, windowAround, num, node, t2, esc } from './diffkit.js';
+import { findCritical as findCriticalIn, hessianAt as hessianAtPoint, gradientAt, fl } from './diffcalc.js';
 
 const K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
 const B0 = { x: [-2, 2], y: [-2, 2] };
@@ -41,38 +42,9 @@ async function ensureView(B) {
   await making; making = null;
 }
 const srcOf = () => (st.preset && st.preset.family ? `x^2 + (${st.k})*x*y + y^2` : st.src);
-// the critical points: exact for the examples (verified here exactly), else by the corrected search
-function findCritical() {
-  const fn = st.fn, pr = st.preset, list = pr ? (typeof pr.cps === 'function' ? pr.cps(st.k) : pr.cps) : null;
-  if (list === 'line') {
-    const dir = pr.family ? (num(st.k) === 2 ? 'y = −x' : 'y = x') : 'y = x';
-    return { exact: true, line: dir, points: [['0', '0']], text: `every point of the line ${dir} is a critical point (solved exactly: ∇f = 0 exactly on it); the second-derivative test is inconclusive at each of them` };
-  }
-  if (list) {
-    const ok = list.every(([x, y]) => [fn.d('x'), fn.d('y')].every((E) => { const r = valueAt(E, { x, y }); return r.kind === 'exact' && r.value === 0; }));
-    return { exact: ok, points: list, text: `${list.length} critical point${list.length === 1 ? '' : 's'} in the window, solved exactly${ok ? ' (checked here: ∇f = 0 exactly at each)' : ''}; there are no others` };
-  }
-  const r = criticalPoints(fn.F, B0), pts = r.map((q) => q.p.map((v) => String(+v.toPrecision(6))));
-  st.search = r.search;
-  return { exact: false, points: pts, floats: r.map((q) => q.p), numeric: r, text: r.search && r.search.constant ? 'f is constant: every point is critical' : `found ${pts.length} by Newton's method from ${r.search.starts} starting points (${r.search.converged} converged); others may exist` };
-}
-// Hessian at a point: exact entries where possible, the determinant, eigenvalues and the test
-// (pf: floating-point coordinates for a point found numerically; then everything is computed in floating point)
-const fl = (E, pf) => approx(S.compileFloat(E, ['x', 'y'])(pf), 'floating point');
-function hessianAt(x, y, pf = null) {
-  const fn = st.fn, H = [['x', 'x'], ['x', 'y'], ['y', 'y']].map(([a, b]) => (pf ? fl(fn.d(a, b), pf) : valueAt(fn.d(a, b), { x, y })));
-  if (!H.every(isNumber)) return { error: 'a second partial derivative is not available here' };
-  const exact = H.every((r) => r.kind === 'exact' && r.node), [a, b, d] = H;
-  const det = exact ? K(S.sub(S.mul(a.node, d.node), S.mul(b.node, b.node))) : { kind: 'approx', value: a.value * d.value - b.value * b.value };
-  const eigE = exact ? eigSym2(a.node, b.node, d.node) : null, num2 = symEig2(a.value, b.value, d.value);
-  const lam = eigE ? eigE.values : num2.values;
-  // eigenvalue signs: exact for exact entries (a rational eigenvalue's own sign; p ± q√f with √f irrational is never 0,
-  // so its floating-point sign is right); otherwise 0 when below 10⁻⁹ of the larger eigenvalue (floating point)
-  const big = Math.max(Math.abs(num2.values[0]), Math.abs(num2.values[1]));
-  const s = eigE ? (eigE.rational ? eigE.rational.map((q) => q.sign()) : lam.map(Math.sign)) : num2.values.map((l) => (Math.abs(l) <= 1e-9 * Math.max(1, big) ? 0 : Math.sign(l)));
-  const kind = s.includes(0) ? 'inconclusive' : s[0] > 0 ? 'minimum' : s[1] < 0 ? 'maximum' : 'saddle';
-  return { H, exact, det, eigE, lam, vec: num2.vectors, kind };
-}
+// the critical points and the Hessian at a point: diffcalc.js
+function findCritical() { const C = findCriticalIn(st.fn, st.preset, st.k, B0); if (C.search) st.search = C.search; return C; }
+const hessianAt = (x, y, pf = null) => hessianAtPoint(st.fn, x, y, pf);
 async function update(byLearner) {
   if (!st.fn) return;
   if (!st.B) { const W = windowAround(st.fn, 0, 0, 2); await ensureView({ ...B0, z: W.z }); }
@@ -85,7 +57,7 @@ function compute(byLearner) {
   const list = $('#c3-cplist'); list.innerHTML = '';
   C.points.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'la-chip'; b.setAttribute('aria-pressed', String(!st.probe && i === st.sel)); b.textContent = `(${p.map((v) => (v.length > 9 ? sig(num(v), 5) : v)).join(', ')})`; b.addEventListener('click', () => { st.sel = i; st.probe = null; compute(true); draw(); announce(`Critical point ${b.textContent}: ${$('#c3-kind').textContent}`); }); list.append(b); });
   const p = st.probe || C.points[st.sel] || ['0', '0'], [x, y] = p, pf = !st.probe && C.floats ? C.floats[st.sel] : null, H = hessianAt(x, y, pf);
-  const gx = pf ? fl(fn.d('x'), pf) : valueAt(fn.d('x'), { x, y }), gy = pf ? fl(fn.d('y'), pf) : valueAt(fn.d('y'), { x, y }), f0 = pf ? approx(fn.f(pf), 'floating point') : value(fn, x, y);
+  const { gx, gy, f0 } = gradientAt(fn, x, y, pf);
   const isCrit = isNumber(gx) && isNumber(gy) && ((gx.kind === 'exact' && gy.kind === 'exact' && gx.value === 0 && gy.value === 0) || (!st.probe && !C.exact));
   setText($('#c3-at'), pf ? `≈ (${sig(pf[0], 8)}, ${sig(pf[1], 8)}) (found numerically: approximate, and so is everything below)` : `(${x}, ${y})${st.probe ? ' (a point you chose)' : C.exact ? ' (exact)' : ''}`);
   setText($('#c3-f0'), describeResult(f0));

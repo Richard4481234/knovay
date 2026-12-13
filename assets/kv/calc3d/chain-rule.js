@@ -4,14 +4,13 @@
 // f∘g; and implicit differentiation, dy/dx = −F_x/F_y on F(x, y) = c. The direct computations use diffat, so a
 // composite's derivative is decided at the point even where the chain-rule formula does not apply.
 import * as S from '../calc/sym.js';
-import { valueAt } from '../calc/evaluate.js';
 import { isNumber, describe as describeResult } from '../calc/result.js';
-import { derivativeAt, describeDerivativeAt } from '../calc/diffat.js';
+import { describeDerivativeAt } from '../calc/diffat.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, $$, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
-import { fn2, value, partialAt, provedDifferentiable, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, mapPointer, windowAround, num, node, t2, esc } from './diffkit.js';
+import { fn2, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, mapPointer, windowAround, num, node, t2, esc } from './diffkit.js';
+import { chainPath, chainJacobian, implicitSlope } from './diffcalc.js';
 
-const K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
 const B0 = { x: [-2.5, 2.5], y: [-2.5, 2.5] };
 const PATHS = [
   { name: 'Round a level curve', f: 'x^2 + y^2', r: ['2cos(t)', '2sin(t)'], ab: ['0', '2pi'], t: 'pi/4' },
@@ -49,29 +48,22 @@ async function ensureView(B) {
   await making; making = null;
 }
 // ---------------------------------------------------------------- along a path
-function pathParts() {
-  const X = S.fromText(sp.r[0], ['t']), Y = S.fromText(sp.r[1], ['t']);
-  const comp = { expr: S.subst(sp.fn.F.expr, { x: X.expr, y: Y.expr }), conditions: S.mergeConditions(X.conditions, Y.conditions, sp.fn.F.conditions.map((c) => ({ ...c, expr: S.subst(c.expr, { x: X.expr, y: Y.expr }) }))), variables: ['t'] };
-  return { X, Y, comp, x: S.compileFloat(X), y: S.compileFloat(Y), g: S.compileFloat(comp) };
+function pathParts(R) {
+  return { X: R.X, Y: R.Y, comp: R.comp, x: S.compileFloat(R.X), y: S.compileFloat(R.Y), g: S.compileFloat(R.comp) };
 }
 let P = null, cur = {};
 function computePath(byLearner) {
-  const fn = sp.fn, t = sp.t; P = pathParts();
-  const xt = valueAt(P.X, { t }), yt = valueAt(P.Y, { t }), dx = derivativeAt(P.X, 't', { t }), dy = derivativeAt(P.Y, 't', { t });
+  const fn = sp.fn, t = sp.t, R = chainPath(fn, sp.r, t); P = pathParts(R);
+  const { xt, yt, dx, dy, pt, gx, gy, diff } = R;
   setText($('#c3-rt'), [xt, yt].every(isNumber) ? `(${shortResult(xt)}, ${shortResult(yt)})` : 'not defined here');
   setText($('#c3-vt'), [dx, dy].every(isNumber) ? `(${shortResult(dx)}, ${shortResult(dy)})` : `not available: ${describeDerivativeAt(isNumber(dx) ? dy : dx)}`);
-  const pt = [xt, yt].every((r) => r.kind === 'exact' && r.node) ? [S.text(xt.node), S.text(yt.node)] : null;
-  const gx = pt ? partialAt(fn, 'x', ...pt) : null, gy = pt ? partialAt(fn, 'y', ...pt) : null, diff = pt && provedDifferentiable(fn, ...pt);
   setText($('#c3-gt'), gx && gy && isNumber(gx) && isNumber(gy) ? `(${shortResult(gx)}, ${shortResult(gy)})` : pt ? `not available at r(t): ∂f/∂x ${describeDerivativeAt(gx)}; ∂f/∂y ${describeDerivativeAt(gy)}` : 'r(t) is not exact here');
-  let chain = null;
-  if (gx && gy && [gx, gy, dx, dy].every((r) => r.kind === 'exact' && r.node)) chain = K(S.add(S.mul(gx.node, dx.node), S.mul(gy.node, dy.node)));
-  else if (gx && gy && [gx, gy, dx, dy].every(isNumber)) chain = { kind: 'approx', method: 'floating point', value: gx.value * dx.value + gy.value * dy.value };
-  const direct = derivativeAt(P.comp, 't', { t });
+  const { chain, direct } = R;
   const par = (r) => { const t = shortResult(r); return t.startsWith('−') ? `(${t})` : t; };
   setText($('#c3-mat'), chain ? `[ ${shortResult(gx)}   ${shortResult(gy)} ] · [ ${shortResult(dx)} ; ${shortResult(dy)} ] = ${par(gx)}·${par(dx)} + ${par(gy)}·${par(dy)}` : '—');
   setText($('#c3-chain'), chain ? `${shortResult(chain)}${diff ? '' : ' (f was not shown differentiable at r(t), so the chain rule is not guaranteed here)'}` : 'the chain-rule formula does not apply here (∇f at r(t) or r′(t) is not available)');
   setText($('#c3-direct'), `${describeDerivativeAt(direct)}`);
-  const agree = chain && isNumber(direct) ? Math.abs(chain.value - direct.value) <= 1e-12 * Math.max(1, Math.abs(direct.value)) : null;
+  const agree = R.agree;
   setText($('#c3-agree'), agree == null ? (diff === false && isNumber(direct) ? `The composite has a derivative here even though f is not differentiable at r(t): the chain rule's hypothesis fails, but the composite can still be differentiable.` : isNumber(direct) ? '' : 'The composite is not differentiable here, or this was not decided.') : agree ? 'The two agree, as the chain rule says.' : 'They differ: the chain rule does not apply here, because f is not differentiable at r(t).');
   const tv = num(t), h = 1e-6, fd = (P.g([tv + h]) - P.g([tv - h])) / (2 * h);
   setText($('#c3-fd'), Number.isFinite(fd) ? `≈${sig(fd, 6)} (central difference, h = 10⁻⁶)${isNumber(direct) ? '' : '; a symmetric quotient can settle where the derivative does not exist, as for |t| at 0, so it decides nothing'}` : '—');
@@ -107,22 +99,15 @@ function drawPath() {
 }
 // ---------------------------------------------------------------- Jacobians
 function computeJac(byLearner) {
-  const fn = fn2(sj.f), G1 = S.fromText(sj.g[0], ['u', 'v']), G2 = S.fromText(sj.g[1], ['u', 'v']), pt = { u: sj.p[0], v: sj.p[1] };
-  const gx = valueAt(G1, pt), gy = valueAt(G2, pt);
-  const Dg = [[derivativeAt(G1, 'u', pt), derivativeAt(G1, 'v', pt)], [derivativeAt(G2, 'u', pt), derivativeAt(G2, 'v', pt)]];
-  const ok = [gx, gy].every((r) => r.kind === 'exact' && r.node), at = ok ? [S.text(gx.node), S.text(gy.node)] : null;
-  const Df = at ? [partialAt(fn, 'x', ...at), partialAt(fn, 'y', ...at)] : null;
-  const H = { expr: S.subst(fn.F.expr, { x: G1.expr, y: G2.expr }), conditions: S.mergeConditions(G1.conditions, G2.conditions, fn.F.conditions.map((c) => ({ ...c, expr: S.subst(c.expr, { x: G1.expr, y: G2.expr }) }))), variables: ['u', 'v'] };
-  const Dh = [derivativeAt(H, 'u', pt), derivativeAt(H, 'v', pt)];
+  const J = chainJacobian(sj.f, sj.g, sj.p), { fn, G1, G2, gx, gy, ok, Dg, Df, H, Dh } = J;
   const cell = (r) => (isNumber(r) ? shortResult(r, 18) : '?');
-  const allExact = Df && [...Df, ...Dg.flat()].every((r) => r.kind === 'exact' && r.node);
-  const prod = allExact ? [0, 1].map((j) => K(S.add(S.mul(Df[0].node, Dg[0][j].node), S.mul(Df[1].node, Dg[1][j].node)))) : Df && [...Df, ...Dg.flat()].every(isNumber) ? [0, 1].map((j) => ({ kind: 'approx', method: 'floating point', value: Df[0].value * Dg[0][j].value + Df[1].value * Dg[1][j].value })) : null;
+  const { prod } = J;
   $('#c3-jac').innerHTML = `<table class="c3-table c3-jactable"><caption>At (u, v) = (${esc(sj.p.join(', '))}), where g(u, v) = (x, y) = (${esc(ok ? `${cell(gx)}, ${cell(gy)}` : '?')})</caption><tbody>
     <tr><th scope="row">Df at g(u, v), 1 × 2</th><td>[ ${esc(Df ? Df.map(cell).join('   ') : '?')} ]</td></tr>
     <tr><th scope="row">Dg at (u, v), 2 × 2</th><td>[ ${esc(Dg.map((r) => r.map(cell).join('   ')).join(' ; '))} ]</td></tr>
     <tr><th scope="row">Df · Dg, 1 × 2</th><td>[ ${esc(prod ? prod.map(cell).join('   ') : '?')} ]</td></tr>
     <tr><th scope="row">The partial derivatives of h = f∘g, computed directly</th><td>[ ${esc(Dh.map(cell).join('   '))} ]</td></tr></tbody></table>`;
-  const agree = prod && Dh.every(isNumber) && prod.every((q, j) => Math.abs(q.value - Dh[j].value) <= 1e-12 * Math.max(1, Math.abs(Dh[j].value)));
+  const { agree } = J;
   setText($('#c3-jac-note'), `${agree ? 'The product of the Jacobian matrices equals the derivative of the composite, as the chain rule says.' : 'Not all entries are available here, so the comparison is not made.'} The order matters: Df (1 × 2) times Dg (2 × 2) is defined; Dg times Df is not even defined, since a 2 × 2 matrix cannot multiply a 1 × 2 one. h = f∘g = ${S.pretty(H.expr)}.`);
   cur = { Df, Dg, Dh, prod, agree };
   check({ mode: 'jac', ...cur, fromPreset: sj.fromPreset }, byLearner);
@@ -148,16 +133,13 @@ function drawJac() {
 }
 // ---------------------------------------------------------------- implicit differentiation
 function computeImp(byLearner) {
-  const fn = fn2(si.F), [x, y] = si.p, Fv = value(fn, x, y), c = readNumber(si.c).value;
-  const on = Fv.kind === 'exact' && K(S.sub(Fv.node, node(si.c))).value === 0, near = isNumber(Fv) && Math.abs(Fv.value - c) < 1e-9 * Math.max(1, Math.abs(c));
-  const Fx = partialAt(fn, 'x', x, y), Fy = partialAt(fn, 'y', x, y);
+  const I = implicitSlope(si.F, si.c, si.p), { fn, Fv, on, near, Fx, Fy } = I, [x, y] = si.p;
   setText($('#c3-on'), on ? `F(${x}, ${y}) = ${si.c} exactly: the point is on the curve` : near ? 'the point is on the curve to within floating-point rounding' : `F(${x}, ${y}) = ${shortResult(Fv)}, not ${si.c}: the point is not on the curve`);
   setText($('#c3-Fxy'), `F_x = ${shortResult(Fx)}, F_y = ${shortResult(Fy)}`);
-  let dydx = null, txt;
-  if (!isNumber(Fx) || !isNumber(Fy)) txt = 'not available: a partial derivative of F is not available here';
-  else if (Fy.value === 0 && Fx.value === 0) txt = 'not defined: F_x = F_y = 0 here, a singular point of the curve; the implicit function theorem does not apply, and the curve may have no tangent line here';
-  else if (Fy.value === 0) txt = 'not defined: F_y = 0 here, and F_x ≠ 0, so the curve has a vertical tangent: near this point it is a graph x(y), with dx/dy = −F_y/F_x = 0';
-  else { dydx = Fx.kind === 'exact' && Fy.kind === 'exact' && Fx.node && Fy.node ? K(S.neg(S.div(Fx.node, Fy.node))) : { kind: 'approx', method: 'floating point', value: -Fx.value / Fy.value }; txt = `−F_x/F_y = ${shortResult(dydx)}`; }
+  const dydx = I.dydx, txt = I.status === 'unavailable' ? 'not available: a partial derivative of F is not available here'
+    : I.status === 'singular' ? 'not defined: F_x = F_y = 0 here, a singular point of the curve; the implicit function theorem does not apply, and the curve may have no tangent line here'
+    : I.status === 'vertical' ? 'not defined: F_y = 0 here, and F_x ≠ 0, so the curve has a vertical tangent: near this point it is a graph x(y), with dx/dy = −F_y/F_x = 0'
+    : `−F_x/F_y = ${shortResult(dydx)}`;
   setText($('#c3-dydx'), on || near ? txt : `${txt} (but the point is not on the curve)`);
   cur = { on: on || near, dydx, Fx, Fy, fn };
   check({ mode: 'imp', ...cur, si, fromPreset: si.fromPreset }, byLearner);
