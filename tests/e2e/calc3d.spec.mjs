@@ -1,7 +1,7 @@
 // Milestone 3A.0: the 3D view (assets/kv/view3d/) and the Calculo 3D reference pages (dev/calculo-3d-reference/, developer
 // only). WebGL in a test browser is software rendering (SwiftShader or Mesa), never a real GPU: these tests check
 // behaviour, not speed, and every test records which renderer it got. Real-device testing is separate and pending.
-import { test, expect } from './fixtures.mjs';
+import { test, expect, ROOT } from './fixtures.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -235,8 +235,11 @@ test('device check page, copy mode (a claude.ai copy): pages tried in a frame on
   test.skip(info.project.name !== 'desktop');
   test.setTimeout(120000);
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  // as tools/perf/device-check-artifact.mjs sets it, here with the private preview's folders; first a host that cannot save files
-  await page.addInitScript(() => { window.KV_DEVICE_CHECK_COPY = { lab: '../calculo-3d/', learn: '../learn/', config: 'a copy (test)' }; window.claude = { use: async () => null }; });
+  // as tools/perf/device-check-artifact.mjs sets it, here with the folders of this build (public beta or private
+  // preview), relative to /dev/device-test/; first a host that cannot save files
+  const pub = fs.existsSync(`${ROOT}/calculo-3d/lagrange-multipliers/index.html`);
+  const where = pub ? { lab: '../../calculo-3d/', learn: '../../learn/' } : { lab: '../calculo-3d/', learn: '../learn/' };
+  await page.addInitScript((w) => { window.KV_DEVICE_CHECK_COPY = { ...w, config: 'a copy (test)' }; window.claude = { use: async () => null }; }, where);
   await page.goto('/dev/device-test/?only=B7');
   await expect(page.locator('#route a')).toHaveCount(0);
   await expect(page.locator('#route [data-try]')).toHaveCount(8);
