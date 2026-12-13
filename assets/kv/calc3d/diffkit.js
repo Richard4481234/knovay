@@ -16,6 +16,8 @@ import { sig, dec, readNumber, $ } from './explorer.js';
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const num = (t) => readNumber(t).value;
+// an exact number's value without the explorers' input limit (|value| ≤ 10⁶), for computations checked beyond it
+export const numAny = (t) => { const c = coordinate(String(t).trim()); return c.node ? S.toFloat(c.node, {}) : c.float !== undefined ? c.float : NaN; };
 export const node = (t) => (coordinate(String(t)).node || S.num(Q.ZERO));
 const isZeroNode = (n) => n && n.t === 'n' && n.q.isZero();
 
@@ -82,8 +84,13 @@ export function quotient(fn, x, y, u, h) {
     if (isNumber(r)) return r;
   }
   const hv = num(h), val = (v1.value - v0.value) / hv;
-  return { kind: 'approx', method: 'floating point', value: val, cancellation: Math.abs(hv) < 1e-7 * Math.max(1, Math.abs(v0.value)), error: { value: Math.abs(val) * 1e-12 + 1e-16 * Math.max(1, Math.abs(v0.value)) / Math.abs(hv) } };
+  // cancellation: the two values agree in more than 7 digits; the rounding error of the quotient is about 10⁻¹⁶ of the
+  // values' size over h (3B.1: both used max(1, |f|), so they compared h with f's units and were absolute for a small f)
+  const big = Math.max(Math.abs(v0.value), Math.abs(v1.value));
+  return { kind: 'approx', method: 'floating point', value: val, cancellation: cancels(v0.value, v1.value), error: { value: Math.abs(val) * 1e-12 + 1e-16 * big / Math.abs(hv) } };
 }
+// two floating-point values that agree in more than 7 digits: their difference has lost them
+export const cancels = (v0, v1) => Math.abs(v1 - v0) < 1e-7 * Math.max(Math.abs(v0), Math.abs(v1));
 
 // ---------------------------------------------------------------- exact symmetric 2 × 2 eigenvalues
 // [[a, b], [b, d]] with exact rational entries: λ = (a + d)/2 ± √Δ/2, Δ = (a − d)² + 4b², written exactly
@@ -193,7 +200,10 @@ export class SvgPlot {
 // y range of sampled values, padded, falling back to [−1, 1]
 export function rangeOf(vals, pad = 0.08) {
   const ok = vals.filter(Number.isFinite); if (!ok.length) return [-1, 1];
-  let lo = Math.min(...ok), hi = Math.max(...ok); if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+  // a range below 10⁻¹² of the values' size is rounding: pad it (by 1, or by half the size for small values); 3B.1:
+  // was hi − lo < 10⁻⁹, so the plot of a small function was drawn flat
+  let lo = Math.min(...ok), hi = Math.max(...ok); const m0 = Math.max(Math.abs(lo), Math.abs(hi));
+  if (hi - lo <= 1e-12 * m0 || hi === lo) { const d = m0 > 0 ? Math.min(1, 0.5 * m0) : 1; lo -= d; hi += d; }
   const m = (hi - lo) * pad; return [lo - m, hi + m];
 }
 

@@ -9,7 +9,8 @@ import * as S from '../calc/sym.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
 import { fn2, value, drawSurface, SvgMap, SvgPlot, rangeOf, levelHeights, num, node, esc, curveMesh } from './diffkit.js';
-import { regionOf, searchRegion, gridCheck } from './optkit.js';
+import { regionOf, extremeSummary, runOptJob } from './optkit.js';
+import { jobRunner } from './jobs.js';
 
 const B0 = { x: [-3, 3], y: [-3, 3] };
 // Exact candidates: [x, y, kind] with kind interior | nondiff | boundary | corner.
@@ -34,44 +35,66 @@ let cur = null;
 const ptText = (q) => (q.pe ? q.pe.map((t) => S.pretty(node(t))).join(', ') : q.p.map((v) => (Math.abs(v) < 1e-7 ? '0' : sig(v, 6))).join(', '));
 const valText = (v) => { const t = shortResult(v, 24); return v.kind === 'exact' && /[√πe]|ln/.test(t) ? `${t} ≈ ${sig(v.value, 6)}` : t; };
 const KIND = { interior: 'interior critical point', nondiff: 'f not differentiable here', boundary: 'extreme along a boundary piece', corner: 'corner' };
+// The region search, the grid check and the boundary's range run in a worker (3B.1, performance): the page draws the
+// surface and the region at once, shows that the candidates are being calculated, and fills them in when the newest
+// request's result arrives. The 3D window comes from a coarse grid computed here (for drawing only).
+const jobs = jobRunner(new URL('./opt-worker.js', import.meta.url), runOptJob, { onDone: finish, onError: (m) => { busy(false); setText($('#c3-r-msg'), `The calculation failed: ${m}`); } });
+const PANELS = ['#c3-cands', '#c3-verdict', '#c3-how', '#c3-grid'];
+function busy(on) {
+  for (const id of PANELS) $(id).setAttribute('aria-busy', on ? 'true' : 'false');
+  if (on) { $('#c3-cands').innerHTML = '<p class="la-help">Calculating the candidates…</p>'; setText($('#c3-verdict'), 'Calculating…'); setText($('#c3-how'), ''); setText($('#c3-grid'), 'Calculating…'); }
+}
+function coarseRange(fn, Rg) {
+  const xs = Rg.outline.map((q) => q[0]), ys = Rg.outline.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  let lo = Infinity, hi = -Infinity;
+  for (let j = 0; j <= 40; j++) for (let i = 0; i <= 40; i++) { const x = x0 + (x1 - x0) * i / 40, y = y0 + (y1 - y0) * j / 40; if (!Rg.inside(x, y)) continue; const v = fn.f([x, y]); if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+  for (const piece of Rg.pieces) for (let i = 0; i <= 40; i++) { const v = fn.f(piece.at(i / 40)); if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+  return { lo, hi };
+}
 async function update(byLearner) {
   const Rg = regionOf(st.region); setText($('#c3-r-msg'), Rg.error || ''); if (Rg.error) return;
-  const fn = st.fn;
+  const fn = st.fn, exactCands = !!(st.preset && st.preset.cands && !st.regionByLearner);
+  cur = { Rg, cands: [], mx: null, mn: null, pending: true, byLearner };
+  busy(true);
+  jobs.request({ kind: 'region', f: fn.src, region: st.region, search: !exactCands });
+  writeHash({ f: fn.src, r: `${st.region.type}:${st.region.p.join(',')}`, o: st.open ? 1 : null });
+  // the window: the region's bounding box (padded), and f's values on the region (so both extremes show)
+  const xs = Rg.outline.map((q) => q[0]), ys = Rg.outline.map((q) => q[1]), px = 0.08 * Math.max(...xs) - 0.08 * Math.min(...xs) + 0.05, py = 0.08 * Math.max(...ys) - 0.08 * Math.min(...ys) + 0.05;
+  const C = coarseRange(fn, Rg), zr = Number.isFinite(C.lo) && Number.isFinite(C.hi) ? [C.lo, C.hi] : [-1, 1], pz = Math.max(0.05 * (zr[1] - zr[0]), 0.1);
+  const r4 = (v) => Math.round(v * 1000) / 1000;
+  await ensureView({ x: [r4(Math.min(...xs) - px), r4(Math.max(...xs) + px)], y: [r4(Math.min(...ys) - py), r4(Math.max(...ys) + py)], z: [r4(zr[0] - pz), r4(zr[1] + pz)] });
+  draw();
+}
+function finish(res) {
+  if (res.error) { busy(false); setText($('#c3-r-msg'), res.error); return; }
+  const Rg = regionOf(st.region); if (Rg.error) return;
+  const fn = st.fn, exactCands = !!(st.preset && st.preset.cands && !st.regionByLearner), byLearner = cur && cur.byLearner;
   let cands, how;
-  if (st.preset && st.preset.cands && !st.regionByLearner) {
+  if (exactCands) {
     cands = st.preset.cands.map(([x, y, kind]) => { const v = value(fn, x, y); return { p: [num(x), num(y)], pe: [x, y], kind, v, how: 'solved exactly' }; });
     how = `Every candidate was solved exactly (and checked independently); the list is complete, so the extreme value theorem's maximum and minimum are among them.`;
   } else {
-    const r = searchRegion(fn, Rg); cands = r.cands.map((q) => ({ ...q, v: { kind: 'approx', method: 'floating point', value: fn.f(q.p) } }));
+    const r = res.search; cands = r.cands.map((q) => ({ ...q, v: { kind: 'approx', method: 'floating point', value: fn.f(q.p) } }));
     how = `Found by searching (Newton's method inside from a grid of starts, ${r.stats ? `${r.stats.converged} of ${r.stats.starts} converging` : ''}; sampling and golden-section search along each boundary piece; the corners). A search can miss a candidate: these are the largest and smallest values FOUND.`;
   }
   cands = cands.filter((q) => Number.isFinite(q.v.value));
   if (st.open) cands = cands.filter((q) => q.kind === 'interior' || q.kind === 'nondiff');
-  const best = (sgn) => cands.reduce((m, q) => (m == null || sgn * (q.v.value - m.v.value) > 1e-12 * Math.max(1, Math.abs(m.v.value)) ? q : m), null);
-  const mx = best(1), mn = best(-1), G = gridCheck(fn, Rg);
-  cur = { Rg, cands, mx, mn, G, how };
-  const tie = (q) => cands.filter((c) => Math.abs(c.v.value - q.v.value) <= 1e-12 * Math.max(1, Math.abs(q.v.value)));
+  const G = res.grid, Sm = extremeSummary(cands, G, { open: st.open, boundary: res.boundary }), mx = Sm.mx, mn = Sm.mn;
+  cur = { Rg, cands, mx, mn, G, how, summary: Sm };
+  busy(false);
+  const tie = (q) => (q === mx ? Sm.maxTies : q === mn ? Sm.minTies : [q]);
   setText($('#c3-how'), how);
   let verdict;
   if (st.open) {
-    // the boundary's largest and smallest values (sampled): if they beat every interior value, the open region has no
-    // maximum (or minimum): f approaches them but no point of the region reaches them
-    let bhi = -Infinity, blo = Infinity; for (const piece of Rg.pieces) for (let i = 0; i <= 400; i++) { const v = fn.f(piece.at(i / 400)); if (Number.isFinite(v)) { bhi = Math.max(bhi, v); blo = Math.min(blo, v); } }
-    const noMax = !mx || bhi > mx.v.value + 1e-9 * Math.max(1, Math.abs(bhi)), noMin = !mn || blo < mn.v.value - 1e-9 * Math.max(1, Math.abs(blo));
+    const bhi = res.boundary.hi, blo = res.boundary.lo, noMax = Sm.noMax, noMin = Sm.noMin;
     cur.bhi = bhi; cur.blo = blo; cur.noMax = noMax; cur.noMin = noMin;
     verdict = `The region is open: its boundary is left out, so the extreme value theorem does not apply. ${noMax ? `On the boundary f reaches about ${sig(bhi, 6)}, more than at any interior candidate: f comes arbitrarily close to that value inside the region but never reaches it, so f has no maximum here.` : `The largest interior value, ${valText(mx.v)}, is more than f reaches on the boundary, so it is still the maximum.`} ${noMin ? `Likewise f approaches about ${sig(blo, 6)} near the boundary without reaching it: no minimum.` : `The smallest interior value, ${valText(mn.v)}, is still the minimum.`}`;
-  } else verdict = mx && mn ? `${st.preset && st.preset.cands && !st.regionByLearner ? 'Maximum' : 'Largest value found'} ${valText(mx.v)} at ${tie(mx).map((q) => `(${ptText(q)})`).join(' and ')}; ${st.preset && st.preset.cands && !st.regionByLearner ? 'minimum' : 'smallest value found'} ${valText(mn.v)} at ${tie(mn).map((q) => `(${ptText(q)})`).join(' and ')}.` : 'No candidates were found.';
-  $('#c3-cands').innerHTML = `<table class="c3-table"><caption>Candidates for the extreme values on ${esc(Rg.text)}${st.open ? ' (open: boundary left out)' : ''}</caption><thead><tr><th scope="col">Point</th><th scope="col">Why it is a candidate</th><th scope="col">f there</th></tr></thead><tbody>${cands.map((q) => `<tr${q === mx || q === mn ? ' class="c3-best"' : ''}><th scope="row">(${esc(ptText(q))})</th><td>${esc(KIND[q.kind])}</td><td>${esc(valText(q.v))}${mx && !cur.noMax && tie(mx).includes(q) ? ' <b>largest</b>' : ''}${mn && !cur.noMin && tie(mn).includes(q) ? ' <b>smallest</b>' : ''}</td></tr>`).join('')}</tbody></table>`;
-  const el = $('#c3-verdict'); setText(el, verdict); el.dataset.kind = st.open ? 'disproved' : st.preset && st.preset.cands && !st.regionByLearner ? 'proved' : 'evidence';
-  setText($('#c3-grid'), G.n ? `A grid of ${G.n} points of the region gives values from ≈${sig(G.lo, 6)} to ≈${sig(G.hi, 6)}${!st.open && mx && G.hi > mx.v.value + 1e-6 * Math.max(1, Math.abs(G.hi)) ? ': larger than the largest candidate, so the search missed one' : !st.open && mn && G.lo < mn.v.value - 1e-6 * Math.max(1, Math.abs(G.lo)) ? ': smaller than the smallest candidate, so the search missed one' : ', consistent with the candidates'} (inexact: a grid can miss a narrow peak).` : '—');
-  // the window: the region's bounding box (padded), and all of f's values on the region (so both extremes show)
-  const xs = Rg.outline.map((q) => q[0]), ys = Rg.outline.map((q) => q[1]), px = 0.08 * Math.max(...xs) - 0.08 * Math.min(...xs) + 0.05, py = 0.08 * Math.max(...ys) - 0.08 * Math.min(...ys) + 0.05;
-  const zr = Number.isFinite(G.lo) && Number.isFinite(G.hi) ? [G.lo, G.hi] : [-1, 1], pz = Math.max(0.05 * (zr[1] - zr[0]), 0.1);
-  const r4 = (v) => Math.round(v * 1000) / 1000;
-  await ensureView({ x: [r4(Math.min(...xs) - px), r4(Math.max(...xs) + px)], y: [r4(Math.min(...ys) - py), r4(Math.max(...ys) + py)], z: [r4(zr[0] - pz), r4(zr[1] + pz)] });
-  draw();
+  } else verdict = mx && mn ? `${exactCands ? 'Maximum' : 'Largest value found'} ${valText(mx.v)} at ${tie(mx).map((q) => `(${ptText(q)})`).join(' and ')}; ${exactCands ? 'minimum' : 'smallest value found'} ${valText(mn.v)} at ${tie(mn).map((q) => `(${ptText(q)})`).join(' and ')}.` : 'No candidates were found.';
+  $('#c3-cands').innerHTML = `<table class="c3-table"><caption>Candidates for the extreme values on ${esc(Rg.text)}${st.open ? ' (open: boundary left out)' : ''}</caption><thead><tr><th scope="col">Point</th><th scope="col">Why it is a candidate</th><th scope="col">f there</th></tr></thead><tbody>${cands.map((q) => `<tr${q === mx || q === mn ? ' class="c3-best"' : ''}><th scope="row">(${esc(ptText(q))})</th><td>${esc(KIND[q.kind])}</td><td>${esc(valText(q.v))}${mx && !cur.noMax && Sm.maxTies.includes(q) ? ' <b>largest</b>' : ''}${mn && !cur.noMin && Sm.minTies.includes(q) ? ' <b>smallest</b>' : ''}</td></tr>`).join('')}</tbody></table>`;
+  const el = $('#c3-verdict'); setText(el, verdict); el.dataset.kind = st.open ? 'disproved' : exactCands ? 'proved' : 'evidence';
+  setText($('#c3-grid'), G.n ? `A grid of ${G.n} points of the region gives values from ≈${sig(G.lo, 6)} to ≈${sig(G.hi, 6)}${!st.open && Sm.gridAbove ? ': larger than the largest candidate, so the search missed one' : !st.open && Sm.gridBelow ? ': smaller than the smallest candidate, so the search missed one' : ', consistent with the candidates'} (inexact: a grid can miss a narrow peak).` : '—');
+  if (view) draw();
   check({ fn, cur, open: st.open, fromPreset: st.fromPreset, regionByLearner: st.regionByLearner }, byLearner);
-  writeHash({ f: fn.src, r: `${st.region.type}:${st.region.p.join(',')}`, o: st.open ? 1 : null });
 }
 function draw() {
   if (!view || !cur) return;

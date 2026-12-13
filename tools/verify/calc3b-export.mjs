@@ -182,7 +182,7 @@ const B0_5 = { x: [-2, 2], y: [-2, 2] };
 out.b5 = B5P.map((c) => {
   const fn = fn2(c.src), C = DC.findCritical(fn, c.cps === undefined ? null : { cps: c.cps, family: !!c.family }, c.k || '1', B0_5);
   const pts = (C.floats || C.points.map(() => null)).map((pf, i) => {
-    const [x, y] = C.points[i], H = DC.hessianAt(fn, x, y, pf);
+    const [x, y] = C.points[i], H = DC.hessianAt(fn, x, y, pf, pf && C.search ? C.search.Hscale : null);
     return { p: C.points[i], pf, kind: H.kind || null, error: H.error || null, H: H.H ? H.H.map(R) : null, det: H.det ? R(H.det) : null, lam: H.lam || null, eig: H.eigE ? { text: H.eigE.text, rational: H.eigE.rational ? H.eigE.rational.map((q) => q.toString()) : null } : null };
   });
   // the Hessian at some points that are not critical, too (the explorer shows it anywhere)
@@ -230,12 +230,13 @@ out.b7 = [...B7P.map((p) => ({ ...p, preset: true })), ...typed.map((p) => ({ ..
   const f = fn2(c.f), g = fn2(c.g), pr = c.preset ? c : null, curveObj = OK.constraintCurve(g, c.c, pr);
   if (curveObj.error) return { f: c.f, g: c.g, c: c.c, preset: c.preset, error: curveObj.error };
   const L = OK.lagrangeSolve(f, g, c.c, pr, curveObj);
-  const q = L.sols.find((s) => s.onCurve), d = 1e-4 * Math.max(1, Math.abs(Number(c.c)));
-  const rate = q ? (OK.followSolution(f, g, q, Number(c.c) + d) - OK.followSolution(f, g, q, Number(c.c) - d)) / (2 * d) : null;
+  // λ as a rate, as the page computes it (3B.1: lagrangeRate, with a step relative to c and g's size)
+  const RT = OK.lagrangeRate(f, g, L, c.c), q = RT ? RT.q : null, rate = RT ? RT.rate : null;
   return {
     f: c.f, g: c.g, c: c.c, preset: c.preset, compact: !!c.compact, exact: L.exact,
-    sols: L.sols.map((s) => ({ x: s.x ?? null, y: s.y ?? null, l: s.l ?? null, p: s.p, lam: s.lam, v: s.v, onCurve: s.onCurve, kind: s.kind })),
-    sing: L.sing.map((s) => ({ x: s.x ?? null, y: s.y ?? null, p: s.p, v: s.v })),
+    sols: L.sols.filter((s) => s.status === 'valid').map((s) => ({ x: s.x ?? null, y: s.y ?? null, l: s.l ?? null, p: s.p, lam: s.lam, v: s.v, onCurve: s.onCurve, kind: s.kind })),
+    unconfirmed: L.sols.filter((s) => s.status !== 'valid').length,
+    sing: L.sing.filter((s) => s.status === 'valid').map((s) => ({ x: s.x ?? null, y: s.y ?? null, p: s.p, v: s.v })),
     along: L.along.map((a) => ({ p: a.p, v: a.v, kind: a.kind, lagrange: a.lagrange, singular: a.singular })),
     rate: rate, rateLam: q ? q.lam : null, rateAt: q ? q.p : null,
   };

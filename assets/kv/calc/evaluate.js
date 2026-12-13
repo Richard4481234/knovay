@@ -12,17 +12,26 @@
 import { Q, LimitError } from '../la/rational.js';
 import * as S from './sym.js';
 import { exact, approx, undef, indeterminate, unresolved } from './result.js';
+import { compileEnclosure, domainDecider } from './enclose.js';
 
 class Fail extends Error { constructor(result) { super(result.reason || result.kind); this.result = result; } }
 const fail = (r) => { throw new Fail(r); };
 const TINY = 1e-9;   // a constant expression whose floating-point value is smaller than this (relative) is not trusted
 
 // The sign of a constant expression: 1, −1, 0 (exactly), or null when floating point cannot be trusted to decide.
+// 3B.1: the test |v| > 10⁻⁹·max(1, scale) cannot decide any constant smaller than 10⁻⁹ (10⁻¹⁴·√2, say). When it does
+// not decide, an outward-rounded interval enclosure of the constant (enclose.js) decides it if the interval excludes
+// 0; sin²(1) + cos²(1) − 1 and sin(π) still give an interval containing 0, so they stay undecided.
 export function signOf(x) {
   if (x.t === 'n') return x.q.sign();
   const v = S.toFloat(x, {}), scale = magnitude(x);
   if (!Number.isFinite(v)) return null;
-  return Math.abs(v) > TINY * Math.max(1, scale) ? Math.sign(v) : null;
+  if (Math.abs(v) > TINY * Math.max(1, scale)) return Math.sign(v);
+  return enclosedSign(x);
+}
+function enclosedSign(x) {
+  try { const E = compileEnclosure(x, [])([]); if (E && E[0] > 0) return 1; if (E && E[1] < 0) return -1; } catch (e) { /* not enclosable: undecided */ }
+  return null;
 }
 function magnitude(x) {   // the size of the largest term, to judge cancellation
   if (x.t === 'add') return Math.max(...x.a.map((t) => Math.abs(S.toFloat(t, {}))));
@@ -146,14 +155,31 @@ function power(a, b) {
   return S.pow(a, b);
 }
 
+function pointInside(c, floats) {
+  const vars = Object.keys(floats);
+  try { return domainDecider([c], vars, { depth: 0 })(vars.map((k) => [floats[k], floats[k]])) === 'inside'; } catch (e) { return false; }
+}
 function floatValue(F, floats, method) {
+  let enclosed = false;
   for (const c of F.conditions) {
-    const v = S.toFloat(c.expr, floats), ok = S.checkCondition(c.rel, v, 1e-12 * Math.max(1, Math.abs(v)));
+    const v = S.toFloat(c.expr, floats);
+    let ok = S.checkCondition(c.rel, v, 1e-12 * Math.max(1, Math.abs(v)));
+    // 3B.1: a nonzero value below 10⁻¹² is not decided by that tolerance (a denominator 10⁻¹⁴·x, say); an interval
+    // enclosure at the point decides it where rounding cannot change its sign (conditions against 0 only: the
+    // [−1, 1] test keeps its own margin at ±1). The value is then reported only if an enclosure of it is narrow
+    // (below), because near the edge of the domain floating point can lose digits: 1/(x − 0.1) at x = 0.1000000000001
+    // keeps its sign but not its value.
+    if (ok === null && c.rel !== '[-1,1]' && v !== 0) { ok = pointInside(c, floats) ? true : null; enclosed = enclosed || ok === true; }
     // A floating-point value exactly on the boundary proves nothing: the point is only approximately known.
     if (ok === null || (ok === false && Number.isFinite(v) && (v === 0 || (c.rel === '[-1,1]' && Math.abs(v) - 1 <= 1e-12)))) return unresolved(`the point is too close to where ${S.describeCondition(c)} fails to decide in floating point`);
     if (ok === false) return undef(`${S.describeCondition(c)} fails here`);
   }
   const value = S.toFloat(F.expr, floats);
   if (!Number.isFinite(value)) return unresolved('the value overflowed or could not be computed in floating point');
+  if (enclosed && !narrow(F, floats)) return unresolved('the point is too close to where the expression is undefined to compute its value accurately in floating point');
   return approx(value, method);
+}
+function narrow(F, floats) {
+  const vars = Object.keys(floats);
+  try { const E = compileEnclosure(F.expr, vars)(vars.map((k) => [floats[k], floats[k]])); return !!E && E[1] - E[0] <= 1e-9 * Math.max(Math.abs(E[0]), Math.abs(E[1])); } catch (e) { return false; }
 }

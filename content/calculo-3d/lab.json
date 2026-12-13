@@ -8,7 +8,7 @@
   "path": "/calculo-3d/",
   "stage": "Private preview",
   "note": "Calculo 3D is in development: these pages are a private preview and are not published.",
-  "intro": "Fifteen explorers for the first half of multivariable calculus: points and distance in space, functions of two variables and their graphs, quadric surfaces and their traces, contour maps and level surfaces, curves in space, tangents and arc length, velocity, acceleration and curvature, and cylindrical and spherical coordinates; then partial derivatives, tangent planes and linearization, the gradient and directional derivatives, the chain rule, the Hessian and critical points, extreme values on a region, and Lagrange multipliers. Exact where the mathematics allows; every approximation says how it was obtained.",
+  "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, and optimization. Multiple integrals and vector calculus are planned for future releases.",
   "pages": {
     "$comment": "Development only: generated under dev/calculo-3d/, noindex, not in the registry, menus, search or sitemap.",
     "visibility": "development",
@@ -38,7 +38,38 @@
     "numbersNote": "Coordinates, parameters and typed numbers are exact: 3/2 is three halves, and sqrt(2) and pi are the exact numbers. Results are exact where the mathematics allows (√14, 2π/3, κ = 4/17) and marked ≈ otherwise, with how they were obtained. Drawings are approximations: each page says what its picture can miss.",
     "devLabel": "Private preview, not published.",
     "lessonWord": "activity",
-    "devNote": "Milestone 3B private preview (packages 3A and 3B), generated for review only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site."
+    "devNote": "Milestone 3B private preview (packages 3A and 3B), generated for review only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site.",
+    "thumb": "assets/kv/thumbs/calculo-3d/mark.svg",
+    "panel": {
+      "$comment": "The home page's card for this lab, shown only when the lab is public (Milestone 3B.1): counts come from the registry and the lessons.",
+      "kind": "Multivariable calculus",
+      "parentKind": "Single-variable calculus",
+      "icon": "assets/kv/thumbs/calculo-3d/icon.svg",
+      "examples": [
+        "functions-of-two-variables",
+        "gradient-directional",
+        "lagrange-multipliers"
+      ]
+    },
+    "resultKinds": [
+      {
+        "term": "Exact",
+        "text": "Computed in exact arithmetic or decided symbolically. Fractions, roots and π are kept as they are: √14, 2π/3, κ = 4/17."
+      },
+      {
+        "term": "Approximate (≈)",
+        "text": "Computed in floating point or found by a numerical method, such as Newton's method, sampling or a grid. Each one says how it was obtained."
+      },
+      {
+        "term": "Heuristic",
+        "text": "The outcome of a search that can miss something: candidates for extreme values, or solutions found from many starting points. These pages never claim that such a list is complete."
+      },
+      {
+        "term": "Unresolved or unconfirmed",
+        "text": "The computation could not decide: a point too close to where an expression is undefined, or a candidate whose checks were not small enough. It is shown as such, never as a result."
+      }
+    ],
+    "reviewStatus": "The mathematics has been checked by automated tests only. An independent program, written with SymPy and mpmath and sharing no code with the explorers, checks the explorers' answers on their examples, on cases from the reviews and on seeded random cases; planted errors confirm that these checks catch mistakes; and browser tests check the pages. No mathematician has yet reviewed the lab independently, and a test suite is not a proof for every expression you can type. If a result looks wrong, please tell us with the feedback button."
   },
   "explorers": [
     {

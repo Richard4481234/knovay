@@ -11,7 +11,7 @@ import { describeDerivativeAt } from '../calc/diffat.js';
 import { patch, tubes, arrows, hex } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint } from './explorer.js';
 import { fn2, value, partialAt, provedDifferentiable, drawSurface, SvgMap, levelHeights, mapPointer, windowAround, num, node, t2, curveMesh } from './diffkit.js';
-import { unitDirection, directionalAt } from './diffcalc.js';
+import { unitDirection, directionalAt, agreeRel } from './diffcalc.js';
 
 const HALF = S.fromText('1/2', []).expr, sq = (x) => S.mul(x, x), K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
 // x²y/(x⁴ + y²) with f(0, 0) = 0: from the definition, D_u f(0, 0) = u₁²/u₂ for u₂ ≠ 0 and 0 for u₂ = 0 (proved in the
@@ -66,7 +66,7 @@ function compute(byLearner) {
   let dotText = '—';
   if (dot) {
     if (diff) dotText = `${shortResult(dot)}: equal to D_u f, as it must be where f is differentiable (here proved)`;
-    else if (isNumber(Du) && Math.abs(Du.value - dot.value) > 1e-12 * Math.max(1, Math.abs(Du.value))) dotText = `${shortResult(dot)}, which is NOT D_u f: the formula D_u f = ∇f · u needs f to be differentiable at the point, and here it is not`;
+    else if (isNumber(Du) && !agreeRel(Du.value, dot.value, Math.abs(gx.value * cur.u[0]) + Math.abs(gy.value * cur.u[1]))) dotText = `${shortResult(dot)}, which is NOT D_u f: the formula D_u f = ∇f · u needs f to be differentiable at the point, and here it is not`;
     else dotText = `${shortResult(dot)} (f was not shown differentiable here, so this is not guaranteed to be D_u f)`;
   }
   setText($('#c3-dot'), dotText);

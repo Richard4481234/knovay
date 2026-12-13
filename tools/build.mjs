@@ -235,14 +235,31 @@ export function subjectIndexHTML(reg, headingLevel = 'h3') {
   }).join('')}${planned.length ? `<p class="kv-coming"><b>Coming next:</b> ${planned.map((s) => esc(s.name)).join(' and ')}. Not available yet.</p>` : ''}</div>`;
 }
 
-export function labPanelsHTML(reg, cur) {
+// A published lab that lives inside a product (Calculo 3D, part of Calculo, at knovay.com/calculo-3d/) gets its own
+// card after its product's (Milestone 3B.1): its mark, its stage, its explorers and guided activities counted from the
+// registry and the lessons, its introduction and three of its flagships. Its product's card then names what each covers.
+function subLabPanels(reg, p, labs, lessons) {
+  const home = reg.products[p].home;
+  return labs.filter((l) => isPublic(l) && l.product === p && `${SITE}${l.path}` !== home && l.pages.panel).map((l) => {
+    const P = l.pages.panel, url = `${SITE}${l.path}`, n = reg.items.filter((it) => it.product === p && COUNTABLE.has(it.type) && it.url.startsWith(url)).length;
+    const acts = lessons.filter((x) => x.lab === l.dir).length, word = P.activityWord || ['guided activity', 'guided activities'];
+    const ex = (P.examples || []).map((slug) => l.explorers.find((e) => e.slug === slug)).filter(Boolean);
+    const mark = P.icon ? read(P.icon).trim() : PRODUCT_MARK[p];
+    return `<li class="kv-labpanel kv-labpanel--sub" data-lab="${l.dir}"><a class="kv-labpanel-main" href="${url}">${mark}<p class="kv-labpanel-kind">${esc(P.kind)}${l.stage ? ` <span class="kv-labpanel-stage">${esc(l.stage)}</span>` : ''}</p><h3>${esc(l.name)}</h3><span class="kv-labpanel-count">${plural(n, l.noun || ['explorer', 'explorers'])}${acts ? ` and ${plural(acts, word)}` : ''}</span><p>${esc(l.intro)}</p></a><ul class="kv-labpanel-ex" aria-label="Examples from ${esc(l.name)}">${ex.map((e) => `<li><a href="${url}${e.slug}/">${esc(e.title)}</a></li>`).join('')}</ul></li>`;
+  });
+}
+export function labPanelsHTML(reg, cur, labs = LABS, lessons = LESSONS) {
   // Proposal C (from B): one coloured panel per lab, with its count from the registry, what it is, and two or
   // three representative resources, all visible (no carousel).
   return `<ul class="kv-labpanels">${PRODUCT_ORDER.map((p) => {
+    const subs = reg.products[p] ? subLabPanels(reg, p, labs || [], lessons || []) : [];
+    return panelHTML(p, subs.length ? (labs || []).find((l) => isPublic(l) && l.product === p && l.pages.panel && l.pages.panel.parentKind).pages.panel.parentKind : null) + subs.join('');
+  }).join('')}</ul>`;
+  function panelHTML(p, kind) {
     const pr = reg.products[p], n = reg.counts.byProduct[p] || 0;
     const ex = (cur.labExamples[p] || []).map((id) => reg.items.find((i) => i.id === id)).filter(Boolean);
-    return `<li class="kv-labpanel" data-product="${p}"><a class="kv-labpanel-main" href="${pr.home}">${PRODUCT_MARK[p]}<h3>${esc(pr.name)}</h3><span class="kv-labpanel-count">${plural(n, pr.noun)}</span><p>${esc(pr.blurb)}</p></a><ul class="kv-labpanel-ex" aria-label="Examples from ${esc(pr.name)}">${ex.map((it) => `<li><a href="${esc(it.url)}">${esc(it.title.replace(/^UIL /, ''))}</a></li>`).join('')}</ul></li>`;
-  }).join('')}</ul>`;
+    return `<li class="kv-labpanel" data-product="${p}"><a class="kv-labpanel-main" href="${pr.home}">${PRODUCT_MARK[p]}${kind ? `<p class="kv-labpanel-kind">${esc(kind)}</p>` : ''}<h3>${esc(pr.name)}</h3><span class="kv-labpanel-count">${plural(n, pr.noun)}</span><p>${esc(pr.blurb)}</p></a><ul class="kv-labpanel-ex" aria-label="Examples from ${esc(pr.name)}">${ex.map((it) => `<li><a href="${esc(it.url)}">${esc(it.title.replace(/^UIL /, ''))}</a></li>`).join('')}</ul></li>`;
+  }
 }
 
 export function flagshipsHTML(reg, cur) {
@@ -439,7 +456,7 @@ function homeRegions(reg, year, cur) {
     csp: ads ? '' : `<meta http-equiv="Content-Security-Policy" content="${CSP}">`,
     // home.css is inlined: one render-blocking request fewer on the page where first paint matters most
     // (Milestone 1.6 benchmark: +110 ms on a throttled phone with it as a second stylesheet).
-    head: headAssets() + `\n<style>${read('assets/kv/home.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim()}</style>` + (ads ? '\n' + ADSENSE_LOADER : ''),
+    head: headAssets() + `\n<style>${read('assets/kv/home.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim()}</style>` + (PRODUCT_ORDER.some((p) => reg.products[p] && subLabPanels(reg, p, LABS, LESSONS).length) ? `\n<style>${read('assets/kv/home-sublab.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim()}</style>` : '') + (ads ? '\n' + ADSENSE_LOADER : ''),
     header: headerHTML('home'),
     footer: footerHTML(reg, year),
     'hero-stats': `<li><b>${sims}</b> simulations</li><li><b>${c.byProduct.games || 0}</b> math games</li><li><b>${c.byProduct.uil || 0}</b> UIL contest categories</li><li><b>${reg.subjects.filter((s) => s.status === 'available').length}</b> subjects</li>`,
@@ -610,6 +627,8 @@ const labDir = (lab) => lab.dir;
 const outPath = (lab) => (isPublic(lab) ? lab.path.slice(1) : `dev/${lab.path.slice(1)}`);
 const outUrl = (lab) => (isPublic(lab) ? lab.path : `/dev${lab.path}`);
 const thumbOf = (lab, slug) => (lab.pages.thumbs ? `/${lab.pages.thumbs}${slug}.svg` : null);
+// a lab without one thumbnail per explorer can give one for all of them (search results, its subject's tile)
+const itemThumbOf = (lab, slug) => thumbOf(lab, slug) || (lab.pages.thumb ? `/${lab.pages.thumb}` : null);
 function loadLabs(cur) {
   const root = path.join(ROOT, 'content'), labs = [], errors = [];
   const dirs = fs.existsSync(root) ? fs.readdirSync(root).filter((d) => fs.existsSync(path.join(root, d, 'lab.json'))).sort() : [];
@@ -643,7 +662,7 @@ function labItems(lab) {
   return lab.explorers.map((e) => {
     const url = `${SITE}${lab.path}${e.slug}/`;
     return { product: lab.product, type: 'simulation', slug: e.slug, file: `${e.slug}/`, href: `${e.slug}/`, url, title: e.title, blurb: e.description, words: '', section: e.section, sectionId: null,
-      thumbnail: thumbOf(lab, e.slug), level: e.level, keywords: e.keywords || [], source: { repo: 'knovay', file: `content/${labDir(lab)}/${e.slug}.html` },
+      thumbnail: itemThumbOf(lab, e.slug), level: e.level, keywords: e.keywords || [], source: { repo: 'knovay', file: `content/${labDir(lab)}/${e.slug}.html` },
       page: { title: e.title, description: e.description, canonical: url, h1: e.title } };
   });
 }
@@ -736,7 +755,7 @@ ${pathwayHTML(lab, lessons)}
 <h2 id="la-all-h">All explorers</h2><p>${esc(P.allIntro || '')}</p><ul class="la-cards" aria-labelledby="la-all-h">${cards}</ul>
 ${lessons.length ? `<h2 id="la-lessons-h">Guided ${P.lessonWord ? `${P.lessonWord.replace(/y$/, 'ie')}s` : 'lessons'}</h2><ul class="la-lessons">${lessons.map((l) => `<li><a href="${lessonHref(l)}" data-lesson="${l.id}">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}</li>`).join('')}</ul>` : ''}
 ${lab.planned ? `<h2>What ${esc(lab.nameInSentence || lab.name)} does not cover</h2><p class="la-planned">${esc(lab.status)}</p><ul class="la-planned">${lab.planned.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
-${P.numbersNote ? `<h2>How the numbers work</h2><p class="la-hub-intro">${esc(P.numbersNote)}</p>` : ''}${subjectLinks}
+${P.numbersNote ? `<h2>How the numbers work</h2><p class="la-hub-intro">${esc(P.numbersNote)}</p>` : ''}${P.resultKinds ? `<h2 id="la-results-h">What each kind of result means</h2><dl class="la-results" aria-labelledby="la-results-h">${P.resultKinds.map((k) => `<dt>${esc(k.term)}</dt><dd>${esc(k.text)}</dd>`).join('')}</dl>` : ''}${P.reviewStatus ? `<h2>How the mathematics has been checked</h2><p class="la-hub-intro">${esc(P.reviewStatus)}</p>` : ''}${subjectLinks}
 </div></div></div>`;
   out.push([`${outPath(lab)}index.html`, pageShell({ reg, year, title: `${lab.name}: ${lab.subtitle.toLowerCase()} | Knovay`, description: `${lab.intro} Free, in the browser, no account needed.`.slice(0, 300), canonical: home, current: 'subjects', body, styles: P.styles || [], modules: P.hubModule ? [P.hubModule] : [], preloadFonts: true, noindex: !pub,
     jsonld: pub ? [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'CollectionPage', name: lab.name, alternateName: lab.subtitle, description: lab.tagline, url: home, isPartOf: { '@type': 'WebSite', name: 'Knovay', url: `${SITE}/` }, mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: it.url, name: it.title })) } }] : [] })]);

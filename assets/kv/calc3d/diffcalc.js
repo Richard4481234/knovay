@@ -9,6 +9,12 @@ import { criticalPoints, symEig2 } from '../calc/critical.js';
 import { fn2, value, partialAt, secondAt, quotient, provedDifferentiable, eigSym2, num, node } from './diffkit.js';
 import { domainDecider } from '../calc/enclose.js';
 
+// Two floating-point values of the same quantity agree when they differ by at most 10⁻¹² of the sizes involved: the
+// values and T, the sum of the sizes of the terms that make one of them (so a sum that cancels to about 0 is judged
+// against its terms, and multiplying f by any a ≠ 0 decides the same way). 3B.1: the explorers used 10⁻¹²·max(1, |v|),
+// an absolute 10⁻¹² for small values.
+export const agreeRel = (a, b, T = 0) => Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b), T);
+
 export const K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
 const HALF = S.fromText('1/2', []).expr, sq = (x) => S.mul(x, x);
 
@@ -92,7 +98,10 @@ export function chainPath(fn, r, t) {
   if (gx && gy && [gx, gy, dx, dy].every((q) => q.kind === 'exact' && q.node)) chain = K(S.add(S.mul(gx.node, dx.node), S.mul(gy.node, dy.node)));
   else if (gx && gy && [gx, gy, dx, dy].every(isNumber)) chain = { kind: 'approx', method: 'floating point', value: gx.value * dx.value + gy.value * dy.value };
   const direct = derivativeAt(comp, 't', { t });
-  const agree = chain && isNumber(direct) ? Math.abs(chain.value - direct.value) <= 1e-12 * Math.max(1, Math.abs(direct.value)) : null;
+  // agreement within 10⁻¹² of the sizes involved: the two values and the chain rule's two terms (3B.1: was 10⁻¹²·max(1, |value|),
+  // an absolute 10⁻¹² that called any two small rates equal)
+  const T = chain && [gx, gy, dx, dy].every(isNumber) ? Math.abs(gx.value * dx.value) + Math.abs(gy.value * dy.value) : 0;
+  const agree = chain && isNumber(direct) ? agreeRel(chain.value, direct.value, T) : null;
   return { X, Y, comp, xt, yt, dx, dy, pt, gx, gy, diff, chain, direct, agree };
 }
 // D(f∘g)(p) as the product Df(g(p))·Dg(p), against the partial derivatives of h = f∘g computed directly.
@@ -106,15 +115,19 @@ export function chainJacobian(fSrc, g, p) {
   const Dh = [derivativeAt(H, 'u', pt), derivativeAt(H, 'v', pt)];
   const allExact = Df && [...Df, ...Dg.flat()].every((q) => q.kind === 'exact' && q.node);
   const prod = allExact ? [0, 1].map((j) => K(S.add(S.mul(Df[0].node, Dg[0][j].node), S.mul(Df[1].node, Dg[1][j].node)))) : Df && [...Df, ...Dg.flat()].every(isNumber) ? [0, 1].map((j) => ({ kind: 'approx', method: 'floating point', value: Df[0].value * Dg[0][j].value + Df[1].value * Dg[1][j].value })) : null;
-  const agree = prod && Dh.every(isNumber) && prod.every((q, j) => Math.abs(q.value - Dh[j].value) <= 1e-12 * Math.max(1, Math.abs(Dh[j].value)));
+  const Tj = (j) => (Df && [...Df, Dg[0][j], Dg[1][j]].every(isNumber) ? Math.abs(Df[0].value * Dg[0][j].value) + Math.abs(Df[1].value * Dg[1][j].value) : 0);
+  const agree = prod && Dh.every(isNumber) && prod.every((q, j) => agreeRel(q.value, Dh[j].value, Tj(j)));
   return { fn, G1, G2, gx, gy, ok, Dg, Df, H, Dh, prod, agree };
 }
 // dy/dx = −F_x/F_y at p on F(x, y) = c, with the cases where the implicit function theorem does not give it.
 // status: 'ok' | 'unavailable' (a partial derivative is not available) | 'singular' (F_x = F_y = 0) | 'vertical' (F_y = 0)
 export function implicitSlope(Fsrc, cText, p) {
   const fn = fn2(Fsrc), [x, y] = p, Fv = value(fn, x, y), c = num(cText);
-  const on = Fv.kind === 'exact' && K(S.sub(Fv.node, node(cText))).value === 0, near = isNumber(Fv) && Math.abs(Fv.value - c) < 1e-9 * Math.max(1, Math.abs(c));
   const Fx = partialAt(fn, 'x', x, y), Fy = partialAt(fn, 'y', x, y);
+  // near the curve: |F − c| at most 10⁻⁹ of |c|, of |F| or of |∇F| times the window's width 5 (about the distance to
+  // the curve); 3B.1: was 10⁻⁹·max(1, |c|), absolute for a small F
+  const ng = isNumber(Fx) && isNumber(Fy) ? Math.hypot(Fx.value, Fy.value) : 0;
+  const on = Fv.kind === 'exact' && K(S.sub(Fv.node, node(cText))).value === 0, near = isNumber(Fv) && Math.abs(Fv.value - c) <= 1e-9 * Math.max(Math.abs(c), Math.abs(Fv.value), 5 * ng);
   let dydx = null, status;
   if (!isNumber(Fx) || !isNumber(Fy)) status = 'unavailable';
   else if (Fy.value === 0 && Fx.value === 0) status = 'singular';
@@ -143,7 +156,9 @@ export function findCritical(fn, pr, k, B) {
 // The Hessian at a point: exact entries where possible, the determinant, eigenvalues and the test (pf: floating-point
 // coordinates of a point found numerically; then everything is computed in floating point).
 export const fl = (E, pf) => approx(S.compileFloat(E, ['x', 'y'])(pf), 'floating point');
-export function hessianAt(fn, x, y, pf = null) {
+// scale: for a point found numerically (pf), the size of f's Hessian on the window (critical.js: Hscale); an
+// eigenvalue at most 10⁻⁹ of it counts as 0, as in the search itself
+export function hessianAt(fn, x, y, pf = null, scale = null) {
   const H = [['x', 'x'], ['x', 'y'], ['y', 'y']].map(([a, b]) => (pf ? fl(fn.d(a, b), pf) : valueAt(fn.d(a, b), { x, y })));
   if (!H.every(isNumber)) return { error: 'a second partial derivative is not available here' };
   const exact = H.every((r) => r.kind === 'exact' && r.node), [a, b, d] = H;
@@ -151,9 +166,12 @@ export function hessianAt(fn, x, y, pf = null) {
   const eigE = exact ? eigSym2(a.node, b.node, d.node) : null, num2 = symEig2(a.value, b.value, d.value);
   const lam = eigE ? eigE.values : num2.values;
   // eigenvalue signs: exact for exact entries (a rational eigenvalue's own sign; p ± q√f with √f irrational is never 0,
-  // so its floating-point sign is right); otherwise 0 when below 10⁻⁹ of the larger eigenvalue (floating point)
+  // so its floating-point sign is right); otherwise 0 when below 10⁻⁹ of the Hessian's size on the window (for a
+  // point found numerically: an approximate location next to a degenerate point, as for x⁴ + y⁴, has a tiny but
+  // nonzero Hessian), or of the larger eigenvalue here. 3B.1: the code used 10⁻⁹·max(1, larger), an absolute 10⁻⁹
+  // that called every eigenvalue of a small Hessian 0 (10⁻¹⁴(x² − y²) was 'inconclusive', not a saddle)
   const big = Math.max(Math.abs(num2.values[0]), Math.abs(num2.values[1]));
-  const s = eigE ? (eigE.rational ? eigE.rational.map((q) => q.sign()) : lam.map(Math.sign)) : num2.values.map((l) => (Math.abs(l) <= 1e-9 * Math.max(1, big) ? 0 : Math.sign(l)));
+  const s = eigE ? (eigE.rational ? eigE.rational.map((q) => q.sign()) : lam.map(Math.sign)) : num2.values.map((l) => (Math.abs(l) <= 1e-9 * (scale > 0 ? scale : big) ? 0 : Math.sign(l)));
   const kind = s.includes(0) ? 'inconclusive' : s[0] > 0 ? 'minimum' : s[1] < 0 ? 'maximum' : 'saddle';
   return { H, exact, det, eigE, lam, vec: num2.vectors, kind };
 }

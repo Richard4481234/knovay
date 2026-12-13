@@ -47,7 +47,9 @@ export function* marchingTetrahedra(f, bounds, n, c, { maxTriangles = MAX.triang
     const r = crossing(F, pa, pb, vals[a], vals[b], c);
     stats.evaluations += r ? r.evaluations : 0;
     let id = -1;
-    if (r && !(r.accepted === 'bracket' && r.residual > ACCEPT_JUMP * Math.max(1, Math.abs(c)))) {
+    // a jump: the bracket closed but |f − c| there is still comparable to its size at the edge's ends (3B.1: compared with
+    // 10⁻⁶·max(1, |c|), absolute, which missed small jumps of a small f and rejected crossings of a large one)
+    if (r && !(r.accepted === 'bracket' && r.residual > ACCEPT_JUMP * Math.max(Math.abs(vals[a]), Math.abs(vals[b])))) {
       id = pos.length / 3; pos.push(r.p[0], r.p[1], r.p[2]);
       if (r.residual > stats.maxResidual) stats.maxResidual = r.residual;
     }

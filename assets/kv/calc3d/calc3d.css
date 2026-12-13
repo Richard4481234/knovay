@@ -121,6 +121,8 @@ p.kv-math { white-space: normal; }
 .c3-map .c3-cand-max, .c3-plot .c3-cand-max { fill: #C2410C; stroke: #1b2433; stroke-width: 1.5; }
 .c3-map .c3-cand-min, .c3-plot .c3-cand-min { fill: #1D4ED8; stroke: #1b2433; stroke-width: 1.5; }
 .c3-map .c3-sing { fill: #fff; stroke: #B42318; stroke-width: 3; }
+.c3-map .c3-unconfirmed { stroke-dasharray: 2 2; }
+.c3-table tr.c3-unconfirmed th, .c3-table tr.c3-unconfirmed td { font-style: italic; }
 .c3-map .c3-eig { stroke: #7E22CE; stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
 .c3-formula { font-variant-numeric: tabular-nums; }
 .c3-verdict { border-left: 4px solid var(--kv-line); padding: var(--kv-s1, 6px) var(--kv-s2, 10px); margin: var(--kv-s2, 10px) 0; }
@@ -145,3 +147,7 @@ html[data-dark] .c3-map .c3-cand, html[data-dark] .c3-map .c3-sing { fill: #0f17
    the shortest description under it, so the content below does not jump when the view appears. */
 #c3-view:empty { box-sizing: content-box; aspect-ratio: 4 / 3; max-height: 78vh; padding-bottom: 120px; }
 @media (max-width: 600px) { #c3-view:empty { padding-bottom: 200px; } }
+/* Milestone 3B.1: the hub's list of what each kind of result means */
+.la-results { max-width: 70ch; margin: 0 0 var(--kv-s4); }
+.la-results dt { font-weight: 700; margin-top: var(--kv-s2); }
+.la-results dd { margin: 2px 0 0; }

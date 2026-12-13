@@ -44,7 +44,7 @@ async function ensureView(B) {
 const srcOf = () => (st.preset && st.preset.family ? `x^2 + (${st.k})*x*y + y^2` : st.src);
 // the critical points and the Hessian at a point: diffcalc.js
 function findCritical() { const C = findCriticalIn(st.fn, st.preset, st.k, B0); if (C.search) st.search = C.search; return C; }
-const hessianAt = (x, y, pf = null) => hessianAtPoint(st.fn, x, y, pf);
+const hessianAt = (x, y, pf = null) => hessianAtPoint(st.fn, x, y, pf, pf && st.search ? st.search.Hscale : null);
 async function update(byLearner) {
   if (!st.fn) return;
   if (!st.B) { const W = windowAround(st.fn, 0, 0, 2); await ensureView({ ...B0, z: W.z }); }

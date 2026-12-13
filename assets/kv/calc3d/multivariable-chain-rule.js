@@ -216,13 +216,20 @@ for (const id of ['#c3-iF', '#c3-ic', '#c3-ix', '#c3-iy']) $(id).addEventListene
 // clicking the map: moves t (path: the nearest point of the path), or moves P onto the curve (implicit)
 mapPointer($('#c3-map'), new SvgMap($('#c3-map'), B0), { step: 0.01, get: () => (mode === 'imp' ? si.p.map(num) : mode === 'path' && P ? [P.x([num(sp.t)]), P.y([num(sp.t)])] : [0, 0]), set: (q) => {
   if (mode === 'path') { const [a, b] = sp.ab.map(num); let best = null; for (let i = 0; i <= 400; i++) { const t = a + (b - a) * i / 400, d = Math.hypot(P.x([t]) - q[0], P.y([t]) - q[1]); if (Number.isFinite(d) && (!best || d < best.d)) best = { t, d }; } if (best) setT(t2(best.t), true); }
-  else if (mode === 'imp') { const fn = fn2(si.F), c = readNumber(si.c).value; let p = q.slice(); for (let i = 0; i < 30; i++) { const g = [fn.d('x'), fn.d('y')].map((E) => S.compileFloat(E, ['x', 'y'])(p)), v = fn.f(p) - c, n2 = g[0] * g[0] + g[1] * g[1]; if (!(n2 > 0) || !Number.isFinite(v)) break; p = [p[0] - v * g[0] / n2, p[1] - v * g[1] / n2]; if (Math.abs(v) < 1e-13) break; }
+  else if (mode === 'imp') { const fn = fn2(si.F), c = readNumber(si.c).value; let p = q.slice(); for (let i = 0; i < 30; i++) { const g = [fn.d('x'), fn.d('y')].map((E) => S.compileFloat(E, ['x', 'y'])(p)), v = fn.f(p) - c, n2 = g[0] * g[0] + g[1] * g[1]; if (!(n2 > 0) || !Number.isFinite(v)) break; const dp = [v * g[0] / n2, v * g[1] / n2]; p = [p[0] - dp[0], p[1] - dp[1]]; if (Math.hypot(...dp) <= 1e-14) break; }
     if (p.every(Number.isFinite)) { si.p = p.map((v) => String(+v.toPrecision(12))); si.fromPreset = false; $('#c3-ix').value = si.p[0]; $('#c3-iy').value = si.p[1]; update(true); } }
 } });
 linkButton($('#c3-link'), $('#c3-link-status'));
 
+// f's typical slope on the window (its range over the window's width), the size against which a rate along a path
+// counts as 0 (3B.1: the test was |rate| ≤ 10⁻⁶, absolute, so every path counted as level for a small f)
+function levelSlope(fn) {
+  let lo = Infinity, hi = -Infinity;
+  for (let j = 0; j <= 16; j++) for (let i = 0; i <= 16; i++) { const v = fn.f([B0.x[0] + 5 * i / 16, B0.y[0] + 5 * j / 16]); if (Number.isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+  return hi > lo ? (hi - lo) / 5 : 0;
+}
 check = await setupInvestigations('multivariable-chain-rule', [
-  { id: 'level-path', title: 'Level all the way', when: (s) => s.mode === 'path' && !s.fromPreset && (() => { const [a, b] = s.sp.ab.map(num); let moved = false, ok = true; const p0 = [s.P.x([a]), s.P.y([a])]; for (let i = 0; i <= 40; i++) { const t = a + (b - a) * i / 40, h = 1e-5 * Math.max(1, b - a), d = (s.P.g([t + h]) - s.P.g([t - h])) / (2 * h); if (!Number.isFinite(d) || Math.abs(d) > 1e-6) ok = false; if (Math.hypot(s.P.x([t]) - p0[0], s.P.y([t]) - p0[1]) > 1e-3) moved = true; } return ok && moved; })() },
+  { id: 'level-path', title: 'Level all the way', when: (s) => s.mode === 'path' && !s.fromPreset && (() => { const [a, b] = s.sp.ab.map(num); let moved = false, ok = true; const p0 = [s.P.x([a]), s.P.y([a])]; const slope = levelSlope(s.fn); for (let i = 0; i <= 40; i++) { const t = a + (b - a) * i / 40, h = 1e-5 * Math.max(1, b - a), d = (s.P.g([t + h]) - s.P.g([t - h])) / (2 * h); if (!Number.isFinite(d) || Math.abs(d) > 1e-6 * slope) ok = false; if (Math.hypot(s.P.x([t]) - p0[0], s.P.y([t]) - p0[1]) > 1e-3) moved = true; } return ok && moved; })() },
   { id: 'momentary', title: 'Momentarily level', when: (s) => s.mode === 'path' && isNumber(s.direct) && Math.abs(s.direct.value) <= 0.01 && s.gx && isNumber(s.gx) && Math.hypot(s.gx.value, s.gy.value) > 0.1 && isNumber(s.dx) && Math.hypot(s.dx.value, s.dy.value) > 0.1 },
   { id: 'implicit', title: 'Slope −1 on the circle', when: (s) => s.mode === 'imp' && S.key(s.fn.F.expr) === S.key(S.fromText('x^2 + y^2', ['x', 'y']).expr) && num(s.si.c) === 1 && s.on && s.dydx && Math.abs(s.dydx.value + 1) <= 0.02 },
 ]);

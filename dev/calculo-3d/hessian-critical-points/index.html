@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
 <link rel="stylesheet" href="/assets/kv/la/la.css?v=90a49b2adc">
 <link rel="stylesheet" href="/assets/kv/view3d/view3d.css?v=089b612b97">
-<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=0703b9adcf">
+<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=bb83593699">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 
 </head>
@@ -120,7 +120,7 @@
     <li>an eigenvalue 0: the test is <b>inconclusive</b>.</li>
   </ul>
   <p>Since λ₁λ₂ = D = f_xx f_yy − f_xy² and λ₁ + λ₂ = f_xx + f_yy, this is the familiar test: D > 0 with f_xx > 0 a minimum, D > 0 with f_xx < 0 a maximum, D < 0 a saddle, D = 0 no conclusion. Testing f_xx alone is not enough: x² + 3xy + y² has f_xx = 2 > 0, yet D = −5 and the origin is a saddle.</p>
-  <p>The eigenvalues are second derivatives of f along directions in the (x, y)-plane. They are not, in general, the principal curvatures of the surface z = f(x, y): those also depend on the slope, and agree with the eigenvalues only where the tangent plane is horizontal, at a critical point.</p>
+  <p>The eigenvalues are second derivatives of f along directions in the (x, y)-plane. At a critical point, where the tangent plane is horizontal, they are the principal curvatures of the surface z = f(x, y), measured with the upward unit normal (with the downward normal their signs change). Away from critical points the principal curvatures also depend on the slope, so the two sets of numbers generally differ, although they can still agree at some points (on a tilted plane, both are 0 everywhere).</p>
   <h3>When the test says nothing</h3>
   <p>D = 0 does not mean a saddle. At the origin, x⁴ + y⁴ has a minimum, −(x⁴ + y⁴) a maximum, x⁴ − y⁴ and the monkey saddle x³ − 3xy² saddle points, and all four have H = 0 there. (x − y)², and x² + kxy + y² with k = ±2, have a whole line of critical points, each with one eigenvalue 0. Then the decision needs f itself: higher derivatives, or how f behaves along paths. An inconclusive test is still a critical point: the search reports it as one, not as "none found".</p>
   <h3>Exact or found</h3>
@@ -142,6 +142,6 @@
 <script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
 
-<script type="module" src="/assets/kv/calc3d/hessian-critical-points.js?v=ef65ea12ff"></script>
+<script type="module" src="/assets/kv/calc3d/hessian-critical-points.js?v=211884a60d"></script>
 </body>
 </html>

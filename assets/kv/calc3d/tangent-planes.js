@@ -112,7 +112,7 @@ function ratioPlot(Lr) {
   for (let k = 0; k <= 40; k += 1) {
     const r = 2 ** -k; let m = 0, scale = Math.abs(f0);
     for (let i = 0; i < 64; i++) { const t = (2 * Math.PI * i) / 64, x = a + r * Math.cos(t), y = b + r * Math.sin(t), v = st.fn.f([x, y]); if (!Number.isFinite(v)) { m = NaN; break; } scale = Math.max(scale, Math.abs(v)); m = Math.max(m, Math.abs(v - f0 - fx * (x - a) - fy * (y - b)) / r); }
-    const fl = 8 * Number.EPSILON * Math.max(1, scale) / r;
+    const fl = 8 * Number.EPSILON * (scale || Number.MIN_VALUE) / r;   // rounding in f's values, as a ratio (3B.1: was max(1, scale), absolute for a small f)
     pts.push([Math.log10(r), m > 0 ? Math.log10(m) : NaN, m <= 4 * fl]); floor.push([Math.log10(r), Math.log10(fl)]);
   }
   const ys = pts.map((p) => p[1]).filter(Number.isFinite), lo = Math.max(-17, Math.min(...ys, 0) - 1), hi = Math.max(...ys, 1) + 0.5;
