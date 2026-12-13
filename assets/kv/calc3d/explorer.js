@@ -17,8 +17,10 @@ export { sig };
 // tests and by anyone who wants the simpler drawing). The three.js comparison backend is not offered on explorer
 // pages: it stays on the developer reference pages until the device testing is complete.
 export function rendererChoice() { return params.get('renderer') === 'canvas' ? 'canvas' : 'auto'; }
-export async function explorerView(el, opts) {
-  const view = await createView3d(el, { backend: rendererChoice(), ...opts });
+// reuse: the view this one replaces, if any. It is reset in place (same canvas and WebGL context, which are slow to
+// create) instead of being destroyed and built again; the result is the same as a new view (Milestone 3B).
+export async function explorerView(el, opts, reuse = null) {
+  const view = reuse && !reuse.destroyed ? reuse.reset({ backend: rendererChoice(), ...opts }) : await createView3d(el, { backend: rendererChoice(), ...opts });
   window.kvView3d = view;   // read by the browser tests and the benchmark runner; it changes nothing on its own
   return view;
 }

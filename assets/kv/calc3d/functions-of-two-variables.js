@@ -32,8 +32,8 @@ async function ensureView() {
   making = makeView(want); await making; making = null;
 }
 async function makeView(want) {
-  if (view) { view.destroy(); view = null; }
-  view = await explorerView($('#c3-view'), { bounds: { x: [-W, W], y: [-W, W], z: [-Z, Z] }, label: 'The graph of f above the xy-plane', describe, axesOptions: { step: W <= 3 ? 1 : W / 5 } });
+  const reuse = view; view = null;
+  view = await explorerView($('#c3-view'), { bounds: { x: [-W, W], y: [-W, W], z: [-Z, Z] }, label: 'The graph of f above the xy-plane', describe, axesOptions: { step: W <= 3 ? 1 : W / 5 } }, reuse);
   view.__win = want;
   view.on('backend', () => draw());
   view.on('pick', ({ point }) => { setProbe(exactText(snap(point[0])), exactText(snap(point[1])), true); });
@@ -58,15 +58,24 @@ function domainMap() {
   const M = 100, h = (2 * W) / M, X = (x) => ((x + W) / (2 * W)) * 400, Y = (y) => 400 - ((y + W) / (2 * W)) * 400;
   const decide = domainDecider(F.conditions, ['x', 'y'], { budget: 40000 }), ok = conditionTester(F.conditions);
   let inside = '', edge = '', out = '';
-  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
-    const x0 = -W + i * h, y0 = -W + j * h, r = F.conditions.length ? decide([[x0, x0 + h], [y0, y0 + h]]) : 'inside';
-    const rect = `M${X(x0).toFixed(1)} ${Y(y0 + h).toFixed(1)}h4v4h-4z`;
-    if (r === 'inside') inside += rect; else if (ok([x0 + h / 2, y0 + h / 2])) edge += rect; else out += rect;
-  }
+  // Blocks of cells first (Milestone 3B, performance): a block on which every condition provably holds is dark as a
+  // whole, since then it holds on each of its cells; any other block is split in four, down to single cells, which
+  // are decided exactly as before. Same picture, far fewer interval evaluations for the usual domains.
+  const rect = (i0, j0, ni, nj) => `M${X(-W + i0 * h).toFixed(1)} ${Y(-W + (j0 + nj) * h).toFixed(1)}h${4 * ni}v${4 * nj}h${-4 * ni}z`;
+  const block = (i0, i1, j0, j1) => {
+    const x0 = -W + i0 * h, x1 = -W + i1 * h, y0 = -W + j0 * h, y1 = -W + j1 * h;
+    const r = F.conditions.length ? decide([[x0, x1], [y0, y1]]) : 'inside';
+    if (r === 'inside') { inside += rect(i0, j0, i1 - i0, j1 - j0); return; }
+    if (i1 - i0 === 1 && j1 - j0 === 1) { if (ok([x0 + h / 2, y0 + h / 2])) edge += rect(i0, j0, 1, 1); else out += rect(i0, j0, 1, 1); return; }
+    const im = i1 - i0 > 1 ? (i0 + i1) >> 1 : i1, jm = j1 - j0 > 1 ? (j0 + j1) >> 1 : j1;
+    for (const [a, b] of im < i1 ? [[i0, im], [im, i1]] : [[i0, i1]]) for (const [c, d] of jm < j1 ? [[j0, jm], [jm, j1]] : [[j0, j1]]) block(a, b, c, d);
+  };
+  block(0, M, 0, M);
   let s = `<title id="c3-dom-t">The domain of f in the xy-plane</title><path class="c3-dom-in" d="${inside}"/><path class="c3-dom-edge" d="${edge}"/><path class="c3-dom-out" d="${out}"/>`;
   const rings = [];
   for (const c of F.conditions.filter((c) => c.rel === '!=0')) {
-    const g = S.compileFloat({ expr: c.expr, conditions: [], variables: ['x', 'y'] }, ['x', 'y']), G = sampleGraph(g, { x: [-W, W], y: [-W, W] }, 80);
+    // the denominator's own conditions decide where it is continuous (Milestone 3B: no sampling test per cell edge)
+    const g = S.compileFloat({ expr: c.expr, conditions: [], variables: ['x', 'y'] }, ['x', 'y']), G = sampleGraph(g, { x: [-W, W], y: [-W, W] }, 80, { domain: { conditions: S.domain(c.expr), variables: ['x', 'y'] } });
     const segs = contours(g, G, [0])[0];
     s += `<path class="c3-dom-cut" d="${segs.map(([a, b]) => `M${X(a[0]).toFixed(1)} ${Y(a[1]).toFixed(1)}L${X(b[0]).toFixed(1)} ${Y(b[1]).toFixed(1)}`).join('')}"/>`;
     for (let k = 0; k < G.nx * G.ny; k++) if (G.values[k] === 0) rings.push([G.points[3 * k], G.points[3 * k + 1]]);

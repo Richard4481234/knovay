@@ -238,7 +238,9 @@ test('derivative existence: the tangent plane is drawn only where f is shown to 
   await page.goto(url('derivatives'));
   await expect(page.locator('#c3-exist tr')).toHaveCount(10);
   await expect(page.locator('#c3-exist [data-kind="nonexistent"]').first()).toBeVisible();
-  await expect(page.locator('#c3-exist [data-kind="unresolved"]')).toHaveCount(1);
+  // x|x| at 0 was the one undecided row before Milestone 3B; diffat's product rule now decides it: the derivative is 0
+  await expect(page.locator('#c3-exist [data-kind="unresolved"]')).toHaveCount(0);
+  await expect(page.locator('#c3-exist tr', { hasText: 'x|x| at x = 0' }).locator('[data-kind="exists"]')).toHaveCount(1);
   expect(errs).toEqual([]);
 });
 

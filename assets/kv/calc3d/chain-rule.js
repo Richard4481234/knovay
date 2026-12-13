@@ -41,8 +41,8 @@ async function ensureView(B) {
   while (making) await making;
   if (view && Bcur && view.__mode === mode && ['x', 'y', 'z'].every((k) => Bcur[k][0] === B[k][0] && Bcur[k][1] === B[k][1])) return;
   making = (async () => {
-    Bcur = B; if (view) { view.destroy(); view = null; }
-    view = await explorerView($('#c3-view'), { bounds: B, label: mode === 'path' ? 'A surface and a path lifted onto it' : mode === 'jac' ? 'The surface of f, and the image of a small grid under g' : 'The surface z = F(x, y) and its level curve F = c', describe, axesOptions: { step: 1 } });
+    Bcur = B; const reuse = view; view = null;
+    view = await explorerView($('#c3-view'), { bounds: B, label: mode === 'path' ? 'A surface and a path lifted onto it' : mode === 'jac' ? 'The surface of f, and the image of a small grid under g' : 'The surface z = F(x, y) and its level curve F = c', describe, axesOptions: { step: 1 } }, reuse);
     view.__mode = mode;
     view.on('backend', () => draw());
   })();

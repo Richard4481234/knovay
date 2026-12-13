@@ -42,8 +42,8 @@ export const fmtPoint = (p) => `(${p.map(fmt).join(', ')})`;
 
 export async function createView3d(container, opts = {}) {
   const id = `v3d-${++uid}`;
-  const bounds = opts.bounds || { x: [-3, 3], y: [-3, 3], z: [-2, 2] };
-  const fitted = fit(bounds);
+  let bounds = opts.bounds || { x: [-3, 3], y: [-3, 3], z: [-2, 2] };
+  let fitted = fit(bounds);
   let cam = clampCamera({ ...CAMERAS.default, ...(opts.camera || {}) });
   const objects = new Map();          // id -> { obj, pickable, centroid }
   let labelList = [], handleList = [], axisNames = opts.axisNames || ['x', 'y', 'z'];
@@ -343,6 +343,24 @@ export async function createView3d(container, opts = {}) {
     invalidate, renderNow, pick: (px, py) => { if (!vm) renderNow(); return pick(px, py); },
     project: (p) => (vm || viewMatrix(cam, fitted, size.w, size.h)).toScreen(p),
     async useBackend(name) { replaceCanvas(); return start(name); },   // for tests and the benchmark pages
+    get destroyed() { return destroyed; },
+    // A fresh start in the same place (Milestone 3B, performance): new bounds, label, description and camera, no
+    // objects, labels, handles or listeners, exactly as a new view would have, but keeping the canvas and its WebGL
+    // context, whose creation is the slowest part of making a view (tens of milliseconds, more in software WebGL).
+    reset(newOpts = {}) {
+      if (destroyed) return api;
+      opts = { backend: opts.backend, restoreTimeout: opts.restoreTimeout, ...newOpts };
+      bounds = opts.bounds || { x: [-3, 3], y: [-3, 3], z: [-2, 2] }; fitted = fit(bounds);
+      for (const k of Object.keys(listeners)) listeners[k].clear();
+      if (backend) for (const oid of objects.keys()) backend.remove(oid);
+      objects.clear();
+      if (opts.axes !== false) { const obj = axesAndFloor(bounds, opts.axesOptions); objects.set('__axes', { obj, pickable: false, centroid: fitted.center }); if (backend) backend.add('__axes', obj); }
+      labelList = []; setHandles([]); axisNames = opts.axisNames || ['x', 'y', 'z'];
+      clearTimeout(settleTimer); cam = clampCamera({ ...CAMERAS.default, ...(opts.camera || {}) });
+      stage.setAttribute('aria-label', opts.label || '3D view');
+      vm = null; invalidate(); refreshDescription();
+      return api;
+    },
     destroy() {
       destroyed = true; clearTimeout(lostTimer); clearTimeout(settleTimer); for (const k of Object.keys(listeners)) listeners[k].clear(); ro.disconnect(); document.removeEventListener('visibilitychange', onVisible);
       if (backend) backend.dispose(); backend = null; objects.clear();

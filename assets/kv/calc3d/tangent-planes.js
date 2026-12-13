@@ -31,9 +31,9 @@ async function ensureView(B) {
   while (making) await making;
   if (view && st.B && ['x', 'y', 'z'].every((k) => st.B[k][0] === B[k][0] && st.B[k][1] === B[k][1])) return;
   making = (async () => {
-    st.B = B; if (view) { view.destroy(); view = null; }
+    st.B = B; const reuse = view; view = null;
     const W = B.x[1] - B.x[0];
-    view = await explorerView($('#c3-view'), { bounds: B, label: 'A surface and the plane built from its partial derivatives', describe, axesOptions: { step: W >= 3 ? 1 : W / 4 } });
+    view = await explorerView($('#c3-view'), { bounds: B, label: 'A surface and the plane built from its partial derivatives', describe, axesOptions: { step: W >= 3 ? 1 : W / 4 } }, reuse);
     view.on('backend', () => draw());
   })();
   await making; making = null;

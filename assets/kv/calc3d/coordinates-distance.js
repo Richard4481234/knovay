@@ -67,8 +67,8 @@ async function ensureView() {
 }
 async function makeView(W) {
   state.W = W;
-  if (view) { view.destroy(); view = null; }
-  view = await explorerView($('#c3-view'), { bounds: { x: [-W, W], y: [-W, W], z: [-W, W] }, label: 'Two points in space with the distance between them', describe, axesOptions: { step: W / 5 } });
+  const reuse = view; view = null;
+  view = await explorerView($('#c3-view'), { bounds: { x: [-W, W], y: [-W, W], z: [-W, W] }, label: 'Two points in space with the distance between them', describe, axesOptions: { step: W / 5 } }, reuse);
   view.on('backend', () => draw());
 }
 function draw() {

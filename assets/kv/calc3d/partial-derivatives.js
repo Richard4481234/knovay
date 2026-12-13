@@ -30,8 +30,8 @@ async function ensureView(B) {
   while (making) await making;
   if (view && st.B && ['x', 'y', 'z'].every((k) => st.B[k][0] === B[k][0] && st.B[k][1] === B[k][1])) return;
   making = (async () => {
-    st.B = B; if (view) { view.destroy(); view = null; }
-    view = await explorerView($('#c3-view'), { bounds: B, label: 'A surface, the trace through a point, and its secant and tangent lines', describe, axesOptions: { step: 1 } });
+    st.B = B; const reuse = view; view = null;
+    view = await explorerView($('#c3-view'), { bounds: B, label: 'A surface, the trace through a point, and its secant and tangent lines', describe, axesOptions: { step: 1 } }, reuse);
     view.on('backend', () => draw());
     view.on('pick', ({ point }) => setPoint([sn(point[0]), sn(point[1])], true));
   })();

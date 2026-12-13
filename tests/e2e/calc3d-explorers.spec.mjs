@@ -1,5 +1,5 @@
-// Milestone 3A: the eight Calculo 3D explorers (dev/calculo-3d/, a private preview) and the two activities
-// (dev/learn/). WebGL in a test browser is software rendering: these tests check behaviour, not speed.
+// Milestones 3A and 3B: the fifteen Calculo 3D explorers (dev/calculo-3d/, a private preview) and the activities
+// (dev/learn/); the 3B-specific behaviour is in calc3d-3b.spec.mjs. WebGL in a test browser is software rendering: these tests check behaviour, not speed.
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -16,8 +16,9 @@ async function ready(page) {
 }
 const storageKeys = (page) => page.evaluate(() => Object.keys(localStorage).sort());
 
-test('the lab has exactly the eight explorers A1–A8 of the specification, in pathway order', () => {
-  expect(SLUGS).toEqual(['coordinates-distance', 'functions-of-two-variables', 'traces-quadrics', 'contour-maps', 'space-curves', 'tangents-arc-length', 'velocity-curvature', 'cylindrical-spherical']);
+test('the lab has exactly the fifteen explorers A1–A8 and B1–B7 of the specifications, in pathway order', () => {
+  expect(SLUGS).toEqual(['coordinates-distance', 'functions-of-two-variables', 'traces-quadrics', 'contour-maps', 'space-curves', 'tangents-arc-length', 'velocity-curvature', 'cylindrical-spherical',
+    'partial-derivatives', 'tangent-planes', 'gradient-directional', 'chain-rule', 'hessian-critical-points', 'extreme-values', 'lagrange-multipliers']);
   expect(LAB.pathway.map((p) => p.explorer)).toEqual(SLUGS);
   expect(LAB.pages.visibility).toBe('development');
 });

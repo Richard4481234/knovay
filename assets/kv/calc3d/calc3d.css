@@ -81,7 +81,9 @@ html[data-dark] .kl-sim .c3-map .kl-mt-path { stroke: #C084FC; }
 .kl-sim-fig { margin: var(--kv-s3) 0 0; }
 .kl-sim-fig .c3-map { max-width: 360px; }
 .kl-sim-caption { font-size: var(--kv-fs-sm); color: var(--kv-text-2); margin: 6px 0 0; }
-.la-page[data-product="calculo"] .la-step-n { background: var(--kv-calc); }
+/* white numbers need at least 4.5 : 1: --kv-calc (#0E8A67) gives 4.3, so the darker Calculo ink (#0A6E52, 6.3), fixed in both
+   themes because the dark theme's ink is light (Milestone 3B; axe skipped the one-digit numbers 1–9, not 10–15) */
+.la-page[data-product="calculo"] .la-step-n { background: #0A6E52; }
 .la-page[data-product="calculo"] .la-path { border-left-color: var(--kv-calc); }
 .la-page[data-product="calculo"] .la-qgroup { border-top-color: var(--kv-calc); }
 .c3-tablebox { margin: var(--kv-s3) 0; }
@@ -138,3 +140,8 @@ html[data-dark] .c3-map .c3-cand, html[data-dark] .c3-map .c3-sing { fill: #0f17
 .c3-key-path { --c3-key: #0A6E52; } .c3-key-con { --c3-key: #7E22CE; } .c3-key-quad { --c3-key: #7E22CE; } .c3-key-region { --c3-key: #0A6E52; }
 .c3-radios { border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); padding: 6px 12px 10px; margin: var(--kv-s2, 10px) 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .c3-radios legend { padding: 0 4px; }
+/* Milestone 3B (layout shift): the 3D view is built by script after the page has been laid out. Until then its place
+   is kept: the drawing area's own shape (4 : 3, as .v3d-stage in view3d.css) plus about the height of the buttons and
+   the shortest description under it, so the content below does not jump when the view appears. */
+#c3-view:empty { box-sizing: content-box; aspect-ratio: 4 / 3; max-height: 78vh; padding-bottom: 120px; }
+@media (max-width: 600px) { #c3-view:empty { padding-bottom: 200px; } }

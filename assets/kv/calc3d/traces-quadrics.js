@@ -27,8 +27,8 @@ async function ensureView() {
   while (making) await making;
   const W = Wfor(); if (view && st.W === W) return;
   making = (async () => {
-    st.W = W; if (view) { view.destroy(); view = null; }
-    view = await explorerView($('#c3-view'), { bounds: { x: [-W, W], y: [-W, W], z: [-W, W] }, label: 'A surface sliced by a plane, with the trace drawn where they meet', describe, axesOptions: { step: 1 } });
+    st.W = W; const reuse = view; view = null;
+    view = await explorerView($('#c3-view'), { bounds: { x: [-W, W], y: [-W, W], z: [-W, W] }, label: 'A surface sliced by a plane, with the trace drawn where they meet', describe, axesOptions: { step: 1 } }, reuse);
     view.on('backend', () => draw());
     const k = $('#c3-k'); k.min = String(-W); k.max = String(W);
   })();

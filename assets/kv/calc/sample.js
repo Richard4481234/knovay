@@ -238,13 +238,17 @@ export function sampleCurve(r, [a, b], { maxChord = 0.1, maxPoints = 4096, scale
     const nts = [ts[0]], npts = [pts[0]]; let changed = false;
     for (let i = 1; i < ts.length; i++) {
       const p = pts[i - 1], q = pts[i], o = pts[i - 2], len = ok(p) && ok(q) ? Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) : 0;
-      let split = ok(p) && ok(q) && len > maxChord;
-      if (!split && o && ok(o) && ok(p) && ok(q)) {
-        const u = [p[0] - o[0], p[1] - o[1], p[2] - o[2]], v = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
-        const cos = (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / ((Math.hypot(...u) * Math.hypot(...v)) || 1);
-        split = cos < Math.cos(3 * Math.PI / 180);
+      let split = ok(p) && ok(q) && len > maxChord, mid = null;
+      // A chord of length 0 has no direction, so the turn test says nothing about it (before Milestone 3B it always
+      // split, so a zero-length interval or a stretch where r is constant filled up to maxPoints). It is split only
+      // if r at the middle of its parameters is a different point: the curve went somewhere and came back.
+      if (!split && ok(p) && ok(q) && len === 0) {
+        if (ts[i] !== ts[i - 1]) { const m = r((ts[i - 1] + ts[i]) / 2); split = ok(m) && (m[0] !== p[0] || m[1] !== p[1] || m[2] !== p[2]); mid = m; }
+      } else if (!split && o && ok(o) && ok(p) && ok(q)) {
+        const u = [p[0] - o[0], p[1] - o[1], p[2] - o[2]], v = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], nu = Math.hypot(...u), nv = Math.hypot(...v);
+        if (nu > 0 && nv > 0) split = (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (nu * nv) < Math.cos(3 * Math.PI / 180);
       }
-      if (split && nts.length + (ts.length - i) < maxPoints) { const tm = (ts[i - 1] + ts[i]) / 2; nts.push(tm); npts.push(r(tm)); changed = true; }
+      if (split && nts.length + (ts.length - i) < maxPoints) { const tm = (ts[i - 1] + ts[i]) / 2; nts.push(tm); npts.push(mid || r(tm)); changed = true; }
       nts.push(ts[i]); npts.push(q);
     }
     ts = nts; pts = npts; if (!changed) break;

@@ -8,7 +8,7 @@ import { describe as describeResult } from '../calc/result.js';
 import { sampleGraph, contours, pieces } from '../calc/sample.js';
 import { criticalPoints, crossings, kindText } from '../calc/critical.js';
 import { gridSurface, segments, indexedMesh, ramp, hex } from '../view3d/meshes.js';
-import { levelRunner } from './levels.js';
+import { levelRunner, contourRunner } from './levels.js';
 import { $, $$, explorerView, expressionInput, setText, snap, dec, exactText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, markPoint, valueTable } from './explorer.js';
 
 const B2 = { x: [-3, 3], y: [-3, 3], z: [-3, 3] }, B3 = { x: [-3, 3], y: [-3, 3], z: [-3, 3] };
@@ -36,8 +36,8 @@ async function ensureView() {
   while (making) await making;
   if (view && view.__mode === mode) return;
   making = (async () => {
-    if (view) { view.destroy(); view = null; }
-    view = await explorerView($('#c3-view'), { bounds: mode === '2' ? B2 : B3, label: mode === '2' ? 'A surface with its contour lines' : 'A level surface of a function of three variables', describe });
+    const reuse = view; view = null;
+    view = await explorerView($('#c3-view'), { bounds: mode === '2' ? B2 : B3, label: mode === '2' ? 'A surface with its contour lines' : 'A level surface of a function of three variables', describe }, reuse);
     view.__mode = mode;
     view.on('backend', () => (mode === '2' ? draw2() : run3()));
     view.on('pick', ({ point }) => { if (mode === '2') setProbe([exactText(snap(point[0])), exactText(snap(point[1]))], true); });
@@ -67,25 +67,42 @@ function draw2() {
   setText($('#c3-crit'), cps.search && cps.search.constant ? 'f is constant on the window, so every point is a critical point' : s2.crit.length ? `${s2.crit.map((q) => `${kindText(q)} at about (${sig(q.p[0], 4)}, ${sig(q.p[1], 4)}), height ≈${sig(q.value, 6)}`).join('; ')}. Found by Newton's method from a grid of starting points; others may exist.` : 'none found in the window by Newton’s method from a grid of starting points (one could still be missed)');
   levels();
 }
+// The grey levels are traced in a worker (contourRunner) and kept until the function, the levels or the detail
+// change; moving the highlighted level or the probe traces only the one highlighted curve, here (Milestone 3B).
+let grey = { key: null, list: [], segs: [] }, greyKey = null;
+const contourJobs = contourRunner({
+  onDone: (r) => { if (r.key !== greyKey) return; grey = { key: r.key, list: r.levels, segs: r.segs, ms: r.ms }; levels(); },
+  onError: (msg) => setText($('#c3-levels'), `The grey levels could not be traced: ${msg}`),
+});
 function levels() {
   if (!view || view.__mode !== '2' || !s2.grid) return {};
-  const L = levelList(), all = contours(s2.f, s2.grid, [...L.list, s2.c]), hi = all[all.length - 1], lift = 0.01;
-  const pairs = [], floor = [];
-  L.list.forEach((v, i) => all[i].forEach(([a, b]) => pairs.push(Object.assign([[a[0], a[1], v + lift], [b[0], b[1], v + lift]], { color: [0.32, 0.35, 0.42] }))));
+  const L = levelList(), key = `${s2.src}|${L.list.join(',')}|${view.detail.contour}`;
+  if (key !== grey.key && key !== greyKey) { greyKey = key; contourJobs.request({ key, src: s2.src, bounds: { x: B2.x, y: B2.y }, n: view.detail.contour, zWindow: B2.z, levels: L.list }); }
+  const current = grey.key === key, gl = current ? grey.list : [], gs = current ? grey.segs : [];
+  const hiAll = contours(s2.f, s2.grid, [s2.c]), hi = hiAll[0], lift = 0.01;
+  const pairs = [], floor = [], on = $('#c3-on-surface').checked;
+  // the grey levels are one object, rebuilt only when they change; the highlighted level is another (Milestone 3B)
+  const greyShown = `${on}|${current ? key : ''}|${view.isFallback}`;
+  if (view.__grey !== greyShown) {
+    view.__grey = greyShown;
+    const gp = [];
+    gl.forEach((v, i) => gs[i].forEach(([a, b]) => gp.push(Object.assign([[a[0], a[1], v + lift], [b[0], b[1], v + lift]], { color: [0.32, 0.35, 0.42] }))));
+    if (on && gp.length) view.set('contours', Object.assign(segments(gp), { overlay: view.detail.lines })); else view.remove('contours');
+  }
   hi.forEach(([a, b]) => { pairs.push(Object.assign([[a[0], a[1], s2.c + lift], [b[0], b[1], s2.c + lift]], { color: hex('#C2410C') })); floor.push(Object.assign([[a[0], a[1], B2.z[0]], [b[0], b[1], B2.z[0]]], { color: hex('#C2410C') })); });
-  if ($('#c3-on-surface').checked) view.set('contours', Object.assign(segments(pairs), { overlay: view.detail.lines })); else view.remove('contours');
+  if (on && pairs.length) view.set('contour-hi', Object.assign(segments(pairs), { overlay: view.detail.lines })); else view.remove('contour-hi');
   view.set('floor', segments(floor));
   setText($('#c3-notes'), view.isFallback && $('#c3-on-surface').checked ? 'Drawn without WebGL: the level curves on the surface are drawn on top of it, so curves behind a hill show through. Untick “Show the level curves on the surface” to hide them; the map below is unaffected.' : '');
-  const n = hi.length ? pieces(hi) : 0, st = all.stats[all.length - 1], x = crossings(hi);
+  const n = hi.length ? pieces(hi) : 0, st = hiAll.stats[0], x = crossings(hi);
   const near = s2.crit.find((q) => q.kind === 'saddle' && Math.abs(q.value - s2.c) <= Math.max(0.005, 1e-9 * Math.abs(q.value)));
   let what = n ? `${n} piece${n === 1 ? '' : 's'} in the window (pieces that meet count as one)` : st.plateau ? 'no curve: f equals this value on a whole region' : 'f does not take this value in the drawn part of the window';
   if (x.length) what += `; the curve crosses itself at (${x.map((p) => `${sig(p[0], 3)}, ${sig(p[1], 3)}`).join('), (')})`;
   else if (near) what += `; this is the saddle's level (to within 0.005): two branches of the curve meet at the saddle near (${sig(near.p[0], 3)}, ${sig(near.p[1], 3)})`;
   if (st.unresolved) what += `; ${st.unresolved} crossing${st.unresolved === 1 ? '' : 's'} could not be located to tolerance and ${st.unresolved === 1 ? 'is' : 'are'} left out`;
   setText($('#c3-pieces'), what);
-  setText($('#c3-levels'), L.list.length ? `${L.list.length} levels, ${s2.count ? `evenly spread, ${sig(L.step, 3)} apart` : `every ${sig(L.step, 3)}`}, from ${sig(L.list[0], 3)} to ${sig(L.list[L.list.length - 1], 3)}, drawn thin and grey` : 'none in the window');
+  setText($('#c3-levels'), L.list.length ? `${current ? '' : '(tracing in the background) '}${L.list.length} levels, ${s2.count ? `evenly spread, ${sig(L.step, 3)} apart` : `every ${sig(L.step, 3)}`}, from ${sig(L.list[0], 3)} to ${sig(L.list[L.list.length - 1], 3)}, drawn thin and grey` : 'none in the window');
   setText($('#c3-c-out'), dec(s2.c, 3));
-  map(L, all, hi);
+  map({ list: gl }, gs, hi);
   probeInfo(false);
   view.describe();
   return { crossing: x.length > 0, nearSaddle: !!near };
@@ -188,7 +205,7 @@ for (const [id, m] of [['#c3-tab-2', '2'], ['#c3-tab-3', '3']]) {
 }
 chips($('#c3-presets'), PRESETS2, (p) => { s2.fromPreset = true; in2.set(p.src, false); setLevel(p.c, false); announce(p.name); });
 chips($('#c3-presets3'), PRESETS3, (p) => { s3.fromPreset = true; in3.set(p.src, false); setLevel3(p.c, false); announce(p.name); });
-const in2 = expressionInput($('#c3-f'), { variables: ['x', 'y'], msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: async (G, { byLearner }) => { s2.F = G; s2.f = S.compileFloat(G); if (byLearner) s2.fromPreset = false; if (mode !== '2') return; await ensureView(); draw2(); checkAll(byLearner); } });
+const in2 = expressionInput($('#c3-f'), { variables: ['x', 'y'], msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: async (G, { byLearner }) => { s2.F = G; s2.src = $('#c3-f').value; s2.f = S.compileFloat(G); if (byLearner) s2.fromPreset = false; if (mode !== '2') return; await ensureView(); draw2(); checkAll(byLearner); } });
 const in3 = expressionInput($('#c3-g'), { variables: ['x', 'y', 'z'], msg: $('#c3-g-msg'), readAs: $('#c3-g-read'), onChange: (G, { byLearner }) => { s3.F = G; if (byLearner) s3.fromPreset = false; if (mode === '3') { run3(); checkAll(byLearner); } } });
 $('#c3-c').addEventListener('input', (e) => setLevel(dec(+e.target.value, 2).replace('−', '-'), true));
 $('#c3-ct').addEventListener('change', (e) => setLevel(e.target.value.trim(), true));

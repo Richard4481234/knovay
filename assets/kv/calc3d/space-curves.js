@@ -23,8 +23,8 @@ async function ensureView(W) {
   while (making) await making;
   if (view && st.W === W) return;
   making = (async () => {
-    st.W = W; if (view) { view.destroy(); view = null; }
-    view = await explorerView($('#c3-view'), { bounds: { x: [-W, W], y: [-W, W], z: [-W, W] }, label: 'A curve in space with a point moving along it', describe, axesOptions: { step: W <= 3.5 ? 1 : 2 } });
+    st.W = W; const reuse = view; view = null;
+    view = await explorerView($('#c3-view'), { bounds: { x: [-W, W], y: [-W, W], z: [-W, W] }, label: 'A curve in space with a point moving along it', describe, axesOptions: { step: W <= 3.5 ? 1 : 2 } }, reuse);
     view.on('backend', () => draw());
   })();
   await making; making = null;
