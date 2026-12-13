@@ -85,7 +85,13 @@ class C3(Checker):
         va, vb = mp_eval(a, {}), mp_eval(b, {})
         if va is None or vb is None:
             return self.exact(area, False, f'{detail}: {a} vs {b} (not both defined)')
-        return self.floating(area + ' (symbolic undecided)', float(va), float(vb), float(numeric_tol * max(1, abs(vb))), detail)
+        # compared at 40 digits, not as doubles (Milestone 3B: before, float(va) == float(vb) passed differences below
+        # the double's precision, such as 10^-20, although the tolerance said 10^-30)
+        self.counts[('float', area + ' (symbolic undecided)')] += 1
+        ok = abs(mpmath.mpf(va) - mpmath.mpf(vb)) <= numeric_tol * max(1, abs(mpmath.mpf(vb)))
+        if not ok:
+            self.failures.append({'area': area, 'kind': 'float', 'detail': f'{detail}: {a} vs {b} ({va} vs {vb}) at 40 digits'})
+        return ok
 
 
 # ---------------------------------------------------------------- A1

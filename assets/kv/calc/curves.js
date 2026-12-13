@@ -96,7 +96,8 @@ export function derivativesAt(C, t) {
   }
   const vectors = orders.map((list, k) => {
     const bad = list.find((r) => !isNumber(r) || r.existence === 'one-sided');
-    if (bad) return { missing: bad.existence === 'nonexistent' ? 'does-not-exist' : bad.existence === 'one-sided' ? 'one-sided' : 'unresolved', why: bad.reason || bad.note || `the ${ORD[k]} derivative is one-sided here` };
+    // r itself undefined at t (as (t, ln t, 0) at 0): no derivative of any order exists there (before, 'unresolved')
+    if (bad) return { missing: bad.existence === 'nonexistent' || bad.existence === 'function-undefined' ? 'does-not-exist' : bad.existence === 'one-sided' ? 'one-sided' : 'unresolved', why: bad.reason || bad.note || `the ${ORD[k]} derivative is one-sided here`, rUndefined: bad.existence === 'function-undefined' || undefined };
     const ex = list.every((r) => r.kind === 'exact' && r.node);
     return { node: ex ? list.map((r) => r.node) : null, value: list.map((r) => r.value), exact: ex };
   });
@@ -109,7 +110,7 @@ const vnorm2 = (u) => dot(u, u);
 
 // Speed, curvature and torsion at t from the derivative vectors at t (used where a formula does not apply).
 function fromDerivatives(D, which) {
-  const [V, A, J] = D.vectors, need = (k, name) => (D.vectors[k].missing ? (D.vectors[k].missing === 'does-not-exist' ? undef(`${name} is not defined here: the ${ORD[k]} derivative r${'′'.repeat(k + 1)} does not exist`) : unresolved(`${name} was not decided here: ${D.vectors[k].why}`)) : null);
+  const [V, A, J] = D.vectors, need = (k, name) => (D.vectors[k].missing ? (D.vectors.some((w) => w.rUndefined) ? undef(`${name} is not defined here: r(t) is not defined at this point`) : D.vectors[k].missing === 'does-not-exist' ? undef(`${name} is not defined here: the ${ORD[k]} derivative r${'′'.repeat(k + 1)} does not exist`) : unresolved(`${name} was not decided here: ${D.vectors[k].why}`)) : null);
   const exactAll = (...xs) => xs.every((x) => x.exact);
   if (which === 'speed') {
     return need(0, 'the speed') || (V.exact ? constant(S.pow(vnorm2(V.node), S.num(Q.of(1, 2)))) : approxResult(Math.hypot(...V.value)));
@@ -162,7 +163,7 @@ export function accelerationAt(C, t, A = acceleration(C)) {
   const p = { [C.param]: t }, out = { aT: valueAt(A.aT, p), aN: valueAt(A.aN, p), accel: valueAt(A.accel, p) };
   if (Object.values(out).every(isNumber)) return out;
   const D = derivativesAt(C, t), [V, Acc] = D.vectors;
-  const miss = (k) => (D.vectors[k].missing === 'does-not-exist' ? undef(`not defined here: r${'′'.repeat(k + 1)} does not exist`) : unresolved(`not decided here: ${D.vectors[k].why}`));
+  const miss = (k) => (D.vectors.some((w) => w.rUndefined) ? undef('not defined here: r(t) is not defined at this point') : D.vectors[k].missing === 'does-not-exist' ? undef(`not defined here: r${'′'.repeat(k + 1)} does not exist`) : unresolved(`not decided here: ${D.vectors[k].why}`));
   if (!isNumber(out.accel)) out.accel = Acc.missing ? miss(1) : Acc.exact ? constant(S.pow(vnorm2(Acc.node), S.num(Q.of(1, 2)))) : approxResult(Math.hypot(...Acc.value));
   if (!isNumber(out.aT) || !isNumber(out.aN)) {
     if (V.missing || Acc.missing) { const m = V.missing ? miss(0) : miss(1); if (!isNumber(out.aT)) out.aT = m; if (!isNumber(out.aN)) out.aN = m; }

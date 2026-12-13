@@ -131,3 +131,11 @@ test('C: (t, 10⁻¹³t², 0) at t = 0: curvature 2·10⁻¹³, small but not ze
   assert.equal(nearlyParallel.status, 'unreliable'); assert.equal(nearlyParallel.N, null);
   assert.equal(frame(curve(['t^2', 't^3', '0']), 0), null, 'r′ = 0: no frame at all');
 });
+
+test('C: where r itself is undefined, so are its derivatives and every curve quantity (t, ln t, 0) at 0', () => {
+  const C = curve(['t', 'ln(t)', '0']), I = at(C, '0');
+  for (const k of ['speed', 'curvature', 'torsion']) { assert.equal(I[k].kind, 'undefined', k); assert.match(I[k].reason, /r\(t\) is not defined/); }
+  const D = derivativesAt(C, '0'); assert.deepEqual(D.vectors.map((v) => v.missing), ['does-not-exist', 'does-not-exist', 'does-not-exist']);
+  const A = accelerationAt(C, '0'); assert.equal(A.aT.kind, 'undefined'); assert.equal(A.aN.kind, 'undefined');
+  assert.equal(at(C, '1').speed.kind, 'exact');
+});
