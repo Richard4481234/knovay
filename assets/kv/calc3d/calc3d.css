@@ -73,3 +73,14 @@ html[data-dark] .c3-map .c3-grid { stroke: #222c3a; } html[data-dark] .c3-map .c
 .c3-mapfig .c3-map { max-width: 420px; }
 .c3-key-dir { --c3-key: #12305A; }
 .v3d-label.c3-dot { font-size: 13px; }
+/* the Calculo 3D activities (lesson pages load this stylesheet through the lab's lessonSims) */
+.kl-sim .c3-map .kl-mt-path { fill: none; stroke: #7E22CE; stroke-width: 3; stroke-linecap: round; }
+html[data-dark] .kl-sim .c3-map .kl-mt-path { stroke: #C084FC; }
+.kl-sim .c3-map .c3-tick { font-size: 15px; font-weight: 700; }
+.kl-sim-view { min-height: 260px; }
+.kl-sim-fig { margin: var(--kv-s3) 0 0; }
+.kl-sim-fig .c3-map { max-width: 360px; }
+.kl-sim-caption { font-size: var(--kv-fs-sm); color: var(--kv-text-2); margin: 6px 0 0; }
+.la-page[data-product="calculo"] .la-step-n { background: var(--kv-calc); }
+.la-page[data-product="calculo"] .la-path { border-left-color: var(--kv-calc); }
+.la-page[data-product="calculo"] .la-qgroup { border-top-color: var(--kv-calc); }

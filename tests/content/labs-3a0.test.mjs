@@ -10,22 +10,36 @@ const ROOT = new URL('../../', import.meta.url).pathname;
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, p))).digest('hex');
 
-test('Linearia’s pages are byte-identical to Knovay 2.2', () => {
-  const { files } = JSON.parse(read('tests/fixtures/linearia-2.2-hashes.json'));
+test('Linearia’s pages are byte-identical to Knovay 2.2 (lesson pages: apart from the runtime’s version token)', () => {
+  const { files, runtimeTokenNormalised } = JSON.parse(read('tests/fixtures/linearia-2.2-hashes.json'));
   assert.ok(Object.keys(files).length >= 25);
-  for (const [f, h] of Object.entries(files)) assert.equal(sha(f), h, f);
+  const norm = (f) => crypto.createHash('sha256').update(read(f).replace(/\/assets\/kv\/learn\/runtime\.js\?v=[0-9a-f]+/g, '/assets/kv/learn/runtime.js?v=RUNTIME')).digest('hex');
+  for (const [f, h] of Object.entries(files)) {
+    if (runtimeTokenNormalised.files[f]) assert.equal(norm(f), runtimeTokenNormalised.files[f], f);
+    else assert.equal(sha(f), h, f);
+  }
 });
 
-test('the Calculo 3D reference lab is development-only: dev/, noindex, nowhere public', () => {
-  const lab = JSON.parse(read('content/calculo-3d/lab.json'));
-  assert.equal(lab.pages.visibility, 'development'); assert.equal(lab.product, 'calculo');
+test('Calculo 3D and its reference pages are development-only: dev/, noindex, nowhere public', () => {
   assert.match(read('_config.yml'), /^\s+- dev$/m, 'dev/ is excluded from the deployed site');
   const reg = read('data/registry.json'), sitemap = read('sitemap.xml'), home = read('index.html');
-  for (const e of lab.explorers) {
-    const page = read(`dev/calculo-3d/${e.slug}/index.html`);
-    assert.match(page, /<meta name="robots" content="noindex/, e.slug);
-    assert.match(page, /Developer reference, not published/, e.slug);
-    assert.ok(!reg.includes(`calculo-3d/${e.slug}`) && !reg.includes(`dev/calculo-3d`), e.slug);
+  for (const [dir, label] of [['calculo-3d', /Private preview, not published/], ['calculo-3d-reference', /Developer reference, not published/]]) {
+    const lab = JSON.parse(read(`content/${dir}/lab.json`));
+    assert.equal(lab.pages.visibility, 'development'); assert.equal(lab.product, 'calculo');
+    for (const p of ['', ...lab.explorers.map((e) => `${e.slug}/`)]) {
+      const page = read(`dev/${dir}/${p}index.html`);
+      assert.match(page, /<meta name="robots" content="noindex/, p);
+      assert.match(page, label, p);
+    }
+    for (const e of lab.explorers) assert.ok(!reg.includes(`${dir}/${e.slug}`) && !reg.includes('dev/calculo-3d'), e.slug);
+  }
+  // the activities: under dev/learn/, noindex, not in the lesson index
+  for (const f of fs.readdirSync(path.join(ROOT, 'content/lessons')).filter((f) => f.endsWith('.json'))) {
+    const l = JSON.parse(read(`content/lessons/${f}`)); if (!l.lab) continue;
+    const page = read(`dev/learn/${l.id}/index.html`);
+    assert.match(page, /<meta name="robots" content="noindex/, l.id); assert.match(page, /Private preview, not published/, l.id);
+    assert.ok(!fs.existsSync(path.join(ROOT, `learn/${l.id}/index.html`)), `${l.id} must not be built as a public lesson`);
+    assert.ok(!read('learn/index.html').includes(l.id) && !reg.includes(`learn/${l.id}`) && !sitemap.includes(l.id), l.id);
   }
   assert.ok(!sitemap.includes('calculo-3d') && !sitemap.includes('/dev/'));
   // no public page links to the developer lab

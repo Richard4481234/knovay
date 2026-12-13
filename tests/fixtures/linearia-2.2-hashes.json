@@ -30,5 +30,19 @@
   "subjects/linear-algebra/index.html": "70e0e6633a903f3e43b65f64709c85f6229a2b760c8108ef97644a00f44ca6ac",
   "explore/index.html": "4eb2ba83bef01ee8b75af9e17d550162dd085e6fa601bbe650a656a3fee82fa1",
   "index.html": "21e49161ff473b744a0976ad2398765c3de67e401383884d1ea0a6e51482cce1"
+ },
+ "runtimeTokenNormalised": {
+  "$comment": "Milestone 3A: the lesson runtime (assets/kv/learn/runtime.js) gained the lab activities (simulations found by name, activity progress kept in the lab's own store), so the version token in its address changes on every lesson page. These are the 2.2 pages' hashes with that one token replaced by RUNTIME: everything else must stay byte-identical.",
+  "files": {
+   "learn/a-new-coordinate-system/index.html": "87face5967dbdc1732cac3aca09182fdedeccb5b9757fa3ab06d6cda30e08783",
+   "learn/discover-an-eigenvector/index.html": "48909f1e4c07896cf905f8f91c478cc2c92d81688aa006635ac447bbfeb49f17",
+   "learn/does-order-matter/index.html": "e879f23ccfc14ecc8eaa2851fee400694df9046ee39ed459eb4fa72fe46d6494",
+   "learn/how-close-can-you-get/index.html": "0efd2679d3cb49f19902a930e318b2b7db29aa0478bbbe1326e783107fee5536",
+   "learn/matrices-as-transformations/index.html": "0bc142a3f0703e15aa2ae4f0f9fe5ec1655668710808d31fe52610ac4ce88ea3",
+   "learn/undo-the-tilt/index.html": "eb89ef74b7e5ed55818e15555e0bc02d5286e127b341be293820c9e6af3f43dc",
+   "learn/when-volume-disappears/index.html": "928828150b38b15b31a33490d41d259cd05fc321927c76314378295efdf98bc7",
+   "learn/where-does-the-dimension-go/index.html": "b5dbb1616d6503aad2eea2c70a18b6925c2065c8e1864bd3e63a9e35fe4cdff2",
+   "learn/which-directions-matter-most/index.html": "d77b7388a4b72c31845e4c36396f32e512636991ec927d36833d8944abdb12d1"
+  }
  }
 }

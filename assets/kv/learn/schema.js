@@ -55,7 +55,7 @@ export function validateLesson(def, { registryIds = null, extraLinks = null } = 
   if (!['geometry', 'mechanics', 'calculus', 'linear-algebra', 'multivariable-calculus'].includes(def.subject)) err('lesson.subject', 'must be a subject that has lessons (geometry, mechanics, calculus, linear-algebra or multivariable-calculus)');
   if (!['Introductory', 'Intermediate', 'Advanced'].includes(def.level)) err('lesson.level', 'must be Introductory, Intermediate or Advanced');
   if (!Number.isInteger(def.minutes) || def.minutes < 5 || def.minutes > 90) err('lesson.minutes', 'must be a whole number of minutes, 5 to 90');
-  const sim = SIMS[def.sim];
+  const sim = Object.prototype.hasOwnProperty.call(SIMS, def.sim) ? SIMS[def.sim] : null;
   if (!sim) err('lesson.sim', `unknown simulation "${def.sim}"`);
   const stateNames = new Set(sim ? Object.entries(sim.state).filter(([, t]) => t !== 'choice').map(([k]) => k) : []);
   textList('lesson.prerequisites', def.prerequisites, 1);

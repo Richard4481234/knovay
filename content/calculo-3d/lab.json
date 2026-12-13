@@ -200,5 +200,110 @@
       "name": "Curves in space",
       "blurb": "Parametric curves, tangents and length, velocity, acceleration and curvature."
     }
+  ],
+  "pathway": [
+    {
+      "title": "Points and distance in space",
+      "explorer": "coordinates-distance",
+      "prerequisites": [
+        "Points in the plane and the Pythagorean theorem.",
+        "Linearia’s Vectors and span: vectors with three coordinates (helpful, not required)."
+      ],
+      "objectives": [
+        "Place points in right-handed axes and name their octant, or the plane or axis they lie in.",
+        "Find the distance between two points exactly, as the diagonal of a box.",
+        "Recognise x = c as a plane, and find a sphere’s centre and radius by completing the square."
+      ]
+    },
+    {
+      "title": "Functions of two variables",
+      "explorer": "functions-of-two-variables",
+      "prerequisites": [
+        "Step 1.",
+        "Functions of one variable, their domains and graphs."
+      ],
+      "objectives": [
+        "Find the domain of a formula in x and y from its square roots, logarithms and denominators, and sketch it as a region.",
+        "Read the graph z = f(x, y) as a surface above its domain, and tell a sampled range from the range.",
+        "Tell an explicit surface z = f(x, y) from an implicit one F(x, y, z) = 0."
+      ]
+    },
+    {
+      "title": "Traces and quadric surfaces",
+      "explorer": "traces-quadrics",
+      "prerequisites": [
+        "Step 2.",
+        "Conic sections: ellipses, hyperbolas and parabolas in standard form."
+      ],
+      "objectives": [
+        "Find the trace of a surface in a plane x = k, y = k or z = k, and say what kind of curve it is.",
+        "Recognise the six quadric surfaces from the signs in their equations.",
+        "Explain why one sign decides between a hyperboloid of one sheet and one of two."
+      ]
+    },
+    {
+      "title": "Contour maps and level surfaces",
+      "explorer": "contour-maps",
+      "lesson": "read-the-mountain",
+      "prerequisites": [
+        "Step 2."
+      ],
+      "objectives": [
+        "Read level curves as horizontal slices of a surface, and judge steepness from their spacing.",
+        "Find a saddle’s level, where a level curve crosses itself.",
+        "Describe a function of three variables by its level surfaces."
+      ]
+    },
+    {
+      "title": "Curves in space",
+      "explorer": "space-curves",
+      "prerequisites": [
+        "Step 1.",
+        "Calculo’s Parametric and polar curves."
+      ],
+      "objectives": [
+        "Draw and read a parametric curve r(t) = (x(t), y(t), z(t)) and its direction of travel.",
+        "Tell a curve from its parametrizations: the same points traced faster, slower or backwards."
+      ]
+    },
+    {
+      "title": "Tangent vectors and arc length",
+      "explorer": "tangents-arc-length",
+      "prerequisites": [
+        "Step 5.",
+        "Calculo’s The derivative and tangent line, and Arc length."
+      ],
+      "objectives": [
+        "Find r′(t) as the limit of difference quotients, and the unit tangent where r′ ≠ 0.",
+        "Compute arc length as the integral of the speed, and explain why it does not depend on the parametrization."
+      ]
+    },
+    {
+      "title": "Velocity, acceleration and curvature",
+      "explorer": "velocity-curvature",
+      "lesson": "ride-the-helix",
+      "prerequisites": [
+        "Step 6.",
+        "The cross product (Linearia’s Determinants and volume)."
+      ],
+      "objectives": [
+        "Split acceleration into a part that changes the speed and a part that turns the path.",
+        "Compute curvature and torsion, and read the frame T, N, B and the osculating circle.",
+        "Say where these are undefined: where r′ = 0, and N and B where κ = 0."
+      ]
+    },
+    {
+      "title": "Cylindrical and spherical coordinates",
+      "explorer": "cylindrical-spherical",
+      "prerequisites": [
+        "Step 1.",
+        "Polar coordinates (Calculo’s Polar area)."
+      ],
+      "objectives": [
+        "Convert points between Cartesian, cylindrical and spherical coordinates, with φ measured from the positive z-axis.",
+        "Handle the z-axis and the origin, where θ (and φ) are undefined.",
+        "Describe symmetric regions, such as an ice-cream cone, by bounds."
+      ]
+    }
   ]
 }

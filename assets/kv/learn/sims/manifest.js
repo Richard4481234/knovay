@@ -139,4 +139,28 @@ export const SIMS = {
     },
     state: { box: 'choice', x: 'number', y: 'number', z: 'number', s: 'number', det: 'number', det1: 'number', vol: 'number', sign: 'number', rank: 'number', a3zero: 'number', par: 'number', hex: 'number', changes: 'number' },
   },
+  // Milestone 3A: the Calculo 3D activities (development only until release)
+  mountain: {
+    title: 'A mountain, its slices and its contour map',
+    controls: {
+      h: { type: 'number', min: 1, max: 3, step: 0.5, label: 'Height of each peak, h', unit: '' },
+      d: { type: 'number', min: 0.5, max: 2, step: 0.1, label: 'Half the distance between the peaks, d', unit: '' },
+      c: { type: 'number', min: 0, max: 6.5, step: 0.01, label: 'Height of the slice, c', unit: '' },
+      px: { type: 'number', min: -3, max: 3, step: 0.05, label: 'Point, x', unit: '' },
+      py: { type: 'number', min: -3, max: 3, step: 0.05, label: 'Point, y', unit: '' },
+      pick: { type: 'choice', values: ['none', 'A', 'B'], label: 'Which marked path is steeper?' },
+    },
+    state: { h: 'number', d: 'number', c: 'number', px: 'number', py: 'number', z: 'number', peak: 'number', saddle: 'number', hasSaddle: 'number', gapSaddle: 'number', pieces: 'number', near: 'number', far: 'number', pick: 'choice', pickRight: 'number', changes: 'number' },
+  },
+  helix: {
+    title: 'A point riding a helix',
+    controls: {
+      a: { type: 'number', min: 0.5, max: 3, step: 0.5, label: 'Radius a', unit: '' },
+      b: { type: 'number', min: -2, max: 2, step: 0.25, label: 'Rise per radian b', unit: '' },
+      t: { type: 'number', min: 0, max: 12, step: 0.05, label: 'Time t', unit: '' },
+      kind: { type: 'choice', values: ['steady', 'speeding'], label: 'How the helix is traced' },
+      vectors: { type: 'flag', label: 'Show velocity and acceleration' },
+    },
+    state: { a: 'number', b: 'number', t: 'number', kind: 'choice', speed: 'number', aT: 'number', aN: 'number', accel: 'number', kappa: 'number', tau: 'number', arc: 'number', changes: 'number' },
+  },
 };
