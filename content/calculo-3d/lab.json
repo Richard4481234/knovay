@@ -276,6 +276,43 @@
         "Taylor approximation"
       ],
       "script": "assets/kv/calc3d/hessian-critical-points.js"
+    },
+    {
+      "slug": "extreme-values",
+      "title": "Extreme values on a region",
+      "section": "Optimization",
+      "level": "Intermediate",
+      "group": "Optimization",
+      "description": "The largest and smallest values of a function on a rectangle, disc or triangle: interior critical points, points where f is not differentiable, extremes along the boundary and the corners; the hypotheses of the extreme value theorem; and searches that are never claimed to be complete.",
+      "lede": "The maximum is somewhere: inside at a critical point, on the boundary, or at a corner. Check them all.",
+      "keywords": [
+        "absolute maximum",
+        "absolute minimum",
+        "extreme value theorem",
+        "closed and bounded region",
+        "boundary",
+        "critical points",
+        "optimization"
+      ],
+      "script": "assets/kv/calc3d/extreme-values.js"
+    },
+    {
+      "slug": "lagrange-multipliers",
+      "title": "Lagrange multipliers",
+      "section": "Optimization",
+      "level": "Intermediate",
+      "group": "Optimization",
+      "description": "Extreme values on a constraint curve: level curves of f touching it, ∇f = λ∇g solved exactly or by Newton and checked against a search along the curve, singular points the method cannot see, local against global, and λ as the rate at which the optimum changes.",
+      "lede": "Walk along the constraint. Where a level curve of f just touches it, ∇f and ∇g are parallel.",
+      "keywords": [
+        "Lagrange multipliers",
+        "constrained optimization",
+        "constraint",
+        "parallel gradients",
+        "singular point",
+        "sensitivity"
+      ],
+      "script": "assets/kv/calc3d/lagrange-multipliers.js"
     }
   ],
   "groups": [
