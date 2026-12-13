@@ -6,10 +6,10 @@ import * as S from '../calc/sym.js';
 import { valueAt } from '../calc/evaluate.js';
 import { isNumber, describe as describeResult } from '../calc/result.js';
 import { describeDerivativeAt } from '../calc/diffat.js';
-import { domainDecider } from '../calc/enclose.js';
 import { tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
 import { fn2, value, partialAt, secondAt, quotient, drawSurface, SvgPlot, rangeOf, windowAround, num, node, esc } from './diffkit.js';
+import { secondPartials, clairautHypothesis } from './diffcalc.js';
 
 // The counterexample's facts at the origin, each proved in the explanation and checked independently (SymPy):
 // f_x(0, 0) = f_y(0, 0) = 0, f_xy(0, 0) = −1, f_yx(0, 0) = 1 (f_xy means (f_x)_y: first x, then y).
@@ -64,11 +64,7 @@ function readouts(byLearner) {
   const hs = [1, 2, 3, 4, 6, 8, 12].map((k) => `1/10^${k}`);
   valueTable($('#c3-qtable'), { caption: `Difference quotients for ∂f/∂${v} at (${x}, ${y}), computed exactly where f's values are exact`, rowHead: 'h', colHead: '', rows: hs.map((h) => ({ h, label: h.replace('1/10^', '10⁻').replace(/\d+$/, (d) => [...d].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')) })), cols: [{ k: 'q', label: 'quotient' }, { k: 'e', label: `difference from ∂f/∂${v}` }], cell: (r, c) => { const qq = quotient(fn, x, y, u, r.h); if (!isNumber(qq)) return 'undefined'; if (c.k === 'q') return `${qq.kind === 'exact' ? '' : '≈'}${sig(qq.value, 10)}${qq.cancellation ? ' (cancellation)' : ''}`; return isNumber(D) ? sig(Math.abs(qq.value - D.value), 3) : '—'; } });
   // second partial derivatives (f_ab means (f_a)_b: first a, then b)
-  const sec = {};
-  for (const [a2, b2] of [['x', 'x'], ['x', 'y'], ['y', 'x'], ['y', 'y']]) {
-    const key = `f${a2}${b2}`, fact = fn.isSpecial(x, y) && st.facts && st.facts[key];
-    sec[key] = fact ? { kind: 'exact', value: num(fact), text: S.pretty(node(fact)), fromDefinition: true } : secondAt(fn, a2, b2, x, y);
-  }
+  const sec = secondPartials(fn, x, y, st.facts);
   $('#c3-second').innerHTML = `<table class="c3-table"><caption class="kv-visually-hidden">Second partial derivatives: formula and value at the point</caption><thead><tr><th scope="col">Derivative</th><th scope="col">Formula</th><th scope="col">At (${esc(x)}, ${esc(y)})</th></tr></thead><tbody>${[['xx', 'f_xx = ∂²f/∂x²'], ['xy', 'f_xy = ∂/∂y (∂f/∂x)'], ['yx', 'f_yx = ∂/∂x (∂f/∂y)'], ['yy', 'f_yy = ∂²f/∂y²']].map(([k, label]) => { const E = fn.d(k[0], k[1]), r = sec[`f${k}`]; return `<tr><th scope="row">${esc(label)}</th><td>${esc(S.pretty(E.expr))}</td><td>${esc(r.fromDefinition ? `${r.text} (from the definition)` : isNumber(r) ? shortResult(r) : 'the formula does not apply here')}</td></tr>`; }).join('')}</tbody></table>`;
   setText($('#c3-clairaut'), clairaut(sec));
   // the mixed partial as a difference quotient of the first partial: (f_x(a, b + k) − f_x(a, b))/k
@@ -81,8 +77,7 @@ function clairaut(sec) {
   const fn = st.fn, [x, y] = st.p, xy = sec.fxy, yx = sec.fyx;
   if (fn.isSpecial(x, y) && xy.fromDefinition) return `Here f_xy = ${xy.text} and f_yx = ${yx.text}: they differ. Clairaut's theorem is not contradicted: its hypothesis, that the mixed partial derivatives are continuous near the point, fails at the origin (away from it they are given by the formulas above, which have no limit at (0, 0)).`;
   if (!isNumber(xy) || !isNumber(yx)) return 'At least one mixed partial derivative formula does not apply here, so the theorem is not used at this point.';
-  const a = num(x), b = num(y), d = 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
-  const cont = domainDecider(S.mergeConditions(fn.F.conditions, fn.d('x', 'y').conditions, fn.d('y', 'x').conditions), ['x', 'y'])([[a - d, a + d], [b - d, b + d]]) === 'inside';
+  const cont = clairautHypothesis(fn, x, y);
   const same = S.key(S.sub(fn.d('x', 'y').expr, fn.d('y', 'x').expr)) === S.key(S.int(0));
   return cont ? `Hypothesis holds: both mixed partial formulas are defined on a whole box around the point, so they are continuous there, and Clairaut's theorem gives f_xy = f_yx: here both are ${shortResult(xy)}.${same ? ' The two formulas are in fact identical.' : ' (The engine does not simplify the difference of the two formulas to 0, but the theorem guarantees equal values here.)'}` : `The mixed partials here are ${shortResult(xy)} and ${shortResult(yx)}. Their continuity near the point was not shown, so the theorem is not applied.`;
 }

@@ -11,6 +11,7 @@ import { describeDerivativeAt } from '../calc/diffat.js';
 import { patch, tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
 import { fn2, value, partialAt, quotient, provedDifferentiable, drawSurface, SvgPlot, num, node, esc } from './diffkit.js';
+import { linearization, differentiabilityVerdict, errorRatio } from './diffcalc.js';
 
 // Facts at separately defined points, each proved in the explanation and checked independently: the partial
 // derivatives there, and a direction (in degrees) along which (f − L)/r is a nonzero constant or grows, with why.
@@ -39,21 +40,8 @@ async function ensureView(B) {
   await making; making = null;
 }
 const dirNode = () => { const t = S.mul(node(st.deg), S.div(S.constant('pi'), S.int(180))); return [S.fn('cos', t), S.fn('sin', t)]; };
-function linear() {
-  const fn = st.fn, [x, y] = st.p, f0 = value(fn, x, y), px = partialAt(fn, 'x', x, y, st.facts), py = partialAt(fn, 'y', x, y, st.facts);
-  return { f0, px, py, ok: isNumber(f0) && isNumber(px) && isNumber(py), exactAll: [f0, px, py].every((r) => r.kind === 'exact' && r.node) };
-}
-function verdict(Lr) {
-  const fn = st.fn, [x, y] = st.p;
-  if (!isNumber(Lr.f0)) return { kind: 'disproved', text: 'f is not defined at this point, so it is not differentiable here.' };
-  const bad = [['x', Lr.px], ['y', Lr.py]].find(([, r]) => r.existence === 'nonexistent');
-  if (bad) return { kind: 'disproved', text: `Not differentiable here (proved): ∂f/∂${bad[0]} does not exist at this point, so there is no tangent plane.` };
-  if (!Lr.ok) return { kind: 'evidence', text: 'Not decided: whether both partial derivatives exist here was not settled, so no plane is drawn.' };
-  if (provedDifferentiable(fn, x, y)) return { kind: 'proved', text: 'Differentiable here (proved): the partial derivative formulas are defined, and so continuous, on a whole box around the point, and a theorem then gives differentiability. The plane is the tangent plane.' };
-  const f = st.facts;
-  if (f && f.path != null && num(x) === 0 && num(y) === 0) return { kind: 'disproved', text: `Not differentiable here (proved), although both partial derivatives exist: ${f.pathWhy}. The plane drawn from the partial derivatives is not a tangent plane.` };
-  return { kind: 'evidence', text: 'Not decided by a proof: the partial derivatives exist here, but they were not shown to be continuous nearby. The ratio graph below is evidence about differentiability, not a proof either way.' };
-}
+const linear = () => linearization(st.fn, ...st.p, st.facts);
+const verdict = (Lr) => differentiabilityVerdict(st.fn, ...st.p, Lr, st.facts);
 async function update(byLearner) {
   if (!st.fn) return;
   const Lr = linear(), a = num(st.p[0]), b = num(st.p[1]), h = half(), c = isNumber(Lr.f0) ? Lr.f0.value : 0;
@@ -80,13 +68,12 @@ function readouts(Lr, byLearner) {
   const errQ = lq && isNumber(fq) ? Math.abs(fq.value - lq.value) : NaN;
   setText($('#c3-eq'), Number.isFinite(errQ) ? `${sig(errQ, 4)}, at distance ${sig(dist, 4)} from the point (error ÷ distance ≈ ${dist > 0 ? sig(errQ / dist, 4) : '—'})` : '—');
   // exact ratio along the chosen direction
-  const u = dirNode(), lin = Lr.ok ? S.add(S.mul(Lr.px.node || S.num(0), u[0]), S.mul(Lr.py.node || S.num(0), u[1])) : null;
+  const u = dirNode();
   const rs = [1, 2, 3, 4, 6, 8].map((k) => `1/10^${k}`);
   valueTable($('#c3-ratio-table'), { caption: `(f − L)/r along the direction ${st.deg}° (exact where f's values are exact)`, rowHead: 'r', colHead: '', rows: rs.map((r) => ({ r, label: r.replace('1/10^', '10^−') })), cols: [{ label: '(f − L)/r' }], cell: (row) => {
     if (!Lr.ok) return '—';
-    const q = quotient(fn, x, y, u, row.r); if (!isNumber(q)) return 'undefined';
-    if (q.kind === 'exact' && Lr.exactAll && q.node) { const e = S.sub(q.node, lin), r = valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {}); if (isNumber(r)) return r.kind === 'exact' && r.text && r.text.length < 24 ? `${r.text} (exact)` : `≈${sig(Math.abs(r.value), 8)}${r.kind === 'exact' ? ' (from an exact value)' : ''}`; }
-    return `≈${sig(Math.abs(q.value - (Lr.px.value * Math.cos(num(st.deg) * Math.PI / 180) + Lr.py.value * Math.sin(num(st.deg) * Math.PI / 180))), 6)}`;
+    const r = errorRatio(fn, x, y, u, row.r, Lr, num(st.deg)); if (!isNumber(r)) return 'undefined';
+    return r.kind === 'exact' && r.text && r.text.length < 24 ? `${r.text} (exact)` : `≈${sig(r.value, 8)}${r.kind === 'exact' ? ' (from an exact value)' : ''}`;
   } });
   const gap = flatness(Lr);
   setText($('#c3-gap'), Number.isFinite(gap) ? `the largest gap between surface and plane in this window is ${sig(gap, 3)}, which is ${sig(100 * gap / (2 * half()), 3)}% of the window's width` : '—');

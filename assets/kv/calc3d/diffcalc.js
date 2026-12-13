@@ -6,10 +6,57 @@ import { valueAt } from '../calc/evaluate.js';
 import { isNumber, approx } from '../calc/result.js';
 import { derivativeAt } from '../calc/diffat.js';
 import { criticalPoints, symEig2 } from '../calc/critical.js';
-import { fn2, value, partialAt, provedDifferentiable, eigSym2, num, node } from './diffkit.js';
+import { fn2, value, partialAt, secondAt, quotient, provedDifferentiable, eigSym2, num, node } from './diffkit.js';
+import { domainDecider } from '../calc/enclose.js';
 
 export const K = (e) => valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
 const HALF = S.fromText('1/2', []).expr, sq = (x) => S.mul(x, x);
+
+// ---------------------------------------------------------------- B1
+// The four second partial derivatives at (x, y) (f_ab means (f_a)_b: first a, then b): by their formulas, or at a
+// preset's separately defined point from its proved facts (fromDefinition).
+export function secondPartials(fn, x, y, facts = null) {
+  const sec = {};
+  for (const [a2, b2] of [['x', 'x'], ['x', 'y'], ['y', 'x'], ['y', 'y']]) {
+    const key = `f${a2}${b2}`, fact = fn.isSpecial(x, y) && facts && facts[key];
+    sec[key] = fact ? { kind: 'exact', value: num(fact), text: S.pretty(node(fact)), node: node(fact), fromDefinition: true } : secondAt(fn, a2, b2, x, y);
+  }
+  return sec;
+}
+// Clairaut's hypothesis at (x, y), as the explorer decides it: f and both mixed partial formulas defined on a whole box
+// around the point (so the mixed partials are continuous there). false means "not shown", not "fails".
+export function clairautHypothesis(fn, x, y) {
+  const a = num(x), b = num(y), d = 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+  return domainDecider(S.mergeConditions(fn.F.conditions, fn.d('x', 'y').conditions, fn.d('y', 'x').conditions), ['x', 'y'])([[a - d, a + d], [b - d, b + d]]) === 'inside';
+}
+
+// ---------------------------------------------------------------- B2
+// The linearization's parts at (x, y): f there and both partial derivatives (existence kept apart from the formulas).
+export function linearization(fn, x, y, facts = null) {
+  const f0 = value(fn, x, y), px = partialAt(fn, 'x', x, y, facts), py = partialAt(fn, 'y', x, y, facts);
+  return { f0, px, py, ok: isNumber(f0) && isNumber(px) && isNumber(py), exactAll: [f0, px, py].every((r) => r.kind === 'exact' && r.node) };
+}
+// Whether f is differentiable at (x, y): proved, disproved (with the reason), or only evidence.
+export function differentiabilityVerdict(fn, x, y, Lr, facts = null) {
+  if (!isNumber(Lr.f0)) return { kind: 'disproved', text: 'f is not defined at this point, so it is not differentiable here.' };
+  const bad = [['x', Lr.px], ['y', Lr.py]].find(([, r]) => r.existence === 'nonexistent');
+  if (bad) return { kind: 'disproved', text: `Not differentiable here (proved): ∂f/∂${bad[0]} does not exist at this point, so there is no tangent plane.` };
+  if (!Lr.ok) return { kind: 'evidence', text: 'Not decided: whether both partial derivatives exist here was not settled, so no plane is drawn.' };
+  if (provedDifferentiable(fn, x, y)) return { kind: 'proved', text: 'Differentiable here (proved): the partial derivative formulas are defined, and so continuous, on a whole box around the point, and a theorem then gives differentiability. The plane is the tangent plane.' };
+  const f = facts;
+  if (f && f.path != null && num(x) === 0 && num(y) === 0) return { kind: 'disproved', text: `Not differentiable here (proved), although both partial derivatives exist: ${f.pathWhy}. The plane drawn from the partial derivatives is not a tangent plane.` };
+  return { kind: 'evidence', text: 'Not decided by a proof: the partial derivatives exist here, but they were not shown to be continuous nearby. The ratio graph below is evidence about differentiability, not a proof either way.' };
+}
+// The error ratio (f(P + r·u) − L(P + r·u))/r along the unit vector u: exact where f's values and L's coefficients
+// are exact; otherwise in floating point (deg: the direction in degrees, for that case).
+export function errorRatio(fn, x, y, u, r, Lr, deg) {
+  const q = quotient(fn, x, y, u, r); if (!isNumber(q)) return q;
+  if (q.kind === 'exact' && Lr.exactAll && q.node) {
+    const lin = S.add(S.mul(Lr.px.node || S.num(0), u[0]), S.mul(Lr.py.node || S.num(0), u[1])), e = S.sub(q.node, lin), v = valueAt({ expr: e, conditions: S.domain(e), variables: [] }, {});
+    if (isNumber(v)) return v;
+  }
+  return approx(q.value - (Lr.px.value * Math.cos(deg * Math.PI / 180) + Lr.py.value * Math.sin(deg * Math.PI / 180)), 'floating point');
+}
 
 // ---------------------------------------------------------------- B3
 // The unit vector u, exactly, and how it was obtained: from an angle in degrees, or a typed vector v (u = v/|v|).
