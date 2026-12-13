@@ -27,14 +27,20 @@ const ROUTE = [
   { id: 'Saddle', slug: 'is-it-a-saddle', title: 'Is it a saddle?', kind: 'activity', tries: ['Answer the first question, then try the slider in the simulation.'] },
   { id: 'Box', slug: 'best-box-on-a-budget', title: 'The best box on a budget', kind: 'activity', tries: ['Change the box’s sides and watch the volume.'] },
 ];
+// A copy of the pages published beside this one as a claude.ai page (tools/perf/device-check-artifact.mjs) sets
+// window.KV_DEVICE_CHECK_COPY = { lab, learn, config }: relative folders, pages opened by their index.html, the pages
+// tried by hand in a frame on this page (a new tab cannot open them there), and the results file saved through the
+// page's host when it allows that.
+const COPY = window.KV_DEVICE_CHECK_COPY || null;
 let BASE = null;   // where the pages live in this copy of the site: the public beta or the private preview
 async function findBase() {
+  if (COPY) return { lab: COPY.lab, learn: COPY.learn, config: COPY.config };
   for (const b of [{ lab: '/calculo-3d/', learn: '/learn/', config: 'public beta' }, { lab: '/dev/calculo-3d/', learn: '/dev/learn/', config: 'private preview' }]) {
     try { const r = await fetch(b.lab, { method: 'HEAD', cache: 'no-store' }); if (r.ok) return b; } catch (e) { /* not here */ }
   }
   return null;
 }
-const urlOf = (p) => (p.kind === 'activity' ? `${BASE.learn}${p.slug}/` : `${BASE.lab}${p.slug}/`);
+const urlOf = (p) => (p.kind === 'activity' ? `${BASE.learn}${p.slug}/` : `${BASE.lab}${p.slug}/`) + (COPY ? 'index.html' : '');
 
 // ---------------------------------------------------------------- the device
 function browserOf(ua) {
@@ -147,6 +153,7 @@ async function checkExplorer(p) {
   const L = await load(urlOf(p)), w = frameEl().contentWindow, doc = frameEl().contentDocument;
   const r = { page: p.id, title: p.title, url: urlOf(p) };
   if (L.timeout) return { ...r, error: 'the page did not finish loading within 30 s' };
+  if (!doc) return { ...r, error: 'the page opened, but the check is not allowed to look inside it here' };
   const first = await until(() => viewOf(w) && viewOf(w).stats.frames > 0, 20000);
   r.firstPictureMs = first == null ? null : r0(L.loadMs + first);
   const v = viewOf(w); r.drawnWith = v ? (v.isFallback ? 'Canvas (simpler drawing)' : `WebGL (${v.info().backend})`) : 'no 3D view found';
@@ -170,6 +177,7 @@ async function checkActivity(p) {
   const L = await load(urlOf(p)), doc = frameEl().contentDocument;
   const r = { page: p.id, title: p.title, url: urlOf(p) };
   if (L.timeout) return { ...r, error: 'the page did not finish loading within 30 s' };
+  if (!doc) return { ...r, error: 'the page opened, but the check is not allowed to look inside it here' };
   const sim = await until(() => doc.querySelector('.kl-sim .v3d-stage, .kl-sim svg, .kl-sim canvas'), 15000);
   r.firstPictureMs = sim == null ? null : r0(L.loadMs + sim);
   r.drawnWith = sim == null ? 'no simulation found' : doc.querySelector('.kl-sim .v3d-stage') ? 'a 3D view' : 'a 2D drawing';
@@ -221,10 +229,30 @@ const COMMON = [
 ];
 async function showRoute() {
   BASE = BASE || await findBase();
-  $('#route').innerHTML = ROUTE.map((p) => `<li><b>${esc(p.id)}: ${BASE ? `<a href="${esc(urlOf(p))}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</b><ul>${p.tries.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></li>`).join('');
+  $('#route').innerHTML = ROUTE.map((p) => `<li><b>${esc(p.id)}: ${BASE && !COPY ? `<a href="${esc(urlOf(p))}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</b>${BASE && COPY ? ` <button type="button" class="secondary" data-try="${esc(p.id)}">Open it here</button>` : ''}<ul>${p.tries.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></li>`).join('');
   $('#checks').innerHTML = [...ROUTE.map((p) => [`page-${p.id}`, `${p.id}: ${p.title} worked as described`]), ...COMMON].map(([id, text]) => `<fieldset class="check"><legend>${esc(text)}</legend>${['Works', 'Problem', 'Not tried'].map((o) => `<label><input type="radio" name="${id}" value="${o}"> ${o}</label>`).join('')}<label class="note">Notes&nbsp;<input type="text" name="${id}-note"></label></fieldset>`).join('');
   restore();
 }
+// in a copy (COPY): each page is tried in a frame under its item, opened and closed with the item's button
+let tryBox = null;
+function tryHere(btn) {
+  const p = ROUTE.find((q) => q.id === btn.dataset.try), li = btn.closest('li');
+  if (!tryBox) {
+    tryBox = document.createElement('div'); tryBox.className = 'try-box';
+    tryBox.innerHTML = '<iframe title="A page of the testing route"></iframe><p><button type="button" class="secondary">Close the page</button></p>';
+    tryBox.querySelector('button').addEventListener('click', () => closeTry(true));
+  }
+  const open = tryBox.parentNode === li; closeTry(false); if (open) return;
+  li.append(tryBox); tryBox.querySelector('iframe').src = urlOf(p); btn.textContent = 'Close it';
+  btn.setAttribute('aria-expanded', 'true'); tryBox.querySelector('iframe').title = `${p.id}: ${p.title}`;
+  li.scrollIntoView({ block: 'start', behavior: 'auto' });
+}
+function closeTry(focus) {
+  if (!tryBox || !tryBox.parentNode) return;
+  const btn = tryBox.parentNode.querySelector('[data-try]'); tryBox.querySelector('iframe').src = 'about:blank'; tryBox.remove();
+  if (btn) { btn.textContent = 'Open it here'; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus(); }
+}
+$('#route').addEventListener('click', (e) => { const b = e.target.closest('[data-try]'); if (b) tryHere(b); });
 const KEY = 'kv-device-check-3b1';
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ results, form: Object.fromEntries(new FormData($('#sheet'))) })); } catch (e) { /* storage may be unavailable */ } }
 function restore() {
@@ -261,8 +289,21 @@ $('#copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('#out').value); $('#copied').textContent = 'Copied. Paste it into a message.'; }
   catch (e) { $('#out').focus(); $('#out').select(); $('#copied').textContent = 'Copying was refused here: the text is selected, so copy it by hand.'; }
 });
-$('#download').addEventListener('click', () => {
+// a page on claude.ai cannot download by itself: it asks its host (the downloads capability), which may say no
+const saver = window.claude && typeof window.claude.use === 'function' ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : null;
+$('#download').addEventListener('click', async () => {
   const R = summary(), name = `calculo3d-device-check-${(R.deviceName || 'device').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'device'}.json`;
+  if (saver) {
+    const d = await Promise.race([saver, sleep(2000).then(() => null)]);
+    if (d) {
+      try { await d.save({ filename: name, data: JSON.stringify(R, null, 2) }); $('#copied').textContent = `Saved ${name}.`; }
+      catch (e) { $('#copied').textContent = e && e.code === 'declined' ? 'The file was not saved.' : 'Saving the file did not work here: use Copy the results instead.'; }
+      return;
+    }
+    $('#out').value = JSON.stringify(R, null, 2); $('#out').focus(); $('#out').select();
+    $('#copied').textContent = 'Files cannot be saved from this page here. The file’s text is now in the box below and selected: copy it and send it instead.';
+    return;
+  }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(R, null, 2)], { type: 'application/json' })); a.download = name;
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   $('#copied').textContent = `Downloaded ${name}.`;

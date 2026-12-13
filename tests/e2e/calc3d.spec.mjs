@@ -231,6 +231,39 @@ test('device check page (3B.1): describes the device, warns without WebGL, check
   expect(errs).toEqual([]);
 });
 
+test('device check page, copy mode (a claude.ai copy): pages tried in a frame on the page; the results file saved through the host, or shown as text', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  test.setTimeout(120000);
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  // as tools/perf/device-check-artifact.mjs sets it, here with the private preview's folders; first a host that cannot save files
+  await page.addInitScript(() => { window.KV_DEVICE_CHECK_COPY = { lab: '../calculo-3d/', learn: '../learn/', config: 'a copy (test)' }; window.claude = { use: async () => null }; });
+  await page.goto('/dev/device-test/?only=B7');
+  await expect(page.locator('#route a')).toHaveCount(0);
+  await expect(page.locator('#route [data-try]')).toHaveCount(8);
+  await page.click('[data-try="B7"]');
+  const tried = page.frameLocator('.try-box iframe');
+  await expect(tried.locator('#c3-sols table')).toBeVisible({ timeout: 20000 });
+  await expect(page.locator('[data-try="B7"]')).toHaveText('Close it');
+  await page.click('.try-box button');
+  await expect(page.locator('.try-box')).toHaveCount(0);
+  await expect(page.locator('[data-try="B7"]')).toBeFocused();
+  await page.click('#run');
+  await expect(page.locator('#auto-status')).toContainText('Done: 1 pages checked (a copy (test))', { timeout: 90000 });
+  await page.click('#download');
+  await expect(page.locator('#copied')).toContainText('Files cannot be saved from this page here');
+  expect(JSON.parse(await page.locator('#out').inputValue()).site).toBe('a copy (test)');
+  // a host that saves the file
+  await page.addInitScript(() => { window.__saved = []; window.claude = { use: async (n) => (n === 'downloads' ? { save: async (r) => { window.__saved.push(r); return { status: 'saved' }; } } : null) }; });
+  await page.goto('/dev/device-test/?only=B7');
+  await page.fill('#device-name', 'copy test');
+  await page.click('#download');
+  await expect(page.locator('#copied')).toHaveText('Saved calculo3d-device-check-copy-test.json.');
+  const saved = await page.evaluate(() => window.__saved[0]);
+  expect(saved.filename).toBe('calculo3d-device-check-copy-test.json');
+  expect(JSON.parse(saved.data).deviceName).toBe('copy test');
+  expect(errs).toEqual([]);
+});
+
 test('derivative existence: the tangent plane is drawn only where f is shown to be differentiable; the existence table is filled', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
