@@ -378,6 +378,35 @@ def check_curves(C, data):
         C.exact('lengths: the inscribed polygon is a lower bound', L['lower'] is not None and L['lower'] <= float(ref) * (1 + 1e-15), f"{L['comps']}")
 
 
+def line_sides(src, var, other, pt):
+    """The domain of the expression as typed, on the line through pt along var, by SymPy's solveset. Returns
+    ({+1: inside?, -1: inside?}, isolated?) where inside means a one-sided interval of length 10^-6 lies in the domain,
+    or (None, False) if solveset does not decide."""
+    try:
+        D = sp.S.Reals
+        for rel, h in G.typed_conditions(src):
+            h = h.subs({G.x: x, G.y: y}).subs(other, pt[other])
+            if rel == '>=0':
+                S_ = sp.solveset(h >= 0, var, sp.S.Reals)
+            elif rel == '>0':
+                S_ = sp.solveset(h > 0, var, sp.S.Reals)
+            elif rel == '!=0':
+                S_ = sp.Complement(sp.S.Reals, sp.solveset(sp.Eq(h, 0), var, sp.S.Reals))
+            else:
+                S_ = sp.Intersection(sp.solveset(h >= -1, var, sp.S.Reals), sp.solveset(h <= 1, var, sp.S.Reals))
+            if isinstance(S_, sp.ConditionSet):
+                return None, False
+            D = sp.Intersection(D, S_)
+        x0, d = pt[var], sp.Rational(1, 10 ** 6)
+        inside = {1: sp.Interval.Lopen(x0, x0 + d).is_subset(D), -1: sp.Interval.Ropen(x0 - d, x0).is_subset(D)}
+        empty = {1: sp.Intersection(sp.Interval.Lopen(x0, x0 + d), D) == sp.S.EmptySet, -1: sp.Intersection(sp.Interval.Ropen(x0 - d, x0), D) == sp.S.EmptySet}
+        if any(v is None for v in inside.values()):
+            return None, False
+        return {s: bool(inside[s]) for s in (1, -1)}, bool(empty[1] and empty[-1] and x0 in D)
+    except Exception:   # pragma: no cover
+        return None, False
+
+
 def check_derivative_existence(C, data):
     """From the definition: the one-sided limits of the difference quotient, taken by SymPy only on sides where the
     expression as typed is defined (a point 10^-9 away, by defined_unevaluated). The engine's answer must agree:
@@ -396,7 +425,14 @@ def check_derivative_existence(C, data):
         g = real_pow(P(d['src'])).subs(other, pt[other])
         x0, f0 = pt[var], real_pow(P(d['src'])).subs(pt)
         tiny = sp.Rational(1, 10 ** 9)
-        sides = {s: defined_unevaluated(d['src'], {**pt, var: x0 + s * tiny}) for s in (1, -1)}
+        # which sides of x0 on the line lie in the domain: exactly, by solveset on the conditions of the expression as
+        # typed (restricted to the line); by sampling 10^-9 away only if that fails
+        sides, isolated = line_sides(d['src'], var, other, pt)
+        if sides is None:
+            sides = {s: defined_unevaluated(d['src'], {**pt, var: x0 + s * tiny}) for s in (1, -1)}
+        if isolated:
+            C.exact('derivative existence: isolated point of the domain on the line (no derivative)', d['existence'] == 'nonexistent', name)
+            continue
         lims = {}
         try:
             for s, ok in sides.items():

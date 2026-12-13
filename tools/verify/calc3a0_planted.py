@@ -83,11 +83,17 @@ def mutations(data):
     def m_existence_from_failed_formula(d):   # √(x⁴) at 0 said not to exist because its formula does not apply
         i = first(d['derivExist'], lambda e: e['src'] == 'sqrt(x^4)')
         e = d['derivExist'][i]; e.update(existence='nonexistent', kind='undefined', text=None, value=None); d['derivExist'] = [e]
+    def m_isolated_given_derivative(d):     # x + 0·√(−x²) at 0 given the formula's value 1
+        i = first(d['derivExist'], lambda e: e['src'] == 'x + 0*sqrt(-x^2)')
+        e = d['derivExist'][i]; e.update(existence='exists', kind='exact', text='1', value=1); d['derivExist'] = [e]
+    def m_edge_called_one_sided(d):         # √y + x along x at (0, 0) called one-sided
+        i = first(d['derivExist'], lambda e: e['src'] == 'sqrt(y) + x' and e['v'] == 'x')
+        e = d['derivExist'][i]; e.update(existence='one-sided'); d['derivExist'] = [e]
     return [m_derivative_sign, m_derivative_power, m_dropped_condition, m_wrong_simplification, m_exact_value, m_undefined_claimed,
             m_estimate_too_small, m_divergent_called_convergent, m_curvature, m_torsion_of_line, m_lower_bound, m_contour_vertex,
             m_contour_unchecked_midpoint, m_drawn_across_hole, m_excluded_wrongly, m_curve_across_pole,
             m_reversed_sign_lost, m_enclosure_misses, m_missed_peak_unflagged, m_power_reversed,
-            m_existence_abs_claimed, m_existence_from_failed_formula]
+            m_existence_abs_claimed, m_existence_from_failed_formula, m_isolated_given_derivative, m_edge_called_one_sided]
 
 
 def only(d, keep):
@@ -102,7 +108,8 @@ AREAS = {'m_derivative_sign': 'exprs', 'm_derivative_power': 'exprs', 'm_dropped
          'm_curvature': 'curves', 'm_torsion_of_line': 'curves', 'm_lower_bound': 'lengths', 'm_contour_vertex': 'contours',
          'm_contour_unchecked_midpoint': 'contours', 'm_drawn_across_hole': 'geometry', 'm_excluded_wrongly': 'geometry', 'm_curve_across_pole': 'curvePieces',
          'm_reversed_sign_lost': 'quads', 'm_enclosure_misses': 'quads', 'm_missed_peak_unflagged': 'quadLimits', 'm_power_reversed': 'powers',
-         'm_existence_abs_claimed': 'derivExist', 'm_existence_from_failed_formula': 'derivExist'}
+         'm_existence_abs_claimed': 'derivExist', 'm_existence_from_failed_formula': 'derivExist',
+         'm_isolated_given_derivative': 'derivExist', 'm_edge_called_one_sided': 'derivExist'}
 
 if __name__ == '__main__':
     base = json.load(open(sys.argv[1]))

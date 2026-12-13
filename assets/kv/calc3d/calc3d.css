@@ -5,6 +5,8 @@
 html[data-dark] .la-page[data-product="calculo"] .la-badge { background: #0F2A22; }   /* kv.css has no dark Calculo tint; ink #6FD3B0 on this is 9:1 */
 .la-devnote { margin: 0 0 var(--kv-s3); padding: 8px 12px; border-left: 4px solid var(--kv-gold); background: var(--kv-paper-2); font-size: var(--kv-fs-sm); }
 .c3-label { display: block; margin: var(--kv-s3) 0 4px; font-weight: 600; }
+.c3-check { margin: var(--kv-s2) 0 0; }
+.c3-check input { margin-right: 6px; width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
 .c3-input { width: 100%; min-height: 44px; padding: 6px 10px; border: 2px solid var(--kv-line-strong); border-radius: var(--kv-r-control); background: var(--kv-paper); color: var(--kv-ink); font: 600 var(--kv-fs-md)/1.2 var(--kv-sans, inherit); }
 .c3-input[aria-invalid="true"] { border-color: var(--kv-err); }
 .c3-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--kv-s2); }

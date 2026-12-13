@@ -27,9 +27,10 @@ function levels() {
   hi.forEach(([a, b]) => { pairs.push(Object.assign([[a[0], a[1], c + lift], [b[0], b[1], c + lift]], { color: [0.76, 0.25, 0.05] })); under.push(Object.assign([[a[0], a[1], floor], [b[0], b[1], floor]], { color: [0.76, 0.25, 0.05] })); });
   // Without WebGL the level curves on the surface are drawn over it in one pass (overlay), which is fast but lets
   // lines behind a hill show through; the page says so. The copy on the floor stays depth-sorted.
-  view.set('contours', Object.assign(segments(pairs), { overlay: view.detail.lines }));
+  // the level curves on the surface can be hidden: without WebGL they are drawn over the surface, so hidden ones show
+  if ($('#c3-on-surface').checked) view.set('contours', Object.assign(segments(pairs), { overlay: view.detail.lines })); else view.remove('contours');
   view.set('contours-floor', segments(under));
-  setText($('#c3-fallback'), view.isFallback ? 'Drawn without WebGL: the level curves on the surface are drawn on top of it, so curves behind a hill show through; the contour map below is exact to its vertices.' : '');
+  setText($('#c3-fallback'), view.isFallback ? 'Drawn without WebGL: the level curves on the surface are drawn on top of it, so curves behind a hill show through. Untick "Show the level curves on the surface" to hide them; the highlighted level stays on the floor, and the contour map below is exact to its vertices.' : '');
   const n = hi.length ? pieces(hi) : 0;
   setText($('#c3-c-out'), dec(c));
   const st = all.stats[all.length - 1], lost = st.unresolved;
@@ -56,8 +57,9 @@ function showProbe() {
   if (Number.isFinite(r.value)) view.labels([{ position: [probe[0], probe[1], r.value], text: '●  probe' }]);
   levels();
 }
-function describe() { return F ? `The surface z = ${S.pretty(F.expr)} with its contour lines: grey every 0.25 in height, orange at the highlighted level ${dec(c)}, which is also drawn on the floor. ${$('#c3-pieces').textContent}.` : ''; }
+function describe() { return F ? ($('#c3-on-surface').checked ? `The surface z = ${S.pretty(F.expr)} with its contour lines: grey every 0.25 in height, orange at the highlighted level ${dec(c)}, which is also drawn on the floor. ${$('#c3-pieces').textContent}.` : `The surface z = ${S.pretty(F.expr)}, with the level curves on it hidden; the highlighted level ${dec(c)} is drawn on the floor. ${$('#c3-pieces').textContent}.`) : ''; }
 $('#c3-c').addEventListener('input', (e) => { c = +e.target.value; levels(); });
+$('#c3-on-surface').addEventListener('change', () => { levels(); view.describe(); });
 const presets = $('#c3-presets');
 for (const [src, name] of PRESETS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'la-chip'; b.textContent = name; b.addEventListener('click', () => input.set(src)); presets.append(b); }
 const input = expressionInput($('#c3-f'), { variables: ['x', 'y'], msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G) => { F = G; f = S.compileFloat(G); draw(); } });

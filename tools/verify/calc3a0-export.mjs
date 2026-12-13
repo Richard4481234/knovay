@@ -135,7 +135,8 @@ for (const [src, v, px, py] of [['sqrt(x^4)', 'x', '0', '0'], ['abs(x)', 'x', '0
   ['abs(x^2 - 1)', 'x', '1', '0'], ['abs(x - 1)', 'x', '1', '0'], ['sqrt(x^6)', 'x', '0', '0'], ['sqrt(x^2)', 'x', '0', '0'], ['abs(x^2)', 'x', '0', '0'], ['abs(x)^(5/2)', 'x', '0', '0'],
   ['abs(x)^(1/2)', 'x', '0', '0'], ['3*abs(x)', 'x', '0', '0'], ['abs(x - y)', 'x', '1', '1'], ['sqrt(x^2 + y^2)', 'x', '0', '1'], ['sqrt(x^2 + y^2)', 'x', '0', '0'],
   ['x^2*y', 'y', '1', '2'], ['sin(x)*cos(y)', 'x', '1/2', '1/3'], ['sqrt(x - y)', 'x', '1', '1'], ['(x - y)^(3/2)', 'x', '1', '1'], ['x^2/x', 'x', '0', '0'], ['exp(abs(x))', 'x', '0', '0'],
-  ['abs(x) + y', 'x', '0', '1/2'], ['abs(x)^(3/2) + sin(x)', 'x', '0', '0'], ['abs(x) + abs(x - 1)', 'x', '0', '0'], ['abs(x) + abs(2*x)', 'x', '0', '0']]) {
+  ['abs(x) + y', 'x', '0', '1/2'], ['abs(x)^(3/2) + sin(x)', 'x', '0', '0'], ['abs(x) + abs(x - 1)', 'x', '0', '0'], ['abs(x) + abs(2*x)', 'x', '0', '0'],
+  ['sqrt(y) + x', 'x', '0', '0'], ['x + 0*sqrt(-x^2)', 'x', '0', '0'], ['sqrt(x) + y', 'y', '0', '0'], ['x + sqrt(-(x - 1)^2 - y^2)', 'x', '1', '0'], ['sqrt(y) + x', 'y', '0', '0'], ['y*sqrt(y)', 'y', '0', '0']]) {
   const r = derivativeAt(S.fromText(src, ['x', 'y']), v, { x: px, y: py });
   out.derivExist.push({ src, v, point: { x: px, y: py }, existence: r.existence, kind: r.kind, how: r.how || null, text: r.kind === 'exact' ? S.text(r.node) : null, value: Number.isFinite(r.value) ? r.value : null, err: r.error || null });
 }

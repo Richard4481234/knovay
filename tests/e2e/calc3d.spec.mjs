@@ -241,3 +241,17 @@ test('derivative existence: the tangent plane is drawn only where f is shown to 
   await expect(page.locator('#c3-exist [data-kind="unresolved"]')).toHaveCount(1);
   expect(errs).toEqual([]);
 });
+
+test('contour map: the level curves on the surface can be hidden (for the Canvas fallback, where hidden ones show)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await page.goto(url('contour-map', 'canvas')); await ready(page);
+  await expect(page.locator('#c3-fallback')).toContainText('Untick');
+  expect(await view(page, () => window.kvView3d.has('contours'))).toBe(true);
+  await page.getByLabel('Show the level curves on the surface').uncheck();
+  expect(await view(page, () => window.kvView3d.has('contours'))).toBe(false);
+  expect(await view(page, () => window.kvView3d.has('contours-floor'))).toBe(true);
+  await page.getByLabel('Show the level curves on the surface').check();
+  expect(await view(page, () => window.kvView3d.has('contours'))).toBe(true);
+  expect(errs).toEqual([]);
+});

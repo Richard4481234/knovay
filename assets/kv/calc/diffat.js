@@ -9,9 +9,11 @@
 //                         'formula' (the formula applies at the point),
 //                         'identity' (a conservative identity that keeps f's values and domain, then the formula),
 //                         'rule' (a proved rule for |u|^p at a zero of u), 'sum' (term by term)
-//   one-sided           the point is on the edge of f's domain; the one-sided derivative from inside exists
+//   one-sided           along the line of differentiation, f's domain lies on one side of the point only; the
+//                       one-sided derivative from inside exists
 //   nonexistent         proved not to exist: the one-sided derivatives differ (|u| with u′ ≠ 0), or the difference
-//                       quotient is unbounded (|u|^p or u^p with 0 < p < 1 and u′ ≠ 0)
+//                       quotient is unbounded (|u|^p or u^p with 0 < p < 1 and u′ ≠ 0), or the point is isolated in
+//                       f's domain along the line of differentiation (no difference quotient to take a limit of)
 //   unresolved          the formula does not apply here and no rule decides. Never read as "does not exist".
 // The identities and rules are few and deliberately conservative; this is not a computer algebra system. Partial
 // derivatives: the other variables are held at the point's values. Existence of partial derivatives is not
@@ -67,16 +69,67 @@ function powerForm(x) {
   return null;
 }
 const isZeroResult = (r) => r.kind === 'exact' && r.value === 0;
+
+// Along variable v through the point, which sides lie in f's domain? For each side: 'inside' (a one-sided
+// neighbourhood on that line is in the domain), 'outside' (a punctured one-sided neighbourhood is not), or 'unknown'.
+// A condition that holds strictly at the point holds nearby (by continuity). One that holds with equality (g = 0 for
+// g ≥ 0, or g = ±1 for g in [−1, 1]) is decided by the sign of the first derivative of g along v that is not 0 at the
+// point (Taylor's theorem; up to the sixth, and only when those derivatives are exact numbers there): g ≈ c·tᵏ/k!, so
+// its sign is that of c on the right and of c·(−1)ᵏ on the left. A condition that does not depend on v at all (its
+// derivative along v is 0 identically) holds on the whole line. Otherwise 'unknown'.
+export function lineSides(F, v, point) {
+  const worse = (a, b) => (a === 'outside' || b === 'outside' ? 'outside' : a === 'unknown' || b === 'unknown' ? 'unknown' : 'inside');
+  let left = 'inside', right = 'inside';
+  for (const c of F.conditions || []) {
+    const [l, r] = sidesOf(c, F.variables, v, point);
+    left = worse(left, l); right = worse(right, r);
+  }
+  return { left, right };
+}
+function sidesOf({ rel, expr }, variables, v, point) {
+  const G = { expr, conditions: S.domain(expr), variables }, g0 = valueAt(G, point);
+  if (g0.kind !== 'exact') return ['unknown', 'unknown'];
+  const x = g0.value;
+  const strict = rel === '>0' ? x > 0 : rel === '>=0' ? x > 0 : rel === '!=0' ? x !== 0 : rel === '[-1,1]' ? Math.abs(x) < 1 : false;
+  if (strict) return ['inside', 'inside'];
+  const edge = (rel === '>=0' && x === 0) || (rel === '[-1,1]' && Math.abs(x) === 1);
+  if (!edge) return ['unknown', 'unknown'];
+  const flip = rel === '[-1,1]' && x === 1 ? -1 : 1;   // g ≤ 1 near the point when 1 − g ≥ 0
+  let D = G;
+  for (let k = 1; k <= 6; k++) {
+    try { D = S.derivative(D, v); } catch (e) { return ['unknown', 'unknown']; }
+    if (D.expr.t === 'n' && D.expr.q.isZero()) return k === 1 ? ['inside', 'inside'] : ['unknown', 'unknown'];
+    const d = valueAt(D, point);
+    if (d.kind !== 'exact') return ['unknown', 'unknown'];
+    if (d.value !== 0) {
+      const sr = Math.sign(d.value) * flip, sl = sr * (k % 2 ? -1 : 1);
+      return [sl > 0 ? 'inside' : 'outside', sr > 0 ? 'inside' : 'outside'];
+    }
+  }
+  return ['unknown', 'unknown'];
+}
 const provedNonzero = (r) => (r.kind === 'exact' && r.value !== 0) || (r.kind === 'approx' && r.error && Math.abs(r.value) > r.error.value);
 
 export function derivativeAt(F, v, point) {
   const f0 = valueAt(F, point);
   if (f0.kind === 'undefined' || f0.kind === 'indeterminate') return undef('f is not defined at this point, so it has no derivative here', { existence: 'function-undefined' });
   if (!isNumber(f0)) return unresolved(`f could not be evaluated reliably here (${f0.reason || f0.kind})`, { existence: 'unresolved' });
+  // the domain along the line of differentiation comes first: a formula can apply at a point no other point of the
+  // domain comes near (x + 0·√(−x²) at 0), and a point on the edge of the domain can still have the whole line through
+  // it in the domain (√y + x along x at (0, 0))
+  const sides = lineSides(F, v, point);
+  if (sides.left === 'outside' && sides.right === 'outside') return undef(`the derivative does not exist here: along ${v}, this point is isolated in f's domain (f is defined at no other point nearby on that line), so the difference quotient has nothing to approach`, { existence: 'nonexistent', how: 'domain', formulaApplies: false });
+  const twoSided = sides.left === 'inside' && sides.right === 'inside';
+  const oneSided = (sides.left === 'inside' && sides.right === 'outside') || (sides.left === 'outside' && sides.right === 'inside');
+  const kindOf = (r) => (twoSided ? 'exists' : oneSided ? 'one-sided' : r.oneSided ? 'one-sided' : 'exists');
+  const settle = (r, extra) => {
+    const e = kindOf(r), note = twoSided && r.oneSided ? `this point is on the edge of f's domain, but along ${v} the domain contains a whole interval around it, so the derivative is two-sided` : undefined;
+    return { ...r, ...extra, oneSided: e === 'one-sided', existence: e, ...(note ? { note: extra.note ? `${extra.note}; ${note}` : note } : {}) };
+  };
   let D;
   try { D = S.derivative(F, v); } catch (e) { return unresolved(e.message, { existence: 'unresolved' }); }
   const r = valueAt(D, point);
-  if (isNumber(r)) return { ...r, existence: r.oneSided ? 'one-sided' : 'exists', how: 'formula', formulaApplies: true, formula: D };
+  if (isNumber(r)) return settle(r, { how: 'formula', formulaApplies: true, formula: D });
   const why = `the formula ${S.pretty(D.expr)} does not apply here`;
   const pw = (q) => (q.isInteger() ? q.toString() : `(${q.toString()})`);
   // 1. conservative identities, with f's original conditions
@@ -84,7 +137,7 @@ export function derivativeAt(F, v, point) {
   if (used.length && S.key(G) !== S.key(F.expr)) {
     try {
       const DG = S.derivative({ expr: G, conditions: F.conditions, variables: F.variables }, v), rg = valueAt(DG, point);
-      if (isNumber(rg)) return { ...rg, existence: rg.oneSided ? 'one-sided' : 'exists', how: 'identity', formulaApplies: false, note: `${why}; by ${[...new Set(used)].join(' and ')}, f = ${S.pretty(G)} where f is defined, whose derivative ${S.pretty(DG.expr)} applies here` };
+      if (isNumber(rg)) return settle(rg, { how: 'identity', formulaApplies: false, note: `${why}; by ${[...new Set(used)].join(' and ')}, f = ${S.pretty(G)} where f is defined, whose derivative ${S.pretty(DG.expr)} applies here` });
     } catch (e) { /* fall through to the rules */ }
   }
   // 2. sums, term by term (with f's conditions, so each term is defined where f is): if every term has a derivative,
@@ -93,9 +146,11 @@ export function derivativeAt(F, v, point) {
   const G2 = identities(F.expr);
   if (G2.t === 'add') {
     const parts = G2.a.map((term) => derivativeAt({ expr: term, conditions: F.conditions, variables: F.variables }, v, point));
-    const ok = parts.filter((q) => q.existence === 'exists'), no = parts.filter((q) => q.existence === 'nonexistent');
+    // every term shares f's conditions, so a one-sided term is one-sided on the same side as the others
+    const ok = parts.filter((q) => q.existence === 'exists' || q.existence === 'one-sided'), no = parts.filter((q) => q.existence === 'nonexistent');
     if (ok.length === parts.length) {
-      if (ok.every((q) => q.kind === 'exact')) { const node = S.add(...ok.map((q) => q.node)); return exact(S.toFloat(node, {}), S.pretty(node), { node, existence: 'exists', how: 'sum', formulaApplies: false, note: `${why}; but each term of f has a derivative here, so the sum does` }); }
+      const side = ok.some((q) => q.existence === 'one-sided') ? 'one-sided' : 'exists';
+      if (ok.every((q) => q.kind === 'exact')) { const node = S.add(...ok.map((q) => q.node)); return exact(S.toFloat(node, {}), S.pretty(node), { node, existence: side, oneSided: side === 'one-sided', how: 'sum', formulaApplies: false, note: `${why}; but each term of f has a derivative here, so the sum does` }); }
     } else if (no.length === 1 && ok.length === parts.length - 1) {
       return undef(`the derivative does not exist here: one term's derivative does not exist (${no[0].reason.replace(/^the derivative does not exist here: /, '')}) and every other term's does`, { existence: 'nonexistent', how: 'sum', formulaApplies: false });
     }

@@ -61,3 +61,20 @@ test('sums term by term: one term without a derivative makes the sum have none; 
   assert.equal(at('abs(x) + abs(x - 1)', 0).existence, 'nonexistent', 'the second term has a derivative at 0');
   assert.equal(at('abs(x) + abs(2*x)', 0).existence, 'unresolved', 'two terms without derivatives: not decided by this rule');
 });
+
+test('the domain along the line of differentiation: two-sided on an edge, and isolated points', () => {
+  // √y + x at (0, 0): on the edge of the domain y ≥ 0, but moving in x keeps y = 0, inside the domain on both sides
+  const a = at('sqrt(y) + x', '0', 'x', '0');
+  assert.equal(a.existence, 'exists'); assert.equal(a.value, 1); assert.equal(a.oneSided, false); assert.match(describeDerivativeAt(a), /two-sided/);
+  assert.equal(at('sqrt(x) + y', '0', 'y', '0').existence, 'exists');
+  // x + 0·√(−x²): the domain is the single point x = 0, so there is no difference quotient to take a limit of, although
+  // the formula 1 applies there
+  const b = at('x + 0*sqrt(-x^2)', '0');
+  assert.equal(b.existence, 'nonexistent'); assert.match(b.reason, /isolated/);
+  assert.equal(at('x + sqrt(-(x - 1)^2 - y^2)', '1', 'x', '0').existence, 'nonexistent', 'isolated along x in 2D');
+  // one side only: still one-sided; moving in y off the edge of y ≥ 0
+  assert.equal(at('x^(3/2)', '0').existence, 'one-sided');
+  assert.equal(at('y + 0*x', '1', 'y', '0').existence, 'exists');
+  assert.equal(at('sqrt(y) + x', '0', 'y', '0').existence, 'nonexistent', 'one-sided and unbounded: (√h)/h grows without bound');
+  assert.equal(at('y*sqrt(y)', '0', 'y', '0').existence, 'one-sided');
+});
