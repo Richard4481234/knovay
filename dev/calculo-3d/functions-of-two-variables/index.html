@@ -6,15 +6,15 @@
 <script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>A saddle and its tangent plane: interactive explorer | Calculo 3D | Knovay</title>
-<meta name="description" content="The saddle z = (x² − y²)/3 with the tangent plane at a point you drag: exact partial derivatives, and the depth buffer drawing where the plane crosses the surface.">
-<link rel="canonical" href="https://knovay.com/dev/calculo-3d/tangent-plane/">
+<title>Functions of two variables: interactive explorer | Calculo 3D | Knovay</title>
+<meta name="description" content="The graph z = f(x, y) above its domain: the domain found from the formula and shaded in the plane, the range given exactly for the examples, and values that are exact at exact points.">
+<link rel="canonical" href="https://knovay.com/dev/calculo-3d/functions-of-two-variables/">
 <meta name="theme-color" content="#12305A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Knovay">
-<meta property="og:title" content="A saddle and its tangent plane: interactive explorer | Calculo 3D | Knovay">
-<meta property="og:description" content="The saddle z = (x² − y²)/3 with the tangent plane at a point you drag: exact partial derivatives, and the depth buffer drawing where the plane crosses the surface.">
-<meta property="og:url" content="https://knovay.com/dev/calculo-3d/tangent-plane/">
+<meta property="og:title" content="Functions of two variables: interactive explorer | Calculo 3D | Knovay">
+<meta property="og:description" content="The graph z = f(x, y) above its domain: the domain found from the formula and shaded in the plane, the range given exactly for the examples, and values that are exact at exact points.">
+<meta property="og:url" content="https://knovay.com/dev/calculo-3d/functions-of-two-variables/">
 <meta property="og:image" content="https://knovay.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
 <link rel="stylesheet" href="/assets/kv/la/la.css?v=90a49b2adc">
 <link rel="stylesheet" href="/assets/kv/view3d/view3d.css?v=089b612b97">
-<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=f812950a47">
+<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=f612badfea">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 
 </head>
@@ -40,44 +40,76 @@
 <button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
 </div></div></header>
 <main id="main">
-<div class="la-page" data-explorer="tangent-plane" data-product="calculo"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/dev/calculo-3d/">Calculo 3D</a></li><li><span aria-current="page">A saddle and its tangent plane</span></li></ol></nav><p class="la-devnote" role="note"><b>Developer reference, not published.</b> Milestone 3A.0 reference implementation, generated for developers only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site.</p><p class="la-eyebrow">Calculo 3D, intermediate</p><h1>A saddle and its tangent plane</h1><p class="kv-lede">Drag the point of tangency. The plane z = f(a, b) + f_x(a, b)(x − a) + f_y(a, b)(y − b) follows, with its coefficients exact.</p></div></div>
-<noscript><div class="kv-wrap"><p class="kv-notice">This page needs JavaScript to draw the surface and its tangent plane.</p></div></noscript>
+<div class="la-page" data-explorer="functions-of-two-variables" data-product="calculo"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/dev/calculo-3d/">Calculo 3D</a></li><li><span aria-current="page">Functions of two variables</span></li></ol></nav><p class="la-devnote" role="note"><b>Private preview, not published.</b> Milestone 3A private preview, generated for review only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site.</p><p class="la-eyebrow">Calculo 3D, introductory</p><h1>Functions of two variables</h1><p class="kv-lede">Type a function of x and y. Its graph is a surface above its domain, and its domain is a region of the plane: a disc, a half-plane, the plane with a point removed.</p></div></div>
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the surface and its domain. The explanations below work without it.</p></div></noscript>
 <div class="kv-wrap la-layout">
   <section class="la-stagecol" aria-labelledby="c3-stage-h">
-    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface and the tangent plane</h2>
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The graph of f and its domain</h2>
     <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <figure class="la-figure c3-domainfig">
+      <svg id="c3-dom" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-dom-t" aria-describedby="c3-dom-d"><title id="c3-dom-t">The domain of f in the xy-plane</title></svg>
+      <figcaption class="la-help" id="c3-dom-d"></figcaption>
+    </figure>
   </section>
   <section class="la-panelcol" aria-labelledby="c3-f-h">
-    <h2 id="c3-f-h" class="la-h2">The surface</h2>
+    <h2 id="c3-f-h" class="la-h2">The function</h2>
     <label class="c3-label" for="c3-f">z = f(x, y) =</label>
-    <input id="c3-f" class="c3-input" type="text" value="(x^2 - y^2)/3" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg">
+    <input id="c3-f" class="c3-input" type="text" value="4 - x^2 - y^2" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg">
     <p class="la-help" id="c3-f-read"></p>
     <p class="la-msg" id="c3-f-msg" role="alert"></p>
-    <label class="c3-label" for="c3-a">Point of tangency (a, b)</label>
-    <div class="c3-row"><input id="c3-a" class="c3-input" type="text" value="0.6" aria-label="a"><input id="c3-b" class="c3-input" type="text" value="0.5" aria-label="b"></div>
-    <p class="la-help">Type exact values (1/2, sqrt(2)/2) or drag the point. Dragged points move in steps of 0.05.</p>
-    <h2 class="la-h2">The tangent plane</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <div class="c3-row">
+      <label class="c3-label">x and y from −W to W <select id="c3-w" class="c3-select"><option value="2">W = 2</option><option value="3">W = 3</option><option value="5" selected>W = 5</option><option value="10">W = 10</option></select></label>
+      <label class="c3-label">z from −Z to Z <select id="c3-z" class="c3-select"><option value="2">Z = 2</option><option value="3">Z = 3</option><option value="5" selected>Z = 5</option><option value="10">Z = 10</option><option value="20">Z = 20</option></select></label>
+    </div>
     <dl class="c3-readouts">
-      <dt>f(a, b)</dt><dd id="c3-f0"></dd>
-      <dt>f_x</dt><dd id="c3-fx"></dd>
-      <dt>f_y</dt><dd id="c3-fy"></dd>
-      <dt>Plane</dt><dd id="c3-plane" aria-live="polite"></dd>
+      <dt>Domain</dt><dd id="c3-domain"></dd>
+      <dt>Range</dt><dd id="c3-range"></dd>
     </dl>
-    <p class="la-help" id="c3-note"></p>
+    <h2 class="la-h2" id="c3-probe-h">A point of the domain</h2>
+    <div class="c3-row"><label>x₀ <input class="c3-input" id="c3-x0" value="1" autocomplete="off"></label><label>y₀ <input class="c3-input" id="c3-y0" value="1/2" autocomplete="off"></label></div>
+    <p class="la-help">Exact entries such as <code>1/2</code>, <code>sqrt(2)</code> or <code>pi/4</code>, or click the surface (the point is rounded to 0.05).</p>
+    <p class="la-msg" id="c3-p-msg" role="alert"></p>
+    <dl class="c3-readouts"><dt>f(x₀, y₀)</dt><dd id="c3-value" aria-live="polite"></dd></dl>
+    <aside class="c3-aside" aria-labelledby="c3-ex-h">
+      <h3 id="c3-ex-h">Explicit and implicit</h3>
+      <p>z = f(x, y) is <b>explicit</b>: one height above each point of the domain, so the surface is a graph. The sphere x² + y² + z² = 9 is <b>implicit</b>: it is not the graph of any single function (above most points it has two heights), but its upper half is the graph of √(9 − x² − y²). Implicit surfaces are drawn in <a href="../traces-quadrics/">Traces and quadrics</a> and <a href="../contour-maps/">Contour maps and level surfaces</a>.</p>
+      <p>A function of three variables, such as f(x, y, z) = x² + y² + z², has no graph you can draw: it would need four dimensions. Its <b>level surfaces</b> f = c show it instead; see <a href="../contour-maps/">Contour maps and level surfaces</a>.</p>
+    </aside>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this function</button> <span id="c3-link-status" role="status"></span></p>
   </section>
 </div>
-<section class="kv-section" aria-labelledby="c3-how-h"><div class="kv-wrap">
-  <h2 id="c3-how-h">What this page demonstrates</h2>
-  <ul>
-    <li>Exact partial derivatives at exact points, and a plane whose coefficients are exact.</li>
-    <li>Two surfaces that cross: with WebGL, the depth buffer draws where the plane cuts through the saddle (for z = (x² − y²)/3 they meet along two straight lines through the point). The Canvas 2D fallback draws whole triangles back to front and says that crossings may be inexact.</li>
-    <li>Transparency: the plane is translucent and drawn after the opaque surface.</li>
-    <li>A point that can only move on the surface: dragging is constrained by the page, not by the view.</li>
-  </ul>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="disc-domain"><b>A disc.</b> Type a function whose domain is a disc that fits in the window (not the example). <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="hole-origin"><b>A hole above the origin.</b> Type a function that is defined everywhere near the origin but not at the origin itself. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="probe-zero"><b>On the floor.</b> Choose a point where f is exactly 0. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: domains, ranges and graphs</summary>
+  <h3>Functions of two variables</h3>
+  <p>A function f of two variables gives one number f(x, y) for each point (x, y) of its <b>domain</b>, a region of the plane. Its <b>range</b> is the set of values it takes. Its <b>graph</b> is the surface of points (x, y, f(x, y)) in space: above each point of the domain, at the height f.</p>
+  <h3>Where a formula is defined</h3>
+  <p>The domain of a formula is everywhere it makes sense: a square root needs a quantity ≥ 0, a logarithm a quantity &gt; 0, a fraction a denominator ≠ 0, and the inverse sine and cosine a quantity between −1 and 1. Each such requirement is an inequality in x and y, so the domain is a region: a disc for √(9 − x² − y²), a half-plane for ln(x − y), the whole plane with one point removed for 1/(x² + y²). The explorer lists the requirements and shades the region by testing them, not by trying to evaluate f.</p>
+  <h3>Range</h3>
+  <p>For the examples the range is given exactly, with the reason. For a typed function the explorer shows only the values it sampled inside the window, and says so: values between grid points or outside the window are not seen, so a sampled range is not the range.</p>
+  <h3>What the drawing can and cannot show</h3>
+  <p>The surface is drawn on a grid of cells. A cell is drawn only if every requirement provably holds on the whole cell, so the surface never bridges a hole, a pole or an edge of the domain. Near such an edge it stops up to one cell short: that gap is the grid's, not the function's, and an excluded curve or point has no thickness at all. Detail narrower than a cell (a thin spike, a fast oscillation) can be missed, and the page says when that may be happening. Values beyond the z-window are cut off with a note, never silently.</p>
+  </details>
 </div></section>
 <section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
-<ul class="la-devlist"><li><a href="/dev/calculo-3d/surface/">A surface z = f(x, y)</a></li><li><a href="/dev/calculo-3d/contour-map/">A contour map and its surface</a></li><li><a href="/dev/calculo-3d/space-curve/">A curve in space</a></li><li><a href="/dev/calculo-3d/vector-field/">A vector field in space</a></li><li><a href="/dev/calculo-3d/derivatives/">Derivatives and kinds of result</a></li></ul>
-<p class="la-help">These are technical reference pages for the shared engine, not finished explorers. <a href="/dev/calculo-3d/">All Calculo 3D explorers</a>.</p></div></section></div>
+<ul class="la-devlist"><li><a href="/dev/calculo-3d/coordinates-distance/">Coordinates and distance in space</a></li><li><a href="/dev/calculo-3d/traces-quadrics/">Traces and quadric surfaces</a></li><li><a href="/dev/calculo-3d/contour-maps/">Contour maps and level surfaces</a></li><li><a href="/dev/calculo-3d/space-curves/">Curves in space</a></li><li><a href="/dev/calculo-3d/tangents-arc-length/">Tangent vectors and arc length</a></li><li><a href="/dev/calculo-3d/velocity-curvature/">Velocity, acceleration and curvature</a></li><li><a href="/dev/calculo-3d/cylindrical-spherical/">Cylindrical and spherical coordinates</a></li></ul>
+<p class="la-help">Calculo 3D is in development: these pages are a private preview and are not published. <a href="/dev/calculo-3d/">All Calculo 3D explorers</a>.</p></div></section></div>
 </main>
 <footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
 <div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
@@ -90,6 +122,6 @@
 <script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
 
-<script type="module" src="/assets/kv/calc3d/tangent-plane.js?v=64da9b1152"></script>
+<script type="module" src="/assets/kv/calc3d/functions-of-two-variables.js?v=39c8f462ed"></script>
 </body>
 </html>

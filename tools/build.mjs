@@ -501,23 +501,40 @@ function aboutPages(reg, year, cur) {
 
 // ---------------------------------------------------------------- guided lessons (Milestone 2A)
 // content/lessons/*.json are data, validated by assets/kv/learn/schema.js; an invalid lesson stops the build.
-const LESSON_ACCENT = { geometry: 'geoproof', mechanics: 'physica', calculus: 'calculo', 'linear-algebra': 'linear' };
-let LESSONS = [];
-function loadLessons(reg) {
+const LESSON_ACCENT = { geometry: 'geoproof', mechanics: 'physica', calculus: 'calculo', 'linear-algebra': 'linear', 'multivariable-calculus': 'calculo' };
+let LESSONS = [], DEV_LESSONS = [];
+// A lesson that names a development lab ("lab": "<content dir>", Milestone 3A) is that lab's guided activity: it is
+// built under dev/learn/<id>/ like the lab's own pages (noindex, never in the registry, search, sitemap, lesson index
+// or menus), and its related links may name the lab's explorers (product/slug) although they are not in the registry.
+const lessonHref = (l) => (DEV_LESSONS.includes(l) ? `/dev/learn/${l.id}/` : `/learn/${l.id}/`);
+function loadLessons(reg, labs = LABS) {
   const dir = path.join(ROOT, 'content/lessons');
-  if (!fs.existsSync(dir)) return { lessons: [], errors: [] };
-  const ids = new Set(reg.items.map((i) => i.id)), errors = [], lessons = [];
+  if (!fs.existsSync(dir)) return { lessons: [], devLessons: [], errors: [] };
+  const ids = new Set(reg.items.map((i) => i.id)), errors = [], lessons = [], devLessons = [];
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
     let d; try { d = JSON.parse(read(`content/lessons/${f}`)); } catch (e) { errors.push(`${f}: not valid JSON (${e.message})`); continue; }
-    const v = validateLesson(d, { registryIds: ids });
+    const lab = d.lab ? labs.find((x) => x.dir === d.lab) : null;
+    if (d.lab && !lab) { errors.push(`${f}: lab "${d.lab}" does not exist`); continue; }
+    const v = validateLesson(d, { registryIds: lab && !isPublic(lab) ? new Set([...ids, ...lab.explorers.map((e) => `${lab.product}/${e.slug}`)]) : ids });
     if (!v.ok) { errors.push(...v.errors.map((e) => `${f}: ${e}`)); continue; }
     if (f !== `${d.id}.json`) { errors.push(`${f}: file name must be ${d.id}.json`); continue; }
-    lessons.push(d);
+    (lab && !isPublic(lab) ? devLessons : lessons).push(d);
   }
   const order = ['pythagorean-theorem', 'projectile-motion', 'riemann-sums', 'matrices-as-transformations', 'where-does-the-dimension-go', 'does-order-matter', 'discover-an-eigenvector', 'a-new-coordinate-system', 'how-close-can-you-get', 'undo-the-tilt', 'which-directions-matter-most', 'when-volume-disappears'];
   lessons.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
   for (const l of lessons) if (l.next && !lessons.some((x) => x.id === l.next)) errors.push(`${l.id}.json: next lesson "${l.next}" does not exist`);
-  return { lessons, errors };
+  for (const l of devLessons) if (l.next && !devLessons.some((x) => x.id === l.next)) errors.push(`${l.id}.json: next lesson "${l.next}" is not an activity of the same development lab`);
+  return { lessons, devLessons, errors };
+}
+// The development labs' activities: the same lesson page, under dev/learn/, with the lab's note at the top.
+function devLessonPages(reg, year) {
+  return DEV_LESSONS.map((l) => {
+    const lab = LABS.find((x) => x.dir === l.lab), url = `${SITE}${lessonHref(l)}`, home = `${SITE}${outUrl(lab)}`;
+    const trail = [['Knovay', `${SITE}/`], [lab.name, home], [l.title.replace(/\$/g, ''), url]];
+    const related = (l.related || []).map((id) => lab.explorers.find((e) => `${lab.product}/${e.slug}` === id)).filter(Boolean).map((e) => ({ url: `${outUrl(lab)}${e.slug}/`, title: e.title, productName: lab.name }));
+    const body = `<div class="kl-page" data-accent="${LESSON_ACCENT[l.subject]}">${DEV_NOTE(lab).replace('<p class="la-devnote"', '<div class="kv-wrap"><p class="la-devnote"').replace(/<\/p>$/, '</p></div>')}${lessonHTML(l, { crumbs: crumbsHTML(trail), related })}</div>`;
+    return [`dev/learn/${l.id}/index.html`, pageShell({ reg, year, title: `${l.title.replace(/\$/g, '')}: a guided activity | ${lab.name} | Knovay`, description: l.summary.replace(/\$/g, '').slice(0, 300), canonical: url, current: 'subjects', body, styles: ['assets/kv/learn/learn.css', ...lessonStyles(l.sim)], modules: ['assets/kv/learn/runtime.js'], preloadFonts: lessonStyles(l.sim).length > 0, noindex: true, jsonld: [] })];
+  });
 }
 const lessonsFor = (subject) => LESSONS.filter((l) => l.subject === subject);
 function learnPages(reg, year) {
@@ -624,7 +641,7 @@ function pathwayHTML(lab, lessons) {
     const ex = lab.explorers.find((e) => e.slug === p.explorer);
     const ls = p.lesson && lessons.find((l) => l.id === p.lesson);
     return `<li class="la-step"><h3 class="la-step-h"><span class="la-step-n">${i + 1}</span> ${esc(p.title)}</h3>
-<p class="la-step-go"><a href="${base}${ex.slug}/">${esc(ex.title)}</a>${ls ? `, then the guided lesson <a href="/learn/${ls.id}/">${lessonInline(ls.title)}</a>` : ''}</p>
+<p class="la-step-go"><a href="${base}${ex.slug}/">${esc(ex.title)}</a>${ls ? `, then the guided ${lab.pages.lessonWord || 'lesson'} <a href="${lessonHref(ls)}">${lessonInline(ls.title)}</a>` : ''}</p>
 <p class="la-step-pre"><b>Before this:</b> ${p.prerequisites.map(esc).join(' ')}</p>
 <p class="la-step-obj-h"><b>You will be able to:</b></p><ul class="la-step-obj">${p.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></li>`;
   }).join('');
@@ -644,14 +661,14 @@ function pathwayNav(lab, slug) {
   return `<nav class="la-path-nav" aria-label="${esc(lab.name)} pathway"><p>${where} in the <a href="${base}#la-path-h">${esc(lab.name)} pathway</a>: ${titles}.${first > 0 ? ` Before it: ${nameOf(first - 1)}.` : ''}${last < n - 1 ? ` Next: ${nameOf(last + 1)}.` : ' This is the last step for now.'}</p></nav>`;
 }
 // For a development lab: said at the top of every page, so a screenshot of one can never pass for a public page.
-const DEV_NOTE = (lab) => `<p class="la-devnote" role="note"><b>Developer reference, not published.</b> ${esc(lab.pages.devNote || 'This page is generated for developers only: it is not in the site’s menus, search or sitemap, and it is not part of the deployed site.')}</p>`;
+const DEV_NOTE = (lab) => `<p class="la-devnote" role="note"><b>${esc(lab.pages.devLabel || 'Developer reference, not published.')}</b> ${esc(lab.pages.devNote || 'This page is generated for developers only: it is not in the site’s menus, search or sitemap, and it is not part of the deployed site.')}</p>`;
 function labPages(reg, year) {
   return LABS.flatMap((lab) => labPagesFor(lab, reg, year));
 }
 function labPagesFor(lab, reg, year) {
   const out = [], P = lab.pages, pub = isPublic(lab), base = outUrl(lab), home = `${SITE}${base}`;
   const items = pub ? lab.explorers.map((e) => reg.items.find((i) => i.id === `${lab.product}/${e.slug}`)) : [];
-  const lessons = LESSONS.filter((l) => l.subject === P.subject && pub);
+  const lessons = pub ? LESSONS.filter((l) => l.subject === P.subject) : DEV_LESSONS.filter((l) => l.lab === lab.dir);
   const dev = pub ? '' : DEV_NOTE(lab);
   for (const e of lab.explorers) {
     const url = `${home}${e.slug}/`;
@@ -663,7 +680,7 @@ function labPagesFor(lab, reg, year) {
     const body = `<div class="la-page" data-explorer="${e.slug}" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}${dev}<p class="la-eyebrow">${esc(lab.name)}, ${esc(e.level.toLowerCase())}</p><h1>${esc(e.title)}</h1><p class="kv-lede">${esc(e.lede)}</p></div></div>
 ${read(`content/${labDir(lab)}/${e.slug}.html`).trim()}
 <section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
-${pathNav}${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a href="/learn/${l.id}/">${lessonInline(l.title)}</a>`).join(', ')}.</p>` : ''}${others}
+${pathNav}${relLessons.length ? `<p>Guided ${P.lessonWord || 'lesson'}: ${relLessons.map((l) => `<a href="${lessonHref(l)}">${lessonInline(l.title)}</a>`).join(', ')}.</p>` : ''}${others}
 <p class="la-help">${esc(lab.note)} <a href="${base}">All ${esc(lab.name)} explorers</a>.</p></div></section></div>`;
     out.push([`${outPath(lab)}${e.slug}/index.html`, pageShell({ reg, year, title: `${e.title}: interactive explorer | ${lab.name} | Knovay`, description: e.description, canonical: url, current: 'subjects', body,
       styles: P.styles || [], modules: [e.script], preloadFonts: true, noindex: !pub,
@@ -690,7 +707,7 @@ ${pathNav}${relLessons.length ? `<p>Guided lesson: ${relLessons.map((l) => `<a h
 ${quick}
 ${pathwayHTML(lab, lessons)}
 <h2 id="la-all-h">All explorers</h2><p>${esc(P.allIntro || '')}</p><ul class="la-cards" aria-labelledby="la-all-h">${cards}</ul>
-${lessons.length ? `<h2 id="la-lessons-h">Guided lessons</h2><ul class="la-lessons">${lessons.map((l) => `<li><a href="/learn/${l.id}/" data-lesson="${l.id}">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}</li>`).join('')}</ul>` : ''}
+${lessons.length ? `<h2 id="la-lessons-h">Guided ${P.lessonWord ? `${P.lessonWord.replace(/y$/, 'ie')}s` : 'lessons'}</h2><ul class="la-lessons">${lessons.map((l) => `<li><a href="${lessonHref(l)}" data-lesson="${l.id}">${lessonInline(l.title)}</a>: ${lessonInline(l.summary)}</li>`).join('')}</ul>` : ''}
 ${lab.planned ? `<h2>What ${esc(lab.nameInSentence || lab.name)} does not cover</h2><p class="la-planned">${esc(lab.status)}</p><ul class="la-planned">${lab.planned.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
 ${P.numbersNote ? `<h2>How the numbers work</h2><p class="la-hub-intro">${esc(P.numbersNote)}</p>` : ''}${subjectLinks}
 </div></div></div>`;
@@ -708,14 +725,14 @@ export function assembleRegistry(ext, cur) {
   LABS = LB.labs;   // lessonItems and the lesson pages read the labs' settings
   const r = buildRegistry({ ...ext, items: [...ext.items, ...LB.labs.flatMap(labItems)] }, cur);
   if (r.errors.length) return { ...r, lab: linearia, labs: LB.labs, lessons: [] };
-  const L = loadLessons(r.registry);
-  if (L.errors.length) return { registry: r.registry, errors: L.errors.map((e) => 'lesson: ' + e), warnings: r.warnings, lab: linearia, labs: LB.labs, lessons: [] };
+  const L = loadLessons(r.registry, LB.labs);
+  if (L.errors.length) return { registry: r.registry, errors: L.errors.map((e) => 'lesson: ' + e), warnings: r.warnings, lab: linearia, labs: LB.labs, lessons: [], devLessons: [] };
   const errors = [];
   for (const it of lessonItems(r.registry, L.lessons)) {
     if (r.registry.items.some((i) => i.id === it.id)) errors.push(`lesson ${it.id} clashes with a registry id`);
     else r.registry.items.push(it);
   }
-  return { registry: r.registry, errors, warnings: r.warnings, lab: linearia, labs: LB.labs, lessons: L.lessons };
+  return { registry: r.registry, errors, warnings: r.warnings, lab: linearia, labs: LB.labs, lessons: L.lessons, devLessons: L.devLessons };
 }
 
 // ---------------------------------------------------------------- main
@@ -733,9 +750,9 @@ function main() {
   A.warnings.forEach((w) => console.warn('warning:', w));
   if (A.errors.length) { A.errors.forEach((e) => console.error('error:', e)); console.error(`${A.errors.length} error(s); nothing written.`); process.exit(1); }
   const registry = A.registry;
-  LABS = A.labs; LESSONS = A.lessons;
+  LABS = A.labs; LESSONS = A.lessons; DEV_LESSONS = A.devLessons || [];
   const pubLabs = LABS.filter(isPublic), devLabs = LABS.filter((l) => !isPublic(l));
-  console.log(`registry ok: ${registry.items.length} items, ${registry.counts.total} counted, ${A.warnings.length} warning(s); lab explorers: ${pubLabs.reduce((n, l) => n + l.explorers.length, 0)}; lessons ok: ${LESSONS.length}${devLabs.length ? `; development labs (not published): ${devLabs.map((l) => `${l.dir} (${l.explorers.length})`).join(', ')}` : ''}`);
+  console.log(`registry ok: ${registry.items.length} items, ${registry.counts.total} counted, ${A.warnings.length} warning(s); lab explorers: ${pubLabs.reduce((n, l) => n + l.explorers.length, 0)}; lessons ok: ${LESSONS.length}${devLabs.length ? `; development labs (not published): ${devLabs.map((l) => `${l.dir} (${l.explorers.length})`).join(', ')}` : ''}${DEV_LESSONS.length ? `; development activities: ${DEV_LESSONS.length}` : ''}`);
   if (CHECK_ONLY) return;
   const date = ext.generatedAt.slice(0, 10), year = date.slice(0, 4);
   const out = [];
@@ -750,6 +767,7 @@ function main() {
   for (const [rel, html] of aboutPages(registry, year, cur)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   for (const [rel, html] of learnPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   for (const [rel, html] of labPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
+  for (const [rel, html] of devLessonPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   const { html, missing } = fillRegions(read('index.html'), homeRegions(registry, year, cur));
   const REQUIRED = ['csp', 'head', 'header', 'footer', 'scripts', 'jsonld', 'labs', 'labs-heading', 'flagships', 'subjects', 'paths', 'la-routes'];
   const missingRequired = missing.filter((m) => REQUIRED.includes(m));

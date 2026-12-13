@@ -1,0 +1,77 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the curve and its moving frame. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The curve with velocity, acceleration and the moving frame</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="c3-legend" id="c3-legend"><span class="c3-key c3-key-v">v, velocity</span><span class="c3-key c3-key-a">a, acceleration</span><span class="c3-key c3-key-t">T</span><span class="c3-key c3-key-n">N</span><span class="c3-key c3-key-b">B</span></p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-r-h">
+    <h2 id="c3-r-h" class="la-h2">The motion r(t)</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <div id="c3-helixbox" class="c3-fs">
+      <p class="c3-eqline">Helix (a cos t, a sin t, b t) with <label>a = <input class="c3-input c3-inline" id="c3-ha" value="1" autocomplete="off"></label> <label>b = <input class="c3-input c3-inline" id="c3-hb" value="1/4" autocomplete="off"></label> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-hset">Use this helix</button></p>
+    </div>
+    <label class="c3-label" for="c3-x">x(t) =</label><input id="c3-x" class="c3-input" value="cos(t)" spellcheck="false" autocomplete="off">
+    <label class="c3-label" for="c3-y">y(t) =</label><input id="c3-y" class="c3-input" value="sin(t)" spellcheck="false" autocomplete="off">
+    <label class="c3-label" for="c3-z">z(t) =</label><input id="c3-z" class="c3-input" value="t/4" spellcheck="false" autocomplete="off">
+    <div class="c3-row"><label>t from <input id="c3-a" class="c3-input" value="0" autocomplete="off"></label><label>to <input id="c3-b" class="c3-input" value="4pi" autocomplete="off"></label></div>
+    <p class="la-msg" id="c3-msg" role="alert"></p>
+    <label class="c3-label" for="c3-t">t = <output id="c3-t-out" for="c3-t"></output></label>
+    <input id="c3-t" type="range" min="0" max="12.56" step="0.01" value="1">
+    <div class="c3-row"><label>or type an exact t <input id="c3-tt" class="c3-input" value="1" autocomplete="off"></label><span class="c3-play"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-play" aria-pressed="false">Play</button></span></div>
+    <fieldset class="c3-fs"><legend>Show</legend>
+      <div class="c3-chips">
+        <label class="c3-radio"><input type="checkbox" id="c3-sv" checked> v</label>
+        <label class="c3-radio"><input type="checkbox" id="c3-sa" checked> a</label>
+        <label class="c3-radio"><input type="checkbox" id="c3-sc"> a split into a_T T and a_N N</label>
+        <label class="c3-radio"><input type="checkbox" id="c3-sf"> T, N, B</label>
+        <label class="c3-radio"><input type="checkbox" id="c3-so"> Osculating circle</label>
+        <label class="c3-radio"><input type="checkbox" id="c3-sk"> Colour the curve by κ</label>
+      </div>
+    </fieldset>
+    <dl class="c3-readouts">
+      <dt>r(t)</dt><dd id="c3-r"></dd>
+      <dt>v = r′(t)</dt><dd id="c3-v"></dd>
+      <dt>a = r″(t)</dt><dd id="c3-acc"></dd>
+      <dt>Speed |v|</dt><dd id="c3-speed"></dd>
+      <dt>a_T, along T</dt><dd id="c3-aT" aria-live="polite"></dd>
+      <dt>a_N, toward N</dt><dd id="c3-aN"></dd>
+      <dt>Curvature κ</dt><dd id="c3-k" aria-live="polite"></dd>
+      <dt>Radius 1/κ</dt><dd id="c3-rad"></dd>
+      <dt>Torsion τ</dt><dd id="c3-tau"></dd>
+      <dt>T, N, B</dt><dd id="c3-frame"></dd>
+    </dl>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this motion</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: an example counts once you move t. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="constant-speed-accel"><b>Steady, yet accelerating.</b> Find a moment when the speed is not changing (a_T = 0) but the acceleration is not zero. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="helix-half"><b>Curvature one half.</b> With a = 1, choose b so that the helix has curvature exactly 1/2. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="parabola-vertex"><b>Sharpest bend.</b> On the parabola (t, t², 0), find the t where it is most curved. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: velocity, acceleration, curvature and the moving frame</summary>
+  <h3>Velocity and acceleration</h3>
+  <p>For a point moving along r(t), the <b>velocity</b> v = r′(t) points along the path, and its length |v| is the speed. The <b>acceleration</b> a = r″(t) says how the velocity changes, in length or in direction. Turning takes acceleration even at constant speed: a point going round a circle of radius R at speed s has |a| = s²/R, pointing at the centre.</p>
+  <h3>Two components</h3>
+  <p class="kv-math">a = a_T T + a_N N,  a_T = (v · a)/|v| = d|v|/dt,  a_N = |v × a|/|v| = κ|v|².</p>
+  <p>The tangential part a_T speeds the point up or slows it down. The normal part a_N turns it, and it grows with the square of the speed: the same bend taken twice as fast needs four times the sideways push.</p>
+  <h3>Curvature and the moving frame</h3>
+  <p>The <b>curvature</b> κ = |r′ × r″|/|r′|³ measures how sharply the path bends, per unit of distance travelled; it does not depend on how fast the curve is traced. A circle of radius R has κ = 1/R, and the <b>osculating circle</b> of radius 1/κ, in the plane of T and N, is the circle that best fits the curve at the point. The unit tangent T, the principal normal N (where T is turning) and the binormal B = T × N form the <b>Frenet frame</b>, which moves with the point. The <b>torsion</b> τ = (r′ × r″) · r‴/|r′ × r″|² measures how fast the frame twists out of its plane: 0 for a plane curve.</p>
+  <h3>Where things are not defined</h3>
+  <p>Where the point stops (r′ = 0) there is no direction: T, κ and the rest are not defined, and the page says so. On a straight line, or at a point where the curve is momentarily straight, κ = 0 and there is no unique normal: N, B, τ and the osculating circle are not defined there. For the helix (a cos t, a sin t, bt), κ = a/(a² + b²) and τ = b/(a² + b²) at every point, with constant speed √(a² + b²) and a_T = 0.</p>
+  <h3>Exact and approximate</h3>
+  <p>Derivatives are symbolic, so at an exact t the speed, a_T, a_N, κ and τ are exact where the engine can simplify them (κ = 16/17 for the helix with a = 1, b = 1/4). The vectors drawn, and the frame, are floating-point values; the parameter t is time, not distance travelled along the curve.</p>
+  </details>
+</div></section>

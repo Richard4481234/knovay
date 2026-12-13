@@ -1,0 +1,113 @@
+{
+  "$comment": "The 3A.0 reference pages (Milestone 3A.0), kept as developer references when the Calculo 3D explorers of Milestone 3A took the lab's place. They exercise the shared engine (assets/kv/calc/) and the 3D view (assets/kv/view3d/), offer the three drawing methods for comparison, and are generated under dev/calculo-3d-reference/: excluded from the deployed site, in no menu, search or sitemap.",
+  "product": "calculo",
+  "name": "Calculo 3D reference pages",
+  "subtitle": "Interactive Multivariable and Vector Calculus",
+  "parent": "Calculo",
+  "tagline": "Developer reference implementation from Milestone 3A.0.",
+  "path": "/calculo-3d-reference/",
+  "stage": "Developer preview",
+  "note": "These are technical reference pages for the shared engine, not finished explorers.",
+  "intro": "Six reference pages from the 3A.0 groundwork that exercise the shared mathematics engine and the 3D view: surfaces, a tangent plane, contours, a space curve, a vector field, and symbolic derivatives with every kind of result. The finished explorers are in Calculo 3D.",
+  "pages": {
+    "$comment": "Development only: generated under dev/calculo-3d/, noindex, not in the registry, menus, search or sitemap.",
+    "visibility": "development",
+    "subject": "multivariable-calculus",
+    "about": "Multivariable calculus",
+    "styles": [
+      "assets/kv/la/la.css",
+      "assets/kv/view3d/view3d.css",
+      "assets/kv/calc3d/calc3d.css"
+    ],
+    "facts": [
+      "{explorers} reference pages",
+      "Exact where the method allows; approximations marked ≈ with how they were obtained",
+      "Drawn with WebGL (OGL by default), with a Canvas 2D fallback",
+      "Not published: not in the menus, search or sitemap"
+    ],
+    "allIntro": "Each page demonstrates part of the shared engine. Add ?renderer=three or ?renderer=canvas to a page's address to draw it with three.js or the Canvas 2D fallback.",
+    "devNote": "Milestone 3A.0 reference implementation, generated for developers only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site."
+  },
+  "explorers": [
+    {
+      "slug": "surface",
+      "title": "A surface z = f(x, y)",
+      "section": "Reference: surfaces",
+      "level": "Introductory",
+      "description": "A typed function drawn as a surface, with a probe whose value is exact when its coordinates are, and with gaps and jumps left open.",
+      "lede": "Type a function of x and y, turn the surface, and move the probe. Where f is undefined or jumps, nothing is drawn across the gap.",
+      "keywords": [],
+      "script": "assets/kv/calc3d/surface.js",
+      "group": "Surfaces"
+    },
+    {
+      "slug": "tangent-plane",
+      "title": "A saddle and its tangent plane",
+      "section": "Reference: surfaces",
+      "level": "Intermediate",
+      "description": "The saddle z = (x² − y²)/3 with the tangent plane at a point you drag: exact partial derivatives, and the depth buffer drawing where the plane crosses the surface.",
+      "lede": "Drag the point of tangency. The plane z = f(a, b) + f_x(a, b)(x − a) + f_y(a, b)(y − b) follows, with its coefficients exact.",
+      "keywords": [],
+      "script": "assets/kv/calc3d/tangent-plane.js",
+      "group": "Surfaces"
+    },
+    {
+      "slug": "contour-map",
+      "title": "A contour map and its surface",
+      "section": "Reference: surfaces",
+      "level": "Introductory",
+      "description": "Level curves on a flat map beside the surface they come from, with the highlighted level drawn on both and the number of pieces counted.",
+      "lede": "Choose a level. The curve where the surface has that height appears on the surface and on the map.",
+      "keywords": [],
+      "script": "assets/kv/calc3d/contour-map.js",
+      "group": "Surfaces"
+    },
+    {
+      "slug": "space-curve",
+      "title": "A curve in space",
+      "section": "Reference: curves",
+      "level": "Intermediate",
+      "description": "A parametric curve with its moving frame, speed, curvature and torsion (exact where they are), and its length with an error estimate and a guaranteed lower bound.",
+      "lede": "Move along the curve. The tangent, normal and binormal turn with it.",
+      "keywords": [],
+      "script": "assets/kv/calc3d/space-curve.js",
+      "group": "Curves and fields"
+    },
+    {
+      "slug": "vector-field",
+      "title": "A vector field in space",
+      "section": "Reference: fields",
+      "level": "Intermediate",
+      "description": "A field of arrows with an honest scale, a probe with the field's value, divergence and curl, and no arrows where the field is undefined.",
+      "lede": "Type a field or choose one, and move the probe through it.",
+      "keywords": [],
+      "script": "assets/kv/calc3d/vector-field.js",
+      "group": "Curves and fields"
+    },
+    {
+      "slug": "derivatives",
+      "title": "Derivatives and kinds of result",
+      "section": "Reference: engine",
+      "level": "Intermediate",
+      "description": "Symbolic partial derivatives, gradient and Hessian with the domain where each formula holds, and examples of every kind of result: exact, approximate, undefined, indeterminate, divergent and unresolved.",
+      "lede": "Type a function and a point. Every value says whether it is exact, approximate, or not a number at all, and why.",
+      "keywords": [],
+      "script": "assets/kv/calc3d/derivatives.js",
+      "group": "Engine"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Surfaces",
+      "blurb": "Graphs, a tangent plane and contour maps."
+    },
+    {
+      "name": "Curves and fields",
+      "blurb": "A space curve and a vector field."
+    },
+    {
+      "name": "Engine",
+      "blurb": "Symbolic derivatives and the kinds of result."
+    }
+  ]
+}

@@ -23,7 +23,10 @@ const norm = (a) => { const n = Math.hypot(a[0], a[1], a[2]); return n > 0 ? [a[
 
 // A sampled grid surface: grid = { nx, ny, points (Float64Array, nx·ny·3, NaN where undefined),
 // cells (Uint8Array, (nx−1)(ny−1), 1 where the cell may be drawn) }. color(p) gives rgb for a point.
-export function gridSurface(grid, { color = (p) => ramp(0.5), opacity = 1, normals = null } = {}) {
+// clipZ: [zmin, zmax]. A cell left out only because it reaches beyond the z-window (kind CLIPPED, all four corners
+// finite: it passed every domain and continuity test) is cut at the window's planes instead, so the surface ends in a
+// clean edge at z = zmin or zmax rather than a ragged one. The cut follows the cell's two flat triangles.
+export function gridSurface(grid, { color = (p) => ramp(0.5), opacity = 1, normals = null, clipZ = null } = {}) {
   const { nx, ny, points, cells } = grid;
   const used = new Int32Array(nx * ny).fill(-1), pos = [], col = [], nrm = [], idx = [];
   const P = (i) => [points[3 * i], points[3 * i + 1], points[3 * i + 2]];
@@ -49,11 +52,66 @@ export function gridSurface(grid, { color = (p) => ramp(0.5), opacity = 1, norma
     const va = vert(a), vb = vert(b), vc = vert(c), vd = vert(d);
     idx.push(va, vb, vd, va, vd, vc);
   }
+  if (clipZ && grid.kinds) {
+    const [z0, z1] = clipZ;
+    const cut = (poly, keep, zc) => {   // Sutherland–Hodgman against one plane z = zc
+      const out = [];
+      for (let k = 0; k < poly.length; k++) {
+        const A = poly[k], B = poly[(k + 1) % poly.length], ka = keep(A[2]), kb = keep(B[2]);
+        if (ka) out.push(A);
+        if (ka !== kb) { const t = (zc - A[2]) / (B[2] - A[2]); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, zc]); }
+      }
+      return out;
+    };
+    for (let cy = 0; cy < ny - 1; cy++) for (let cx = 0; cx < nx - 1; cx++) {
+      const c = cy * (nx - 1) + cx; if (cells[c] || grid.kinds[c] !== 4) continue;
+      const a = cy * nx + cx, b = a + 1, cc = a + nx, d = cc + 1;
+      if (![a, b, cc, d].every((i) => Number.isFinite(points[3 * i + 2]))) continue;
+      for (const tri of [[a, b, d], [a, d, cc]]) {
+        let poly = tri.map(P);
+        poly = cut(poly, (z) => z >= z0, z0); if (poly.length < 3) continue;
+        poly = cut(poly, (z) => z <= z1, z1); if (poly.length < 3) continue;
+        const fn = norm(cross(sub(poly[1], poly[0]), sub(poly[2], poly[0]))), up = fn[2] < 0 ? fn.map((x) => -x) : fn, base = pos.length / 3;
+        for (const q of poly) { pos.push(q[0], q[1], q[2]); nrm.push(...up); col.push(...color(q)); }
+        for (let k = 1; k + 1 < poly.length; k++) idx.push(base, base + k, base + k + 1);
+      }
+    }
+  }
   return triangles(pos, nrm, col, idx, opacity);
 }
 
 function triangles(pos, nrm, col, idx, opacity = 1) {
   return { kind: 'triangles', positions: new Float32Array(pos), normals: new Float32Array(nrm), colors: new Float32Array(col), indices: new Uint32Array(idx), opacity };
+}
+
+// A mesh given as positions, normals and indices (level surfaces from calc/isosurface.js), in one colour, or coloured
+// per vertex by color(p).
+export function indexedMesh(positions, normals, indices, { color = [0.45, 0.62, 0.86], opacity = 1, colorAt = null } = {}) {
+  const n = positions.length / 3, col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const c = colorAt ? colorAt([positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]]) : color; col[3 * i] = c[0]; col[3 * i + 1] = c[1]; col[3 * i + 2] = c[2]; }
+  return { kind: 'triangles', positions: Float32Array.from(positions), normals: Float32Array.from(normals), colors: col, indices: Uint32Array.from(indices), opacity };
+}
+
+// A parametric surface p(u, v) on a grid of nu × nv cells, for surfaces drawn from exact parametrizations (quadrics,
+// coordinate surfaces). A cell is left out when one of its corners is not a finite point or lies outside the box,
+// so a surface is cut at the window (with a jagged edge up to one cell wide) and never drawn beyond it.
+export function paramSurface(p, [u0, u1], [v0, v1], nu, nv, { box = null, color = [0.45, 0.62, 0.86], colorAt = null, opacity = 1 } = {}) {
+  const pts = [], ok = [];
+  const inBox = (q) => !box || (q[0] >= box.x[0] - 1e-9 && q[0] <= box.x[1] + 1e-9 && q[1] >= box.y[0] - 1e-9 && q[1] <= box.y[1] + 1e-9 && q[2] >= box.z[0] - 1e-9 && q[2] <= box.z[1] + 1e-9);
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = p(u0 + (u1 - u0) * i / nu, v0 + (v1 - v0) * j / nv); pts.push(q); ok.push(q.every(Number.isFinite) && inBox(q)); }
+  const used = new Int32Array(pts.length).fill(-1), pos = [], nrm = [], col = [], idx = [];
+  const at = (i, j) => j * (nu + 1) + i;
+  const normalAt = (i, j) => {
+    const a = pts[at(Math.min(i + 1, nu), j)], b = pts[at(Math.max(i - 1, 0), j)], c = pts[at(i, Math.min(j + 1, nv))], d = pts[at(i, Math.max(j - 1, 0))];
+    return norm(cross(sub(a, b), sub(c, d)));
+  };
+  const vert = (i, j) => { const k = at(i, j); if (used[k] >= 0) return used[k]; used[k] = pos.length / 3; const q = pts[k]; pos.push(q[0], q[1], q[2]); nrm.push(...normalAt(i, j)); col.push(...(colorAt ? colorAt(q) : color)); return used[k]; };
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    if (!(ok[at(i, j)] && ok[at(i + 1, j)] && ok[at(i, j + 1)] && ok[at(i + 1, j + 1)])) continue;
+    const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
+    idx.push(a, b, d, a, d, c);
+  }
+  return triangles(pos, nrm, col, idx, opacity);
 }
 
 // A flat parallelogram: centre p, edge vectors u and v (full lengths), one colour.

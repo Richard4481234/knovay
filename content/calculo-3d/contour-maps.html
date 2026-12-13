@@ -1,0 +1,94 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the surface, its contour map and level surfaces. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap">
+  <div class="la-tabs c3-modetabs" role="tablist" aria-label="What to explore">
+    <button type="button" role="tab" id="c3-tab-2" aria-selected="true" aria-controls="c3-mode-2">Level curves of f(x, y)</button>
+    <button type="button" role="tab" id="c3-tab-3" aria-selected="false" aria-controls="c3-mode-3" tabindex="-1">Level surfaces of f(x, y, z)</button>
+  </div>
+</div>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The drawing</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <figure class="la-figure c3-mapfig" id="c3-mapfig">
+      <svg id="c3-map" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-map-t" aria-describedby="c3-map-d" tabindex="0"><title id="c3-map-t">Contour map: the level curves of f seen from above</title></svg>
+      <figcaption class="la-help" id="c3-map-d"></figcaption>
+    </figure>
+  </section>
+  <section class="la-panelcol">
+    <div id="c3-mode-2" role="tabpanel" aria-labelledby="c3-tab-2">
+      <h2 class="la-h2">The function</h2>
+      <label class="c3-label" for="c3-f">z = f(x, y) =</label>
+      <input id="c3-f" class="c3-input" type="text" value="2exp(-((x-1)^2+y^2)) + 2exp(-((x+1)^2+y^2))" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg">
+      <p class="la-help" id="c3-f-read"></p>
+      <p class="la-msg" id="c3-f-msg" role="alert"></p>
+      <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+      <div class="c3-row">
+        <label class="c3-label">Contour lines every <input class="c3-input c3-inline" id="c3-step" value="0.25" autocomplete="off" aria-describedby="c3-step-help"> in height</label>
+        <label class="c3-label">or this many <input class="c3-input c3-inline" id="c3-count" type="number" min="5" max="30" step="1" value="" placeholder="5–30" autocomplete="off"></label>
+      </div>
+      <p class="la-help" id="c3-step-help">Equally spaced heights. A count spreads that many levels evenly over the heights in the window.</p>
+      <label class="c3-label" for="c3-c">Highlighted level c = <output id="c3-c-out" for="c3-c"></output></label>
+      <input id="c3-c" type="range" min="-3" max="3" step="0.01" value="1">
+      <label class="c3-label" for="c3-ct">or type an exact c</label><input id="c3-ct" class="c3-input" value="1" autocomplete="off">
+      <p class="c3-check"><label><input id="c3-on-surface" type="checkbox" checked> Show the level curves on the surface</label></p>
+      <dl class="c3-readouts">
+        <dt>The level f = c</dt><dd id="c3-pieces" aria-live="polite"></dd>
+        <dt>Other levels</dt><dd id="c3-levels"></dd>
+        <dt>Critical points</dt><dd id="c3-crit"></dd>
+      </dl>
+      <h3 class="la-h2" id="c3-probe-h">A point on the map</h3>
+      <div class="c3-row"><label>x <input class="c3-input" id="c3-px" value="1/2" autocomplete="off"></label><label>y <input class="c3-input" id="c3-py" value="1/2" autocomplete="off"></label></div>
+      <p class="la-help">Click the map or the surface to move it (rounded to 0.05), or focus the map and use the arrow keys.</p>
+      <dl class="c3-readouts"><dt>f there</dt><dd id="c3-pv" aria-live="polite"></dd><dt>Steepness</dt><dd id="c3-steep"></dd></dl>
+    </div>
+    <div id="c3-mode-3" role="tabpanel" aria-labelledby="c3-tab-3" hidden>
+      <h2 class="la-h2">The function</h2>
+      <label class="c3-label" for="c3-g">w = f(x, y, z) =</label>
+      <input id="c3-g" class="c3-input" type="text" value="x^2 + y^2 + z^2" spellcheck="false" autocomplete="off" aria-describedby="c3-g-read c3-g-msg">
+      <p class="la-help" id="c3-g-read"></p>
+      <p class="la-msg" id="c3-g-msg" role="alert"></p>
+      <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets3"></div></fieldset>
+      <label class="c3-label" for="c3-c3">Level c = <output id="c3-c3-out" for="c3-c3"></output></label>
+      <input id="c3-c3" type="range" min="-4" max="9" step="0.25" value="4">
+      <label class="c3-label" for="c3-c3t">or type an exact c</label><input id="c3-c3t" class="c3-input" value="4" autocomplete="off">
+      <label class="c3-label">Grid <select id="c3-n" class="c3-select"><option value="16">16 cubes a side</option><option value="24">24</option><option value="32">32</option><option value="48" selected>48</option><option value="64">64 (slow on phones)</option></select></label>
+      <div class="c3-progress" id="c3-prog" hidden><progress id="c3-progbar" max="1" value="0" aria-label="Computing the level surface"></progress><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel">Cancel</button></div>
+      <p class="la-help" id="c3-status" role="status" aria-live="polite"></p>
+      <dl class="c3-readouts">
+        <dt>The level surface f = c</dt><dd id="c3-surf" aria-live="polite"></dd>
+        <dt>How it was found</dt><dd id="c3-how"></dd>
+      </dl>
+    </div>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this function</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count unless the investigation says so. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="saddle-level"><b>Where the curves cross.</b> On a function with a saddle (the two-peak example has one), move the highlighted level to the saddle's height, where two contour lines cross. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="equal-spacing"><b>Equally spaced.</b> Type a function whose contour lines are equally spaced everywhere on the map. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="steepest"><b>Steepest from the map.</b> On a function that is not a plane, put the point where the surface is steepest in the window, judging from the map alone, then check it on the surface. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: level curves, contour maps and level surfaces</summary>
+  <h3>Level curves</h3>
+  <p>The <b>level curve</b> f(x, y) = c is the set of points where f has the value c: the shadow, on the xy-plane, of the horizontal slice of the surface at height c. A <b>contour map</b> draws several of them, usually at equally spaced heights, the way a hiking map shows a mountain.</p>
+  <h3>Reading a map</h3>
+  <p>The heights are equally spaced, but the curves need not be: where the surface is steep, the height changes quickly, so the next level comes soon and the curves crowd together. Where it is gentle they spread apart. Near a point the spacing on the map is about Δc / |∇f|, the height step divided by the steepness. Curves crowd where the ground is steep, not where it is high. Only a plane has equally spaced contour lines everywhere. Contour lines are not paths: walking along one keeps your height the same.</p>
+  <h3>Where contour lines meet</h3>
+  <p>Two level curves for different heights never meet, since f cannot have two values at one point. A single level curve can cross itself, at a saddle's level: there the curve looks like an X. Between two peaks, the level through the saddle is the last one that still joins them.</p>
+  <h3>Level surfaces</h3>
+  <p>A function of three variables has no graph to draw. Its <b>level surfaces</b> f(x, y, z) = c play the part of level curves: x² + y² + z² = c is a sphere of radius √c for c &gt; 0, a single point for c = 0, and empty for c &lt; 0.</p>
+  <h3>How they are drawn, and what can be missed</h3>
+  <p>Level curves come from a grid: in each cell, the crossings of the level are found on f itself along the cell's edges (not by straight-line interpolation), and joined by straight chords. A saddle cell is resolved by f at the cell's centre. Level surfaces come from a grid of cubes, each cut into six tetrahedra, with the crossings found on f the same way (marching tetrahedra), computed in the background so the page keeps responding. Both are <b>sampled approximations</b>: a piece smaller than a cell can be missed, and two pieces closer than a cell can appear joined. So the number of pieces shown is the number found, never a guarantee that every component was found. Critical points are found by Newton's method from a grid of starting points, and can also be missed.</p>
+  </details>
+</div></section>

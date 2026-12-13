@@ -6,15 +6,15 @@
 <script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>A vector field in space: interactive explorer | Calculo 3D | Knovay</title>
-<meta name="description" content="A field of arrows with an honest scale, a probe with the field&#39;s value, divergence and curl, and no arrows where the field is undefined.">
-<link rel="canonical" href="https://knovay.com/dev/calculo-3d/vector-field/">
+<title>Coordinates and distance in space: interactive explorer | Calculo 3D | Knovay</title>
+<meta name="description" content="Place points in right-handed axes, read their octant, and find the distance between them exactly as the diagonal of a box; complete the square to find a sphere&#39;s centre and radius.">
+<link rel="canonical" href="https://knovay.com/dev/calculo-3d/coordinates-distance/">
 <meta name="theme-color" content="#12305A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Knovay">
-<meta property="og:title" content="A vector field in space: interactive explorer | Calculo 3D | Knovay">
-<meta property="og:description" content="A field of arrows with an honest scale, a probe with the field&#39;s value, divergence and curl, and no arrows where the field is undefined.">
-<meta property="og:url" content="https://knovay.com/dev/calculo-3d/vector-field/">
+<meta property="og:title" content="Coordinates and distance in space: interactive explorer | Calculo 3D | Knovay">
+<meta property="og:description" content="Place points in right-handed axes, read their octant, and find the distance between them exactly as the diagonal of a box; complete the square to find a sphere&#39;s centre and radius.">
+<meta property="og:url" content="https://knovay.com/dev/calculo-3d/coordinates-distance/">
 <meta property="og:image" content="https://knovay.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
 <link rel="stylesheet" href="/assets/kv/la/la.css?v=90a49b2adc">
 <link rel="stylesheet" href="/assets/kv/view3d/view3d.css?v=089b612b97">
-<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=f812950a47">
+<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=f612badfea">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 
 </head>
@@ -40,44 +40,93 @@
 <button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
 </div></div></header>
 <main id="main">
-<div class="la-page" data-explorer="vector-field" data-product="calculo"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/dev/calculo-3d/">Calculo 3D</a></li><li><span aria-current="page">A vector field in space</span></li></ol></nav><p class="la-devnote" role="note"><b>Developer reference, not published.</b> Milestone 3A.0 reference implementation, generated for developers only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site.</p><p class="la-eyebrow">Calculo 3D, intermediate</p><h1>A vector field in space</h1><p class="kv-lede">Type a field or choose one, and move the probe through it.</p></div></div>
-<noscript><div class="kv-wrap"><p class="kv-notice">This page needs JavaScript to draw the field and compute its divergence and curl.</p></div></noscript>
+<div class="la-page" data-explorer="coordinates-distance" data-product="calculo"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/dev/calculo-3d/">Calculo 3D</a></li><li><span aria-current="page">Coordinates and distance in space</span></li></ol></nav><p class="la-devnote" role="note"><b>Private preview, not published.</b> Milestone 3A private preview, generated for review only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site.</p><p class="la-eyebrow">Calculo 3D, introductory</p><h1>Coordinates and distance in space</h1><p class="kv-lede">Move two points through space. The distance between them is the diagonal of a box, and it is exact: √14, not 3.7417.</p></div></div>
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the points and compute their distance. The explanations below work without it.</p></div></noscript>
 <div class="kv-wrap la-layout">
   <section class="la-stagecol" aria-labelledby="c3-stage-h">
-    <h2 id="c3-stage-h" class="kv-visually-hidden">The vector field</h2>
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The points in space</h2>
     <div id="c3-view"></div>
-    <p class="la-help" id="c3-scale" role="status"></p>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="c3-legend"><span class="c3-key c3-key-p">P</span><span class="c3-key c3-key-q">Q</span><span class="c3-key c3-key-seg">The distance PQ</span><span class="c3-key c3-key-box">The box with edges |Δx|, |Δy|, |Δz|</span></p>
   </section>
-  <section class="la-panelcol" aria-labelledby="c3-F-h">
-    <h2 id="c3-F-h" class="la-h2">The field F = (P, Q, R)</h2>
-    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
-    <label class="c3-label" for="c3-P">P(x, y, z) =</label><input id="c3-P" class="c3-input" type="text" value="-y" spellcheck="false" autocomplete="off">
-    <label class="c3-label" for="c3-Q">Q(x, y, z) =</label><input id="c3-Q" class="c3-input" type="text" value="x" spellcheck="false" autocomplete="off">
-    <label class="c3-label" for="c3-R">R(x, y, z) =</label><input id="c3-R" class="c3-input" type="text" value="0.3" spellcheck="false" autocomplete="off">
+  <section class="la-panelcol" aria-labelledby="c3-pts-h">
+    <h2 id="c3-pts-h" class="la-h2">The points</h2>
+    <fieldset class="c3-point" id="c3-P"><legend>P = (x, y, z)</legend>
+      <div class="c3-row"><label>x <input class="c3-input" data-c="0" value="1" inputmode="decimal" autocomplete="off" spellcheck="false"></label><label>y <input class="c3-input" data-c="1" value="2" inputmode="decimal" autocomplete="off" spellcheck="false"></label><label>z <input class="c3-input" data-c="2" value="2" inputmode="decimal" autocomplete="off" spellcheck="false"></label></div>
+    </fieldset>
+    <fieldset class="c3-point" id="c3-Q"><legend>Q = (x, y, z)</legend>
+      <div class="c3-row"><label>x <input class="c3-input" data-c="0" value="0" inputmode="decimal" autocomplete="off" spellcheck="false"></label><label>y <input class="c3-input" data-c="1" value="0" inputmode="decimal" autocomplete="off" spellcheck="false"></label><label>z <input class="c3-input" data-c="2" value="0" inputmode="decimal" autocomplete="off" spellcheck="false"></label></div>
+    </fieldset>
+    <p class="la-help">Exact entries: whole numbers, fractions such as <code>3/2</code>, or decimals. You can also drag P and Q in the view, or Tab to one and use the arrow keys (Shift with up or down moves it in z); dragged points move in steps of 0.1.</p>
     <p class="la-msg" id="c3-msg" role="alert"></p>
-    <label class="c3-label" for="c3-len">Arrow lengths</label>
-    <select id="c3-len"><option value="prop">Proportional to |F|</option><option value="equal">All equal; colour shows |F|</option></select>
-    <h2 class="la-h2">At the probe</h2>
-    <p class="la-help">Drag the orange point, or focus it: arrows move it in x and y, Shift with up or down in z (steps of 0.25).</p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <p class="c3-check"><label><input id="c3-shadows" type="checkbox" checked> Show the drops to the xy-plane</label></p>
     <dl class="c3-readouts">
-      <dt>Point</dt><dd id="c3-p"></dd>
-      <dt>F</dt><dd id="c3-Fv" aria-live="polite"></dd>
-      <dt>div F</dt><dd id="c3-div"></dd>
-      <dt>curl F</dt><dd id="c3-curl"></dd>
+      <dt>Where P is</dt><dd id="c3-whereP"></dd>
+      <dt>Where Q is</dt><dd id="c3-whereQ"></dd>
+      <dt>Q − P</dt><dd id="c3-delta"></dd>
+      <dt>|PQ|²</dt><dd id="c3-sq"></dd>
+      <dt>|PQ|</dt><dd id="c3-dist" aria-live="polite"></dd>
+      <dt>Midpoint</dt><dd id="c3-mid"></dd>
+      <dt>|OP| from the origin</dt><dd id="c3-op"></dd>
     </dl>
+
+    <h2 class="la-h2" id="c3-sph-h">A sphere</h2>
+    <p class="c3-check"><label><input id="c3-sph-on" type="checkbox"> Show a sphere</label></p>
+    <div id="c3-sph" hidden>
+      <div class="la-tabs" role="tablist" aria-label="How the sphere is given">
+        <button type="button" role="tab" id="c3-tab-cr" aria-selected="true" aria-controls="c3-sph-cr">Centre and radius</button>
+        <button type="button" role="tab" id="c3-tab-eq" aria-selected="false" aria-controls="c3-sph-eq" tabindex="-1">Equation</button>
+      </div>
+      <div id="c3-sph-cr" role="tabpanel" aria-labelledby="c3-tab-cr">
+        <div class="c3-row"><label>Centre x <input class="c3-input" id="c3-cx" value="1" autocomplete="off"></label><label>Centre y <input class="c3-input" id="c3-cy" value="0" autocomplete="off"></label><label>Centre z <input class="c3-input" id="c3-cz" value="-2" autocomplete="off"></label><label>Radius R <input class="c3-input" id="c3-R" value="3" autocomplete="off"></label></div>
+      </div>
+      <div id="c3-sph-eq" role="tabpanel" aria-labelledby="c3-tab-eq" hidden>
+        <p class="c3-eqline">x² + y² + z² + <input class="c3-input c3-inline" id="c3-D" value="-2" aria-label="D, the coefficient of x" autocomplete="off">x + <input class="c3-input c3-inline" id="c3-E" value="0" aria-label="E, the coefficient of y" autocomplete="off">y + <input class="c3-input c3-inline" id="c3-F" value="4" aria-label="F, the coefficient of z" autocomplete="off">z = <input class="c3-input c3-inline" id="c3-G" value="4" aria-label="G, the right-hand side" autocomplete="off"></p>
+        <ol class="c3-steps" id="c3-steps" aria-label="Completing the square"></ol>
+      </div>
+      <p class="la-msg" id="c3-sph-msg" role="alert"></p>
+      <dl class="c3-readouts">
+        <dt>The sphere</dt><dd id="c3-sph-eqn"></dd>
+        <dt>P and the sphere</dt><dd id="c3-inside" aria-live="polite"></dd>
+      </dl>
+    </div>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to these points</button> <span id="c3-link-status" role="status"></span></p>
   </section>
 </div>
-<section class="kv-section" aria-labelledby="c3-how-h"><div class="kv-wrap">
-  <h2 id="c3-how-h">What this page demonstrates</h2>
-  <ul>
-    <li>A dense field of arrows drawn as one mesh, with its scale stated: proportional arrows say how long the longest is; equal arrows say that colour, not length, shows size.</li>
-    <li>No arrow where the field is undefined (the inverse-square field at the origin), and the count of such points.</li>
-    <li>Divergence and curl as exact formulas, with their values at the probe exact where the probe's coordinates are.</li>
-  </ul>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="distance-five"><b>Exactly five.</b> Put P at distance exactly 5 from the origin, with none of its coordinates 0. (3, 4, 0) does not count. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="octant-seven"><b>Octant VII.</b> Put P in octant VII, where all three coordinates are negative. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="sphere-origin"><b>Through the origin.</b> Make a sphere with centre (1, 2, 2) that passes through the origin. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: axes, octants, distance and spheres</summary>
+  <h3>Right-handed axes</h3>
+  <p>The x-axis points toward you and to the right, the y-axis away to the right, the z-axis up. They are <b>right-handed</b>: curl the fingers of your right hand from the positive x-axis toward the positive y-axis, and your thumb points along the positive z-axis. A picture in which the thumb points down is a mirror image, and formulas such as the cross product would then come out with the wrong sign. The positive half of each axis is drawn darker than the negative half, and each is labelled.</p>
+  <h3>Equations are sets</h3>
+  <p>In the plane, <span class="kv-math">x = 2</span> is a line. In space it is the set of all points (2, y, z), whatever y and z are: a <b>plane</b>, parallel to the yz-plane. The three coordinate planes x = 0, y = 0 and z = 0 cut space into eight <b>octants</b>, numbered I to IV above the xy-plane counterclockwise from (+, +, +), and V to VIII below them in the same order. A point with a zero coordinate lies on a coordinate plane and is in no octant.</p>
+  <h3>Distance</h3>
+  <p>The segment from P to Q is the diagonal of a box whose edges are parallel to the axes and have lengths |Δx|, |Δy| and |Δz|. Pythagoras twice: the diagonal of the bottom face has length √(Δx² + Δy²), and with the vertical edge it makes another right triangle, so</p>
+  <p class="kv-math">|PQ| = √((x₂ − x₁)² + (y₂ − y₁)² + (z₂ − z₁)²).</p>
+  <h3>Spheres</h3>
+  <p>A sphere with centre C and radius R is every point at distance R from C: <span class="kv-math">(x − a)² + (y − b)² + (z − c)² = R²</span>. Multiplied out, it has the form x² + y² + z² + Dx + Ey + Fz = G, and completing the square in each variable recovers the centre and the radius. If the right side then comes out 0, the equation describes a single point; if negative, no point at all.</p>
+  <h3>Exact and drawn</h3>
+  <p>Every coordinate is an exact fraction, so distances are exact square roots in simplest form (√14, 3√2/2), and "on the sphere" means exactly on it: |PC|² is compared with R² as fractions, never as rounded decimals. The view is a flat picture of space you can turn; judge depth from the numbers, which are always shown beside it.</p>
+  </details>
 </div></section>
 <section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
-<ul class="la-devlist"><li><a href="/dev/calculo-3d/surface/">A surface z = f(x, y)</a></li><li><a href="/dev/calculo-3d/tangent-plane/">A saddle and its tangent plane</a></li><li><a href="/dev/calculo-3d/contour-map/">A contour map and its surface</a></li><li><a href="/dev/calculo-3d/space-curve/">A curve in space</a></li><li><a href="/dev/calculo-3d/derivatives/">Derivatives and kinds of result</a></li></ul>
-<p class="la-help">These are technical reference pages for the shared engine, not finished explorers. <a href="/dev/calculo-3d/">All Calculo 3D explorers</a>.</p></div></section></div>
+<ul class="la-devlist"><li><a href="/dev/calculo-3d/functions-of-two-variables/">Functions of two variables</a></li><li><a href="/dev/calculo-3d/traces-quadrics/">Traces and quadric surfaces</a></li><li><a href="/dev/calculo-3d/contour-maps/">Contour maps and level surfaces</a></li><li><a href="/dev/calculo-3d/space-curves/">Curves in space</a></li><li><a href="/dev/calculo-3d/tangents-arc-length/">Tangent vectors and arc length</a></li><li><a href="/dev/calculo-3d/velocity-curvature/">Velocity, acceleration and curvature</a></li><li><a href="/dev/calculo-3d/cylindrical-spherical/">Cylindrical and spherical coordinates</a></li></ul>
+<p class="la-help">Calculo 3D is in development: these pages are a private preview and are not published. <a href="/dev/calculo-3d/">All Calculo 3D explorers</a>.</p></div></section></div>
 </main>
 <footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
 <div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
@@ -90,6 +139,6 @@
 <script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
 
-<script type="module" src="/assets/kv/calc3d/vector-field.js?v=dd78397c51"></script>
+<script type="module" src="/assets/kv/calc3d/coordinates-distance.js?v=6fca8c16b0"></script>
 </body>
 </html>

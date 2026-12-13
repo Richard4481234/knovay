@@ -12,7 +12,19 @@
 //     under "labStores", which older code ignores when it loads the file; importAll reads files written by either.
 //
 // Shape (version 1): { v: 1, lab, explorers: { <explorerId>: { visited, done: { <investigationId>: time } } } }
-import { KEY as LEARN_KEY, memoryStorage } from './progress.js';
+import { KEY as LEARN_KEY, memoryStorage, createProgress } from './progress.js';
+
+// A newer lab's guided activities (Milestone 3A) keep the same lesson record format as kv-learn, but under their own
+// key, "kv-learn:lessons:<lab>", so they never share a record with Linearia. progress.js is unchanged (it is the code
+// released in Knovay 2.2): it is given a view of the storage in which its key "kv-learn" (and the ":unreadable" copy
+// beside it) is renamed to the lab's key. Every other key passes through unchanged.
+export const LESSON_PREFIX = 'kv-learn:lessons:';
+export function keyedStorage(storage, key) {
+  if (!key.startsWith(LESSON_PREFIX) || !ID.test(key.slice(LESSON_PREFIX.length))) throw new Error('bad lesson store key ' + key);
+  const map = (k) => (k === LEARN_KEY ? key : k === LEARN_KEY + ':unreadable' ? key + ':unreadable' : k);
+  return { getItem: (k) => storage.getItem(map(k)), setItem: (k, v) => storage.setItem(map(k), v), removeItem: (k) => storage.removeItem(map(k)) };
+}
+export const lessonProgress = (lab, storage) => createProgress(keyedStorage(storage, LESSON_PREFIX + lab));
 
 export const VERSION = 1, PREFIX = 'kv-learn:lab:', FORMAT = 'knovay-learning-progress';
 export const MAX = { explorers: 80, done: 50, textBytes: 500000, labs: 20 };
@@ -90,13 +102,23 @@ export function labIds(storage) {
   return ids.sort().slice(0, MAX.labs);
 }
 
-// One file for everything: progress.js's file, plus "labStores" when any lab has progress. Older code loads the same
-// file and ignores labStores.
+// The labs whose activities have a lesson store in this browser.
+export function lessonStoreIds(storage) {
+  const ids = [];
+  try { for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (k && k.startsWith(LESSON_PREFIX) && !k.endsWith(':unreadable') && ID.test(k.slice(LESSON_PREFIX.length))) ids.push(k.slice(LESSON_PREFIX.length)); } } catch (e) { /* storage blocked */ }
+  return ids.sort().slice(0, MAX.labs);
+}
+const lessonStore = (id, storage) => lessonProgress(id, storage);
+
+// One file for everything: progress.js's file, plus "labStores" when any lab has explorer progress and
+// "lessonStores" when a newer lab's activities have progress. Older code loads the same file and ignores both.
 export function exportAll(P, storage, when) {
   const file = JSON.parse(P.exportText(when));
-  const labStores = {};
+  const labStores = {}, lessonStores = {};
   for (const id of labIds(storage)) { const d = createLabStore(id, storage).data(); if (Object.keys(d.explorers).length) labStores[id] = d; }
+  for (const id of lessonStoreIds(storage)) { const d = lessonStore(id, storage).data(); if (Object.keys(d.lessons).length) lessonStores[id] = d; }
   if (Object.keys(labStores).length) file.labStores = labStores;
+  if (Object.keys(lessonStores).length) file.lessonStores = lessonStores;
   return JSON.stringify(file, null, 1);
 }
 // Loads a file written by any version 1 code: lesson and Linearia progress through progress.js (unchanged), then the
@@ -114,7 +136,15 @@ export function importAll(P, text, mode, storage) {
     }
   }
   if (mode === 'replace') for (const id of labIds(storage)) if (!(isObj(f.labStores) && f.labStores[id])) createLabStore(id, storage).reset();
-  return { ...r, labStores: labs };
+  let lessonLabs = 0;
+  if (isObj(f.lessonStores)) {
+    for (const id of Object.keys(f.lessonStores).filter((k) => ID.test(k)).slice(0, MAX.labs)) {
+      const one = JSON.stringify({ format: FORMAT, version: VERSION, progress: f.lessonStores[id] });
+      if (one.length <= MAX.textBytes && lessonStore(id, storage).importText(one, mode).ok) lessonLabs++;
+    }
+  }
+  if (mode === 'replace') for (const id of lessonStoreIds(storage)) if (!(isObj(f.lessonStores) && f.lessonStores[id])) lessonStore(id, storage).reset();
+  return { ...r, labStores: labs, lessonStores: lessonLabs };
 }
-export function eraseAll(P, storage) { P.reset(); for (const id of labIds(storage)) createLabStore(id, storage).reset(); }
+export function eraseAll(P, storage) { P.reset(); for (const id of labIds(storage)) createLabStore(id, storage).reset(); for (const id of lessonStoreIds(storage)) lessonStore(id, storage).reset(); }
 export const LEARN = LEARN_KEY;

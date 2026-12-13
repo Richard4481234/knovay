@@ -1,14 +1,14 @@
 {
-  "$comment": "Calculo 3D, part of Calculo (product \"calculo\"), not a separate Knovay product (owner's decision, 3A.0 brief Part 2). Milestone 3A.0: a developer-only reference lab that exercises the shared engine (assets/kv/calc/) and the 3D view (assets/kv/view3d/). It is generated under dev/calculo-3d/, which is excluded from the deployed site, and it is in no menu, search or sitemap. These pages are technical references, not the finished explorers of Milestone 3A.",
+  "$comment": "Calculo 3D (Milestone 3A): the eight explorers of package 3A, part of Calculo (product \"calculo\"), not a separate Knovay product. Development only until the combined 3A/3B release is approved: generated under dev/calculo-3d/, noindex, in no menu, search or sitemap. On release, pages.visibility becomes \"public\" and the lab moves to /calculo-3d/ unchanged. The 3A.0 reference pages are a separate development lab (content/calculo-3d-reference/).",
   "product": "calculo",
   "name": "Calculo 3D",
   "subtitle": "Interactive Multivariable and Vector Calculus",
   "parent": "Calculo",
-  "tagline": "Developer reference implementation for Milestone 3A.0.",
+  "tagline": "See space, surfaces and curves, and work with them exactly.",
   "path": "/calculo-3d/",
-  "stage": "Developer preview",
-  "note": "These are technical reference pages for the shared engine, not finished explorers.",
-  "intro": "Six reference pages that exercise the shared mathematics engine and the 3D view: surfaces, a tangent plane, contours, a space curve, a vector field, and symbolic derivatives with every kind of result.",
+  "stage": "Private preview",
+  "note": "Calculo 3D is in development: these pages are a private preview and are not published.",
+  "intro": "Eight explorers for the first part of multivariable calculus: points and distance in space, functions of two variables and their graphs, quadric surfaces and their traces, contour maps and level surfaces, curves in space, tangents and arc length, velocity, acceleration and curvature, and cylindrical and spherical coordinates. Exact where the mathematics allows; every approximation says how it was obtained.",
   "pages": {
     "$comment": "Development only: generated under dev/calculo-3d/, noindex, not in the registry, menus, search or sitemap.",
     "visibility": "development",
@@ -19,95 +19,186 @@
       "assets/kv/view3d/view3d.css",
       "assets/kv/calc3d/calc3d.css"
     ],
-    "facts": [
-      "{explorers} reference pages",
-      "Exact where the method allows; approximations marked ≈ with how they were obtained",
-      "Drawn with WebGL (OGL by default), with a Canvas 2D fallback",
-      "Not published: not in the menus, search or sitemap"
+    "lessonSims": [
+      "mountain",
+      "helix"
     ],
-    "allIntro": "Each page demonstrates part of the shared engine. Add ?renderer=three or ?renderer=canvas to a page's address to draw it with three.js or the Canvas 2D fallback.",
-    "devNote": "Milestone 3A.0 reference implementation, generated for developers only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site."
+    "hubModule": "assets/kv/calc3d/hub.js",
+    "facts": [
+      "{explorers} explorers and {lessons} guided activities",
+      "Exact where the method allows; approximations marked ≈ with how they were obtained",
+      "Drawn with WebGL, with a simpler drawing for browsers without it",
+      "Private preview: not in the menus, search or sitemap"
+    ],
+    "pathwayIntro": "A suggested order. Nothing is locked: every explorer stays open, and each says what it builds on.",
+    "allIntro": "Every explorer has examples, exact readouts, a description of its drawing in words, keyboard controls, and investigations that are checked from what you set.",
+    "numbersNote": "Coordinates, parameters and typed numbers are exact: 3/2 is three halves, and sqrt(2) and pi are the exact numbers. Results are exact where the mathematics allows (√14, 2π/3, κ = 4/17) and marked ≈ otherwise, with how they were obtained. Drawings are approximations: each page says what its picture can miss.",
+    "devLabel": "Private preview, not published.",
+    "lessonWord": "activity",
+    "devNote": "Milestone 3A private preview, generated for review only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site."
   },
   "explorers": [
     {
-      "slug": "surface",
-      "title": "A surface z = f(x, y)",
-      "section": "Reference: surfaces",
+      "slug": "coordinates-distance",
+      "title": "Coordinates and distance in space",
+      "section": "Space",
       "level": "Introductory",
-      "description": "A typed function drawn as a surface, with a probe whose value is exact when its coordinates are, and with gaps and jumps left open.",
-      "lede": "Type a function of x and y, turn the surface, and move the probe. Where f is undefined or jumps, nothing is drawn across the gap.",
-      "keywords": [],
-      "script": "assets/kv/calc3d/surface.js",
-      "group": "Surfaces"
+      "description": "Place points in right-handed axes, read their octant, and find the distance between them exactly as the diagonal of a box; complete the square to find a sphere's centre and radius.",
+      "lede": "Move two points through space. The distance between them is the diagonal of a box, and it is exact: √14, not 3.7417.",
+      "keywords": [
+        "3D coordinates",
+        "octant",
+        "distance formula",
+        "sphere",
+        "completing the square",
+        "right-handed axes"
+      ],
+      "script": "assets/kv/calc3d/coordinates-distance.js",
+      "group": "Space and coordinates"
     },
     {
-      "slug": "tangent-plane",
-      "title": "A saddle and its tangent plane",
-      "section": "Reference: surfaces",
-      "level": "Intermediate",
-      "description": "The saddle z = (x² − y²)/3 with the tangent plane at a point you drag: exact partial derivatives, and the depth buffer drawing where the plane crosses the surface.",
-      "lede": "Drag the point of tangency. The plane z = f(a, b) + f_x(a, b)(x − a) + f_y(a, b)(y − b) follows, with its coefficients exact.",
-      "keywords": [],
-      "script": "assets/kv/calc3d/tangent-plane.js",
-      "group": "Surfaces"
-    },
-    {
-      "slug": "contour-map",
-      "title": "A contour map and its surface",
-      "section": "Reference: surfaces",
+      "slug": "functions-of-two-variables",
+      "title": "Functions of two variables",
+      "section": "Surfaces",
       "level": "Introductory",
-      "description": "Level curves on a flat map beside the surface they come from, with the highlighted level drawn on both and the number of pieces counted.",
-      "lede": "Choose a level. The curve where the surface has that height appears on the surface and on the map.",
-      "keywords": [],
-      "script": "assets/kv/calc3d/contour-map.js",
+      "description": "The graph z = f(x, y) above its domain: the domain found from the formula and shaded in the plane, the range given exactly for the examples, and values that are exact at exact points.",
+      "lede": "Type a function of x and y. Its graph is a surface above its domain, and its domain is a region of the plane: a disc, a half-plane, the plane with a point removed.",
+      "keywords": [
+        "function of two variables",
+        "domain",
+        "range",
+        "graph",
+        "surface",
+        "explicit surface"
+      ],
+      "script": "assets/kv/calc3d/functions-of-two-variables.js",
       "group": "Surfaces"
     },
     {
-      "slug": "space-curve",
-      "title": "A curve in space",
-      "section": "Reference: curves",
+      "slug": "traces-quadrics",
+      "title": "Traces and quadric surfaces",
+      "section": "Surfaces",
       "level": "Intermediate",
-      "description": "A parametric curve with its moving frame, speed, curvature and torsion (exact where they are), and its length with an error estimate and a guaranteed lower bound.",
-      "lede": "Move along the curve. The tangent, normal and binormal turn with it.",
-      "keywords": [],
-      "script": "assets/kv/calc3d/space-curve.js",
-      "group": "Curves and fields"
+      "description": "Slice a surface with planes x = k, y = k and z = k. For the six quadric surfaces, each trace's equation and type (ellipse, hyperbola, parabola, two lines, a point, nothing) are exact; change one sign to split a hyperboloid in two.",
+      "lede": "Slide a plane through a surface and watch where they meet. The trace's type is decided exactly from the equation.",
+      "keywords": [
+        "traces",
+        "cross-sections",
+        "quadric surfaces",
+        "ellipsoid",
+        "hyperboloid",
+        "paraboloid",
+        "cone",
+        "saddle"
+      ],
+      "script": "assets/kv/calc3d/traces-quadrics.js",
+      "group": "Surfaces"
     },
     {
-      "slug": "vector-field",
-      "title": "A vector field in space",
-      "section": "Reference: fields",
-      "level": "Intermediate",
-      "description": "A field of arrows with an honest scale, a probe with the field's value, divergence and curl, and no arrows where the field is undefined.",
-      "lede": "Type a field or choose one, and move the probe through it.",
-      "keywords": [],
-      "script": "assets/kv/calc3d/vector-field.js",
-      "group": "Curves and fields"
+      "slug": "contour-maps",
+      "title": "Contour maps and level surfaces",
+      "section": "Surfaces",
+      "level": "Introductory",
+      "description": "Level curves f(x, y) = c on a map beside the surface they come from, with steepness read from their spacing and saddles where they cross; and level surfaces f(x, y, z) = c, computed in the background.",
+      "lede": "Slide the highlighted level up and down. It is a horizontal slice of the surface, and its shadow is a curve on the map.",
+      "keywords": [
+        "contour map",
+        "level curves",
+        "level surfaces",
+        "saddle",
+        "gradient",
+        "steepness"
+      ],
+      "script": "assets/kv/calc3d/contour-maps.js",
+      "group": "Surfaces"
     },
     {
-      "slug": "derivatives",
-      "title": "Derivatives and kinds of result",
-      "section": "Reference: engine",
+      "slug": "space-curves",
+      "title": "Curves in space",
+      "section": "Curves",
+      "level": "Introductory",
+      "description": "A point moving along r(t) = (x(t), y(t), z(t)): its trail, its direction, its shadows on the walls, and the difference between a curve and the many ways of tracing it.",
+      "lede": "Move t and watch the point travel. Then trace the same curve twice as fast, or backwards: the set of points stays, the motion changes.",
+      "keywords": [
+        "parametric curve",
+        "space curve",
+        "helix",
+        "twisted cubic",
+        "reparametrization",
+        "vector-valued function"
+      ],
+      "script": "assets/kv/calc3d/space-curves.js",
+      "group": "Curves in space"
+    },
+    {
+      "slug": "tangents-arc-length",
+      "title": "Tangent vectors and arc length",
+      "section": "Curves",
       "level": "Intermediate",
-      "description": "Symbolic partial derivatives, gradient and Hessian with the domain where each formula holds, and examples of every kind of result: exact, approximate, undefined, indeterminate, divergent and unresolved.",
-      "lede": "Type a function and a point. Every value says whether it is exact, approximate, or not a number at all, and why.",
-      "keywords": [],
-      "script": "assets/kv/calc3d/derivatives.js",
-      "group": "Engine"
+      "description": "Difference quotients turning into the tangent vector r′(t), speed and the unit tangent, and arc length: by quadrature with an error estimate, by inscribed polygons that never overshoot, and exactly for the examples.",
+      "lede": "Shrink h and watch the secant turn into the tangent. Then add chords to a polygon inside the curve: its length climbs toward the curve's.",
+      "keywords": [
+        "tangent vector",
+        "derivative of a vector function",
+        "speed",
+        "unit tangent",
+        "arc length",
+        "reparametrization"
+      ],
+      "script": "assets/kv/calc3d/tangents-arc-length.js",
+      "group": "Curves in space"
+    },
+    {
+      "slug": "velocity-curvature",
+      "title": "Velocity, acceleration and curvature",
+      "section": "Curves",
+      "level": "Intermediate",
+      "description": "A point moving along a curve with its velocity and acceleration, the acceleration split into the part that changes speed and the part that turns, the Frenet frame T, N, B, curvature and torsion (exact where they are), and the osculating circle.",
+      "lede": "Play the motion. Even at constant speed the point accelerates whenever the path bends.",
+      "keywords": [
+        "velocity",
+        "acceleration",
+        "speed",
+        "curvature",
+        "torsion",
+        "Frenet frame",
+        "osculating circle",
+        "tangential and normal components"
+      ],
+      "script": "assets/kv/calc3d/velocity-curvature.js",
+      "group": "Curves in space"
+    },
+    {
+      "slug": "cylindrical-spherical",
+      "title": "Cylindrical and spherical coordinates",
+      "section": "Space",
+      "level": "Intermediate",
+      "description": "Convert a point between Cartesian, cylindrical and spherical coordinates exactly, see the coordinate surfaces that meet at it, handle the z-axis and the origin where angles are undefined, and describe regions such as an ice-cream cone by bounds.",
+      "lede": "Name one point three ways. Each name comes with three surfaces, a cylinder, a sphere, a cone, that meet exactly at it.",
+      "keywords": [
+        "cylindrical coordinates",
+        "spherical coordinates",
+        "coordinate conversion",
+        "coordinate surfaces",
+        "polar angle",
+        "azimuth"
+      ],
+      "script": "assets/kv/calc3d/cylindrical-spherical.js",
+      "group": "Space and coordinates"
     }
   ],
   "groups": [
     {
+      "name": "Space and coordinates",
+      "blurb": "Points, distance, spheres, and the cylindrical and spherical systems."
+    },
+    {
       "name": "Surfaces",
-      "blurb": "Graphs, a tangent plane and contour maps."
+      "blurb": "Graphs of two-variable functions, quadric surfaces, contour maps and level surfaces."
     },
     {
-      "name": "Curves and fields",
-      "blurb": "A space curve and a vector field."
-    },
-    {
-      "name": "Engine",
-      "blurb": "Symbolic derivatives and the kinds of result."
+      "name": "Curves in space",
+      "blurb": "Parametric curves, tangents and length, velocity, acceleration and curvature."
     }
   ]
 }

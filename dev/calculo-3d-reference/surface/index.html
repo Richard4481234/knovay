@@ -6,15 +6,15 @@
 <script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>A curve in space: interactive explorer | Calculo 3D | Knovay</title>
-<meta name="description" content="A parametric curve with its moving frame, speed, curvature and torsion (exact where they are), and its length with an error estimate and a guaranteed lower bound.">
-<link rel="canonical" href="https://knovay.com/dev/calculo-3d/space-curve/">
+<title>A surface z = f(x, y): interactive explorer | Calculo 3D reference pages | Knovay</title>
+<meta name="description" content="A typed function drawn as a surface, with a probe whose value is exact when its coordinates are, and with gaps and jumps left open.">
+<link rel="canonical" href="https://knovay.com/dev/calculo-3d-reference/surface/">
 <meta name="theme-color" content="#12305A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Knovay">
-<meta property="og:title" content="A curve in space: interactive explorer | Calculo 3D | Knovay">
-<meta property="og:description" content="A parametric curve with its moving frame, speed, curvature and torsion (exact where they are), and its length with an error estimate and a guaranteed lower bound.">
-<meta property="og:url" content="https://knovay.com/dev/calculo-3d/space-curve/">
+<meta property="og:title" content="A surface z = f(x, y): interactive explorer | Calculo 3D reference pages | Knovay">
+<meta property="og:description" content="A typed function drawn as a surface, with a probe whose value is exact when its coordinates are, and with gaps and jumps left open.">
+<meta property="og:url" content="https://knovay.com/dev/calculo-3d-reference/surface/">
 <meta property="og:image" content="https://knovay.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
 <link rel="stylesheet" href="/assets/kv/la/la.css?v=90a49b2adc">
 <link rel="stylesheet" href="/assets/kv/view3d/view3d.css?v=089b612b97">
-<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=f812950a47">
+<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=f612badfea">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 
 </head>
@@ -40,47 +40,46 @@
 <button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
 </div></div></header>
 <main id="main">
-<div class="la-page" data-explorer="space-curve" data-product="calculo"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/dev/calculo-3d/">Calculo 3D</a></li><li><span aria-current="page">A curve in space</span></li></ol></nav><p class="la-devnote" role="note"><b>Developer reference, not published.</b> Milestone 3A.0 reference implementation, generated for developers only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site.</p><p class="la-eyebrow">Calculo 3D, intermediate</p><h1>A curve in space</h1><p class="kv-lede">Move along the curve. The tangent, normal and binormal turn with it.</p></div></div>
-<noscript><div class="kv-wrap"><p class="kv-notice">This page needs JavaScript to draw the curve and compute its invariants.</p></div></noscript>
+<div class="la-page" data-explorer="surface" data-product="calculo"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/dev/calculo-3d-reference/">Calculo 3D reference pages</a></li><li><span aria-current="page">A surface z = f(x, y)</span></li></ol></nav><p class="la-devnote" role="note"><b>Developer reference, not published.</b> Milestone 3A.0 reference implementation, generated for developers only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site.</p><p class="la-eyebrow">Calculo 3D reference pages, introductory</p><h1>A surface z = f(x, y)</h1><p class="kv-lede">Type a function of x and y, turn the surface, and move the probe. Where f is undefined or jumps, nothing is drawn across the gap.</p></div></div>
+<noscript><div class="kv-wrap"><p class="kv-notice">This page needs JavaScript to draw the surface and compute its values.</p></div></noscript>
 <div class="kv-wrap la-layout">
   <section class="la-stagecol" aria-labelledby="c3-stage-h">
-    <h2 id="c3-stage-h" class="kv-visually-hidden">The curve</h2>
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface</h2>
     <div id="c3-view"></div>
     <p class="la-help" id="c3-notes" role="status"></p>
   </section>
-  <section class="la-panelcol" aria-labelledby="c3-r-h">
-    <h2 id="c3-r-h" class="la-h2">The curve r(t)</h2>
+  <section class="la-panelcol" aria-labelledby="c3-f-h">
+    <h2 id="c3-f-h" class="la-h2">The function</h2>
+    <label class="c3-label" for="c3-f">z = f(x, y) =</label>
+    <input id="c3-f" class="c3-input" type="text" value="sin(x) cos(y)" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg c3-f-cond">
+    <p class="la-help" id="c3-f-read"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <p class="la-help" id="c3-f-cond"></p>
     <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
-    <label class="c3-label" for="c3-x">x(t) =</label><input id="c3-x" class="c3-input" type="text" value="cos(t)" spellcheck="false" autocomplete="off">
-    <label class="c3-label" for="c3-y">y(t) =</label><input id="c3-y" class="c3-input" type="text" value="sin(t)" spellcheck="false" autocomplete="off">
-    <label class="c3-label" for="c3-z">z(t) =</label><input id="c3-z" class="c3-input" type="text" value="t/4" spellcheck="false" autocomplete="off">
-    <label class="c3-label" for="c3-a">t from, to</label>
-    <div class="c3-row"><input id="c3-a" class="c3-input" type="text" value="0" aria-label="t from"><input id="c3-b" class="c3-input" type="text" value="4pi" aria-label="t to"></div>
-    <p class="la-msg" id="c3-msg" role="alert"></p>
-    <label class="c3-label" for="c3-t">t = <output id="c3-t-out" for="c3-t"></output></label>
-    <input id="c3-t" type="range" min="0" max="12.55" step="0.05" value="1">
+    <label class="c3-label" for="c3-detail">Mesh</label>
+    <select id="c3-detail"><option value="" selected>Automatic (48 × 48 with WebGL, 16 × 16 without)</option><option value="24">24 × 24 cells</option><option value="48">48 × 48 cells</option><option value="64">64 × 64 cells</option></select>
+    <h2 class="la-h2">At the probe</h2>
+    <p class="la-help">Drag the orange point on the surface, click the surface, or focus the point and use the arrow keys. Its coordinates move in steps of 0.05, so the value is exact where it can be.</p>
     <dl class="c3-readouts">
-      <dt>r(t)</dt><dd id="c3-r"></dd>
-      <dt>Speed |r′(t)|</dt><dd id="c3-speed"></dd>
-      <dt>Curvature κ</dt><dd id="c3-kappa" aria-live="polite"></dd>
-      <dt>Torsion τ</dt><dd id="c3-tau"></dd>
-      <dt>Length on the interval</dt><dd id="c3-len"></dd>
-      <dt>Lower bound</dt><dd id="c3-low"></dd>
+      <dt>Point</dt><dd id="c3-p"></dd>
+      <dt>f at the point</dt><dd id="c3-val" aria-live="polite"></dd>
+      <dt>∂f/∂x</dt><dd id="c3-fx"></dd>
+      <dt>∂f/∂y</dt><dd id="c3-fy"></dd>
     </dl>
   </section>
 </div>
 <section class="kv-section" aria-labelledby="c3-how-h"><div class="kv-wrap">
   <h2 id="c3-how-h">What this page demonstrates</h2>
   <ul>
-    <li>Symbolic r′, r″ and r‴, so speed, curvature and torsion are exact at exact parameter values (for the helix, κ = 16/17 and τ = 4/17 everywhere).</li>
-    <li>The Frenet frame drawn at the moving point: tangent T (orange), normal N (blue), binormal B (purple), and no N or B where the curve is straight there.</li>
-    <li>Length by quadrature with an error estimate, and the inscribed polygon as a guaranteed lower bound: an estimate and a bound are labelled differently.</li>
-    <li>Adaptive sampling that breaks the curve where it is undefined or jumps, and cuts it at the window.</li>
+    <li>Typed expressions read as syntax trees, with the variables x and y only, and read back to you.</li>
+    <li>The domain: every condition the expression needs, checked before a value is shown. Cells where f is undefined, where it jumps, or where it leaves the window −4 ≤ z ≤ 4 are not drawn, and the page counts them.</li>
+    <li>Exact values at decimal points (f = 1/4, √2/2, sin(1/2)), and ≈ only where the input itself is approximate.</li>
+    <li>The 3D view: keyboard, mouse and touch control, a description that changes with the picture, picking a point on the surface, and the Canvas 2D fallback.</li>
   </ul>
 </div></section>
 <section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
-<ul class="la-devlist"><li><a href="/dev/calculo-3d/surface/">A surface z = f(x, y)</a></li><li><a href="/dev/calculo-3d/tangent-plane/">A saddle and its tangent plane</a></li><li><a href="/dev/calculo-3d/contour-map/">A contour map and its surface</a></li><li><a href="/dev/calculo-3d/vector-field/">A vector field in space</a></li><li><a href="/dev/calculo-3d/derivatives/">Derivatives and kinds of result</a></li></ul>
-<p class="la-help">These are technical reference pages for the shared engine, not finished explorers. <a href="/dev/calculo-3d/">All Calculo 3D explorers</a>.</p></div></section></div>
+<ul class="la-devlist"><li><a href="/dev/calculo-3d-reference/tangent-plane/">A saddle and its tangent plane</a></li><li><a href="/dev/calculo-3d-reference/contour-map/">A contour map and its surface</a></li><li><a href="/dev/calculo-3d-reference/space-curve/">A curve in space</a></li><li><a href="/dev/calculo-3d-reference/vector-field/">A vector field in space</a></li><li><a href="/dev/calculo-3d-reference/derivatives/">Derivatives and kinds of result</a></li></ul>
+<p class="la-help">These are technical reference pages for the shared engine, not finished explorers. <a href="/dev/calculo-3d-reference/">All Calculo 3D reference pages explorers</a>.</p></div></section></div>
 </main>
 <footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
 <div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
@@ -93,6 +92,6 @@
 <script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
 
-<script type="module" src="/assets/kv/calc3d/space-curve.js?v=3a18d6efbb"></script>
+<script type="module" src="/assets/kv/calc3d/surface.js?v=0626b4ffc2"></script>
 </body>
 </html>

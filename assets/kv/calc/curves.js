@@ -38,6 +38,21 @@ export function invariants(C) {
   };
 }
 
+// The tangential and normal components of acceleration, a = a_T T + a_N N, as expressions in t:
+//   a_T = (r′ · r″)/|r′| (the rate of change of speed),  a_N = |r′ × r″|/|r′| = κ|r′|² = √(|r″|² − a_T²),
+// each needing r′ ≠ 0. Also the velocity · acceleration and |r″|, for the page's readouts.
+export function acceleration(C) {
+  const v = C.d1.map((c) => c.expr), a = C.d2.map((c) => c.expr), vv = dot(v, v), cr = cross(v, a), cc = dot(cr, cr);
+  const base = conds([...C.comps, ...C.d1, ...C.d2]), moving = [{ rel: '>0', expr: vv, why: 'the curve must be moving (r′ ≠ 0)' }];
+  const mk = (expr, extra = []) => ({ expr, conditions: S.mergeConditions(base, S.domain(expr), extra), variables: [C.param], formulaOnly: true });
+  return {
+    aT: mk(S.mul(dot(v, a), S.pow(vv, S.num(Q.of(-1, 2)))), moving),
+    // a_N² = |a|² − a_T² = a·a − (v·a)²/(v·v): written this way it simplifies where |v × a|/|v| does not (the helix)
+    aN: mk(S.pow(S.sub(dot(a, a), S.mul(S.pow(dot(v, a), S.int(2)), S.pow(vv, S.int(-1)))), S.num(Q.of(1, 2))), moving),
+    accel: mk(S.pow(dot(a, a), S.num(Q.of(1, 2)))),
+  };
+}
+
 // Values at a parameter value: exact where t is exact and the values are, otherwise approximate.
 export function at(C, t) {
   const I = invariants(C), p = { [C.param]: t };
