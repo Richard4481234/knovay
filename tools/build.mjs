@@ -373,7 +373,7 @@ function slugify(s) { return String(s).toLowerCase().replace(/&/g, 'and').replac
 function subjectsIndexPage(reg, year) {
   const url = `${SITE}/subjects/`;
   const trail = [['Knovay', `${SITE}/`], ['Subjects', url]];
-  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Subjects</h1><p>Every Knovay simulation, game and contest, sorted by what it teaches. ${reg.counts.total.toLocaleString('en-US')} resources in ${reg.subjects.filter((s) => s.status === 'available').length} subjects, with more subjects planned.</p></div></div>
+  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Subjects</h1><p>Every Knovay simulation, game and contest, sorted by what it teaches. ${reg.counts.total.toLocaleString('en-US')} resources in ${reg.subjects.filter((s) => s.status === 'available').length} subjects${reg.subjects.some((s) => s.status !== 'available') ? ', with more subjects planned' : ''}.</p></div></div>
 <div class="kv-section"><div class="kv-wrap">${subjectIndexHTML(reg, 'h2')}</div></div>`;
   return pageShell({ reg, year, title: 'Subjects: math, physics and competition practice | Knovay', description: `Browse ${reg.counts.total} free interactive math and science resources by subject: geometry, calculus, mechanics, optics, electricity and magnetism, probability and UIL contest practice.`, canonical: url, current: 'subjects', body, jsonld: [crumbsLD(trail)] });
 }

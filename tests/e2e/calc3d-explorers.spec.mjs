@@ -21,7 +21,7 @@ test('the lab has exactly the fifteen explorers A1–A8 and B1–B7 of the speci
   expect(SLUGS).toEqual(['coordinates-distance', 'functions-of-two-variables', 'traces-quadrics', 'contour-maps', 'space-curves', 'tangents-arc-length', 'velocity-curvature', 'cylindrical-spherical',
     'partial-derivatives', 'tangent-planes', 'gradient-directional', 'multivariable-chain-rule', 'hessian-critical-points', 'extreme-values', 'lagrange-multipliers']);
   expect(LAB.pathway.map((p) => p.explorer)).toEqual(SLUGS);
-  expect(LAB.pages.visibility).toBe('development');
+  expect(LAB.pages.visibility).toBe('public');   // release candidate
 });
 
 for (const backend of ['ogl', 'canvas']) {
