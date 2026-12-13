@@ -30,7 +30,22 @@ still the patch `docs/m3/3b/calculo-link.patch`.
 
 ## 10.2 Results on the updated release candidate
 
-{{RC_RESULTS}}
+Measured on `knovay-3/3b1-public-beta-rc` at `d12937f` (report 3 has the details):
+
+| Check | Result |
+|---|---|
+| Independent mathematical checks (3A.0, 3A, 3B, 3B.1, Linearia) with planted errors | **0 failures**; every planted error caught |
+| The review case, and 413 scaled cases | exactly (±1, 0); **0 mismatches** |
+| `npm test` | **270 passed, 0 failed** |
+| `npm run check` | passed |
+| Full browser suite (local, `19d9a42`) | **550 passed, 0 failed**, 533 skipped (one screen size only, or the other configuration) |
+| Browser tests after the last change (local, `d12937f`) | 3B, site and home-page tests: **102 passed, 0 failed** |
+| CI on `d12937f` | run 49135581611: **success** (11 min 23 s; every job, the 3B.1 scaling checks included)|
+| Registry ids, counts and sitemap against the 3B release candidate | same 292 ids and counts; sitemap identical; only the 20 thumbnails and the subject's introduction changed |
+| Search ranking against the 3B release candidate | identical top five for the ten queries checked |
+| Home page | Calculo 3D card: "15 explorers and 5 guided activities", "Public beta", your wording; Calculo "23 labs" |
+| Performance (report 4) | within budget at 1×; the exceptions at 4× are listed in report 4, §4.5 (decision B6 below) |
+| Physical devices, manual accessibility, human mathematical review | **not done** (B2–B4 below) |
 
 ## 10.3 Checklist before release (each item needs your decision or action)
 

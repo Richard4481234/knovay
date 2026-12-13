@@ -28,7 +28,23 @@ the renderer.
 
 ## 1.2 Branches, commits and CI
 
-{{BRANCHES}}
+| Branch | Head | What it is | CI (GitHub Actions) |
+|---|---|---|---|
+| `main` | `f0c7d55` | production, About maintenance 2.2.1. **Unchanged** | (not run by this work) |
+| `knovay-3/3b-explorers` | `fdfe4dc` | the 3B checkpoint. **Unchanged** | — |
+| `knovay-3/3b-public-beta-rc` | `8a5de85` | the 3B public-beta release candidate. **Unchanged** | — |
+| `knovay-3/3b1-release-hardening` | `b7dc461` (code), then one commit that fills in these reports | 3B.1, private-preview configuration (Calculo 3D under `dev/`, not published) | run 49135363755: **success** (9 min 36 s; every job, the 3B.1 scaling checks included) |
+| `knovay-3/3b1-public-beta-rc` | `d12937f` (code), then the merge of the reports | the updated public-beta release candidate (Calculo 3D published at `/calculo-3d/`) | run 49135581611: **success** (11 min 23 s; every job, the 3B.1 scaling checks included) |
+
+- Earlier pushes of the same branches: hardening `30deabd` (CI run 49131971045: success, 17 min) and release
+  candidate `19d9a42` (CI run 49131974722: success, 10 min).
+- CI runs on `knovay-3/**` branches and never deploys. Each run: the site check, the independent verifications (3A.0,
+  3A, 3B and the new 3B.1 checks, with their planted errors), `npm test`, the navigation and secrets scans, the
+  dependency audit, and the full browser suite on desktop, phone and tablet sizes, with the four lab repositories
+  checked out next to Knovay.
+- The last commit on each branch only adds the filled-in reports. Its CI run is given in the hand-over message, since a
+  report cannot name the run that tests it.
+- Tags were not pushed (the environment blocks tag pushes).
 
 ## 1.3 Work completed
 
@@ -56,7 +72,9 @@ the renderer.
 
 - `jobs.js` (newest request wins, a page fallback without workers), `opt-worker.js` (B6, B7) and `map-worker.js`
   (the maps of B3, B5, B6 and B7).
-- A "Calculating…" state with `aria-busy` on B6's and B7's results.
+- A "Calculating…" state with `aria-busy` on B6's and B7's results. Until a new problem's constraint curve arrives,
+  B7 also clears its contour map, its graph of f along the constraint and the readouts at P, so that the previous
+  problem's drawings are never shown beside the new one.
 - The first computations of A4, B3, B5, B6 and B7 run as separate tasks, and an overtaken update stops early.
 - B6 and B7 redraw only what a result changes. B6's surface decides its domain by conditions.
 - `sampleGraph` can skip its unreported fine-detail test. B7's constraint is drawn with 300 points.
@@ -87,13 +105,29 @@ the renderer.
   - "Calculating…" and the newest request winning;
   - the fallback without workers;
   - the new device check.
+- Two existing browser tests changed (report 3, §3.3): the device-test page test checks the new page, and the
+  release candidate's home-page test also requires the Calculo 3D card. Neither was loosened.
 - The benchmark accepts `KV_PORT` and `KV_CPUS`, for back-to-back comparisons.
 
 ## 1.4 Tests passed
 
 See report 3 for the details.
 
-{{TESTS}}
+| Check | Private preview (`knovay-3/3b1-release-hardening`) | Release candidate (`knovay-3/3b1-public-beta-rc`) |
+|---|---|---|
+| The review case (f = 10⁻¹⁴x, g = 10⁻¹⁴(x² + y²), c = 10⁻¹⁴) | exactly (±1, 0) with λ = ±1/2; no singular points; max 10⁻¹⁴, min −10⁻¹⁴ | same engine |
+| Scale battery: 413 cases, f and g scaled separately and together by ±10⁻¹⁴ … ±10¹⁴ | **0 mismatches** | same engine |
+| `verify:calc3b1` (new; independent SymPy/mpmath program) | 6,728 exact, 5,092 floating-point, 0 heuristic, 3 unresolved, **0 failures**; planted errors **28 of 28** | same engine |
+| `verify:calc3b` | 7,224 exact, 1,853 floating-point, 180 heuristic, 4 unresolved, **0 failures**; planted errors **54 of 54** | same engine |
+| `verify:calc3a`, `verify:calc3a0`, Linearia | **0 failures**; planted errors 27 of 27, 24 of 24, 4 of 4 and 8 of 8 | same engine |
+| `npm test` (unit and content tests) | **270 passed, 0 failed** | **270 passed, 0 failed** |
+| `npm run check` (registry, links, pages) | passed | passed |
+| Full browser suite, local (before the last B7 change) | **551 passed, 0 failed**, 532 skipped | **550 passed, 0 failed**, 533 skipped |
+| Browser tests after the last B7 change, local | 3B, B7, accessibility and device-check tests: **125 passed, 0 failed** | 3B, site and home tests: **102 passed, 0 failed** |
+| Full browser suite and every check above, in CI on the final code | see §1.2 | see §1.2 |
+
+A skipped browser test is one written to run at one screen size only (most run once, on desktop), or one that applies
+only to the other configuration. No test was skipped or loosened to make it pass.
 
 ## 1.5 Known limitations
 
@@ -110,6 +144,9 @@ See report 3 for the details.
 - **The explorers accept typed numbers up to 10⁶ in size** (the input policy). The engine is checked beyond it.
 - **The Lagrange solver and B6's search are still searches.** They can miss a solution between starts, and the pages
   say so. "Valid" is a residual-based judgement, not a proof of a nearby exact solution.
+- **Count wording.** The subject tile "Multivariable calculus" says "15 labs" (unchanged from 3B; the subject tiles
+  use the lab's own word), while the home-page card says "15 explorers and 5 guided activities". Both come from the
+  registry.
 - **The device check's automatic measurements** run the pages in a frame on the same device. They are not a
   substitute for the tester's own observations, which the page also asks for.
 
@@ -124,6 +161,9 @@ files conflicted:
 - `calculo-3d/index.html`: generated, rebuilt.
 
 `data/curation.json` takes the subject's introduction in your words.
+
+The last hardening commit (`b7dc461`) was merged the same way (`d12937f`), without conflicts: Git applied its changes
+to the `dev/` pages to the published copies, and a rebuild changed nothing further.
 
 ## 1.7 Decisions requiring your approval
 
