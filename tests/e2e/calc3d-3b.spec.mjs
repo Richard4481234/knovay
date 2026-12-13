@@ -4,7 +4,7 @@
 // thing a learner does by keyboard. WebGL in a test browser is software rendering: these tests check behaviour.
 import { test, expect } from './fixtures.mjs';
 
-const url = (p, r) => `/dev/calculo-3d/${p}/${r ? `?renderer=${r}` : ''}`;
+const url = (p, r) => `/calculo-3d/${p}/${r ? `?renderer=${r}` : ''}`;
 test.use({ launchOptions: { args: ['--disable-background-networking', '--no-proxy-server', '--enable-unsafe-swiftshader'] } });
 async function ready(page) {
   await page.waitForFunction(() => window.kvView3d && window.kvView3d.stats.frames > 0, null, { timeout: 20000 });
@@ -130,7 +130,7 @@ test('B7: the Lagrange solutions exactly, λ as a rate, and the cusp the method 
 test('the three new activities: nothing done on opening, answers not shown while a task asks for them, progress local', async ({ page, errors, blocked }, info) => {
   test.skip(info.project.name !== 'desktop', 'desktop');
   for (const [slug, task] of [['walk-uphill-fastest', null], ['is-it-a-saddle', null], ['best-box-on-a-budget', null]]) {
-    await page.goto(`/dev/learn/${slug}/#explore`);
+    await page.goto(`/learn/${slug}/#explore`);
     await expect(page.locator('.kl-sim')).toHaveCount(1, { timeout: 15000 });
     const statuses = await page.locator('#explore .kl-task .kl-task-status').allTextContents();
     expect(statuses.every((t) => t === 'Not done yet'), `${slug}: ${statuses}`).toBe(true);

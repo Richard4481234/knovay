@@ -239,7 +239,9 @@ export function labPanelsHTML(reg, cur) {
   // Proposal C (from B): one coloured panel per lab, with its count from the registry, what it is, and two or
   // three representative resources, all visible (no carousel).
   return `<ul class="kv-labpanels">${PRODUCT_ORDER.map((p) => {
-    const pr = reg.products[p], n = reg.counts.byProduct[p] || 0;
+    // what lives at the panel's address (the same numbers as before for every lab; Calculo 3D, part of Calculo but
+    // at knovay.com/calculo-3d/, has its own hub, subject tile and search entries, and is in the site's totals)
+    const pr = reg.products[p], n = reg.items.filter((it) => it.product === p && COUNTABLE.has(it.type) && it.url.startsWith(pr.home)).length;
     const ex = (cur.labExamples[p] || []).map((id) => reg.items.find((i) => i.id === id)).filter(Boolean);
     return `<li class="kv-labpanel" data-product="${p}"><a class="kv-labpanel-main" href="${pr.home}">${PRODUCT_MARK[p]}<h3>${esc(pr.name)}</h3><span class="kv-labpanel-count">${plural(n, pr.noun)}</span><p>${esc(pr.blurb)}</p></a><ul class="kv-labpanel-ex" aria-label="Examples from ${esc(pr.name)}">${ex.map((it) => `<li><a href="${esc(it.url)}">${esc(it.title.replace(/^UIL /, ''))}</a></li>`).join('')}</ul></li>`;
   }).join('')}</ul>`;

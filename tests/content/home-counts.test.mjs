@@ -56,6 +56,8 @@ test('the group counts written on the GeoProof and Calculo home pages match thei
       assert.equal(cards.size, n, `${repo}: group ${k + 1} says ${n} but lists ${cards.size}`);
       total += n;
     });
-    assert.equal(total, reg.counts.byProduct[repo], `${repo}: the groups add up to the registry's count`);
+    // items from that repository (Calculo 3D, also product calculo, lives in knovay itself)
+    const fromRepo = reg.items.filter((i) => i.product === repo && i.source.repo === repo && ['simulation', 'game', 'practice'].includes(i.type)).length;
+    assert.equal(total, fromRepo, `${repo}: the groups add up to the registry's count`);
   }
 });

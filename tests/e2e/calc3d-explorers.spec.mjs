@@ -7,8 +7,8 @@ import { createRequire } from 'node:module';
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const LAB = JSON.parse(fs.readFileSync(new URL('../../content/calculo-3d/lab.json', import.meta.url), 'utf8'));
 const SLUGS = LAB.explorers.map((e) => e.slug);
-const ACTIVITIES = ['read-the-mountain', 'ride-the-helix', 'walk-uphill-fastest', 'is-it-a-saddle', 'best-box-on-a-budget'].map((s) => `/dev/learn/${s}/`);
-const url = (p, r) => `/dev/calculo-3d/${p}/${r ? `?renderer=${r}` : ''}`;
+const ACTIVITIES = ['read-the-mountain', 'ride-the-helix', 'walk-uphill-fastest', 'is-it-a-saddle', 'best-box-on-a-budget'].map((s) => `/learn/${s}/`);
+const url = (p, r) => `/calculo-3d/${p}/${r ? `?renderer=${r}` : ''}`;
 test.use({ launchOptions: { args: ['--disable-background-networking', '--no-proxy-server', '--enable-unsafe-swiftshader'] } });
 
 async function ready(page) {
@@ -35,8 +35,9 @@ for (const backend of ['ogl', 'canvas']) {
       expect(i.backend).toBe(backend);
       await expect(page.locator('.c3-readouts dd, .c3-coords td').first()).not.toBeEmpty();
       await expect(page.locator('.v3d-desc')).not.toBeEmpty();
-      await expect(page.locator('.la-devnote')).toContainText('Private preview, not published');
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+      // release candidate: public, so no development label and no noindex
+      await expect(page.locator('.la-devnote')).toHaveCount(0);
+      await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
       // the comparison library is never loaded on an explorer page
       expect(await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /three/.test(r.name)))).toBe(false);
       expect(errors).toEqual([]); expect(blocked).toEqual([]);
@@ -149,7 +150,7 @@ test('A8: tabs by keyboard, undefined angles, and the ice-cream cone', async ({ 
 
 test('the activities: progress in Calculo 3D\'s own store, tasks only from the learner\'s actions', async ({ page, errors }, info) => {
   test.skip(info.project.name !== 'desktop', 'desktop');
-  await page.goto('/dev/learn/read-the-mountain/#explore');
+  await page.goto('/learn/read-the-mountain/#explore');
   await expect(page.locator('.kl-sim')).toHaveCount(1, { timeout: 15000 });
   const task = page.locator('.kl-task[data-task="t-two"] .kl-task-status');
   await expect(task).toHaveText('Not done yet');   // opening the stage completes nothing
@@ -157,7 +158,7 @@ test('the activities: progress in Calculo 3D\'s own store, tasks only from the l
   await c.fill('1.8'); await c.dispatchEvent('change');
   await expect(task).not.toHaveText('Not done yet');
   expect(await storageKeys(page)).toEqual(['kv-learn:lessons:calculo-3d']);
-  await page.goto('/dev/learn/ride-the-helix/');
+  await page.goto('/learn/ride-the-helix/');
   await expect(page.locator('.kl-sim')).toHaveCount(1, { timeout: 15000 });
   expect(errors).toEqual([]);
 });
@@ -165,7 +166,7 @@ test('the activities: progress in Calculo 3D\'s own store, tasks only from the l
 // On a phone no page scrolls sideways: wide content (display formulas, tables) wraps or scrolls inside its own box.
 test('phone width: no Calculo 3D page is wider than the screen', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'phone');
-  for (const p of [...SLUGS.map((s) => `/dev/calculo-3d/${s}/`), '/dev/calculo-3d/', ...ACTIVITIES]) {
+  for (const p of [...SLUGS.map((s) => `/calculo-3d/${s}/`), '/calculo-3d/', ...ACTIVITIES]) {
     await page.goto(p); await page.waitForTimeout(600);
     const w = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(w[0], p).toBeLessThanOrEqual(w[1]);
@@ -176,7 +177,7 @@ test('phone width: no Calculo 3D page is wider than the screen', async ({ page }
 // in csp.spec.mjs), so these audits run with CSP bypassed, as in a11y.spec.mjs.
 test.describe('accessibility scans', () => {
   test.use({ bypassCSP: true });
-  for (const p of [...SLUGS.map((s) => `/dev/calculo-3d/${s}/`), '/dev/calculo-3d/', ...ACTIVITIES]) {
+  for (const p of [...SLUGS.map((s) => `/calculo-3d/${s}/`), '/calculo-3d/', ...ACTIVITIES]) {
   for (const theme of ['light', 'dark']) {
     test(`axe (${theme}): ${p}`, async ({ page }, info) => {
       test.skip(info.project.name === 'tablet', 'desktop and phone');

@@ -115,12 +115,13 @@ test('no experiment task is already complete when its simulation is set up (each
 });
 test('every simulation control a lesson sets exists, and the lesson pages are generated with the lesson data', () => {
   for (const l of lessons) {
-    const html = fs.readFileSync(path.join(ROOT, `${l.lab ? 'dev/' : ''}learn/${l.id}/index.html`), 'utf8');
+    // release candidate: Calculo 3D is public, so its activities are public lessons under learn/ like the others
+    const html = fs.readFileSync(path.join(ROOT, `learn/${l.id}/index.html`), 'utf8');
     assert.ok(html.includes('id="kl-lesson"') && html.includes('type="module"'), l.id);
     for (const s of l.stages) assert.ok(html.includes(`id="${s.id}-h"`), `${l.id}: stage ${s.id}`);
     assert.doesNotMatch(html.replace(/<script type="application\/(ld\+)?json"[\s\S]*?<\/script>/g, ''), /<script>(?!\/\*kv-dark\*\/)/, `${l.id}: no inline scripts besides the theme snippet`);
     assert.ok(Object.keys(SIMS).includes(l.sim));
   }
   const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
-  for (const l of lessons) assert.equal(sitemap.includes(`https://knovay.com/learn/${l.id}/`), !l.lab, `sitemap lists ${l.id} exactly when it is public`);
+  for (const l of lessons) assert.equal(sitemap.includes(`https://knovay.com/learn/${l.id}/`), true, `sitemap lists ${l.id} (every lab is public in the release candidate)`);
 });
