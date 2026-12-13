@@ -99,9 +99,13 @@ export async function setupInvestigations(explorer, list) {
 
 // ---------------------------------------------------------------- announcements and links
 export function announce(text) { const live = $('#c3-live'); if (!live) return; live.textContent = ''; setTimeout(() => { live.textContent = text; }, 40); }
-// Read the address's fragment ("#k=v&k=v"), defensively: at most 600 characters, keys of lower-case letters.
+// The fragment the page was opened with, kept before any page code runs: a page's first drawing writes its own
+// state into the address, and it can finish before the page reads the link (3B.1: found by CI, A2 opened from a link
+// sometimes showed its first example instead). Each explorer reads the link once, at startup.
+const OPENED_HASH = typeof location === 'undefined' ? '' : location.hash;
+// Read the fragment the page was opened with ("#k=v&k=v"), defensively: at most 600 characters, keys of lower-case letters.
 export function readHash() {
-  const out = new Map(), h = location.hash;
+  const out = new Map(), h = OPENED_HASH;
   if (!h || h.length < 2 || h.length > 600) return out;
   for (const part of h.slice(1).split('&')) {
     const i = part.indexOf('='); if (i < 1) continue;
