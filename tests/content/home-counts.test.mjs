@@ -59,3 +59,23 @@ test('the group counts written on the GeoProof and Calculo home pages match thei
     assert.equal(total, reg.counts.byProduct[repo], `${repo}: the groups add up to the registry's count`);
   }
 });
+
+// Milestone 3B.1: the Calculo 3D card (a lab inside Calculo), only while the lab is public, with its numbers from the
+// data, its stage, the introduction in the owner's words and its own mark; Calculo's card keeps its own count
+test('the Calculo 3D card: counts from the data, the public beta stage, the agreed wording, its own mark', () => {
+  const c3 = JSON.parse(read('content/calculo-3d/lab.json')), h = read('index.html');
+  const card = h.match(/<li class="kv-labpanel kv-labpanel--sub" data-lab="calculo-3d">[\s\S]*?<\/ul><\/li>/);
+  if (c3.pages.visibility === 'development') { assert.equal(card, null, 'no card while the lab is a private preview'); return; }
+  assert.ok(card, 'the card is on the home page');
+  const acts = lessons.filter((l) => l.lab === 'calculo-3d').length, n = reg.items.filter((i) => i.url.startsWith('https://knovay.com/calculo-3d/') && i.type === 'simulation').length;
+  assert.equal(n, c3.explorers.length);
+  assert.ok(card[0].includes(`${n} explorers and ${acts} guided activities`), `${n} explorers and ${acts} guided activities`);
+  assert.ok(card[0].includes('href="https://knovay.com/calculo-3d/"'));
+  assert.ok(card[0].includes('<span class="kv-labpanel-stage">Public beta</span>'));
+  assert.ok(card[0].includes('Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, and optimization. Multiple integrals and vector calculus are planned for future releases.'));
+  assert.ok(card[0].includes(read(c3.pages.panel.icon).trim()), 'the Calculo 3D mark');
+  const calc = h.match(/<li class="kv-labpanel" data-product="calculo">[\s\S]*?<\/ul><\/li>/)[0];
+  const nc = reg.items.filter((i) => i.product === 'calculo' && ['simulation', 'game', 'practice'].includes(i.type) && i.url.startsWith(reg.products.calculo.home)).length;
+  assert.ok(calc.includes(`${nc} labs`) && calc.includes('Single-variable calculus'), 'Calculo keeps its own count');
+  assert.ok(h.indexOf(calc) < h.indexOf(card[0]), 'right after Calculo');
+});

@@ -38,9 +38,12 @@ function interact(slug, i) {
   }
 }
 
-const b = await chromium.launch({ channel: 'chrome', args: ['--host-resolver-rules=MAP knovay.com 127.0.0.1:8443', '--ignore-certificate-errors', '--no-proxy-server', '--enable-unsafe-swiftshader'] });
+// KV_PORT: the port of the server for this checkout (default 8443), so that two checkouts can be measured back to back
+// under the same conditions (3B.1's before/after comparison); KV_CPUS: the CPU slowdowns to run (default 1,4)
+const PORT = process.env.KV_PORT || '8443', CPUS = (process.env.KV_CPUS || '1,4').split(',').map(Number);
+const b = await chromium.launch({ channel: 'chrome', args: [`--host-resolver-rules=MAP knovay.com 127.0.0.1:${PORT}`, '--ignore-certificate-errors', '--no-proxy-server', '--enable-unsafe-swiftshader'] });
 const rows = [];
-for (const slug of SLUGS) for (const backend of ['ogl', 'canvas']) for (const cpu of [1, 4]) for (let trial = 0; trial < TRIALS; trial++) {
+for (const slug of SLUGS) for (const backend of ['ogl', 'canvas']) for (const cpu of CPUS) for (let trial = 0; trial < TRIALS; trial++) {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, ignoreHTTPSErrors: true }), p = await ctx.newPage(), cdp = await ctx.newCDPSession(p);
   await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   if (cpu === 4) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -108,7 +111,7 @@ for (const slug of SLUGS) for (const backend of ['ogl', 'canvas']) for (const cp
 // page weight and load on a slow-4G profile (1.6 Mbit/s, 150 ms), cache off, one trial each; at normal CPU speed and,
 // as the slow-phone profile (3B), with the CPU slowed 4× as well
 const load = [];
-for (const slug of SLUGS) for (const cpu of [1, 4]) {
+for (const slug of SLUGS) for (const cpu of CPUS) {
   const ctx = await b.newContext({ ignoreHTTPSErrors: true }), p = await ctx.newPage(), cdp = await ctx.newCDPSession(p);
   await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 });

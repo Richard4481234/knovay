@@ -127,6 +127,55 @@ test('B7: the Lagrange solutions exactly, λ as a rate, and the cusp the method 
   expect(errors).toEqual([]);
 });
 
+// Milestone 3B.1: the review case (x on the unit circle written at the scale 10⁻¹⁴), the background calculation with its
+// "Calculating…" state, the newest request winning, and the same results without workers
+test('3B.1, B7: the scaled review case gives exactly two solutions and no singular points', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('lagrange-multipliers') + '#f=1e-14*x&g=1e-14*(x%5E2%2By%5E2)&c=1e-14'); await ready(page);
+  await expect(page.locator('#c3-sols')).toHaveAttribute('aria-busy', 'false', { timeout: 20000 });
+  await expect(page.locator('#c3-sols tbody tr')).toHaveCount(2);
+  await expect(page.locator('#c3-sols')).toContainText('≈ (−1, 0)');
+  await expect(page.locator('#c3-sols')).toContainText('≈ (1, 0)');
+  await expect(page.locator('#c3-sols')).not.toContainText('unconfirmed');
+  await expect(page.locator('#c3-sing')).toContainText('none found');
+  await expect(page.locator('#c3-agree')).toContainText('The two methods agree');
+  expect(errors).toEqual([]);
+});
+
+test('3B.1, B6 and B7: "Calculating…" while the worker runs; the newest example wins; a curve of solutions is unconfirmed', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('lagrange-multipliers')); await ready(page);
+  await expect(page.locator('#c3-sols')).toHaveAttribute('aria-busy', 'false', { timeout: 20000 });
+  // three examples in a row: only the last one's solutions are shown
+  await chip(page, 'xy on the circle').click(); await chip(page, 'x + y on the unit circle').click(); await chip(page, 'x² + 2y² on the line').click();
+  await expect(page.locator('#c3-sols')).toHaveAttribute('aria-busy', 'false', { timeout: 20000 });
+  await expect(page.locator('#c3-sols tbody tr')).toHaveCount(1);
+  await expect(page.locator('#c3-sols')).toContainText('(2, 1)');
+  // a typed problem whose solutions form a curve
+  await page.fill('#c3-f', 'x'); await page.dispatchEvent('#c3-f', 'change');
+  await page.fill('#c3-g', 'x*y'); await page.dispatchEvent('#c3-g', 'change');
+  await page.fill('#c3-c', '0'); await page.dispatchEvent('#c3-c', 'change');
+  await expect(page.locator('#c3-sols')).toContainText('a curve of solutions', { timeout: 20000 });
+  await expect(page.locator('#c3-sols')).toContainText('(unconfirmed)');
+  // B6: the busy state, then the candidates
+  await page.goto(url('extreme-values')); await ready(page);
+  await expect(page.locator('#c3-cands')).toHaveAttribute('aria-busy', 'false', { timeout: 20000 });
+  await expect(page.locator('#c3-verdict')).toContainText('Maximum 9 at (3, 0)');
+  expect(errors).toEqual([]);
+});
+
+test('3B.1: without workers, B6 and B7 compute the same results on the page', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.addInitScript(() => { window.Worker = undefined; });
+  await page.goto(url('lagrange-multipliers') + '#f=1e-14*x&g=1e-14*(x%5E2%2By%5E2)&c=1e-14'); await ready(page);
+  await expect(page.locator('#c3-sols')).toHaveAttribute('aria-busy', 'false', { timeout: 20000 });
+  await expect(page.locator('#c3-sols tbody tr')).toHaveCount(2);
+  await page.goto(url('extreme-values')); await ready(page);
+  await expect(page.locator('#c3-verdict')).toContainText('Maximum 9 at (3, 0)', { timeout: 20000 });
+  await expect(page.locator('#c3-map path.c3-level')).not.toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('the three new activities: nothing done on opening, answers not shown while a task asks for them, progress local', async ({ page, errors, blocked }, info) => {
   test.skip(info.project.name !== 'desktop', 'desktop');
   for (const [slug, task] of [['walk-uphill-fastest', null], ['is-it-a-saddle', null], ['best-box-on-a-budget', null]]) {
