@@ -221,7 +221,7 @@ mapPointer($('#c3-map'), new SvgMap($('#c3-map'), B0), { step: 0.01, get: () => 
 } });
 linkButton($('#c3-link'), $('#c3-link-status'));
 
-check = await setupInvestigations('chain-rule', [
+check = await setupInvestigations('multivariable-chain-rule', [
   { id: 'level-path', title: 'Level all the way', when: (s) => s.mode === 'path' && !s.fromPreset && (() => { const [a, b] = s.sp.ab.map(num); let moved = false, ok = true; const p0 = [s.P.x([a]), s.P.y([a])]; for (let i = 0; i <= 40; i++) { const t = a + (b - a) * i / 40, h = 1e-5 * Math.max(1, b - a), d = (s.P.g([t + h]) - s.P.g([t - h])) / (2 * h); if (!Number.isFinite(d) || Math.abs(d) > 1e-6) ok = false; if (Math.hypot(s.P.x([t]) - p0[0], s.P.y([t]) - p0[1]) > 1e-3) moved = true; } return ok && moved; })() },
   { id: 'momentary', title: 'Momentarily level', when: (s) => s.mode === 'path' && isNumber(s.direct) && Math.abs(s.direct.value) <= 0.01 && s.gx && isNumber(s.gx) && Math.hypot(s.gx.value, s.gy.value) > 0.1 && isNumber(s.dx) && Math.hypot(s.dx.value, s.dy.value) > 0.1 },
   { id: 'implicit', title: 'Slope −1 on the circle', when: (s) => s.mode === 'imp' && S.key(s.fn.F.expr) === S.key(S.fromText('x^2 + y^2', ['x', 'y']).expr) && num(s.si.c) === 1 && s.on && s.dydx && Math.abs(s.dydx.value + 1) <= 0.02 },

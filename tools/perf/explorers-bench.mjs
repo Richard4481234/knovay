@@ -7,7 +7,7 @@ import fs from 'node:fs';
 
 const OUT = process.argv[2] || '/tmp/explorers-bench.json', TRIALS = +(process.argv[3] || 3);
 const ALL = ['coordinates-distance', 'functions-of-two-variables', 'traces-quadrics', 'contour-maps', 'space-curves', 'tangents-arc-length', 'velocity-curvature', 'cylindrical-spherical',
-  'partial-derivatives', 'tangent-planes', 'gradient-directional', 'chain-rule', 'hessian-critical-points', 'extreme-values', 'lagrange-multipliers'];
+  'partial-derivatives', 'tangent-planes', 'gradient-directional', 'multivariable-chain-rule', 'hessian-critical-points', 'extreme-values', 'lagrange-multipliers'];
 // optional: a comma-separated list of slugs as the fourth argument
 const SLUGS = process.argv[4] ? process.argv[4].split(',') : ALL;
 // Load metrics observed on the page itself (Milestone 3B): largest contentful paint, cumulative layout shift (shifts

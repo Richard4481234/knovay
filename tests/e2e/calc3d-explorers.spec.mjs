@@ -19,7 +19,7 @@ const storageKeys = (page) => page.evaluate(() => Object.keys(localStorage).sort
 
 test('the lab has exactly the fifteen explorers A1–A8 and B1–B7 of the specifications, in pathway order', () => {
   expect(SLUGS).toEqual(['coordinates-distance', 'functions-of-two-variables', 'traces-quadrics', 'contour-maps', 'space-curves', 'tangents-arc-length', 'velocity-curvature', 'cylindrical-spherical',
-    'partial-derivatives', 'tangent-planes', 'gradient-directional', 'chain-rule', 'hessian-critical-points', 'extreme-values', 'lagrange-multipliers']);
+    'partial-derivatives', 'tangent-planes', 'gradient-directional', 'multivariable-chain-rule', 'hessian-critical-points', 'extreme-values', 'lagrange-multipliers']);
   expect(LAB.pathway.map((p) => p.explorer)).toEqual(SLUGS);
   expect(LAB.pages.visibility).toBe('development');
 });

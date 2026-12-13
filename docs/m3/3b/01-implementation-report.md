@@ -78,7 +78,7 @@ Each explorer:
 - Zero gradients are handled.
 - The example x²y/(x⁴ + y²): every directional derivative exists at the origin (u₁²/u₂), yet ∇f · u = 0.
 
-**B4. The chain rule** (`chain-rule`), in three tabs:
+**B4. The chain rule** (`multivariable-chain-rule`; its first slug, `chain-rule`, would have shared the registry id `calculo/chain-rule` with Calculo's single-variable lab of that name), in three tabs:
 - **A path r(t) on the map.** The rate of climb ∇f · r′ is compared with the derivative of the composite computed
   directly. Through the cone's tip the composite |t| has no derivative. Along (t², 0) it does, although the chain
   rule's hypothesis fails.

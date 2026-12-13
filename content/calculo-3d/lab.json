@@ -244,7 +244,7 @@
       "script": "assets/kv/calc3d/gradient-directional.js"
     },
     {
-      "slug": "chain-rule",
+      "slug": "multivariable-chain-rule",
       "title": "The multivariable chain rule",
       "section": "Differentiation",
       "level": "Intermediate",
@@ -259,7 +259,7 @@
         "rate of change along a path",
         "tree diagram"
       ],
-      "script": "assets/kv/calc3d/chain-rule.js"
+      "script": "assets/kv/calc3d/multivariable-chain-rule.js"
     },
     {
       "slug": "hessian-critical-points",
@@ -486,7 +486,7 @@
     },
     {
       "title": "The multivariable chain rule",
-      "explorer": "chain-rule",
+      "explorer": "multivariable-chain-rule",
       "prerequisites": [
         "Step 10.",
         "The chain rule (Calculo); Composition and inverse transformations (Linearia), helpful, not required."

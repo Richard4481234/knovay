@@ -64,7 +64,7 @@ test('B3: D_u f from the definition, the typed vector normalised, and directiona
 
 test('B4: the chain rule against the composite, through the cone tip; the Jacobian product; a singular point', async ({ page, errors }, info) => {
   test.skip(info.project.name !== 'desktop', 'desktop');
-  await page.goto(url('chain-rule')); await ready(page);
+  await page.goto(url('multivariable-chain-rule')); await ready(page);
   await chip(page, 'Through the cone tip', '#c3-presets-path').click();
   await expect(page.locator('#c3-direct')).toContainText('does not exist');
   await chip(page, 'Through the tip, slowly', '#c3-presets-path').click();
