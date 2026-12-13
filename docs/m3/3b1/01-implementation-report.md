@@ -109,6 +109,14 @@ the renderer.
   release candidate's home-page test also requires the Calculo 3D card. Neither was loosened.
 - The benchmark accepts `KV_PORT` and `KV_CPUS`, for back-to-back comparisons.
 
+### Fixed after your approval (13 December 2026)
+
+- **A shared link could open an explorer at its first example instead.** CI found it after `main` was merged in: A2,
+  opened from a link, showed its first example in 2 of 5 local runs. Each explorer read the link only after an
+  `await`, and its first drawing, which writes the explorer's own state into the address, could finish first. 3B.1's
+  faster first drawing made this likely; 3B was not affected in 10 of 10 runs. `readHash` (`explorer.js`) now reads the
+  address as the page was opened. After the fix: 20 of 20 probes and 15 of 15 repeats of the test passed.
+
 ## 1.4 Tests passed
 
 See report 3 for the details.
