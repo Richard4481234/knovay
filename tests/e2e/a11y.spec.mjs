@@ -7,14 +7,14 @@ const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe
 // axe is injected as an inline script, which the pages' Content Security Policy rightly blocks; the policy itself is
 // tested in csp.spec.mjs, so the audit runs with CSP bypassed.
 test.use({ bypassCSP: true });
-const PAGES = ['/', '/explore/', '/explore/?q=electric+field', '/explore/?q=eigenvectors', '/subjects/', '/subjects/geometry/', '/subjects/academic-competitions/'];
+const PAGES = ['/', '/explore/', '/explore/?q=electric+field', '/explore/?q=eigenvectors', '/subjects/', '/subjects/geometry/', '/subjects/academic-competitions/', '/about/', '/about/technology/'];
 
 for (const scheme of ['light', 'dark']) {
   test.describe(`${scheme} theme`, () => {
     test.use({ colorScheme: scheme });
     for (const url of PAGES) {
       test(`no serious or critical violations on ${url}`, async ({ page }, info) => {
-        test.skip(info.project.name !== 'desktop' && url !== '/', 'full matrix on desktop; homepage on every size');
+        test.skip(info.project.name !== 'desktop' && url !== '/' && !url.startsWith('/about/'), 'full matrix on desktop; the homepage and About pages on every size (the About diagram scrolls on phones)');
         await page.goto(url); await page.waitForTimeout(300);
         await page.addScriptTag({ content: AXE });
         const v = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations
