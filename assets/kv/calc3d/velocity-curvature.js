@@ -4,7 +4,7 @@
 import * as S from '../calc/sym.js';
 import { Q } from '../la/rational.js';
 import { valueAt } from '../calc/evaluate.js';
-import { at as invariantsAt, frame, acceleration } from '../calc/curves.js';
+import { at as invariantsAt, frame, acceleration, accelerationAt } from '../calc/curves.js';
 import { polylines, tubes, ramp, hex } from '../view3d/meshes.js';
 import { readCurve, windowFor, sample, drawTube, drawArrows, mergeMeshes } from './curvekit.js';
 import { $, explorerView, setText, dec, sig, vecText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, shortResult, markPoint, valueTable } from './explorer.js';
@@ -18,6 +18,8 @@ const PRESETS = [
   { name: 'Speeding up round a circle', r: ['cos(t^2)', 'sin(t^2)', '0'], ab: ['0', '2.5'], t: '1' },
   { name: 'Twisted cubic', r: ['t', 't^2', 't^3'], ab: ['-1.2', '1.2'], t: '1/2' },
   { name: 'A cusp: (t², t³, 0)', r: ['t^2', 't^3', '0'], ab: ['-1', '1'], t: '0' },
+  { name: 'No third derivative: (t, |t|³, 0)', r: ['t', 'abs(t)^3', '0'], ab: ['-1', '1'], t: '0' },
+  { name: 'Almost straight: (t, 10⁻¹³t², 0)', r: ['t', '1e-13*t^2', '0'], ab: ['-1', '1'], t: '0' },
 ];
 const COL = { v: '#0A6E52', a: '#B45309', T: '#C2410C', N: '#1D4ED8', B: '#7E22CE', osc: '#6B8FD6' };
 const st = { R: null, t: '1', W: 0, fromPreset: true, movedT: false, playing: null };
@@ -59,8 +61,12 @@ function draw() {
 function point(byLearner) {
   if (!view || !st.R) return;   // a newer change may be replacing the view
   const { C } = st.R, t = st.t, tv = readNumber(t).value, W = st.W;
-  const rr = C.comps.map((c) => valueAt(c, { t })), v = C.d1.map((c) => valueAt(c, { t })), a = C.d2.map((c) => valueAt(c, { t }));
-  const inv = invariantsAt(C, t), aT = valueAt(st.A.aT, { t }), aN = valueAt(st.A.aN, { t }), p = rr.map((x) => x.value);
+  const rr = C.comps.map((c) => valueAt(c, { t }));
+  const inv = invariantsAt(C, t), acc = accelerationAt(C, t, st.A), aT = acc.aT, aN = acc.aN, p = rr.map((x) => x.value);
+  // r′ and r″ by their formulas, or, where a formula does not apply at t, from the derivatives at t (3B correction C)
+  const D = inv.derivatives || acc.derivatives;
+  const vecAt = (forms, k) => { const xs = forms.map((c) => valueAt(c, { t })); return xs.every((x) => Number.isFinite(x.value)) || !D || D.vectors[k].missing ? xs : D.orders[k]; };
+  const v = vecAt(C.d1, 0), a = vecAt(C.d2, 1);
   const show = (xs) => (xs.every((x) => Number.isFinite(x.value)) ? `(${xs.map((x) => shortResult(x, 22)).join(', ')})` : 'not defined here');
   setText($('#c3-t-out'), t); setText($('#c3-r'), show(rr)); setText($('#c3-v'), show(v)); setText($('#c3-acc'), show(a));
   setText($('#c3-speed'), shortResult(inv.speed)); setText($('#c3-aT'), shortResult(aT)); setText($('#c3-aN'), shortResult(aN));
@@ -68,8 +74,12 @@ function point(byLearner) {
   const kv = inv.curvature.value;
   const inverse = inv.curvature.node && kv > 0 ? S.pow(inv.curvature.node, S.int(-1)) : null, invText = inverse ? S.pretty(inverse) : '';
   setText($('#c3-rad'), Number.isFinite(kv) ? (kv > 0 ? (inverse && invText.length <= 30 ? invText : `≈${sig(1 / kv, 6)}`) : 'none: κ = 0, the curve is straight here, so there is no osculating circle') : '—');
-  const fr = frame(C, tv);
-  setText($('#c3-frame'), !fr ? 'not defined: r′ = 0, the point has stopped' : fr.N ? `T ≈ ${vecText(fr.T, 3)}, N ≈ ${vecText(fr.N, 3)}, B ≈ ${vecText(fr.B, 3)}` : `T ≈ ${vecText(fr.T, 3)}; N and B are not defined here, because κ = 0 (no unique direction of turning)`);
+  const fr = frame(C, tv, { v: v.map((x) => x.value), a: a.map((x) => x.value) });
+  const kExact = inv.curvature.kind === 'exact' ? inv.curvature.value : null;
+  const noN = !fr || fr.N ? '' : kExact === 0 || (kExact === null && fr.status === 'zero') ? 'N and B are not defined here, because κ = 0 (no unique direction of turning)'
+    : kExact > 0 && fr.status !== 'defined' ? `κ is not 0 here (κ = ${shortResult(inv.curvature)}), but r″ points so nearly along T that the direction of turning cannot be computed reliably in floating point, so N and B are not drawn`
+      : 'N and B are not drawn: the direction of turning could not be computed reliably here (κ may be very small but not 0)';
+  setText($('#c3-frame'), !fr ? 'not defined: r′ = 0, the point has stopped' : fr.N ? `T ≈ ${vecText(fr.T, 3)}, N ≈ ${vecText(fr.N, 3)}, B ≈ ${vecText(fr.B, 3)}` : `T ≈ ${vecText(fr.T, 3)}; ${noN}`);
   // drawing
   const list = [], L = W / 3, scale = (u, k = 1) => u.map((x) => x * k);
   if (p.every(Number.isFinite)) {

@@ -24,8 +24,12 @@ test('five different answers, never "does not exist" from a formula that fails',
   const edge = at('x^(3/2)', 0); assert.equal(edge.existence, 'one-sided'); assert.equal(edge.value, 0);
   const root = at('sqrt(x)', 0); assert.equal(root.existence, 'nonexistent'); assert.match(root.reason, /without bound/);
   assert.equal(at('cbrt(x)', 0).existence, 'nonexistent', 'a vertical tangent');
-  const xabs = at('x*abs(x)', 0);   // differentiable (derivative 0), but no rule here decides it: not decided, not "no"
-  assert.equal(xabs.existence, 'unresolved'); assert.equal(xabs.kind, 'unresolved'); assert.match(describeDerivativeAt(xabs), /^not decided/);
+  // (x + 1)|x| has no derivative at 0 (one-sided derivatives ±1), but no rule here decides it: not decided, never "no"
+  const open = at('(x+1)*abs(x)', 0);
+  assert.equal(open.existence, 'unresolved'); assert.equal(open.kind, 'unresolved'); assert.match(describeDerivativeAt(open), /^not decided/);
+  // x|x| was "not decided" until 3B (correction C): a product vanishing to total order 2 > 1 now has derivative 0
+  const xabs = at('x*abs(x)', 0);
+  assert.equal(xabs.existence, 'exists'); assert.equal(xabs.value, 0); assert.equal(xabs.how, 'rule'); assert.match(xabs.note, /total order 2/);
 });
 
 test('identities keep the domain; rules use u′ at a zero of u', () => {

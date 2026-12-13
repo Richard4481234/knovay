@@ -251,8 +251,9 @@ def check_levels(C, D):
             px, py = q['p']
             C.floating('critical: gradient vanishes', float(mpmath.norm(fg(px, py))), 0.0, 1e-7, cp['src'])
             h = fH(px, py); det = h[0, 0] * h[1, 1] - h[0, 1] ** 2
-            kind = 'saddle' if det < 0 else ('minimum' if h[0, 0] > 0 else 'maximum') if det > 0 else 'degenerate'
-            C.exact('critical: second-derivative test', q['kind'] == kind or q['kind'] == 'degenerate', f"{cp['src']} {q}")
+            kind = 'saddle' if det < 0 else ('minimum' if h[0, 0] > 0 else 'maximum') if det > 0 else 'inconclusive'
+            # since 3B (correction A) an inconclusive test is reported as 'inconclusive' or, on a curve of critical points, 'curve'
+            C.exact('critical: second-derivative test', q['kind'] == kind or q['kind'] in ('inconclusive', 'curve'), f"{cp['src']} {q}")
             C.floating('critical: value', q['value'], float(f(px, py)), 1e-12 * max(1, abs(q['value'])), cp['src'])
         if cp['src'].startswith('2*exp'):
             s = [q for q in cp['points'] if q['kind'] == 'saddle']

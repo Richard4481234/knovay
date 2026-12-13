@@ -6,7 +6,7 @@ import * as S from '../calc/sym.js';
 import { valueAt } from '../calc/evaluate.js';
 import { describe as describeResult } from '../calc/result.js';
 import { sampleGraph, contours, pieces } from '../calc/sample.js';
-import { criticalPoints, crossings } from '../calc/critical.js';
+import { criticalPoints, crossings, kindText } from '../calc/critical.js';
 import { gridSurface, segments, indexedMesh, ramp, hex } from '../view3d/meshes.js';
 import { levelRunner } from './levels.js';
 import { $, $$, explorerView, expressionInput, setText, snap, dec, exactText, sig, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber, markPoint, valueTable } from './explorer.js';
@@ -62,8 +62,9 @@ function draw2() {
   view.set('surface', gridSurface(s2.grid, { color: (p) => ramp((p[2] - B2.z[0]) / (B2.z[1] - B2.z[0])), clipZ: B2.z }), { pickable: true });
   const xs = [-2, -1, 0, 1, 2].map((v) => ({ v, label: `x = ${v}`.replace('-', '−') })), ys = [2, 1, 0, -1, -2].map((v) => ({ v, label: `y = ${v}`.replace('-', '−') }));
   valueTable($('#c3-table'), { caption: 'f(x, y) at whole-number points (to 4 significant figures)', rowHead: 'y', colHead: 'x', rows: ys, cols: xs, cell: (r, c) => { const v = s2.f([c.v, r.v]); return Number.isFinite(v) ? sig(v, 4) : 'undefined'; } });
-  s2.crit = criticalPoints(s2.F, B2).filter((q) => Number.isFinite(q.value)).map((q) => ({ ...q, p: q.p.map((v) => (Math.abs(v) < 1e-12 ? 0 : v)) }));
-  setText($('#c3-crit'), s2.crit.length ? `${s2.crit.map((q) => `${q.kind === 'degenerate' ? 'a degenerate critical point (the test cannot decide)' : `a ${q.kind}`} at about (${sig(q.p[0], 4)}, ${sig(q.p[1], 4)}), height ≈${sig(q.value, 6)}`).join('; ')}. Found by Newton's method from a grid of starting points; others may exist.` : 'none found in the window by Newton’s method from a grid of starting points (one could still be missed)');
+  const cps = criticalPoints(s2.F, B2), W2 = Math.max(B2.x[1] - B2.x[0], B2.y[1] - B2.y[0]);
+  s2.crit = cps.filter((q) => Number.isFinite(q.value)).map((q) => ({ ...q, p: q.p.map((v) => (Math.abs(v) < 1e-9 * W2 ? 0 : v)) }));
+  setText($('#c3-crit'), cps.search && cps.search.constant ? 'f is constant on the window, so every point is a critical point' : s2.crit.length ? `${s2.crit.map((q) => `${kindText(q)} at about (${sig(q.p[0], 4)}, ${sig(q.p[1], 4)}), height ≈${sig(q.value, 6)}`).join('; ')}. Found by Newton's method from a grid of starting points; others may exist.` : 'none found in the window by Newton’s method from a grid of starting points (one could still be missed)');
   levels();
 }
 function levels() {

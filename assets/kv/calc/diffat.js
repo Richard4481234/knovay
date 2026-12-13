@@ -33,7 +33,18 @@ const HALF = Q.of(1, 2);
 export function identities(x, used = []) {
   switch (x.t) {
     case 'add': return S.add(...x.a.map((y) => identities(y, used)));
-    case 'mul': return S.mul(...x.a.map((y) => identities(y, used)));
+    case 'mul': {
+      // u^(2m) = |u|^(2m), used only inside a product that also has a power of |u|, so that the powers combine:
+      // u²·|u|⁻¹ = |u| (3B review, issue C: the second derivative of |t|³ is 3t²/|t| + 3|t| = 6|t| where t ≠ 0)
+      const fs = x.a.map((y) => identities(y, used));
+      const absOf = (y) => (y.t === 'fn' && y.f === 'abs' ? y.x : y.t === 'pow' && y.b.t === 'fn' && y.b.f === 'abs' ? y.b.x : null);
+      const absKeys = new Set(fs.map(absOf).filter(Boolean).map(S.key));
+      if (!absKeys.size) return S.mul(...fs);
+      return S.mul(...fs.map((y) => {
+        if (y.t === 'pow' && isEvenInt(y.e) && absKeys.has(S.key(y.b))) { used.push('u²ᵐ = |u|²ᵐ'); return S.pow(S.fn('abs', y.b), y.e); }
+        return y;
+      }));
+    }
     case 'fn': {
       const u = identities(x.x, used);
       if (x.f === 'abs' && u.t === 'pow' && isEvenInt(u.e)) { used.push('|u²ᵐ| = u²ᵐ'); return u; }
@@ -154,6 +165,31 @@ export function derivativeAt(F, v, point) {
     } else if (no.length === 1 && ok.length === parts.length - 1) {
       return undef(`the derivative does not exist here: one term's derivative does not exist (${no[0].reason.replace(/^the derivative does not exist here: /, '')}) and every other term's does`, { existence: 'nonexistent', how: 'sum', formulaApplies: false });
     }
+  }
+  // 2b. a product that is 0 at the point and vanishes there to a total order above 1 (3B review, issue C): each factor
+  //     that is 0 here is bounded by a constant times |h|^q, with q = p for |u|^p or u^p (u differentiable with u = 0
+  //     here), q = n for uⁿ, and q = 1 for any other differentiable factor; each factor that is not 0 here is
+  //     continuous here (its own conditions hold strictly). With Σq > 1, |f(t₀ + h)| ≤ C|h|^Σq, so f′ = 0. Example:
+  //     t·|t| at 0, the derivative of |t|³'s derivative 3t|t|.
+  if (G2.t === 'mul' && isZeroResult(f0)) {
+    let order = Q.ZERO, ok = true;
+    for (const fac of G2.a) {
+      if (fac.t === 'n') continue;
+      const own = { expr: fac, conditions: S.domain(fac), variables: F.variables }, fv = valueAt(own, point);
+      if (!isNumber(fv)) { ok = false; break; }
+      if (!isZeroResult(fv)) {
+        const sd = lineSides(own, v, point);
+        if (sd.left !== 'inside' || sd.right !== 'inside') { ok = false; break; }
+        continue;
+      }
+      const pf = powerForm(fac), intPow = fac.t === 'pow' && fac.e.t === 'n' && fac.e.q.isInteger() && fac.e.q.sign() > 0;
+      const base = pf ? pf.u : intPow ? fac.b : fac, q = pf ? pf.p : intPow ? fac.e.q : Q.ONE;
+      const B = { expr: base, conditions: S.domain(base), variables: F.variables };
+      const db = derivativeAt(B, v, point);
+      if (!isZeroResult(valueAt(B, point)) || db.existence !== 'exists') { ok = false; break; }
+      order = order.add(q);
+    }
+    if (ok && order.cmp(Q.ONE) > 0) return settle(exact(0, '0', { node: S.int(0) }), { how: 'rule', formulaApplies: false, note: `${why}; but f is a product that is 0 here and vanishes to total order ${order.toString()} > 1 (it is at most a constant times |h|^${pw(order)}), so the derivative is 0` });
   }
   // 3. rules at a zero of u, for c·|u|^p and c·u^p (0 < p < 1)
   const form = powerForm(identities(F.expr)) || powerForm(F.expr);
