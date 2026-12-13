@@ -40,8 +40,10 @@ class Checker:
     def summary(self):
         exact = sum(v for (k, _), v in self.counts.items() if k == 'exact')
         flt = sum(v for (k, _), v in self.counts.items() if k == 'float')
+        heur = sum(v for (k, _), v in self.counts.items() if k == 'heuristic')
+        unres = sum(v for (k, _), v in self.counts.items() if k == 'unresolved')
         return {
-            'check': self.name, 'exact_checks': exact, 'float_checks': flt, 'failures': len(self.failures),
+            'check': self.name, 'exact_checks': exact, 'float_checks': flt, 'heuristic_checks': heur, 'unresolved': unres, 'failures': len(self.failures),
             'by_area': {f'{k} {a}': v for (k, a), v in sorted(self.counts.items())},
             'skipped': {f'{a}: {r}': v for (a, r), v in sorted(self.skips.items())},
             'first_failures': self.failures[:20], 'notes': self.notes,
@@ -49,7 +51,8 @@ class Checker:
 
     def finish(self, summary_path=None):
         s = self.summary()
-        print(f"{self.name}: {s['exact_checks']} exact checks, {s['float_checks']} floating-point checks, {s['failures']} failure(s)")
+        extra = f", {s['heuristic_checks']} heuristic checks, {s['unresolved']} unresolved by the engine" if s['heuristic_checks'] or s['unresolved'] else ''
+        print(f"{self.name}: {s['exact_checks']} exact checks, {s['float_checks']} floating-point checks{extra}, {s['failures']} failure(s)")
         for k, v in s['by_area'].items():
             print(f'  {k}: {v}')
         if s['skipped']:

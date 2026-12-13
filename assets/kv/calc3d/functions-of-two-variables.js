@@ -109,11 +109,11 @@ const input = expressionInput($('#c3-f'), { variables: ['x', 'y'], msg: $('#c3-f
   setText($('#c3-domain'), preset ? preset.domain : F.conditions.length ? `where ${F.conditions.map(S.describeCondition).join('; ')}` : 'all of ℝ² (no condition)');
   await ensureView(); draw();
   setText($('#c3-range'), preset ? preset.range : sampledRange());
-  view.describe();
+  if (view) view.describe();   // a newer change may be replacing the view (a window change from a link)
   showProbe(byLearner);
 } });
 for (const id of ['#c3-x0', '#c3-y0']) $(id).addEventListener('change', () => setProbe($('#c3-x0').value.trim(), $('#c3-y0').value.trim(), true));
-for (const id of ['#c3-w', '#c3-z']) $(id).addEventListener('change', async () => { W = +$('#c3-w').value; Z = +$('#c3-z').value; await ensureView(); draw(); setText($('#c3-range'), preset ? preset.range : sampledRange()); view.describe(); });
+for (const id of ['#c3-w', '#c3-z']) $(id).addEventListener('change', async () => { W = +$('#c3-w').value; Z = +$('#c3-z').value; await ensureView(); draw(); setText($('#c3-range'), preset ? preset.range : sampledRange()); if (view) view.describe(); });
 linkButton($('#c3-link'), $('#c3-link-status'));
 
 // investigations: a disc-shaped domain (sampled on a 60 × 60 grid of cell centres, then compared with the disc of the
@@ -142,4 +142,4 @@ const H = readHash();
 if (H.get('w') && ['2', '3', '5', '10'].includes(H.get('w'))) { W = +H.get('w'); $('#c3-w').value = H.get('w'); }
 if (H.get('z') && ['2', '3', '5', '10', '20'].includes(H.get('z'))) { Z = +H.get('z'); $('#c3-z').value = H.get('z'); }
 if (H.get('p') && H.get('p').split(',').length === 2) { const [a, b] = H.get('p').split(','); if (!readNumber(a).error && !readNumber(b).error) { probe.x = a; probe.y = b; $('#c3-x0').value = a; $('#c3-y0').value = b; } }
-if (H.get('f')) { try { S.fromText(H.get('f'), ['x', 'y']); preset = PRESETS.find((p) => p.src === H.get('f')) || null; fromPreset = true; input.set(H.get('f'), false); } catch (e) { setText($('#c3-f-msg'), `The link's function could not be used: ${e.message}`); } }
+if (H.get('f')) { try { S.fromText(H.get('f'), ['x', 'y']); preset = PRESETS.find((p) => p.src.replace(/\s/g, '') === H.get('f').replace(/\s/g, '')) || null; fromPreset = true; input.set(H.get('f'), false); } catch (e) { setText($('#c3-f-msg'), `The link's function could not be used: ${e.message}`); } }

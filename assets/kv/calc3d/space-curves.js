@@ -52,6 +52,7 @@ function draw() {
   setText($('#c3-notes'), view.detail.lines ? 'Drawn without WebGL: the curve is a line with a white edge, so where it crosses itself the strand in front shows a gap in the one behind.' : '');
 }
 function point(byLearner) {
+  if (!view || !st.R) return;   // a newer change may be replacing the view
   const { C } = st.R, rs = C.comps.map((c) => valueAt(c, { t: st.t })), p = rs.map((r) => r.value);
   setText($('#c3-t-out'), st.t);
   const el = $('#c3-r');

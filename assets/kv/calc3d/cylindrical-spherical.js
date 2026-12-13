@@ -18,7 +18,7 @@ const PRESETS = [
   { name: 'Not special: (1, 2, 2)', sys: 'car', v: ['1', '2', '2'] },
 ];
 const COL = { a: '#6B8FD6', b: '#C2410C', c: '#0A6E52', reg: '#7E22CE' };
-const st = { sys: 'car', out: null, fromPreset: true, reg: { cyl: ['0', '1', '0', '2pi', '0', '1'], sph: ['0', '2', '0', '2pi', '0', 'pi/6'] }, regOK: null };
+const st = { sys: 'car', out: null, fromPreset: true, reg: { cyl: ['0', '1', '0', '2pi', '0', '1'], sph: ['0', '1', '0', '2pi', '0', 'pi/2'] }, regOK: null };
 let view = null, check = () => {};
 
 const P = (node) => S.pretty(node);

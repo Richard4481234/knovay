@@ -63,6 +63,7 @@ function draw() {
   setText($('#c3-notes'), view.detail.lines ? 'Drawn without WebGL: the curve and the vectors are lines.' : '');
 }
 function point() {
+  if (!view || !st.R) return;   // a newer change may be replacing the view
   const { C } = st.R, t0 = readNumber(st.t).value, h = st.h;
   const rp = C.d1.map((d) => valueAt(d, { t: st.t })), p = C.r(t0), q = C.r(t0 + h), v = rp.map((r) => r.value);
   setText($('#c3-t-out'), st.t); setText($('#c3-h-out'), h >= 1e-3 ? String(+h.toPrecision(3)) : `10^${Math.round(Math.log10(h))}`.replace('-', '−'));

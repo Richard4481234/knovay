@@ -1,4 +1,4 @@
-// Milestone 3A.0: the 3D view (assets/kv/view3d/) and the Calculo 3D reference pages (dev/calculo-3d/, developer
+// Milestone 3A.0: the 3D view (assets/kv/view3d/) and the Calculo 3D reference pages (dev/calculo-3d-reference/, developer
 // only). WebGL in a test browser is software rendering (SwiftShader or Mesa), never a real GPU: these tests check
 // behaviour, not speed, and every test records which renderer it got. Real-device testing is separate and pending.
 import { test, expect } from './fixtures.mjs';
@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const PAGES = ['surface', 'tangent-plane', 'contour-map', 'space-curve', 'vector-field'];
-const url = (p, r) => `/dev/calculo-3d/${p}/${r ? `?renderer=${r}` : ''}`;
+const url = (p, r) => `/dev/calculo-3d-reference/${p}/${r ? `?renderer=${r}` : ''}`;
 test.use({ launchOptions: { args: ['--disable-background-networking', '--no-proxy-server', '--enable-unsafe-swiftshader'] } });
 
 async function ready(page) {
@@ -181,7 +181,7 @@ test('shared links: a valid link is used; an invalid or hostile one is refused w
 
 test('derivatives page: every table filled, every kind of result shown, no page errors', async ({ page, errors }, info) => {
   test.skip(info.project.name !== 'desktop');
-  await page.goto('/dev/calculo-3d/derivatives/');
+  await page.goto('/dev/calculo-3d-reference/derivatives/');
   await expect(page.locator('#c3-rows tr')).toHaveCount(4);
   await expect(page.locator('#c3-rows tr').first().locator('td').last()).toHaveText('ln(5) + 5/2');
   const kinds = await page.locator('#c3-kinds tr td:nth-child(2)').allTextContents();
@@ -197,7 +197,7 @@ test.describe('accessibility (axe-core, WCAG 2.2 A and AA)', () => {
       test(`${scheme}: ${p || 'reference lab hub'}`, async ({ page }, info) => {
         test.skip(info.project.name === 'tablet' || (info.project.name === 'mobile' && scheme === 'dark'), 'desktop both themes, phone light');
         await page.emulateMedia({ colorScheme: scheme });
-        await page.goto(`/dev/calculo-3d/${p ? p + '/' : ''}`); await page.waitForTimeout(p && p !== 'derivatives' ? 1500 : 500);
+        await page.goto(`/dev/calculo-3d-reference/${p ? p + '/' : ''}`); await page.waitForTimeout(p && p !== 'derivatives' ? 1500 : 500);
         await page.addScriptTag({ content: AXE });
         const v = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map((x) => ({ id: x.id, impact: x.impact, nodes: x.nodes.map((n) => n.target.join(' ')).slice(0, 4) })));
         expect(v, JSON.stringify(v, null, 1)).toEqual([]);

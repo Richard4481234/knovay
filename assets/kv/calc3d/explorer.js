@@ -10,7 +10,7 @@ import { investigations as listUI } from '../la/ui.js';
 export const LAB = 'calculo-3d';
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-export const params = new URLSearchParams(location.search);
+export const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 export { sig };
 
 // The drawing method: WebGL (OGL) unless the address asks for the Canvas 2D fallback (?renderer=canvas, used by the

@@ -55,6 +55,7 @@ function draw() {
   setText($('#c3-notes'), view.detail.lines ? 'Drawn without WebGL: the curve and the vectors are lines.' : '');
 }
 function point(byLearner) {
+  if (!view || !st.R) return;   // a newer change may be replacing the view
   const { C } = st.R, t = st.t, tv = readNumber(t).value, W = st.W;
   const rr = C.comps.map((c) => valueAt(c, { t })), v = C.d1.map((c) => valueAt(c, { t })), a = C.d2.map((c) => valueAt(c, { t }));
   const inv = invariantsAt(C, t), aT = valueAt(st.A.aT, { t }), aN = valueAt(st.A.aN, { t }), p = rr.map((x) => x.value);
