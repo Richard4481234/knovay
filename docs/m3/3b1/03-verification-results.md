@@ -52,9 +52,9 @@ Among the mutations:
 | Check | Result |
 |---|---|
 | 3B (`verify:calc3b`) | 7,224 exact, 1,853 floating-point, 180 heuristic, 4 unresolved, **0 failures**; planted errors **54 of 54** |
-| 3A (`verify:calc3a`) | {{3A}} |
-| 3A.0 (`verify:calc3a0`) | {{3A0}} |
-| Linearia (`verify:linearia`, `verify:planted`) | {{LA}} |
+| 3A (`verify:calc3a`) | 30,392 exact, 46,531 floating-point, 176 heuristic, 1 unresolved, **0 failures**; planted errors **27 of 27** |
+| 3A.0 (`verify:calc3a0`) | 66,425 exact, 101 floating-point, **0 failures**; planted errors **24 of 24** (none missed). The evaluator's sign decisions changed (report 2, §2.3), and none of these checks changed |
+| Linearia (`verify:linearia`, `verify:planted`) | **0 failures** (2C and 2D, seed 20261213); planted errors **4 of 4** and **8 of 8** |
 | Unit and content tests (`npm test`) | **270 pass, 0 fail** (13 new tests in `tests/unit/calc3b1-scaling.test.mjs`, one new content test for the Calculo 3D card) |
 | Build check (`npm run check`) | registry and lessons valid; no changes on a rebuild |
 
