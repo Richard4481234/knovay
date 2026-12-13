@@ -183,13 +183,31 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 /* ---------- Rendering: sections below the hero are laid out only when they approach the screen, so the first
    paint is not held up by the whole page on slow phones. Each keeps a placeholder height until it has been seen once. */
 #labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback { content-visibility: auto; contain-intrinsic-size: auto 900px; }
-/* Placeholders close to each section's real height (measured, Milestone 2B), so unseen sections do not overlap the
-   next one and the page does not jump much while scrolling. "auto" still remembers the real size once seen. */
-#labs { contain-intrinsic-size: auto 1050px; } #featured { contain-intrinsic-size: auto 1150px; } #subjects { contain-intrinsic-size: auto 1250px; }
-#paths { contain-intrinsic-size: auto 1400px; } #teachers { contain-intrinsic-size: auto 560px; } #about-knovay { contain-intrinsic-size: auto 270px; } #feedback { contain-intrinsic-size: auto 170px; }
+/* Placeholders close to each section's real height (measured again in 2.3, at 1280, 820 and 390 px wide, after the
+   flagships and paths had grown), so unseen sections do not overlap the next one and the page does not jump much while
+   scrolling. "auto" still remembers the real size once seen. */
+#labs { contain-intrinsic-size: auto 980px; } #featured { contain-intrinsic-size: auto 1550px; } #subjects { contain-intrinsic-size: auto 1200px; }
+#paths { contain-intrinsic-size: auto 1480px; } #teachers { contain-intrinsic-size: auto 550px; } #about-knovay { contain-intrinsic-size: auto 260px; } #feedback { contain-intrinsic-size: auto 170px; }
 @media (max-width: 960px) {
-  #labs { contain-intrinsic-size: auto 1600px; } #featured { contain-intrinsic-size: auto 1900px; } #subjects { contain-intrinsic-size: auto 1850px; }
-  #paths { contain-intrinsic-size: auto 2200px; } #teachers { contain-intrinsic-size: auto 820px; } #about-knovay { contain-intrinsic-size: auto 430px; } #feedback { contain-intrinsic-size: auto 250px; }
+  #labs { contain-intrinsic-size: auto 1300px; } #featured { contain-intrinsic-size: auto 2700px; } #subjects { contain-intrinsic-size: auto 1450px; }
+  #paths { contain-intrinsic-size: auto 2150px; } #teachers { contain-intrinsic-size: auto 560px; } #about-knovay { contain-intrinsic-size: auto 340px; } #feedback { contain-intrinsic-size: auto 180px; }
 }
+@media (max-width: 640px) {
+  #labs { contain-intrinsic-size: auto 1620px; } #featured { contain-intrinsic-size: auto 2230px; } #subjects { contain-intrinsic-size: auto 1780px; }
+  #paths { contain-intrinsic-size: auto 2390px; } #teachers { contain-intrinsic-size: auto 820px; } #about-knovay { contain-intrinsic-size: auto 430px; } #feedback { contain-intrinsic-size: auto 250px; }
+}
+/* The introduction video (2.3): words on the left, the player on the right, as in the hero; one column on narrow
+   screens. The player loads nothing but its poster until it is played (preload="none"). */
+.kv-intro-video .kv-wrap { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "copy video" "words video"; grid-template-rows: auto 1fr; gap: var(--kv-s3) var(--kv-s7); align-items: start; }
+.kv-video-copy { grid-area: copy; } .kv-video { grid-area: video; } .kv-video-words { grid-area: words; }
+.kv-video-copy h2 { font-size: var(--kv-fs-2xl); margin: 0 0 var(--kv-s3); }
+.kv-video-copy > p { margin: 0; color: var(--kv-text-2); max-width: 34em; }
+.kv-video { overflow: hidden; }
+.kv-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0B1F3A; }
+.kv-video-words > summary { cursor: pointer; font-weight: 600; color: var(--kv-link, var(--kv-ink)); padding: 6px 0; min-height: 32px; }
+.kv-video-words ol { margin: var(--kv-s2) 0 0; padding-left: 1.3em; font-size: var(--kv-fs-sm); color: var(--kv-text-2); }
+.kv-video-words li { margin: 0 0 var(--kv-s2); }
+.kv-video-words b { color: var(--kv-ink); }
+@media (max-width: 980px) { .kv-intro-video .kv-wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "video" "words"; grid-template-rows: auto; gap: var(--kv-s4); } }
 /* …except when the address points into the page (/#paths, /#feedback): then everything is laid out, so the jump lands exactly */
 html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback) { content-visibility: visible; }
