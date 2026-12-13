@@ -76,9 +76,21 @@ Notes:
 - `tools/staging/build.mjs --lan <address>` (see `docs/STAGING.md`) serves a fuller copy of all five sites, if you
   prefer.
 
-A private claude.ai artifact, like the 3A.0 device test, would need no computer. It would only be a copy of the pages
-on another host, and workers and some measurements may behave differently there. I have not published one: that is
-for you to decide (report 1, decision D5).
+**Without a computer: the claude.ai copy (decision D5, approved 13 December 2026).** Your private claude.ai artifact
+"Calculo 3D device test" now holds this device check with a copy of the eight route pages, as they are in the release
+candidate. It replaced the 3A.0 library test that artifact held before. Open it on the phone (signed in to claude.ai,
+or through a link you share from the artifact's page).
+
+- It is built by `node tools/perf/device-check-artifact.mjs <release-candidate checkout> <folder>` and published from
+  that folder. The device check runs in its copy mode: each page is tried in a frame under its item, and the results
+  file is saved through claude.ai (which asks the tester first) or, where that is not available, shown as text to copy.
+- Left out of the copy: the site's feedback button (it writes to the feedback database), its own font files (the
+  pages use the device's fonts), and the three.js backend (not used by the route).
+- The pages run inside the claude.ai page, so times and behaviour can differ a little from the real site. A result
+  from the copy says so ("a copy on claude.ai").
+- Checked before publishing in the artifact viewer's emulator (software browser, no WebGL): all eight pages checked
+  with the Canvas drawing, background calculations available, no page errors other than the emulator's missing WebGL.
+  No physical device has used it yet.
 
 ## 6.3 The testing route
 
