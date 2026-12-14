@@ -144,9 +144,10 @@ test('Cancel: a long numerical integral stops when cancelled and never reports b
   // 1.5 s, and its cancellation, are announced once each through the page's polite live region
   expect(await page.locator('#c3-status').getAttribute('role')).toBeNull();
   await expect(page.locator('#c3-live')).toHaveText('Still calculating. The Cancel button stops the calculation.', W);
-  await page.locator('#c3-cancel').click();
+  await page.locator('#c3-cancel').focus(); await page.keyboard.press('Enter');
   await expect(page.locator('#c3-status')).toContainText('Cancelled');
   await expect(page.locator('#c3-live')).toContainText('Cancelled. Nothing was computed');
+  await expect(page.locator('#c3-status')).toBeFocused();   // 3C.1: not lost when the button disappears
   await page.waitForTimeout(2000);
   await expect(page.locator('#c3-status')).toContainText('Cancelled');
   await expect(page.locator('#c3-int')).toHaveText('Cancelled.');

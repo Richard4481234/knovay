@@ -55,12 +55,11 @@ const onUnit = (expr) => unitOf(expr, D);
 // ---------------------------------------------------------------- recomputing
 // 3C.1: two stages in the worker. First the sign of det J and the overlap search (which decide whether |det J| can be
 // replaced by ±det J), then the integrals. The maps, the point and the square are drawn at once, before either.
-let stage = 0;
+let stage = 0, jacKey = null, jacFacts = null;   // the last sign and overlap search, and the T and D they were for
+const takeFacts = (j) => { if (j && j.kind === 'jacobian') { info.sign = j.sign.kind; info.signInfo = j.sign; info.overlap = j.overlap; info.N = j.N; } else { info.sign = 'unresolved'; info.signInfo = { kind: 'unresolved' }; info.overlap = null; info.N = 32; } };
 const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => {
   if (stage === 1 && !st.cancelled && !st.failed && by.jac) {
-    stage = 2;
-    if (by.jac.kind === 'jacobian') { info.sign = by.jac.sign.kind; info.signInfo = by.jac.sign; info.overlap = by.jac.overlap; info.N = by.jac.N; }
-    else { info.sign = 'unresolved'; info.signInfo = { kind: 'unresolved' }; info.overlap = null; info.N = 32; }
+    stage = 2; jacFacts = by.jac; takeFacts(by.jac);
     signOfDet(); injectivity(); markOverlap(); runJobs(); runCheck();
     return;
   }
@@ -85,11 +84,16 @@ function recompute(byLearner) {
     if (r.verdict === 'meets') { const [u, v] = inD(...r.witness.u); setText($('#c3-T-msg'), `T or its derivatives are not defined at (u, v) ≈ (${sig(u, 4)}, ${sig(v, 4)}), a point of D (they need ${r.witness.why}). Choose a smaller D or another map.`); clearAll(); return; }
     if (r.verdict === 'unresolved') { setText($('#c3-T-msg'), 'It could not be decided whether T and its derivatives are defined on all of D.'); clearAll(); return; }
   }
-  setText($('#c3-sign'), 'Deciding the sign of det J on D…'); setText($('#c3-inj'), 'Searching for points of D that T sends to the same place…');
+  // the sign and the overlap search depend only on T and D: when only f or the point changed, the last ones are kept
+  // (and their texts are not announced again)
+  const key = JSON.stringify([$('#c3-x').value, $('#c3-y').value, D.texts]), known = key === jacKey && jacFacts;
+  if (!known) { jacKey = key; jacFacts = null; setText($('#c3-sign'), 'Deciding the sign of det J on D…'); setText($('#c3-inj'), 'Searching for points of D that T sends to the same place…'); }
   for (const id of ['#c3-absint', '#c3-sgnint', '#c3-fint', '#c3-direct']) showResult($(id), null);
   setText($('#c3-once'), '');
+  if (known) takeFacts(jacFacts);
   point(); drawAll(); linear();
-  stage = 1; jobs.run([{ key: 'jac', jacobian: { x: $('#c3-x').value, y: $('#c3-y').value, d: D.texts } }]);
+  if (known) { stage = 2; signOfDet(); injectivity(); runJobs(); }
+  else { stage = 1; jobs.run([{ key: 'jac', jacobian: { x: $('#c3-x').value, y: $('#c3-y').value, d: D.texts } }]); }
   writeHash({ x: $('#c3-x').value, y: $('#c3-y').value, d: D.texts, p: [$('#c3-pu').value, $('#c3-pv').value], h: H, f: $('#c3-f').value });
   runCheck();
 }

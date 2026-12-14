@@ -59,7 +59,15 @@ export function boundsForm(el, { order, bounds, onChange, prefix = 'c3-b' }) {
 // own live readouts when they arrive; input errors by their alerts.
 export function integrals({ status, cancel, onDone }) {
   let started = 0, slowTimer = 0;
-  const busy = (on) => { if (cancel) cancel.hidden = !on; document.documentElement.toggleAttribute('data-c3-busy', on); if (!on) clearTimeout(slowTimer); };
+  // 3C.1: when the Cancel button disappears while it has the focus (pressed, or the calculation ended), the focus moves
+  // to the status line, which says what happened, instead of being lost
+  const busy = (on) => {
+    if (cancel) {
+      if (!on && document.activeElement === cancel && status) { status.tabIndex = -1; status.focus({ preventScroll: true }); }
+      cancel.hidden = !on;
+    }
+    document.documentElement.toggleAttribute('data-c3-busy', on); if (!on) clearTimeout(slowTimer);
+  };
   const runner = jobRunner(new URL('./integral-worker.js', import.meta.url), runIntegralJob, {
     onDone: (out) => { busy(false); setText(status, ''); const by = {}; for (const it of out.items) by[it.key] = it.result; onDone(by, { cancelled: false }); },
     onError: (m) => { busy(false); setText(status, `The calculation failed: ${m}`); announce(`The calculation failed: ${m}`); onDone({}, { failed: m }); },

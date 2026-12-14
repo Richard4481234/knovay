@@ -30,7 +30,7 @@ const ready = async (p, slug) => {
 const LIVE = `(() => { const log = window.__live = [];
   const kind = (el) => { const a = el.closest('[aria-live],[role=status],[role=alert],[role=log]'); if (!a) return null; return a.getAttribute('aria-live') || (a.getAttribute('role') === 'alert' ? 'assertive' : 'polite'); };
   new MutationObserver((ms) => { const seen = new Set(); for (const m of ms) { const n = m.target.nodeType === 1 ? m.target : m.target.parentElement; if (!n) continue; const r = n.closest('[aria-live],[role=status],[role=alert],[role=log]'); if (!r || seen.has(r) || r.getAttribute('aria-live') === 'off') continue; seen.add(r); const t = r.textContent.replace(/\\s+/g, ' ').trim(); if (t) log.push({ t: Math.round(performance.now()), id: r.id || r.tagName.toLowerCase(), how: kind(r), text: t.slice(0, 240) }); } })
-    .observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+    .observe(document, { subtree: true, childList: true, characterData: true });
 })();`;
 const out = { ranOn: new Date().toISOString(), base: BASE, note: 'Automated checks in headless Chrome. No screen reader or real device was used.', pages: [] };
 for (const slug of PAGES) {
@@ -47,7 +47,10 @@ for (const slug of PAGES) {
         const e = document.activeElement; if (!e || e === document.body) return null;
         const cs = getComputedStyle(e), r = e.getBoundingClientRect();
         const label = (e.getAttribute('aria-label') || e.labels?.[0]?.textContent || e.textContent || e.value || e.id || '').replace(/\s+/g, ' ').trim().slice(0, 50);
-        const indicator = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || (cs.boxShadow && cs.boxShadow !== 'none');
+        const shows = (st) => (st.outlineStyle !== 'none' && parseFloat(st.outlineWidth) > 0) || (st.boxShadow && st.boxShadow !== 'none');
+        // the indicator may be on the control or on its container (a card shows focus-within around its link)
+        let indicator = shows(cs), up = e.parentElement;
+        for (let k = 0; k < 4 && !indicator && up; k++, up = up.parentElement) indicator = up.matches(':focus-within') && shows(getComputedStyle(up));
         return { tag: e.tagName.toLowerCase(), id: e.id || null, role: e.getAttribute('role'), label, indicator, x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height), main: !!e.closest('main') };
       });
       if (!f) break;
@@ -72,9 +75,12 @@ for (const slug of PAGES) {
       await p.evaluate(() => { window.__live.length = 0; });
     }
     if (slug === 'double-integrals-volume') {
+      // slowed down 4×, so that the calculation is still running when Cancel is pressed
+      const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       await fField.fill('sin(50x)*cos(50y)*exp(x*y)'); await fField.dispatchEvent('change');
       await p.waitForFunction(() => document.documentElement.hasAttribute('data-c3-busy'), null, { timeout: 10000 });
-      await p.waitForTimeout(2200);
+      await p.waitForFunction(() => /Still calculating/.test((document.querySelector('#c3-live') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       await p.locator('#c3-cancel').focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(800);
       afterCancel = { log: await p.evaluate(() => window.__live.splice(0)), focusAfter: await p.evaluate(() => { const e = document.activeElement; return e ? `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${e.hidden ? ' (hidden)' : ''}` : null; }) };
     }
@@ -120,7 +126,9 @@ for (const slug of PAGES) {
         // an inline link inside running text is exempt from the size rule (WCAG 2.5.8 "inline")
         const inline = e.tagName === 'A' && getComputedStyle(e).display === 'inline' && e.closest('p, li, dd, figcaption');
         if (inline) continue;
-        if (r.width < 24 || r.height < 24) tiny.push(name); else if (r.width < 44 || r.height < 44) small.push(name);
+        // a control inside a <label> is activated by the whole label: its size is reported too
+        const lab = e.closest('label'), lr = lab ? lab.getBoundingClientRect() : null, withLabel = lr ? ` (its label ${Math.round(lr.width)}×${Math.round(lr.height)})` : '';
+        if (r.width < 24 || r.height < 24) tiny.push(name + withLabel); else if (r.width < 44 || r.height < 44) small.push(name);
       }
       return { under24: tiny, under44: small.length, examplesUnder44: small.slice(0, 6) };
     });
