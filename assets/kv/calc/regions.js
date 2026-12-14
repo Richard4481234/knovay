@@ -365,7 +365,7 @@ export function* integrateSteps(region, F, { factor = true, exact: tryExact = tr
   let C;
   try { C = composed(region, F, { factor }); } catch (e) { return { kind: 'unresolved', reason: `the integrand could not be set up over the region (${e.message})` }; }
   const d = region.dims, D = decide(C.conds, d);
-  if (D.verdict === 'meets') return { kind: 'unresolved', refused: true, reason: `The integrand is not defined ${at(region, D.witness.u)}, a point of the region (it needs ${D.witness.why}). So this is an improper integral, or none, and it is not computed as an ordinary one.` };
+  if (D.verdict === 'meets') { const w = mapper(region)(D.witness.u); return { kind: 'unresolved', refused: true, improper: true, witness: { u: D.witness.u, point: w.p, coords: w.v, why: D.witness.why }, reason: `The integrand is not defined ${at(region, D.witness.u)}, a point of the region (it needs ${D.witness.why}). So this is an improper integral, or none, and it is not computed as an ordinary one.` }; }
   if (D.verdict === 'unresolved') return { kind: 'unresolved', reason: `it could not be decided whether the integrand is defined throughout the region${D.exhausted ? ' within the budget of checks' : ''} (undecided ${at(region, D.at)})` };
   let edge = null;
   const enclose = compileEnclosure(C.expr, C.us);

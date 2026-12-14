@@ -15,6 +15,7 @@ import { det2 } from '../la/det3math.js';
 import { link as laLink } from '../la/share.js';
 import { $, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber } from './explorer.js';
 import { integrals, showResult, esc, planeFrame, boxOf, pathOf } from './intkit.js';
+import { jacobianSign, overlapSearch, areaOnce as measureOnce, squareImage, onUnit as unitOf, inD as inDom } from './intcalc.js';
 
 const UV = ['u', 'v'];
 const PRESETS = [
@@ -51,11 +52,8 @@ function readD() {
   return { u: [v[0], v[1]], v: [v[2], v[3]], texts: v.map((r) => r.text) };
 }
 // u in [0,1]² → (u, v) in D, as expressions (for decide) and as numbers
-const inD = (s, t) => [D.u[0].value + (D.u[1].value - D.u[0].value) * s, D.v[0].value + (D.v[1].value - D.v[0].value) * t];
-function onUnit(expr) {
-  const env = { u: S.add(D.u[0].node, S.mul(S.sub(D.u[1].node, D.u[0].node), S.variable('u0'))), v: S.add(D.v[0].node, S.mul(S.sub(D.v[1].node, D.v[0].node), S.variable('u1'))) };
-  return S.subst(expr, env);
-}
+const inD = (s, t) => inDom(D, s, t);
+const onUnit = (expr) => unitOf(expr, D);
 
 // ---------------------------------------------------------------- recomputing
 const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { res = st.cancelled || st.failed ? {} : by; integralsShow(); runCheck(); } });
@@ -82,76 +80,28 @@ function clearAll() { for (const id of ['#c3-J', '#c3-det', '#c3-sq', '#c3-sign'
 
 // ---------------------------------------------------------------- the sign of det J on D, decided with enclosures
 function signOfDet() {
-  const g = onUnit(detF.expr), ng = S.neg(g);
-  const pos = decide([{ rel: '>0', expr: g, why: 'det J > 0' }], 2), neg = decide([{ rel: '>0', expr: ng, why: 'det J < 0' }], 2);
-  const nn = decide([{ rel: '>=0', expr: g, why: 'det J ≥ 0' }], 2), np = decide([{ rel: '>=0', expr: ng, why: 'det J ≤ 0' }], 2);
-  const at = (w) => { const [u, v] = inD(...w.u); return `(${sig(u, 3)}, ${sig(v, 3)})`; };
-  let kind, text;
-  if (pos.verdict === 'inside') { kind = 'positive'; text = 'det J > 0 on all of D (proved with interval arithmetic): T keeps orientation everywhere and has no singular points.'; }
-  else if (neg.verdict === 'inside') { kind = 'negative'; text = 'det J < 0 on all of D (proved): T reverses orientation everywhere and has no singular points.'; }
-  else if (nn.verdict === 'meets' && np.verdict === 'meets') { kind = 'fold'; text = `det J takes both signs on D: it is negative near (u, v) ≈ ${at(nn.witness)} and positive near ${at(np.witness)}. By continuity it is 0 along a curve between them, where T folds: orientation reverses across it, and T is not one-to-one near it.`; }
-  else if (nn.verdict === 'inside' || nn.verdict === 'edge') { kind = 'singular+'; text = `det J ≥ 0 on D${nn.verdict === 'edge' ? ' (proved except in small cells where it is 0, checked at sample points)' : ' (proved)'}, and it is 0 somewhere${pos.verdict === 'meets' ? `, for example near ${at(pos.witness)}` : ''}. T has singular points but does not fold: the sign never changes.`; }
-  else if (np.verdict === 'inside' || np.verdict === 'edge') { kind = 'singular-'; text = `det J ≤ 0 on D, and it is 0 somewhere${neg.verdict === 'meets' ? `, for example near ${at(neg.witness)}` : ''}: singular points, no fold.`; }
-  else { kind = 'unresolved'; text = 'The sign of det J on D could not be decided with interval arithmetic.'; }
-  info.sign = kind;
+  const r = jacobianSign(detF.expr, D), at = (p) => `(${sig(p[0], 3)}, ${sig(p[1], 3)})`;
+  const text = {
+    positive: 'det J > 0 on all of D (proved with interval arithmetic): T keeps orientation everywhere and has no singular points.',
+    negative: 'det J < 0 on all of D (proved): T reverses orientation everywhere and has no singular points.',
+    fold: r.kind === 'fold' ? `det J takes both signs on D: it is negative near (u, v) ≈ ${at(r.neg)} and positive near ${at(r.pos)}. By continuity it is 0 along a curve between them, where T folds: orientation reverses across it, and T is not one-to-one near it.` : '',
+    'singular+': `det J ≥ 0 on D${r.edge ? ' (proved except in small cells where it is 0, checked at sample points)' : ' (proved)'}, and it is 0 somewhere${r.zero ? `, for example near ${at(r.zero)}` : ''}. T has singular points but does not fold: the sign never changes.`,
+    'singular-': `det J ≤ 0 on D, and it is 0 somewhere${r.zero ? `, for example near ${at(r.zero)}` : ''}: singular points, no fold.`,
+    unresolved: 'The sign of det J on D could not be decided with interval arithmetic.',
+  }[r.kind];
+  info.sign = r.kind;
   setText($('#c3-sign'), text);
 }
 
 // ---------------------------------------------------------------- one-to-one? A grid of cells and their images
-let grid = null;
 function injectivity() {
-  const N = 32, Pt = [];
-  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const [u, v] = inD(i / N, j / N); Pt.push([tx([u, v]), ty([u, v])]); }
-  const quad = (i, j) => [Pt[j * (N + 1) + i], Pt[j * (N + 1) + i + 1], Pt[(j + 1) * (N + 1) + i + 1], Pt[(j + 1) * (N + 1) + i]];
-  grid = { N, Pt, quad };
-  const inside = (p, q) => { let w = 0; for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) % 4]; if (a[1] <= p[1]) { if (b[1] > p[1] && cross(a, b, p) > 0) w++; } else if (b[1] <= p[1] && cross(a, b, p) < 0) w--; } return w !== 0; };
-  const cross = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (p[0] - a[0]) * (b[1] - a[1]);
-  // bounding boxes, to skip most pairs
-  const bb = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const q = quad(i, j); bb.push([Math.min(...q.map((p) => p[0])), Math.max(...q.map((p) => p[0])), Math.min(...q.map((p) => p[1])), Math.max(...q.map((p) => p[1]))]); }
-  let found = null;
-  outer: for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const [u, v] = inD((i + 0.5) / N, (j + 0.5) / N), c = [tx([u, v]), ty([u, v])];
-    if (!c.every(Number.isFinite)) continue;
-    for (let l = 0; l < N; l++) for (let k = 0; k < N; k++) {
-      if (Math.abs(k - i) <= 1 && Math.abs(l - j) <= 1) continue;
-      const b = bb[l * N + k]; if (c[0] < b[0] || c[0] > b[1] || c[1] < b[2] || c[1] > b[3]) continue;
-      if (!inside(c, quad(k, l))) continue;
-      // confirm: solve T(p) = c by Newton's method from the other cell's centre
-      const p = newton(c, inD((k + 0.5) / N, (l + 0.5) / N));
-      if (p && Math.hypot((p[0] - u) / (D.u[1].value - D.u[0].value), (p[1] - v) / (D.v[1].value - D.v[0].value)) > 1 / N) { found = { a: [u, v], b: p, x: c }; break outer; }
-    }
-  }
+  const N = 32, dJ = J.map((row) => row.map((e) => S.compileFloat({ expr: e.expr, conditions: [], variables: UV }, UV)));
+  const found = overlapSearch({ tx, ty, dJ, D, N });
   info.overlap = found;
   setText($('#c3-inj'), found ? `No: (u, v) ≈ (${sig(found.a[0], 4)}, ${sig(found.a[1], 4)}) and (${sig(found.b[0], 4)}, ${sig(found.b[1], 4)}) both map to (x, y) ≈ (${sig(found.x[0], 4)}, ${sig(found.x[1], 4)}) (found on a grid of ${N} × ${N} cells, confirmed by solving T(u, v) = (x, y) again near the second point). The change of variables formula then counts such points more than once.` : `No overlap was found among the images of ${N} × ${N} cells${info.sign === 'fold' ? ', but det J changes sign, so T is not one-to-one near its fold (the overlap may be thinner than the grid)' : ': evidence that T is one-to-one on D, not a proof'}.`);
 }
-function newton(c, p0) {
-  let [u, v] = p0; const d = J.map((row) => row.map((e) => S.compileFloat({ expr: e.expr, conditions: [], variables: UV }, UV)));
-  for (let it = 0; it < 40; it++) {
-    const fx = tx([u, v]) - c[0], fy = ty([u, v]) - c[1];
-    if (Math.hypot(fx, fy) < 1e-13 * (1 + Math.hypot(...c))) return u >= D.u[0].value - 1e-12 && u <= D.u[1].value + 1e-12 && v >= D.v[0].value - 1e-12 && v <= D.v[1].value + 1e-12 ? [u, v] : null;
-    const a = d[0][0]([u, v]), b = d[0][1]([u, v]), cc = d[1][0]([u, v]), dd = d[1][1]([u, v]), det = a * dd - b * cc;
-    if (!(Math.abs(det) > 1e-14)) return null;
-    u -= (dd * fx - b * fy) / det; v -= (-cc * fx + a * fy) / det;
-    if (!Number.isFinite(u) || !Number.isFinite(v)) return null;
-  }
-  return null;
-}
-// the area of T(D) counted once: the images of the grid cells drawn into a 400 × 400 picture, covered pixels counted
-function areaOnce() {
-  const N = 128, Pt = []; for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const [u, v] = inD(i / N, j / N); Pt.push([tx([u, v]), ty([u, v])]); }
-  const all = []; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) all.push([Pt[j * (N + 1) + i], Pt[j * (N + 1) + i + 1], Pt[(j + 1) * (N + 1) + i + 1], Pt[(j + 1) * (N + 1) + i]]);
-  const B = boxOf(all), W = 400, sx = (B.x[1] - B.x[0]) / W || 1e-9, sy = (B.y[1] - B.y[0]) / W || 1e-9, bits = new Uint8Array(W * W);
-  const cross = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (p[0] - a[0]) * (b[1] - a[1]);
-  const inside = (p, q) => { let w = 0; for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) % 4]; if (a[1] <= p[1]) { if (b[1] > p[1] && cross(a, b, p) > 0) w++; } else if (b[1] <= p[1] && cross(a, b, p) < 0) w--; } return w !== 0; };
-  for (const q of all) {
-    if (!q.every((p) => p.every(Number.isFinite))) continue;
-    const i0 = Math.max(0, Math.floor((Math.min(...q.map((p) => p[0])) - B.x[0]) / sx)), i1 = Math.min(W - 1, Math.ceil((Math.max(...q.map((p) => p[0])) - B.x[0]) / sx));
-    const j0 = Math.max(0, Math.floor((Math.min(...q.map((p) => p[1])) - B.y[0]) / sy)), j1 = Math.min(W - 1, Math.ceil((Math.max(...q.map((p) => p[1])) - B.y[0]) / sy));
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (!bits[j * W + i] && inside([B.x[0] + (i + 0.5) * sx, B.y[0] + (j + 0.5) * sy], q)) bits[j * W + i] = 1;
-  }
-  let n = 0; for (const b of bits) n += b;
-  return n * sx * sy;
-}
+// the area of T(D) counted once, measured from a picture (intcalc.js)
+const areaOnce = () => measureOnce({ tx, ty, D });
 
 // ---------------------------------------------------------------- at one point
 function point() {
@@ -164,7 +114,7 @@ function point() {
   const dv = valueAt(detF, pt); info.det = dv;
   setText($('#c3-det'), `${describeResult(dv)}${dv.kind === 'exact' || dv.kind === 'approx' ? (dv.value > 0 ? ': positive, so T keeps the order of the square’s corners' : dv.value < 0 ? ': negative, so T reverses the order of the square’s corners (the orange square’s first corner, marked, is followed by the others clockwise)' : ': zero, so the square is squashed flat to first order') : ''}`);
   // the image of the square of side h centred at the point, measured from its outline (256 points)
-  const sq = (h) => { const [u0, v0] = info.p, c = [[u0 - h / 2, v0 - h / 2], [u0 + h / 2, v0 - h / 2], [u0 + h / 2, v0 + h / 2], [u0 - h / 2, v0 + h / 2]], pts = []; for (let k = 0; k < 4; k++) for (let m = 0; m < 64; m++) { const a = c[k], b = c[(k + 1) % 4], t = m / 64, u = a[0] + (b[0] - a[0]) * t, v = a[1] + (b[1] - a[1]) * t; pts.push([tx([u, v]), ty([u, v])]); } let A = 0; for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length]; A += p[0] * q[1] - q[0] * p[1]; } return { pts, signed: A / 2 }; };
+  const sq = (h) => squareImage({ tx, ty }, info.p, h);
   const h = 1 / H, s = sq(h), d = Number.isFinite(dv.value) ? dv.value : NaN;
   info.square = s;
   setText($('#c3-sq'), `Area ≈ ${sig(Math.abs(s.signed), 5)} (measured from its outline${s.signed < 0 ? ', traced clockwise: orientation reversed' : ''}), while |det J|·h² ≈ ${sig(Math.abs(d) * h * h, 5)} with h = 1/${H}: ratio ${sig(Math.abs(s.signed) / (h * h), 5)}, close to |det J(u₀, v₀)| ≈ ${sig(Math.abs(d), 5)}.`);

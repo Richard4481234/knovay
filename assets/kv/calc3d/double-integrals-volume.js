@@ -10,6 +10,7 @@ import { sampleGraph } from '../calc/sample.js';
 import { gridSurface, ramp, columns, segments } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, gridNotes, readNumber } from './explorer.js';
 import { integrals, showResult, esc } from './intkit.js';
+import { riemann as riemannSum, OFF } from './intcalc.js';
 
 const PRESETS = [
   { name: 'Paraboloid over a square: x² + y²', f: 'x^2 + y^2', r: ['0', '2', '0', '2'], note: 'exactly 32/3: each of x² and y² contributes 16/3' },
@@ -21,7 +22,7 @@ const PRESETS = [
   { name: 'Under a dome: √(4 − x² − y²)', f: 'sqrt(4 - x^2 - y^2)', r: ['-1', '1', '-1', '1'], note: 'computed numerically' },
 ];
 const SIZES = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 40];
-const RULES = { ll: 'lower left corners', mid: 'midpoints', ur: 'upper right corners' }, OFF = { ll: 0, mid: 0.5, ur: 1 };
+const RULES = { ll: 'lower left corners', mid: 'midpoints', ur: 'upper right corners' };
 let F = null, f = null, fPoly = null, rect = null, m = 4, n = 4, rule = 'mid', preset = PRESETS[0], fromPreset = true;
 let view = null, sum = null, integral = null, check = () => {}, lastByLearner = false, zScale = 1;
 
@@ -37,31 +38,9 @@ function readRect() {
   if (v[1].value - v[0].value > 40 || v[3].value - v[2].value > 40) return { error: 'Keep each side of the rectangle at most 40 long' };
   return { a: v[0], b: v[1], c: v[2], d: v[3], texts: v.map((r) => r.text), names };
 }
-const rational = (r) => r.node.t === 'n';
 
-// ---------------------------------------------------------------- the Riemann sum
-// exact (a KP) when f is a polynomial and the corners are rational; otherwise floating point
-function riemann(mm, nn, rr) {
-  const { a, b, c, d } = rect, s = OFF[rr];
-  if (fPoly && [a, b, c, d].every(rational)) {
-    const A = a.node.q, B = b.node.q, C = c.node.q, D = d.node.q, dx = B.sub(A).div(mm), dy = D.sub(C).div(nn), off = rr === 'mid' ? Q.of(1, 2) : Q.of(OFF[rr]);
-    let tot = P.ZERO; const hs = [];
-    for (let j = 0; j < nn; j++) for (let i = 0; i < mm; i++) {
-      const x = A.add(dx.mul(off.add(i))), y = C.add(dy.mul(off.add(j))), v = fPoly.evalAt([x, y]);
-      tot = tot.add(v); hs.push(v.toNumber());
-    }
-    const val = tot.scale(dx.mul(dy));
-    return { exact: true, kp: val, value: val.toNumber(), heights: hs };
-  }
-  const dx = (b.value - a.value) / mm, dy = (d.value - c.value) / nn, hs = [];
-  let tot = 0;
-  for (let j = 0; j < nn; j++) for (let i = 0; i < mm; i++) {
-    const x = a.value + (i + s) * dx, y = c.value + (j + s) * dy, v = f([x, y]);
-    if (!Number.isFinite(v)) return { exact: false, bad: [x, y], heights: hs };
-    tot += v; hs.push(v);
-  }
-  return { exact: false, value: tot * dx * dy, heights: hs };
-}
+// ---------------------------------------------------------------- the Riemann sum (intcalc.js, shared with the check)
+const riemann = (mm, nn, rr) => riemannSum({ fPoly, f, rect, m: mm, n: nn, rule: rr });
 const sumText = (r) => (r.bad ? `not defined: f has no value at the sample point (${sig(r.bad[0], 4)}, ${sig(r.bad[1], 4)})` : r.exact ? (/[π√/]/.test(r.kp.text()) ? `${r.kp.text()} ≈ ${sig(r.value, 8)}` : r.kp.text()) : `≈ ${sig(r.value, 8)}`);
 
 // a pseudo-random sample (the same every time): mean and standard error of f, times the area
