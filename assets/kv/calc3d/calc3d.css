@@ -173,6 +173,12 @@ html[data-dark] dd[data-kind="bound"] .c3-rkind, html[data-dark] dd[data-kind="c
 ul.c3-rnotes { margin: 6px 0 0; padding-left: 1.1em; line-height: 1.45; }
 ul.c3-rnotes li { margin: 2px 0; }
 ul.c3-rnotes b { color: var(--kv-ink); }
+/* 3C.1: on a narrow screen, readouts that hold an integral's result and its notes put each value under its name, so
+   the explanation has the full width (browsers without :has() keep two columns) */
+@media (max-width: 600px) {
+  .c3-readouts:has(ul.c3-rnotes) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .c3-readouts:has(ul.c3-rnotes) dt:not(:first-child) { margin-top: var(--kv-s2, 10px); }
+}
 .c3-rval { font-weight: 700; font-variant-numeric: tabular-nums; }
 .c3-hint { display: block; margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--kv-calc); background: var(--kv-calc-tint); font-size: var(--kv-fs-sm); color: var(--kv-ink); }
 html[data-dark] .c3-hint { background: #0F2A22; }
