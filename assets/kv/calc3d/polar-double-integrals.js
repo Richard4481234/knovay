@@ -5,10 +5,10 @@
 // r comes from.
 import * as S from '../calc/sym.js';
 import { sig } from '../calc/result.js';
-import { parseRegion, mapper, SYSTEMS, checkRegion } from '../calc/regions.js';
+import { parseRegion, mapper, SYSTEMS } from '../calc/regions.js';
 import { paramSurface, ramp, segments } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, boundsForm, esc, outline, fillPath, planeFrame, boxOf, pathOf, kpFrom, regionWords } from './intkit.js';
+import { integrals, showResult, boundsForm, esc, outline, fillPath, planeFrame, boxOf, pathOf, kpFrom, regionWords, regionNotes } from './intkit.js';
 
 const VARS = SYSTEMS.polar.integrand, ORDER = ['r', 'theta'];
 const PRESETS = [
@@ -24,7 +24,7 @@ let F = null, f = null, bounds = JSON.parse(JSON.stringify(PRESETS[0].b)), prese
 let G = 8, cell = [5, 1];
 
 const form = boundsForm($('#c3-bounds'), { order: ORDER, bounds, onChange: (spec, { byLearner }) => { bounds = spec.bounds; if (byLearner) { fromPreset = false; recompute(true); } } });
-const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { res = st.cancelled || st.failed ? {} : by; readouts(); runCheck(); } });
+const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { res = st.cancelled || st.failed ? {} : by; regionNotes(res.chk); readouts(); runCheck(); } });
 
 function recompute(byLearner) {
   lastByLearner = byLearner;
@@ -33,11 +33,10 @@ function recompute(byLearner) {
   form.mark(p.error ? p.field : null);
   setText($('#c3-r-msg'), p.error || '');
   region = p.error ? null : p.region; res = {};
-  const chk = region ? checkRegion(region) : null;
-  setText($('#c3-r-notes'), chk ? [...chk.problems, ...chk.notes].join(' ') : '');
+  setText($('#c3-r-notes'), region ? 'Checking the region…' : '');   // the check runs with the integrals, off the page
   readouts();
   if (region) {
-    const items = [{ key: 'P', spec: { system: 'polar', order: ORDER, bounds }, f: $('#c3-f').value, opts: { tol: 1e-9 } }, { key: 'N', spec: { system: 'polar', order: ORDER, bounds }, f: $('#c3-f').value, opts: { tol: 1e-9, factor: false } }];
+    const items = [{ key: 'chk', spec: { system: 'polar', order: ORDER, bounds }, check: true }, { key: 'P', spec: { system: 'polar', order: ORDER, bounds }, f: $('#c3-f').value, opts: { tol: 1e-9 } }, { key: 'N', spec: { system: 'polar', order: ORDER, bounds }, f: $('#c3-f').value, opts: { tol: 1e-9, factor: false } }];
     const cartOk = preset && preset.cart && fromPresetBounds() && S.freeOf(F.expr, 'r') && S.freeOf(F.expr, 'theta');
     if (cartOk) items.push({ key: 'C', spec: { system: 'cartesian2', ...preset.cart }, f: $('#c3-f').value, opts: { tol: 1e-9 } });
     jobs.run(items);

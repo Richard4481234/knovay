@@ -56,7 +56,7 @@ export function integrals({ status, cancel, onDone }) {
     onError: (m) => { busy(false); setText(status, `The calculation failed: ${m}`); onDone({}, { failed: m }); },
     onProgress: (p) => {
       const secs = ((performance.now() - started) / 1000).toFixed(1);
-      const what = p.phase === 'bounding' ? 'checking the certified bound' : p.phase === 'confirming' ? 'confirming with a finer division' : p.phase === 'checking' ? 'checking the region' : 'integrating';
+      const what = p.phase === 'bounding' ? 'checking the certified bound' : p.phase === 'confirming' ? 'confirming with a finer division' : p.phase === 'checking' ? 'checking the region' : p.phase === 'measuring' ? 'measuring the area' : 'integrating';
       setText(status, `Calculating${p.of > 1 ? ` (${p.item + 1} of ${p.of})` : ''}: ${what}${p.evaluations ? `, ${p.evaluations.toLocaleString('en-US')} evaluations` : ''}${p.pieces ? ` on ${p.pieces.toLocaleString('en-US')} pieces` : ''} (${secs} s).`);
     },
   });
@@ -66,6 +66,13 @@ export function integrals({ status, cancel, onDone }) {
     get usingWorker() { return runner.usingWorker; },
     cancel() { runner.cancel(); busy(false); },
   };
+}
+
+// The region's check (made with the integrals, in the worker: integral-jobs.js) shown under the bounds: its problems
+// and notes, or nothing when the check did not run (cancelled) or found nothing to say.
+export function regionNotes(chk, el = document.querySelector('#c3-r-notes')) {
+  if (!el) return;
+  setText(el, chk && chk.kind === 'check' ? [...chk.problems, ...chk.notes].join(' ') : '');
 }
 
 // ---------------------------------------------------------------- results

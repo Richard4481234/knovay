@@ -4,10 +4,10 @@
 // the coordinate grid, whose exact volume shows where the factor comes from.
 import * as S from '../calc/sym.js';
 import { sig } from '../calc/result.js';
-import { parseRegion, mapper, checkRegion, SYSTEMS } from '../calc/regions.js';
+import { parseRegion, mapper, SYSTEMS } from '../calc/regions.js';
 import { paramSurface, ramp } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, boundsForm, tabs, esc, solidFaces, regionWords } from './intkit.js';
+import { integrals, showResult, boundsForm, tabs, esc, solidFaces, regionWords, regionNotes } from './intkit.js';
 
 // the integrand may use x, y, z and either system's own variables (r, θ; ρ, φ, θ), checked against the system in use
 const ALL = ['x', 'y', 'z', 'r', 'theta', 'rho', 'phi'];
@@ -26,7 +26,7 @@ let sys = 'cylindrical', F = null, bounds = JSON.parse(JSON.stringify(PRESETS[0]
 
 let form = boundsForm($('#c3-bounds'), { order: ORD[sys], bounds, onChange: onBounds });
 function onBounds(spec, { byLearner }) { bounds = spec.bounds; if (byLearner) { fromPreset = false; recompute(true); } }
-const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { res = st.cancelled || st.failed ? {} : by; readouts(); runCheck(); } });
+const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { res = st.cancelled || st.failed ? {} : by; regionNotes(res.chk); readouts(); runCheck(); } });
 const same = (a, b) => JSON.stringify(a).replace(/\s/g, '') === JSON.stringify(b).replace(/\s/g, '');
 
 function recompute(byLearner) {
@@ -39,11 +39,10 @@ function recompute(byLearner) {
   form.mark(p.error ? p.field : null);
   setText($('#c3-r-msg'), p.error || '');
   region = p.error ? null : p.region; res = {};
-  const chk = region ? checkRegion(region) : null;
-  setText($('#c3-r-notes'), chk ? [...chk.problems, ...chk.notes].join(' ') : '');
+  setText($('#c3-r-notes'), region ? 'Checking the region…' : '');   // the check runs with the integrals, off the page
   readouts();
-  if (region && chk.ok) {
-    const items = [{ key: 'I', spec: { system: sys, order: ORD[sys], bounds }, f: $('#c3-f').value, opts: { tol: 1e-8 } }, { key: 'N', spec: { system: sys, order: ORD[sys], bounds }, f: $('#c3-f').value, opts: { tol: 1e-8, factor: false } }];
+  if (region) {
+    const items = [{ key: 'chk', spec: { system: sys, order: ORD[sys], bounds }, check: true }, { key: 'I', spec: { system: sys, order: ORD[sys], bounds }, f: $('#c3-f').value, opts: { tol: 1e-8 } }, { key: 'N', spec: { system: sys, order: ORD[sys], bounds }, f: $('#c3-f').value, opts: { tol: 1e-8, factor: false } }];
     if (preset && preset.other && fromPreset && preset.sys === sys && same(bounds, preset.b)) items.push({ key: 'O', spec: { system: preset.other.sys, order: ORD[preset.other.sys], bounds: preset.other.b }, f: $('#c3-f').value, opts: { tol: 1e-8 } });
     jobs.run(items);
   }

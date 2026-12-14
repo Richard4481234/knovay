@@ -6,10 +6,10 @@ import * as S from '../calc/sym.js';
 import { Q } from '../la/rational.js';
 import * as P from '../calc/poly.js';
 import { sig } from '../calc/result.js';
-import { parseRegion, mapper, checkRegion, describeIntegral, sameRegion } from '../calc/regions.js';
+import { parseRegion, mapper, describeIntegral, sameRegion } from '../calc/regions.js';
 import { paramSurface, ramp } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, boundsForm, esc, solidFaces, kpFrom, regionWords } from './intkit.js';
+import { integrals, showResult, boundsForm, esc, solidFaces, kpFrom, regionWords, regionNotes } from './intkit.js';
 
 const VARS = ['x', 'y', 'z'];
 const ORDERS = ['zyx', 'zxy', 'yzx', 'yxz', 'xzy', 'xyz'];   // innermost first: 'zyx' is dz dy dx
@@ -32,7 +32,7 @@ let zB = [0, 1], F = null, fPoly = null, ord = 'zyx', bounds = JSON.parse(JSON.s
 $('#c3-order').innerHTML = ORDERS.map((o) => `<option value="${o}">${label(o)}</option>`).join('');
 let form = boundsForm($('#c3-bounds'), { order: orderOf(ord), bounds, onChange: onBounds });
 function onBounds(spec, { byLearner }) { bounds = spec.bounds; if (byLearner) { fromPreset = false; recompute(true); } }
-const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { res = st.cancelled || st.failed ? {} : by; readouts(); runCheck(); } });
+const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { res = st.cancelled || st.failed ? {} : by; regionNotes(res.chk); readouts(); runCheck(); } });
 
 function recompute(byLearner) {
   lastByLearner = byLearner;
@@ -41,11 +41,11 @@ function recompute(byLearner) {
   form.mark(p.error ? p.field : null);
   setText($('#c3-r-msg'), p.error || '');
   region = p.error ? null : p.region; res = {};
-  const chk = region ? checkRegion(region) : null;
-  setText($('#c3-r-notes'), chk ? [...chk.problems, ...chk.notes].join(' ') : '');
+  setText($('#c3-r-notes'), region ? 'Checking the region…' : '');   // the check runs with the integrals, off the page
   readouts();
   const items = [];
-  if (region && chk.ok) {
+  if (region) {
+    items.push({ key: 'chk', spec: { system: 'cartesian3', order: orderOf(ord), bounds }, check: true });
     items.push({ key: 'I', spec: { system: 'cartesian3', order: orderOf(ord), bounds }, f: $('#c3-f').value, opts: { tol: 1e-8 } });
     items.push({ key: 'V', spec: { system: 'cartesian3', order: orderOf(ord), bounds }, f: '1', opts: { tol: 1e-8, certify: 6000 } });
   }

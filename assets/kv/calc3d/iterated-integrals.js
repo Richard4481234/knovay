@@ -48,7 +48,8 @@ function parseAll(o) {
 
 // ---------------------------------------------------------------- computing
 const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: async (by, st) => {
-  if (st.cancelled || st.failed) { results = { yx: null, xy: null }; showAll(); return; }
+  if (st.cancelled || st.failed) { results = { yx: null, xy: null }; sameFound = null; showAll(); return; }
+  sameFound = by.same && by.same.kind === 'same' ? by.same : null;
   for (const o of ['yx', 'xy']) {
     results[o] = parsed[o].length && parsed[o].length === pieces[o].length ? await combine(parsed[o].map((_, i) => by[`${o}:${i}`])) : null;
     areas[o] = parsed[o].length && parsed[o].length === pieces[o].length ? await combine(parsed[o].map((_, i) => by[`a${o}:${i}`])) : null;
@@ -82,8 +83,12 @@ async function recompute(byLearner) {
     }
   }
   setText($('#c3-r-msg'), msgs.join(' '));
-  results = { yx: null, xy: null }; areas = { yx: null, xy: null }; showAll();
+  results = { yx: null, xy: null }; areas = { yx: null, xy: null }; sameFound = null; showAll();
   const items = [];
+  if (parsed.yx.length && parsed.xy.length && parsed.yx.length === pieces.yx.length && parsed.xy.length === pieces.xy.length) {
+    const specs = (o) => pieces[o].map((b) => ({ system: 'cartesian2', order: ORDERS[o], bounds: b }));
+    items.push({ key: 'same', same: { a: specs('yx'), b: specs('xy') } });
+  }
   for (const o of ['yx', 'xy']) {
     if (!parsed[o].length || parsed[o].length !== pieces[o].length) continue;
     pieces[o].forEach((b, i) => {
@@ -105,12 +110,14 @@ function showAll() {
   compare();
   fubiniBox();
 }
-let lastSame = null;
+// the comparison of the two descriptions (sameRegion in regions.js) is made with the integrals, in the worker
+let lastSame = null, sameFound = null;
 async function compare() {
   const el = $('#c3-cmp'); lastSame = null;
   const A = parsed.yx, B = parsed.xy;
   if (!A.length || !B.length || A.length !== pieces.yx.length || B.length !== pieces.xy.length) { setText(el, 'Describe the region in both orders to compare them.'); return; }
-  const same = sameRegion(A, B);
+  const same = sameFound;
+  if (!same) { setText(el, ''); return; }
   lastSame = same;
   if (!same.same) { setText(el, `Different regions: ${same.differ.toLocaleString('en-US')} of ${same.tested.toLocaleString('en-US')} test points are in one description and not the other. For example, (${sig(same.mismatch.point[0], 3)}, ${sig(same.mismatch.point[1], 3)}) is ${same.mismatch.inA ? `inside the dy dx description${same.mismatch.inA > 1 ? ` (${same.mismatch.inA} times)` : ''}` : 'outside the dy dx description'} but ${same.mismatch.inB ? `inside the dx dy one${same.mismatch.inB > 1 ? ` (${same.mismatch.inB} times)` : ''}` : 'outside the dx dy one'}. So the two integrals need not agree.`); return; }
   const a1 = areas.yx, a2 = areas.xy;
@@ -286,7 +293,8 @@ linkButton($('#c3-link'), $('#c3-link-status'));
 // ---------------------------------------------------------------- investigations
 const target = (o, b) => parseRegion({ system: 'cartesian2', order: ORDERS[o], bounds: b }).region;
 const TRI = [target('yx', { y: ['0', 'x'], x: ['0', '1'] })], TENT = [target('xy', { x: ['y', '2 - y'], y: ['0', '1'] })];
-const matches = (o, T) => parsed[o].length && parsed[o].length === pieces[o].length && sameRegion(parsed[o], T).same;
+// a coarser grid than the page's comparison (61 × 61 test points): enough to tell the target region from a different one
+const matches = (o, T) => parsed[o].length && parsed[o].length === pieces[o].length && sameRegion(parsed[o], T, { n: 61 }).same;
 function runCheck(byLearner = lastByLearner) { check({}, byLearner); }
 check = await setupInvestigations('iterated-integrals', [
   { id: 'turn-triangle', title: 'Turn a triangle around', when: () => !fromPreset && matches('xy', TRI) },

@@ -181,3 +181,23 @@ test('activities: turn the order around, and unwrap the disc', () => {
   assert.ok(near(u.ringRatio, 5, 1e-9));
   assert.ok(unwrapState({ R: 1, n: 4, rule: 'inner', k: 1 }).strips < Math.PI);
 });
+
+// ---------------------------------------------------------------- the worker's job items besides integrals
+test('integral jobs: region checks, symmetry, the counted-once area and same-region comparisons run in the job', () => {
+  const it = runIntegralJob({ items: [
+    { key: 'chk', spec: polar({ r: ['0', '1'], theta: ['0', '4pi'] }), check: true },
+    { key: 'bad', spec: spec2(['y', 'x'], { y: ['x^2', 'x'], x: ['0', '2'] }), check: true },
+    { key: 'sym', spec: polar({ r: ['0', '1'], theta: ['0', 'pi'] }), f: '1', symmetry: true },
+    { key: 'once', area: { x: 'u*cos(v)', y: 'u*sin(v)', d: ['0', '1', '0', '4pi'] } },
+    { key: 'same', same: { a: [spec2(['y', 'x'], { y: ['x^2', 'x'], x: ['0', '1'] })], b: [spec2(['x', 'y'], { x: ['y', 'sqrt(y)'], y: ['0', '1'] })] } },
+    { key: 'I', spec: polar({ r: ['0', '1'], theta: ['0', '4pi'] }), f: '1' },
+  ] });
+  let s; for (;;) { s = it.next(); if (s.done) break; }
+  const by = Object.fromEntries(s.value.items.map((r) => [r.key, r.result]));
+  assert.equal(by.chk.kind, 'check'); assert.equal(by.chk.ok, true); assert.equal(by.chk.overlap, true);
+  assert.equal(by.bad.ok, false); assert.ok(by.bad.problems.length);
+  assert.deepEqual(by.sym.findings.map((f) => f.axis), ['x']);
+  assert.ok(near(by.once.value, Math.PI, 0.02 * Math.PI));
+  assert.equal(by.same.kind, 'same'); assert.equal(by.same.same, true);
+  exact(by.I, '2π'); assert.equal(by.I.overlap, true, 'the shared check is passed on to the integral');
+});

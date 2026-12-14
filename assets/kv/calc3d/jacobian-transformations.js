@@ -15,7 +15,7 @@ import { det2 } from '../la/det3math.js';
 import { link as laLink } from '../la/share.js';
 import { $, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber } from './explorer.js';
 import { integrals, showResult, esc, planeFrame, boxOf, pathOf } from './intkit.js';
-import { jacobianSign, overlapSearch, areaOnce as measureOnce, squareImage, onUnit as unitOf, inD as inDom } from './intcalc.js';
+import { jacobianSign, overlapSearch, squareImage, onUnit as unitOf, inD as inDom } from './intcalc.js';
 
 const UV = ['u', 'v'];
 const PRESETS = [
@@ -101,8 +101,6 @@ function injectivity() {
   info.overlap = found;
   setText($('#c3-inj'), found ? `No: (u, v) ≈ (${sig(found.a[0], 4)}, ${sig(found.a[1], 4)}) and (${sig(found.b[0], 4)}, ${sig(found.b[1], 4)}) both map to (x, y) ≈ (${sig(found.x[0], 4)}, ${sig(found.x[1], 4)}) (found on a grid of ${N} × ${N} cells, confirmed by solving T(u, v) = (x, y) again near the second point). The change of variables formula then counts such points more than once.` : `No overlap was found among the images of ${N} × ${N} cells${info.sign === 'fold' ? ', but det J changes sign, so T is not one-to-one near its fold (the overlap may be thinner than the grid)' : ': evidence that T is one-to-one on D, not a proof'}.`);
 }
-// the area of T(D) counted once, measured from a picture (intcalc.js)
-const areaOnce = () => measureOnce({ tx, ty, D });
 
 // ---------------------------------------------------------------- at one point
 function point() {
@@ -149,10 +147,12 @@ function runJobs() {
     { key: 'f', spec, f: text(S.mul(comp(F.expr), absDet)), opts: { tol: 1e-9 } },
   ];
   if (preset && fromPreset && preset.image) items.push({ key: 'direct', spec: preset.image, f: $('#c3-f').value, opts: { tol: 1e-9 } });
+  items.push({ key: 'once', area: { x: $('#c3-x').value, y: $('#c3-y').value, d: D.texts } });
   jobs.run(items);
-  setText($('#c3-once'), `≈ ${sig(areaOnce(), 4)} (measured from a 400 × 400 picture of the images of 128 × 128 cells, each drawn with straight sides: approximate, and the same however many times T covers a point)`);
+  setText($('#c3-once'), '');
 }
 function integralsShow() {
+  setText($('#c3-once'), res.once && res.once.kind === 'area' ? `≈ ${sig(res.once.value, 4)} (measured from a 400 × 400 picture of the images of 128 × 128 cells, each drawn with straight sides: approximate, and the same however many times T covers a point)` : '');
   showResult($('#c3-absint'), res.abs || null, { name: 'The integral of |det J| over D' });
   if (res.abs) $('#c3-absint').insertAdjacentHTML('beforeend', `<span class="c3-rnotes">The area of T(D), counted once for each preimage${info.overlap || info.sign === 'fold' ? ': here some points are counted more than once' : ''}.</span>`);
   showResult($('#c3-sgnint'), res.sgn || null, { name: 'The integral of det J over D, without the absolute value' });

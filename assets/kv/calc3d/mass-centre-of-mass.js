@@ -5,11 +5,10 @@
 import * as S from '../calc/sym.js';
 import { sig } from '../calc/result.js';
 import * as P from '../calc/poly.js';
-import { parseRegion, mapper, checkRegion, SYSTEMS } from '../calc/regions.js';
+import { parseRegion, mapper, SYSTEMS } from '../calc/regions.js';
 import { paramSurface, ramp } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, markPoint } from './explorer.js';
-import { integrals, showResult, boundsForm, esc, solidFaces, kpFrom, regionWords } from './intkit.js';
-import { symmetryFindings } from './intcalc.js';
+import { integrals, showResult, boundsForm, esc, solidFaces, kpFrom, regionWords, regionNotes } from './intkit.js';
 
 const ORD = { cartesian2: ['y', 'x'], polar: ['r', 'theta'], cartesian3: ['z', 'y', 'x'], cylindrical: ['z', 'r', 'theta'], spherical: ['rho', 'phi', 'theta'] };
 const ALL = ['x', 'y', 'z', 'r', 'theta', 'rho', 'phi'];
@@ -28,7 +27,7 @@ const dims = () => SYSTEMS[sys].dims, coords = () => (dims() === 2 ? ['x', 'y'] 
 
 let form = boundsForm($('#c3-bounds'), { order: ORD[sys], bounds, onChange: onBounds });
 function onBounds(spec, { byLearner }) { bounds = spec.bounds; if (byLearner) { fromPreset = false; recompute(true); } }
-const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: async (by, st) => { res = st.cancelled || st.failed ? {} : by; await centres(); readouts(); runCheck(); drawMarks(); } });
+const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: async (by, st) => { res = st.cancelled || st.failed ? {} : by; regionNotes(res.chk); symmetry(res.sym); await centres(); readouts(); runCheck(); drawMarks(); } });
 
 function recompute(byLearner) {
   lastByLearner = byLearner;
@@ -40,16 +39,15 @@ function recompute(byLearner) {
   form.mark(p.error ? p.field : null);
   setText($('#c3-r-msg'), p.error || '');
   region = p.error ? null : p.region; res = {}; centre = centroid = null;
-  const chk = region ? checkRegion(region) : null;
-  setText($('#c3-r-notes'), chk ? [...chk.problems, ...chk.notes].join(' ') : '');
+  setText($('#c3-r-notes'), region ? 'Checking the region…' : '');   // the check runs with the integrals, off the page
   readouts();
-  if (region && chk.ok) {
+  if (region) {
     const spec = { system: sys, order: ORD[sys], bounds }, d = $('#c3-f').value, tol = dims() === 2 ? 1e-9 : 1e-8;
-    const items = [{ key: 'M', spec, f: d, opts: { tol } }, { key: 'V', spec, f: '1', opts: { tol } }];
+    const items = [{ key: 'chk', spec, check: true }, { key: 'sym', spec, f: d, symmetry: true }, { key: 'M', spec, f: d, opts: { tol } }, { key: 'V', spec, f: '1', opts: { tol } }];
     for (const c of coords()) { items.push({ key: `m${c}`, spec, f: `${c}*(${d})`, opts: { tol } }); items.push({ key: `v${c}`, spec, f: c, opts: { tol } }); }
     jobs.run(items);
-    symmetry();
   }
+  symmetry(null);
   draw();
   writeHash({ s: sys, f: $('#c3-f').value, b: JSON.stringify(bounds) });
   runCheck();
@@ -85,10 +83,11 @@ function readouts() {
 }
 
 // ---------------------------------------------------------------- symmetry
-function symmetry() {
+// found with the integrals, in the worker (integral-jobs.js: symmetryFindings in intcalc.js)
+function symmetry(found) {
   symm = [];
-  if (!region) return;
-  for (const f of symmetryFindings(region, F)) symm.push(`The density is unchanged by ${f.axis} ↦ −${f.axis} (its formula, exactly) and so is the body (on ${f.tested.toLocaleString('en-US')} test points), so the ${f.axis}-moment is 0 and ${f.axis}̄ = 0 by symmetry; the computation above confirms it.`);
+  if (!region || !found || found.kind !== 'symmetry') return;
+  for (const f of found.findings) symm.push(`The density is unchanged by ${f.axis} ↦ −${f.axis} (its formula, exactly) and so is the body (on ${f.tested.toLocaleString('en-US')} test points), so the ${f.axis}-moment is 0 and ${f.axis}̄ = 0 by symmetry; the computation above confirms it.`);
 }
 
 // ---------------------------------------------------------------- drawing
