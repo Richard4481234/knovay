@@ -4,7 +4,8 @@
 import * as S from '../calc/sym.js';
 import { Q } from '../la/rational.js';
 import * as P from '../calc/poly.js';
-import { decide, mapper as mapperOf } from '../calc/regions.js';
+import { decide, mapper as mapperOf, pythagoras } from '../calc/regions.js';
+import { coordinate } from '../calc/evaluate.js';
 import { quad } from '../calc/quad.js';
 
 // ---------------------------------------------------------------- C1: Riemann sums over a rectangle
@@ -40,6 +41,28 @@ export function riemann({ fPoly, f, rect, m, n, rule }) {
 export function onUnit(expr, D) {
   const env = { u: S.add(D.u[0].node, S.mul(S.sub(D.u[1].node, D.u[0].node), S.variable('u0'))), v: S.add(D.v[0].node, S.mul(S.sub(D.v[1].node, D.v[0].node), S.variable('u1'))) };
   return S.subst(expr, env);
+}
+// 3C.1: the map T and the rectangle D read from text, the same way on the page and in the worker. mapOf throws on a
+// typo; domainOf gives D as { u: [lo, hi], v: [lo, hi] } with { node, value } ends, as the page's readNumber does.
+const UVS = ['u', 'v'];
+export function mapOf(xText, yText) {
+  const X = S.fromText(String(xText), UVS), Y = S.fromText(String(yText), UVS);
+  const d = [[S.derivative(X, 'u'), S.derivative(X, 'v')], [S.derivative(Y, 'u'), S.derivative(Y, 'v')]];
+  // cos² + sin² = 1 is used, as in regions.js: for polar coordinates det J = u, not u cos²v + u sin²v
+  const det = pythagoras(S.sub(S.mul(d[0][0].expr, d[1][1].expr), S.mul(d[0][1].expr, d[1][0].expr)));
+  const conds = S.mergeConditions(X.conditions, Y.conditions, ...d.flat().map((e) => e.conditions));
+  return { X, Y, d, det: { expr: det, conditions: conds, variables: UVS } };
+}
+export function domainOf(texts) {
+  const end = (t) => { const c = coordinate(String(t)); if (c.error || !c.node) throw new Error(`${t}: not an exact number`); return { node: c.node, value: S.toFloat(c.node, {}), text: String(t) }; };
+  return { u: [end(texts[0]), end(texts[1])], v: [end(texts[2]), end(texts[3])], texts: texts.map(String) };
+}
+// The sign of det J on D and the search for points covered twice, together: the worker's 'jacobian' job (3C.1 moved
+// them off the page; the page draws first and shows these when they arrive)
+export function jacobianFacts({ x, y, d, N = 32 }) {
+  const T = mapOf(x, y), D = domainOf(d);
+  const tx = S.compileFloat(T.X), ty = S.compileFloat(T.Y), dJ = T.d.map((row) => row.map((e) => S.compileFloat({ expr: e.expr, conditions: [], variables: UVS }, UVS)));
+  return { sign: jacobianSign(T.det.expr, D), overlap: overlapSearch({ tx, ty, dJ, D, N }), N };
 }
 export const inD = (D, s, t) => [D.u[0].value + (D.u[1].value - D.u[0].value) * s, D.v[0].value + (D.v[1].value - D.v[0].value) * t];
 // What is established about the sign of det J on D (3C.1: each kind says how it was shown):

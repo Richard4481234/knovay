@@ -8,7 +8,7 @@ import * as P from '../calc/poly.js';
 import { parseRegion, mapper, SYSTEMS } from '../calc/regions.js';
 import { paramSurface, ramp } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, roundRegionHint, boundsForm, esc, solidFaces, kpFrom, regionWords, regionNotes } from './intkit.js';
+import { integrals, showResult, roundRegionHint, boundsForm, esc, solidFaces, kpFrom, regionWords, regionNotes, grouped, nextTask } from './intkit.js';
 
 const ORD = { cartesian2: ['y', 'x'], polar: ['r', 'theta'], cartesian3: ['z', 'y', 'x'], cylindrical: ['z', 'r', 'theta'], spherical: ['rho', 'phi', 'theta'] };
 const ALL = ['x', 'y', 'z', 'r', 'theta', 'rho', 'phi'];
@@ -87,7 +87,7 @@ function readouts() {
 function symmetry(found) {
   symm = [];
   if (!region || !found || found.kind !== 'symmetry') return;
-  for (const f of found.findings) symm.push(`The density is unchanged by ${f.axis} ↦ −${f.axis} (its formula, exactly) and so is the body (on ${f.tested.toLocaleString('en-US')} test points), so the ${f.axis}-moment is 0 and ${f.axis}̄ = 0 by symmetry; the computation above confirms it.`);
+  for (const f of found.findings) symm.push(`The density is unchanged by ${f.axis} ↦ −${f.axis} (its formula, exactly) and so is the body (on ${grouped(f.tested)} test points), so the ${f.axis}-moment is 0 and ${f.axis}̄ = 0 by symmetry; the computation above confirms it.`);
 }
 
 // ---------------------------------------------------------------- drawing
@@ -103,6 +103,7 @@ async function draw() {
   if (!view || view.__win !== key) {
     making = (async () => { const reuse = view; view = null; view = await explorerView($('#c3-view'), { bounds: B, label: dims() === 2 ? 'The lamina, coloured by density, with its centre of mass' : 'The solid with its centre of mass', describe, axesOptions: { step: span > 6 ? 2 : span > 2.5 ? 1 : 0.5 }, ...(d === 2 ? { camera: { yaw: -0.3, pitch: -1.1 } } : {}) }, reuse); view.__win = key; view.on('backend', body); })();
     await making; making = null;
+    await nextTask();   // 3C.1: the view's set-up and its meshes in separate tasks
   }
   body();
 }

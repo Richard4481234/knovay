@@ -3,9 +3,9 @@
 // worker. The results are plain objects (regions.js), the same either way.
 import * as S from '../calc/sym.js';
 import { parseRegion, integrateSteps, checkRegion, sameRegion, SYSTEMS } from '../calc/regions.js';
-import { symmetryFindings, areaOnce, fubiniSlices } from './intcalc.js';
+import { symmetryFindings, areaOnce, fubiniSlices, jacobianFacts } from './intcalc.js';
 
-// job: { items: [{ key, spec, f, opts } | { key, spec, check: true } | { key, spec, f, symmetry: true } | { key, area: { x, y, d } } | { key, same: { a: [spec], b: [spec] } } | { key, fubini: f }] } → { items: [{ key, result }] }; yields
+// job: { items: [{ key, spec, f, opts } | { key, spec, check: true } | { key, spec, f, symmetry: true } | { key, area: { x, y, d } } | { key, jacobian: { x, y, d } } | { key, same: { a: [spec], b: [spec] } } | { key, fubini: f }] } → { items: [{ key, result }] }; yields
 // { item, of, phase, evaluations }. An item with check: true returns the region's check ({ kind: 'check', ok,
 // problems, notes, overlap }): the pages show its notes. The check is the slow part of setting up an integral (interval
 // decisions over the region), so it is made here, off the page, once per region in a job, and shared by the job's
@@ -25,6 +25,11 @@ export function* runIntegralJob(job) {
       const read = (list) => list.map((sp) => parseRegion(sp)), A = read(items[i].same.a), B = read(items[i].same.b);
       const bad = [...A, ...B].find((q) => q.error);
       out.push({ key, result: bad ? { kind: 'unresolved', reason: bad.error } : { kind: 'same', ...sameRegion(A.map((q) => q.region), B.map((q) => q.region)) } });
+      continue;
+    }
+    if (items[i].jacobian) {   // C6 (3C.1): the sign of det J on D and the overlap search (intcalc.js), off the page
+      yield { item: i, of: items.length, key, phase: 'deciding' };
+      try { out.push({ key, result: { kind: 'jacobian', ...jacobianFacts(items[i].jacobian) } }); } catch (e) { out.push({ key, result: { kind: 'unresolved', reason: e.message } }); }
       continue;
     }
     if (items[i].area) {   // C6: the area of T(D) counted once, measured from a picture (intcalc.js)

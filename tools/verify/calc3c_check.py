@@ -731,6 +731,8 @@ def check_c6(C, D):
         J = sp.Matrix([[sp.diff(X, u), sp.diff(X, v)], [sp.diff(Y, u), sp.diff(Y, v)]])
         det = sp.simplify(J.det())
         C.exact('c6 det J', sp.simplify(P(c['det']) - det) == 0, f"{c['name']}: det J {c['det']} vs {det}")
+        # 3C.1: the sign and overlap reach the page through the worker's 'jacobian' job; it must give what the direct calls give
+        C.exact('c6 worker job = direct calls', c.get('viaJob', {}).get('kind') == 'jacobian' and c['viaJob'].get('same') is True, f"{c['name']}: {c.get('viaJob')}")
         pu, pv = P(c['p'][0]), P(c['p'][1])
         dv = sp.simplify(det.subs({u: pu, v: pv}))
         if c['detAt']['kind'] == 'exact':

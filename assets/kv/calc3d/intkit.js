@@ -9,6 +9,11 @@ import { jobRunner } from './jobs.js';
 import { runIntegralJob } from './integral-jobs.js';
 import { $, setText } from './explorer.js';
 
+// 3C.1: let the browser handle input and paint between two parts of a long piece of work (a message to itself: no
+// 4 ms clamp, unlike setTimeout)
+export const nextTask = () => new Promise((resolve) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); resolve(); }; c.port2.postMessage(0); });
+// 3C.1: thousands with commas, without Intl (whose first use costs tens of milliseconds on a slow phone)
+export const grouped = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const sym = (v) => SYMBOL[v] || v;
 
@@ -56,8 +61,8 @@ export function integrals({ status, cancel, onDone }) {
     onError: (m) => { busy(false); setText(status, `The calculation failed: ${m}`); onDone({}, { failed: m }); },
     onProgress: (p) => {
       const secs = ((performance.now() - started) / 1000).toFixed(1);
-      const what = p.phase === 'bounding' ? 'computing the interval bound' : p.phase === 'confirming' ? 'confirming with a finer division' : p.phase === 'checking' ? 'checking the region' : p.phase === 'measuring' ? 'measuring the area' : 'integrating';
-      setText(status, `Calculating${p.of > 1 ? ` (${p.item + 1} of ${p.of})` : ''}: ${what}${p.evaluations ? `, ${p.evaluations.toLocaleString('en-US')} evaluations` : ''}${p.pieces ? ` on ${p.pieces.toLocaleString('en-US')} pieces` : ''} (${secs} s).`);
+      const what = p.phase === 'bounding' ? 'computing the interval bound' : p.phase === 'confirming' ? 'confirming with a finer division' : p.phase === 'checking' ? 'checking the region' : p.phase === 'measuring' ? 'measuring the area' : p.phase === 'deciding' ? 'deciding the sign of det J and searching for overlaps' : 'integrating';
+      setText(status, `Calculating${p.of > 1 ? ` (${p.item + 1} of ${p.of})` : ''}: ${what}${p.evaluations ? `, ${grouped(p.evaluations)} evaluations` : ''}${p.pieces ? ` on ${grouped(p.pieces)} pieces` : ''} (${secs} s).`);
     },
   });
   if (cancel) cancel.addEventListener('click', () => { runner.cancel(); busy(false); setText(status, 'Cancelled. Nothing was computed for these settings; change a setting or choose an example to start again.'); onDone({}, { cancelled: true }); });
@@ -119,7 +124,7 @@ export function resultNotes(r) {
     else if (v) out.push(`That these bounds describe a region (each lower bound below its upper one) was ${HOW[v.how]}.`);
   }
   if (r.kind === 'approx') {
-    out.push(`Estimated error ${sig(r.error.value, 2)}: what the method believes, from comparing two rules on ${r.pieces.toLocaleString('en-US')} pieces and a finer division; not a guarantee.`);
+    out.push(`Estimated error ${sig(r.error.value, 2)}: what the method believes, from comparing two rules on ${grouped(r.pieces)} pieces and a finer division; not a guarantee.`);
     if (r.bound) {
       out.push(`Interval bound: interval arithmetic with outward rounding places the integral between ${sig(r.bound[0], 8)} and ${sig(r.bound[1], 8)}, usually a much wider range than the estimate. This is rigorous only if the browser's built-in functions (square roots, exp, sin and so on) are accurate to within 64 units in the last digit the computer stores; JavaScript does not guarantee that, although common browsers are far more accurate.`);
       if (r.conditional) out.push(`Conditional: the bound also assumes ${conditionalWhat(r)} in thin pieces where this was checked at sample points only, not proved.`);
@@ -154,8 +159,19 @@ export function outline(region, n = 160) {
 }
 // The region filled: a fine grid of its own coordinates, as small quadrilaterals (so non-convex regions and holes are
 // right). Returns path data for a plane map with the transform T.
+// The region's fill. 3C.1: one polygon, the image of the unit square's boundary, instead of 48 × 48 small quadrilaterals
+// (a 2,304-part path, slow to build and to paint on a phone). For a region the checks accept, the map from the unit
+// square keeps orientation (its Jacobian is (outer range) × (upper − lower bound) ≥ 0, times r in polar
+// coordinates), so the boundary winds around each point of the plane once for each preimage, and SVG's nonzero rule
+// fills exactly the points covered at least once, as the quadrilaterals did. Where the boundary has a point that is not
+// finite, the quadrilaterals are used as before.
 export function fillPath(region, T, n = 48) {
-  const m = mapper(region), P = [];
+  const m = mapper(region), ring = [];
+  for (const [a, b] of [[[0, 0], [1, 0]], [[1, 0], [1, 1]], [[1, 1], [0, 1]], [[0, 1], [0, 0]]]) {
+    for (let k = 0; k < 4 * n; k++) { const w = k / (4 * n); ring.push(m([a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]).p); }
+  }
+  if (ring.every((p) => p.every(Number.isFinite))) return `${pathOf(ring, T)}Z`;
+  const P = [];
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) P.push(m([i / n, j / n]).p);
   let d = '';
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {

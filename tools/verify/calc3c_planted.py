@@ -97,6 +97,8 @@ def mutations():
         v = only(d, 'c6', lambda c: c['name'] == 'A linear map'); v['det'] = '7'; d['c6'] = [v]
     def m_det_point(d):
         v = only(d, 'c6', lambda c: c['name'] == 'Squaring'); v['detAt'] = {'kind': 'exact', 'value': 1.5, 'text': '3/2'}; d['c6'] = [v]
+    def m_worker_differs(d):                  # 3C.1: the worker's sign and overlap differ from the direct calls
+        v = only(d, 'c6', lambda c: c['name'] == 'A fold'); v['viaJob'] = {'kind': 'jacobian', 'same': False}; d['c6'] = [v]
     def m_sign_kind(d):                       # an orientation change reported as orientation-preserving
         v = only(d, 'c6', lambda c: c['name'] == 'A fold'); v['sign'] = {'kind': 'positive'}; d['c6'] = [v]
     def m_sign_singular(d):                   # a map with det J < 0 somewhere reported as singular, without a change

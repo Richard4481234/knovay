@@ -9,7 +9,7 @@ import { sig } from '../calc/result.js';
 import { parseRegion, mapper, describeIntegral, sameRegion } from '../calc/regions.js';
 import { paramSurface, ramp } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, roundRegionHint, boundsForm, esc, solidFaces, kpFrom, regionWords, regionNotes } from './intkit.js';
+import { integrals, showResult, roundRegionHint, boundsForm, esc, solidFaces, kpFrom, regionWords, regionNotes, nextTask } from './intkit.js';
 
 const VARS = ['x', 'y', 'z'];
 const ORDERS = ['zyx', 'zxy', 'yzx', 'yxz', 'xzy', 'xyz'];   // innermost first: 'zyx' is dz dy dx
@@ -119,6 +119,7 @@ async function draw() {
   if (!view || view.__win !== key) {
     making = (async () => { const reuse = view; view = null; view = await explorerView($('#c3-view'), { bounds: B, label: 'The solid and a slice through it', describe, axesOptions: { step: span > 6 ? 2 : span > 2.5 ? 1 : 0.5 } }, reuse); view.__win = key; view.on('backend', () => { faces(); drawSlice(); }); })();
     await making; making = null;
+    await nextTask();   // 3C.1: the view's set-up and its meshes in separate tasks
   }
   faces(); drawSlice();
 }

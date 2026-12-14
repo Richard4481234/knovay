@@ -9,7 +9,7 @@ import { sig } from '../calc/result.js';
 import { sampleGraph } from '../calc/sample.js';
 import { gridSurface, ramp, columns, segments } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, gridNotes, readNumber } from './explorer.js';
-import { integrals, showResult, scaleBadge, esc } from './intkit.js';
+import { integrals, showResult, scaleBadge, esc, grouped, nextTask } from './intkit.js';
 import { riemann as riemannSum, OFF } from './intcalc.js';
 
 const PRESETS = [
@@ -64,6 +64,7 @@ async function ensureView(win) {
     view.__win = win.key; view.on('backend', () => draw(false));
   })();
   await making; making = null;
+  await nextTask();   // 3C.1: the view's set-up and its meshes in separate tasks
 }
 function windowFor() {
   const { a, b, c, d } = rect, G = sampleGraph(f, { x: [a.value, b.value], y: [c.value, d.value] }, 24, { domain: F });
@@ -126,7 +127,7 @@ async function recompute(byLearner) {
   sum = riemann(m, n, rule);
   setText($('#c3-sum'), sumText(sum)); $('#c3-sum').dataset.kind = sum.bad ? 'undefined' : sum.exact ? 'exact' : 'approx';
   const mc = monteCarlo();
-  setText($('#c3-mc'), mc ? `≈ ${sig(mc.value, 4)} ± ${sig(mc.se, 2)} (Monte Carlo: f's average at ${mc.N.toLocaleString('en-US')} pseudo-random points times the area; a rough cross-check, not the answer)` : 'not available: f is undefined at some of the random points');
+  setText($('#c3-mc'), mc ? `≈ ${sig(mc.value, 4)} ± ${sig(mc.se, 2)} (Monte Carlo: f's average at ${grouped(mc.N)} pseudo-random points times the area; a rough cross-check, not the answer)` : 'not available: f is undefined at some of the random points');
   integral = null; setText($('#c3-int'), ''); setText($('#c3-diff'), '');
   jobs.run([{ key: 'I', spec: { system: 'cartesian2', order: ['y', 'x'], bounds: { y: [r.texts[2], r.texts[3]], x: [r.texts[0], r.texts[1]] } }, f: $('#c3-f').value, opts: { tol: 1e-9 } }]);
   await ensureView(windowFor());

@@ -7,7 +7,7 @@ import { sig } from '../calc/result.js';
 import { parseRegion, mapper, SYSTEMS } from '../calc/regions.js';
 import { paramSurface, ramp, tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, boundsForm, tabs, esc, solidFaces, regionWords, regionNotes } from './intkit.js';
+import { integrals, showResult, boundsForm, tabs, esc, solidFaces, regionWords, regionNotes, nextTask } from './intkit.js';
 
 // the integrand may use x, y, z and either system's own variables (r, θ; ρ, φ, θ), checked against the system in use
 const ALL = ['x', 'y', 'z', 'r', 'theta', 'rho', 'phi'];
@@ -101,6 +101,7 @@ async function draw() {
   if (!view || view.__win !== key) {
     making = (async () => { const reuse = view; view = null; view = await explorerView($('#c3-view'), { bounds: B, label: 'The solid and one volume element', describe, axesOptions: { step: span > 6 ? 2 : span > 2.5 ? 1 : 0.5 } }, reuse); view.__win = key; view.__span = span; view.on('backend', () => { faces(); drawCell(); }); })();
     await making; making = null;
+    await nextTask();   // 3C.1: the view's set-up and its meshes in separate tasks
   }
   faces(); drawCell();
 }

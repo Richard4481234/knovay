@@ -9,14 +9,14 @@ import { Q } from '../la/rational.js';
 import * as P from '../calc/poly.js';
 import { valueAt } from '../calc/evaluate.js';
 import { sig, describe as describeResult } from '../calc/result.js';
-import { decide, pythagoras } from '../calc/regions.js';
+import { decide } from '../calc/regions.js';
 import { compileEnclosure } from '../calc/enclose.js';
 import { sampleGraph, contours } from '../calc/sample.js';
 import { det2 } from '../la/det3math.js';
 import { link as laLink } from '../la/share.js';
 import { $, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, readNumber } from './explorer.js';
 import { integrals, showResult, esc, planeFrame, boxOf, pathOf } from './intkit.js';
-import { jacobianSign, overlapSearch, squareImage, onUnit as unitOf, inD as inDom } from './intcalc.js';
+import { mapOf, squareImage, onUnit as unitOf, inD as inDom } from './intcalc.js';
 
 const UV = ['u', 'v'];
 const PRESETS = [
@@ -28,20 +28,16 @@ const PRESETS = [
   { name: 'Singular, no fold: (u³, v)', x: 'u^3', y: 'v', d: ['-1', '1', '0', '1'], p: ['1/2', '1/2'], image: { system: 'cartesian2', order: ['y', 'x'], bounds: { y: ['0', '1'], x: ['-1', '1'] } }, note: 'det J = 3u² is 0 on u = 0 but never negative: T is one-to-one, and ∬|det J| = 2, the area of T(D).', injective: 'One-to-one, proved: u ↦ u³ is strictly increasing, so T(u, v) = (u³, v) determines u and v.' },
   { name: 'Squaring: (u² − v², 2uv)', x: 'u^2 - v^2', y: '2u*v', d: ['0', '1', '0', '1'], p: ['1/2', '1/2'], note: 'Complex squaring, z ↦ z²: det J = 4(u² + v²), zero only at the corner (0, 0). The square becomes a region bounded by parabolas, with area exactly 8/3.', injective: 'One-to-one, proved: in polar form z ↦ z² doubles the angle, and the angles of the square lie in [0, π/2], which doubling sends one-to-one onto [0, π].' },
 ];
-let Tx = null, Ty = null, tx = null, ty = null, detF = null, detf = null, J = null, D = null, preset = PRESETS[0], fromPreset = true, H = 8, res = {}, info = {}, check = () => {}, lastByLearner = false;
+let imgFrame = null, Tx = null, Ty = null, tx = null, ty = null, detF = null, detf = null, J = null, D = null, preset = PRESETS[0], fromPreset = true, H = 8, res = {}, info = {}, check = () => {}, lastByLearner = false;
 
 // ---------------------------------------------------------------- reading
 function readT() {
   try {
-    const X = S.fromText($('#c3-x').value, UV), Y = S.fromText($('#c3-y').value, UV);
+    const T = mapOf($('#c3-x').value, $('#c3-y').value);   // intcalc.js: the same reading as the worker's
     $('#c3-x').removeAttribute('aria-invalid'); $('#c3-y').removeAttribute('aria-invalid');
-    const d = [[S.derivative(X, 'u'), S.derivative(X, 'v')], [S.derivative(Y, 'u'), S.derivative(Y, 'v')]];
-    // cos² + sin² = 1 is used, as in regions.js: for polar coordinates det J = u, not u cos²v + u sin²v
-    const det = pythagoras(S.sub(S.mul(d[0][0].expr, d[1][1].expr), S.mul(d[0][1].expr, d[1][0].expr)));
-    const conds = S.mergeConditions(X.conditions, Y.conditions, ...d.flat().map((e) => e.conditions));
-    setText($('#c3-T-read'), `Read as T(u, v) = (${S.pretty(X.expr)}, ${S.pretty(Y.expr)}); det J = ${S.pretty(det)}.`);
+    setText($('#c3-T-read'), `Read as T(u, v) = (${S.pretty(T.X.expr)}, ${S.pretty(T.Y.expr)}); det J = ${S.pretty(T.det.expr)}.`);
     setText($('#c3-T-msg'), '');
-    return { X, Y, d, det: { expr: det, conditions: conds, variables: UV } };
+    return T;
   } catch (e) { setText($('#c3-T-msg'), e.message); return null; }
 }
 function readD() {
@@ -57,12 +53,28 @@ const inD = (s, t) => inDom(D, s, t);
 const onUnit = (expr) => unitOf(expr, D);
 
 // ---------------------------------------------------------------- recomputing
-const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { res = st.cancelled || st.failed ? {} : by; integralsShow(); runCheck(); } });
+// 3C.1: two stages in the worker. First the sign of det J and the overlap search (which decide whether |det J| can be
+// replaced by ±det J), then the integrals. The maps, the point and the square are drawn at once, before either.
+let stage = 0;
+const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => {
+  if (stage === 1 && !st.cancelled && !st.failed && by.jac) {
+    stage = 2;
+    if (by.jac.kind === 'jacobian') { info.sign = by.jac.sign.kind; info.signInfo = by.jac.sign; info.overlap = by.jac.overlap; info.N = by.jac.N; }
+    else { info.sign = 'unresolved'; info.signInfo = { kind: 'unresolved' }; info.overlap = null; info.N = 32; }
+    signOfDet(); injectivity(); markOverlap(); runJobs(); runCheck();
+    return;
+  }
+  if (stage === 1) {   // cancelled or failed before the sign was decided
+    setText($('#c3-sign'), st.cancelled ? 'Not decided: the calculation was cancelled.' : 'Not decided: the calculation failed.');
+    setText($('#c3-inj'), '');
+  }
+  stage = 0; res = st.cancelled || st.failed ? {} : by; integralsShow(); runCheck();
+} });
 function recompute(byLearner) {
   lastByLearner = byLearner;
   const T = readT(), d = readD();
   setText($('#c3-D-msg'), d.error || '');
-  if (!T || d.error) return;
+  if (!T || d.error) { jobs.cancel(); stage = 0; return; }
   Tx = T.X; Ty = T.Y; D = d; J = T.d; detF = T.det;
   tx = S.compileFloat(Tx); ty = S.compileFloat(Ty); detf = S.compileFloat(detF);
   info = {}; res = {};
@@ -73,15 +85,19 @@ function recompute(byLearner) {
     if (r.verdict === 'meets') { const [u, v] = inD(...r.witness.u); setText($('#c3-T-msg'), `T or its derivatives are not defined at (u, v) ≈ (${sig(u, 4)}, ${sig(v, 4)}), a point of D (they need ${r.witness.why}). Choose a smaller D or another map.`); clearAll(); return; }
     if (r.verdict === 'unresolved') { setText($('#c3-T-msg'), 'It could not be decided whether T and its derivatives are defined on all of D.'); clearAll(); return; }
   }
-  signOfDet(); injectivity(); point(); drawAll(); runJobs(); linear();
+  setText($('#c3-sign'), 'Deciding the sign of det J on D…'); setText($('#c3-inj'), 'Searching for points of D that T sends to the same place…');
+  for (const id of ['#c3-absint', '#c3-sgnint', '#c3-fint', '#c3-direct']) showResult($(id), null);
+  setText($('#c3-once'), '');
+  point(); drawAll(); linear();
+  stage = 1; jobs.run([{ key: 'jac', jacobian: { x: $('#c3-x').value, y: $('#c3-y').value, d: D.texts } }]);
   writeHash({ x: $('#c3-x').value, y: $('#c3-y').value, d: D.texts, p: [$('#c3-pu').value, $('#c3-pv').value], h: H, f: $('#c3-f').value });
   runCheck();
 }
-function clearAll() { for (const id of ['#c3-J', '#c3-det', '#c3-sq', '#c3-sign', '#c3-inj', '#c3-once', '#c3-lin']) setText($(id), ''); for (const id of ['#c3-absint', '#c3-sgnint', '#c3-fint', '#c3-direct']) showResult($(id), null); $('#c3-dom').innerHTML = ''; $('#c3-img').innerHTML = ''; }
+function clearAll() { jobs.cancel(); stage = 0; for (const id of ['#c3-J', '#c3-det', '#c3-sq', '#c3-sign', '#c3-inj', '#c3-once', '#c3-lin']) setText($(id), ''); for (const id of ['#c3-absint', '#c3-sgnint', '#c3-fint', '#c3-direct']) showResult($(id), null); $('#c3-dom').innerHTML = ''; $('#c3-img').innerHTML = ''; }
 
 // ---------------------------------------------------------------- the sign of det J on D, decided with enclosures
 function signOfDet() {
-  const r = jacobianSign(detF.expr, D), at = (p) => `(${sig(p[0], 3)}, ${sig(p[1], 3)})`;
+  const r = info.signInfo, at = (p) => `(${sig(p[0], 3)}, ${sig(p[1], 3)})`;
   const how = (h) => (h === 'exact' ? 'proved exactly' : 'proved with interval arithmetic');
   const named = !!(preset && fromPreset && preset.fold);   // the fold is established for this example, not for typed maps
   const text = {
@@ -93,15 +109,12 @@ function signOfDet() {
     zero: 'det J is identically 0, as an expression: T squashes D onto a curve or a point, so T(D) has area 0 and every integral with |det J| is 0.',
     unresolved: 'The sign of det J on D could not be decided with interval arithmetic.',
   }[r.kind];
-  info.sign = r.kind; info.signInfo = r;
   setText($('#c3-sign'), text);
 }
 
 // ---------------------------------------------------------------- one-to-one? A grid of cells and their images
 function injectivity() {
-  const N = 32, dJ = J.map((row) => row.map((e) => S.compileFloat({ expr: e.expr, conditions: [], variables: UV }, UV)));
-  const found = overlapSearch({ tx, ty, dJ, D, N });
-  info.overlap = found;
+  const N = info.N || 32, found = info.overlap;
   const known = preset && fromPreset ? preset : null;
   const parts = [];
   if (known && known.injective === false) parts.push(known.twice);
@@ -220,10 +233,24 @@ function drawAll() {
   t += `<path class="c3-level" d="${iLines.map((l) => pathOf(ok(l), fr2.T)).join('')}" stroke-opacity="0.55"/><path class="c3-region-edge" d="${pathOf(ok(edge), fr2.T)}"/>`;
   t += `<path class="c3-fold" d="${segPath('fold', (p) => fr2.T(Tp(p)))}"/><path class="c3-jsing" d="${segPath('sing', (p) => fr2.T(Tp(p)))}"/>`;
   if (info.square) { t += `<path class="c3-cellhalo" d="${pathOf(ok(info.square.pts), fr2.T)}Z"/><path class="c3-cellsq" d="${pathOf(ok(info.square.pts), fr2.T)}Z"/>`; const c0 = Tp(sqc[0]); if (c0.every(Number.isFinite)) t += `<circle class="c3-com" cx="${fr2.T(c0)[0].toFixed(1)}" cy="${fr2.T(c0)[1].toFixed(1)}" r="5"/>`; }
+  imgFrame = fr2;
   if (info.overlap) { const q = fr2.T(info.overlap.x); t += `<circle class="c3-dom-hole" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8"/>`; }
   t += `<text class="c3-tick" x="390" y="392" text-anchor="end">x</text><text class="c3-tick" x="6" y="14">y</text>`;
   img.innerHTML = t;
+  imgDescribe();
+}
+
+function imgDescribe() {
+  if (!info.curves) return;
   setText($('#c3-img-d'), `T(D) in the (x, y) plane: filled in D's green, one translucent piece for the image of each grid cell, so that a part of the plane covered more than once looks darker; the images of the grid lines (grey), of D's edge (green), and of the orange square, with the image of its first corner marked.${info.curves.fold ? (preset && fromPreset && preset.fold ? ' Solid red line: the image of the fold (across it, T reverses orientation).' : ' Solid red line: the image of the curve where det J changes sign (T reverses orientation across it).') : ''}${info.curves.sing ? ' Dotted purple line: the image of the curve where det J = 0 without changing sign.' : ''}${info.overlap ? ' The red ring marks a point covered twice.' : ''} ${$('#c3-sq').textContent}`);
+}
+// the point covered twice, when the worker's search finds one after the maps were drawn
+function markOverlap() {
+  if (!info.overlap || !imgFrame) return;
+  const q = imgFrame.T(info.overlap.x), svg = $('#c3-img'), NS = 'http://www.w3.org/2000/svg';
+  if (svg.querySelector('.c3-dom-hole')) return;
+  const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'c3-dom-hole'); c.setAttribute('cx', q[0].toFixed(1)); c.setAttribute('cy', q[1].toFixed(1)); c.setAttribute('r', '8');
+  svg.appendChild(c); imgDescribe();
 }
 
 // ---------------------------------------------------------------- controls

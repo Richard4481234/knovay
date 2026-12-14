@@ -10,7 +10,7 @@ import { sig } from '../calc/result.js';
 import { parseRegion, mapper, sameRegion, describeIntegral } from '../calc/regions.js';
 import { paramSurface, ramp, segments } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, scaleBadge, roundRegionHint, boundsForm, tabs, esc, outline, fillPath, planeFrame, boxOf, pathOf, kpFrom, regionWords } from './intkit.js';
+import { integrals, showResult, scaleBadge, roundRegionHint, boundsForm, tabs, esc, outline, fillPath, planeFrame, boxOf, pathOf, kpFrom, regionWords, grouped, nextTask } from './intkit.js';
 
 const ORDERS = { yx: ['y', 'x'], xy: ['x', 'y'] };
 const PRESETS = [
@@ -108,7 +108,7 @@ async function recompute(byLearner) {
     });
   }
   if (items.length) jobs.run(items);
-  drawMap(); slice(); await draw3d();
+  drawMap(); await nextTask(); slice(); await nextTask(); await draw3d();   // 3C.1: three tasks, not one
   writeHash({ f: $('#c3-f').value, o: ord, yx: JSON.stringify(pieces.yx), xy: JSON.stringify(pieces.xy), k: sliceK });
   runCheck();
 }
@@ -133,7 +133,7 @@ async function compare() {
   // an example's two descriptions are compared in words, with a proof; typed ones on test points, as evidence
   const ex = preset && fromPreset ? preset : null;
   if (!same.same) {
-    setText(el, `Different regions. ${ex && ex.disproof ? `${ex.disproof} ` : ''}On the test points: ${same.differ.toLocaleString('en-US')} of ${same.tested.toLocaleString('en-US')} are in one description and not the other; for example (${sig(same.mismatch.point[0], 3)}, ${sig(same.mismatch.point[1], 3)}) is ${same.mismatch.inA ? `inside the dy dx description${same.mismatch.inA > 1 ? ` (${same.mismatch.inA} times)` : ''}` : 'outside the dy dx description'} but ${same.mismatch.inB ? `inside the dx dy one${same.mismatch.inB > 1 ? ` (${same.mismatch.inB} times)` : ''}` : 'outside the dx dy one'}, well away from both edges. One such point is enough to show the descriptions differ, so the two integrals need not agree.`);
+    setText(el, `Different regions. ${ex && ex.disproof ? `${ex.disproof} ` : ''}On the test points: ${grouped(same.differ)} of ${grouped(same.tested)} are in one description and not the other; for example (${sig(same.mismatch.point[0], 3)}, ${sig(same.mismatch.point[1], 3)}) is ${same.mismatch.inA ? `inside the dy dx description${same.mismatch.inA > 1 ? ` (${same.mismatch.inA} times)` : ''}` : 'outside the dy dx description'} but ${same.mismatch.inB ? `inside the dx dy one${same.mismatch.inB > 1 ? ` (${same.mismatch.inB} times)` : ''}` : 'outside the dx dy one'}, well away from both edges. One such point is enough to show the descriptions differ, so the two integrals need not agree.`);
     return;
   }
   const a1 = areas.yx, a2 = areas.xy;
@@ -143,8 +143,8 @@ async function compare() {
     areaText = Math.abs(a1.value - a2.value) <= 10 * tol ? ` and their areas agree (${a1.kind === 'exact' ? a1.text : `≈ ${sig(a1.value, 8)}`})` : `, but their areas differ (${sig(a1.value, 8)} and ${sig(a2.value, 8)}), so a sliver must differ between the test points`;
   }
   let t = ex && ex.proof
-    ? `The same region, proved for this example: ${ex.proof} The test points agree: each of ${same.tested.toLocaleString('en-US')} is in both descriptions or in neither${areaText}.`
-    : `No difference found: each of ${same.tested.toLocaleString('en-US')} test points is in both descriptions or in neither${areaText}. That is evidence that they describe the same region, not a proof: a sliver thinner than the spacing of the points could still differ.`;
+    ? `The same region, proved for this example: ${ex.proof} The test points agree: each of ${grouped(same.tested)} is in both descriptions or in neither${areaText}.`
+    : `No difference found: each of ${grouped(same.tested)} test points is in both descriptions or in neither${areaText}. That is evidence that they describe the same region, not a proof: a sliver thinner than the spacing of the points could still differ.`;
   const r1 = results.yx, r2 = results.xy;
   if (r1 && r2 && (r1.kind === 'exact' || r1.kind === 'approx') && (r2.kind === 'exact' || r2.kind === 'approx')) {
     if (r1.kind === 'exact' && r2.kind === 'exact') t += (await kpFrom(r1.kp)).sub(await kpFrom(r2.kp)).isZero() ? ' The two iterated integrals are exactly equal.' : ' The two iterated integrals differ exactly, so the descriptions cannot be of the same region (or f is not integrable).';
@@ -218,11 +218,26 @@ function slice() {
   else setText(el, `∫ f ${word} from ${inner} = ${parts.map(([a, b]) => `${sig(a, 4)} to ${sig(b, 4)}`).join(' and ')}: ${allExact ? `${exactSum.text()}${/[π√/]/.test(exactSum.text()) ? ` ≈ ${sig(numSum, 6)}` : ''} (exact)` : `≈ ${sig(numSum, 8)} (numerical, adaptive quadrature)`}. This is the area of the slice of the solid at ${outerV} = ${s.text}.`);
   el.dataset.value = String(numSum);
   sliceDraw = { parts, s, o };
-  drawMap(); curtain();
+  drawStrip(); curtain();
 }
 let sliceDraw = null;
 
 // ---------------------------------------------------------------- drawings
+// 3C.1: the slice is drawn on its own layer, so moving the slider does not redraw the region
+let mapFrame = null;
+function drawStrip() {
+  const g = document.getElementById('c3-strip-g');
+  if (!g || !mapFrame) return;
+  let s = '';
+  if (sliceDraw && sliceDraw.o === ord) {
+    const v = sliceDraw.s.value;
+    for (const [a, b] of sliceDraw.parts) {
+      const p1 = ord === 'yx' ? [v, a] : [a, v], p2 = ord === 'yx' ? [v, b] : [b, v], [x1, y1] = mapFrame.T(p1), [x2, y2] = mapFrame.T(p2);
+      s += `<path class="c3-strip" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="6"/>`;
+    }
+  }
+  g.innerHTML = s;
+}
 function drawMap() {
   const svg = $('#c3-map'), regs = parsed[ord];
   if (!regs.length) { svg.innerHTML = '<title id="c3-map-t">The region (not drawn: fix the bounds)</title>'; setText($('#c3-map-d'), ''); return; }
@@ -230,14 +245,8 @@ function drawMap() {
   let s = `<title id="c3-map-t">The region in the xy-plane, described ${orderName(ord)}</title>${fr.svg}`;
   for (const R of regs) s += `<path class="c3-region-fill" d="${fillPath(R, fr.T)}"/>`;
   for (const o of outs) for (const pts of o) s += `<path class="c3-region-edge" d="${pathOf(pts, fr.T)}"/>`;
-  if (sliceDraw && sliceDraw.o === ord) {
-    const v = sliceDraw.s.value;
-    for (const [a, b] of sliceDraw.parts) {
-      const p1 = ord === 'yx' ? [v, a] : [a, v], p2 = ord === 'yx' ? [v, b] : [b, v], [x1, y1] = fr.T(p1), [x2, y2] = fr.T(p2);
-      s += `<path class="c3-strip" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="6"/>`;
-    }
-  }
-  svg.innerHTML = s;
+  svg.innerHTML = `${s}<g id="c3-strip-g"></g>`;
+  mapFrame = fr; drawStrip();
   setText($('#c3-map-d'), `The region (green), seen from above: ${pieces[ord].map((b, i) => `${pieces[ord].length > 1 ? `piece ${i + 1}: ` : ''}${regionWords({ order: ORDERS[ord], bounds: b })}`).join('; ')}. The orange segment is the slice.`);
 }
 let making = null;
@@ -256,6 +265,7 @@ async function draw3d() {
   if (!view || view.__win !== key) {
     making = (async () => { const reuse = view; view = null; view = await explorerView($('#c3-view'), { bounds, label: 'The surface z = f(x, y) over the region, with one slice', describe, axesOptions: { step: side > 6 ? 2 : side > 2.5 ? 1 : 0.5 } }, reuse); view.__win = key; view.on('backend', () => { surfaces(); curtain(); }); })();
     await making; making = null;
+    await nextTask();   // 3C.1: the view's set-up and its meshes in separate tasks
   }
   surfaces(); curtain();
 }

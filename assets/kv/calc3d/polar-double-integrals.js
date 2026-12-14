@@ -8,7 +8,7 @@ import { sig } from '../calc/result.js';
 import { parseRegion, mapper, SYSTEMS } from '../calc/regions.js';
 import { paramSurface, ramp, segments } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, scaleBadge, boundsForm, esc, outline, fillPath, planeFrame, boxOf, pathOf, kpFrom, regionWords, regionNotes } from './intkit.js';
+import { integrals, showResult, scaleBadge, boundsForm, esc, outline, fillPath, planeFrame, boxOf, pathOf, kpFrom, regionWords, regionNotes, nextTask } from './intkit.js';
 
 const VARS = SYSTEMS.polar.integrand, ORDER = ['r', 'theta'];
 const PRESETS = [
@@ -41,7 +41,7 @@ function recompute(byLearner) {
     if (cartOk) items.push({ key: 'C', spec: { system: 'cartesian2', ...preset.cart }, f: $('#c3-f').value, opts: { tol: 1e-9 } });
     jobs.run(items);
   }
-  cellOptions(); drawMaps(); draw3d();
+  cellOptions(); drawMaps(); nextTask().then(draw3d);   // 3C.1: the 3D view in a task of its own
   writeHash({ f: $('#c3-f').value, b: JSON.stringify(bounds), g: G, c: cell });
   runCheck();
 }
@@ -127,6 +127,7 @@ async function draw3d() {
   if (!view || view.__win !== key) {
     making = (async () => { const reuse = view; view = null; view = await explorerView($('#c3-view'), { bounds: B, label: 'The surface above the polar region', describe, axesOptions: { step: side > 6 ? 2 : side > 2.5 ? 1 : 0.5 } }, reuse); view.__win = key; view.on('backend', surface); })();
     await making; making = null;
+    await nextTask();   // 3C.1: the view's set-up and its meshes in separate tasks
   }
   surface();
 }

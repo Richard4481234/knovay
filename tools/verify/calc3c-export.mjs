@@ -282,7 +282,11 @@ for (const [name, xs, ys, d, p, image] of c6maps) {
   const det = pythagoras(S.sub(S.mul(J[0][0].expr, J[1][1].expr), S.mul(J[0][1].expr, J[1][0].expr)));
   const D = { u: [readNumber(d[0]), readNumber(d[1])], v: [readNumber(d[2]), readNumber(d[3])] };
   const tx = S.compileFloat(X), ty = S.compileFloat(Y), dJ = J.map((row) => row.map((e) => S.compileFloat({ expr: e.expr, conditions: [], variables: UV }, UV)));
-  const sign = IC.jacobianSign(det, D), overlap = IC.overlapSearch({ tx, ty, dJ, D, N: 32 });
+  // 3C.1: the page gets these from the worker's 'jacobian' job (integral-jobs.js → intcalc.jacobianFacts), so the
+  // export takes them from the same job, and records whether the direct calls give the same answers
+  const jac = job([{ key: 'jac', jacobian: { x: xs, y: ys, d } }]).jac;
+  const sign = jac.sign, overlap = jac.overlap;
+  const viaJob = { kind: jac.kind, same: JSON.stringify(sign) === JSON.stringify(IC.jacobianSign(det, D)) && JSON.stringify(overlap) === JSON.stringify(IC.overlapSearch({ tx, ty, dJ, D, N: 32 })) };
   const pv = [readNumber(p[0]).value, readNumber(p[1]).value], detAt = valueAt({ expr: det, conditions: [], variables: UV }, { u: p[0], v: p[1] });
   const shrink = [4, 16, 64].map((k) => ({ k, area: IC.squareImage({ tx, ty }, pv, 1 / k).signed }));
   // as the page does: |det J| replaced by ±det J only where the sign is proved
@@ -293,7 +297,7 @@ for (const [name, xs, ys, d, p, image] of c6maps) {
   const f = 'x^2 + y';   // an integrand on T(D) for the change of variables (f(T) |det J|, with x and y renamed)
   const fT = S.mul(S.subst(S.fromText(f, ['x', 'y']).expr, { x: X.expr, y: Y.expr }), absDet);
   const r = job([{ key: 'abs', spec, f: ren(absDet) }, { key: 'sgn', spec, f: ren(det) }, { key: 'f', spec, f: ren(fT) }, ...(image ? [{ key: 'direct', spec: image, f }] : [])]);
-  out.c6.push({ name, x: xs, y: ys, d, p, det: S.text(det), detAt: { kind: detAt.kind, value: detAt.value, text: detAt.node ? S.text(detAt.node) : null }, sign, overlap, shrink, areaOnce: IC.areaOnce({ tx, ty, D }), f, image, abs: R(r.abs), sgn: R(r.sgn), cov: R(r.f), direct: image ? R(r.direct) : null });
+  out.c6.push({ name, x: xs, y: ys, d, p, viaJob, det: S.text(det), detAt: { kind: detAt.kind, value: detAt.value, text: detAt.node ? S.text(detAt.node) : null }, sign, overlap, shrink, areaOnce: IC.areaOnce({ tx, ty, D }), f, image, abs: R(r.abs), sgn: R(r.sgn), cov: R(r.f), direct: image ? R(r.direct) : null });
 }
 
 // ---------------------------------------------------------------- 10. C7: mass, centres, symmetry
