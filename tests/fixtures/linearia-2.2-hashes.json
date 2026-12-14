@@ -1,5 +1,5 @@
 {
- "$comment": "SHA-256 of Linearia's generated pages (and the shared pages that list them) as released in Knovay 2.2 (bdd0fd3). Milestone 3A.0 generalised the build to several labs; these must not change. Exception: index.html is the homepage as published in 2.2.2 (dbefd19), which added the introduction video.",
+ "$comment": "SHA-256 of Linearia's generated pages (and the shared pages that list them) as released in Knovay 2.2 (bdd0fd3). Milestone 3A.0 generalised the build to several labs; these must not change. Exception: index.html is the homepage as published in 2.2.3 (bd43325): 2.2.2 added the introduction video, 2.2.3 the monthly-active-users badge.",
  "release": "bdd0fd3",
  "files": {
   "linear-algebra/change-of-basis/index.html": "aba1b5a74f8586b64f59cc375c0410485fe6a11cbd577452fc9f1918ec919943",
@@ -29,7 +29,7 @@
   "sitemap.xml": "39b51531f4ccdc3a158e0eac3a866d687704f1603a0103a0bab2b798677de936",
   "subjects/linear-algebra/index.html": "70e0e6633a903f3e43b65f64709c85f6229a2b760c8108ef97644a00f44ca6ac",
   "explore/index.html": "4eb2ba83bef01ee8b75af9e17d550162dd085e6fa601bbe650a656a3fee82fa1",
-  "index.html": "d09dcac0a68af9deec3be3b237a7e338cebf4e88bb749bf308c7110d34cd1b92"
+  "index.html": "a216033b836651b6f7bdff3a42fd3859b4d66b2b480da85ccb958fda767f8d07"
  },
  "runtimeTokenNormalised": {
   "$comment": "Milestone 3A: the lesson runtime (assets/kv/learn/runtime.js) gained the lab activities (simulations found by name, activity progress kept in the lab's own store), so the version token in its address changes on every lesson page. These are the 2.2 pages' hashes with that one token replaced by RUNTIME: everything else must stay byte-identical.",

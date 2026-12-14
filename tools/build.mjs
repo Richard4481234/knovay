@@ -306,6 +306,14 @@ export function headAssets(extra = []) {
   return `<link rel="stylesheet" href="${assetUrl('assets/kv/kv.css')}">${extra.map((f) => `\n<link rel="stylesheet" href="${assetUrl(f)}">`).join('')}
 <link rel="icon" href="/logo.svg" type="image/svg+xml">`;
 }
+// Monthly users (2.3): a figure the owner gives in data/curation.json (site.monthlyUsers: { atLeast, note }), not
+// one Knovay measures; its analytics are off. A badge above the headline shows it; the note under the numbers says
+// how it was counted and is always shown with it.
+function usersOf(cur) { const u = cur.site && cur.site.monthlyUsers; return u && Number.isInteger(u.atLeast) && u.atLeast > 0 && u.note ? u : null; }
+const PEOPLE = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c2 .8 3.2 2.5 3.5 5.1"/></svg>';
+function usersBadge(cur) { const u = usersOf(cur); return u ? `<p class="kv-hero-users">${PEOPLE}<span><b>${u.atLeast.toLocaleString('en-US')}+</b> monthly active users</span></p>` : ''; }
+function usersNote(cur) { const u = usersOf(cur); return u ? `<p class="kv-hero-note">${esc(u.note)}</p>` : ''; }
+
 // AdSense (only when curation.site.ads is true): the loader in the head and one responsive unit on the homepage.
 const ADSENSE_LOADER = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6718569046102109" crossorigin="anonymous"></script>';
 const ADSENSE_UNIT = `<div class="kv-ad">
@@ -462,6 +470,9 @@ function homeRegions(reg, year, cur) {
     header: headerHTML('home'),
     footer: footerHTML(reg, year),
     'hero-stats': `<li><b>${sims}</b> simulations</li><li><b>${c.byProduct.games || 0}</b> math games</li><li><b>${c.byProduct.uil || 0}</b> UIL contest categories</li><li><b>${reg.subjects.filter((s) => s.status === 'available').length}</b> subjects</li>`,
+    // the owner's monthly-user figure (curation.site.monthlyUsers): a badge above the headline, and how it was counted under the numbers
+    'hero-badge': usersBadge(cur),
+    'hero-users': usersNote(cur),
     labs: labPanelsHTML(reg, cur),
     // the heading names as many labs as the registry has products (Knovay 2.2: "Six labs, one platform")
     'labs-heading': `${numberWord(PRODUCT_ORDER.filter((p) => reg.products[p]).length)} labs, one platform`,

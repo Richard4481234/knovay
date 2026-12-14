@@ -39,6 +39,10 @@ background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px; background-position
 .kv-btn--ghost:hover { border-color: #fff; color: #fff; background: rgba(255, 255, 255, .06); }
 .kv-hero-stats { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: var(--kv-s5) 0 0; padding: var(--kv-s4) 0 0; border-top: 1px solid rgba(255, 255, 255, .14); color: #B9C6D8; font-size: var(--kv-fs-sm); }
 .kv-hero-stats b { color: #fff; font-size: 1.125rem; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.kv-hero-note { margin: var(--kv-s2) 0 0; font-size: var(--kv-fs-xs); color: #B9C6D8; }
+.kv-hero-users { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 var(--kv-s5); padding: 8px 18px 8px 14px; border: 1px solid rgba(242, 182, 50, .65); border-radius: 999px; background: rgba(242, 182, 50, .13); color: #fff; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+.kv-hero-users svg { color: #F2B632; flex: none; }
+.kv-hero-users b { color: #F2B632; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 2px; }
 .kv-figure--bench { border: 0; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08); }
 .kv-figure--bench .kv-figure-tabs { padding: 6px 8px 0; gap: 2px; }
 .kv-figure--bench .kv-figure-tabs button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px 11px; font-size: var(--kv-fs-md); min-height: 44px; }
@@ -64,6 +68,8 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 .kv-hero-cta .kv-btn { flex: 1 1 0; padding: 0 12px; min-width: 0; }
 .kv-hero-stats { gap: 2px 14px; margin-top: var(--kv-s4); padding-top: var(--kv-s3); font-size: var(--kv-fs-xs); }
 .kv-hero-stats b { font-size: 1rem; }
+.kv-hero-users { margin-bottom: var(--kv-s4); padding: 6px 14px 6px 12px; font-size: 1rem; }
+.kv-hero-users b { font-size: 1.25rem; }
 .kv-figure--bench .kv-figure-tabs { padding: 4px 4px 0; }
 .kv-figure--bench .kv-figure-tabs button { flex: 1 1 0; justify-content: center; padding: 10px 4px 11px; font-size: var(--kv-fs-sm); gap: 6px; }
 .kv-figure--bench .kv-figure-panel { padding: 12px 12px 14px; }
@@ -234,6 +240,7 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
   <section class="kv-hero kv-hero--bench" aria-labelledby="hero-h">
     <div class="kv-wrap">
       <div class="kv-hero-copy">
+        <!--kv:hero-badge--><p class="kv-hero-users"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c2 .8 3.2 2.5 3.5 5.1"/></svg><span><b>2,000+</b> monthly active users</span></p><!--/kv:hero-badge-->
         <h1 id="hero-h"><span>Don't just learn it.</span> <span>Experience it.</span></h1>
         <p class="kv-hero-lede">Explore mathematics and science through interactive simulations, visual explanations, and hands-on experiments. Free to use, directly in your browser.</p>
         <form class="kv-search" action="/explore/" method="get" role="search" data-kv-combobox>
@@ -246,7 +253,7 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
           <div class="kv-popup" hidden><ul class="kv-results" id="hero-q-list" role="listbox" aria-label="Search suggestions"></ul></div>
         </form>
         <div class="kv-btnrow kv-hero-cta"><a class="kv-btn kv-btn--accent" href="/explore/?type=simulation">Explore Simulations</a><a class="kv-btn kv-btn--ghost" href="/subjects/">Browse Subjects</a></div>
-        <ul class="kv-hero-stats" aria-label="What is on Knovay"><!--kv:hero-stats--><li><b>195</b> simulations</li><li><b>37</b> math games</li><li><b>36</b> UIL contest categories</li><li><b>15</b> subjects</li><!--/kv:hero-stats--></ul>
+        <ul class="kv-hero-stats" aria-label="What is on Knovay"><!--kv:hero-stats--><li><b>195</b> simulations</li><li><b>37</b> math games</li><li><b>36</b> UIL contest categories</li><li><b>15</b> subjects</li><!--/kv:hero-stats--></ul><!--kv:hero-users--><p class="kv-hero-note">Monthly active users counted in person, December 2026.</p><!--/kv:hero-users-->
       </div>
 
       <figure class="kv-figure kv-figure--bench" id="lab" data-intro="1" aria-labelledby="lab-cap-title">

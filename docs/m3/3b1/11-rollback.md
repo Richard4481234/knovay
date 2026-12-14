@@ -87,3 +87,9 @@ revert it inside a 3B.1 branch. If it ever needs undoing on its own:
 git revert -m 1 dbefd19
 git push origin main
 ```
+
+## 11.7 The live monthly-active-users badge (2.2.3)
+
+Published on 13 December 2026 at your request (`main` = `bd43325`, merging `knovay-2.3/home-monthly-users`), and merged
+into both 3B.1 branches the same way as the video. To undo it on its own: `git revert -m 1 bd43325`, then push `main`.
+To change the figure or its note, edit `site.monthlyUsers` in `data/curation.json` and rebuild.
