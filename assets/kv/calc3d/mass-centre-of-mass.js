@@ -9,6 +9,7 @@ import { parseRegion, mapper, checkRegion, SYSTEMS } from '../calc/regions.js';
 import { paramSurface, ramp } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, markPoint } from './explorer.js';
 import { integrals, showResult, boundsForm, esc, solidFaces, kpFrom, regionWords } from './intkit.js';
+import { symmetryFindings } from './intcalc.js';
 
 const ORD = { cartesian2: ['y', 'x'], polar: ['r', 'theta'], cartesian3: ['z', 'y', 'x'], cylindrical: ['z', 'r', 'theta'], spherical: ['rho', 'phi', 'theta'] };
 const ALL = ['x', 'y', 'z', 'r', 'theta', 'rho', 'phi'];
@@ -84,62 +85,10 @@ function readouts() {
 }
 
 // ---------------------------------------------------------------- symmetry
-// membership of a Cartesian point in the region, for any system: the point in the region's own coordinates (θ also
-// with ±2π), then each variable between its bounds, outermost first; null within a hair of an edge
-function member() {
-  const vars = region.def.vars, fs = region.order.map((v, i) => { const outer = region.order.slice(i + 1); return { v, lo: S.compileFloat({ expr: region.lo[v].expr, conditions: [], variables: outer }, outer), hi: S.compileFloat({ expr: region.hi[v].expr, conditions: [], variables: outer }, outer), outer }; });
-  const toSys = (p) => {
-    const [x, y, z = 0] = p, r = Math.hypot(x, y), th = Math.atan2(y, x), rho = Math.hypot(x, y, z);
-    const ths = [th, th + 2 * Math.PI, th - 2 * Math.PI, th + 4 * Math.PI];
-    return ths.map((t) => ({ x, y, z, r, theta: t, rho, phi: rho > 0 ? Math.acos(Math.max(-1, Math.min(1, z / rho))) : 0 }));
-  };
-  return (p) => {
-    let best = 0;
-    for (const c of toSys(p)) {
-      let ok = 1;
-      for (let i = fs.length - 1; i >= 0; i--) {
-        const { v, lo, hi, outer } = fs[i], a = lo(outer.map((w) => c[w])), b = hi(outer.map((w) => c[w])), x = c[v];
-        const tol = 1e-7 * (1 + Math.abs(a) + Math.abs(b));
-        if (!Number.isFinite(a) || !Number.isFinite(b)) { ok = 0; break; }
-        if (Math.abs(x - a) <= tol || Math.abs(x - b) <= tol) { ok = null; break; }
-        if (x < a || x > b) { ok = 0; break; }
-      }
-      if (ok === 1) return 1;
-      if (ok === null) best = null;
-    }
-    return best;
-  };
-}
 function symmetry() {
   symm = [];
   if (!region) return;
-  const m = mapper(region), d = dims(), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-  const K = d === 2 ? 24 : 10;
-  for (let k = 0; k < (K + 1) ** d; k++) { const u = []; let t = k; for (let i = 0; i < d; i++) { u.push((t % (K + 1)) / K); t = Math.floor(t / (K + 1)); } const p = m(u).p; p.forEach((v, i) => { if (Number.isFinite(v)) { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); } }); }
-  const inR = member(), N = d === 2 ? 97 : 23;
-  for (let a = 0; a < d; a++) {
-    // the density's formula must be unchanged by the reflection, exactly (sym keys), in Cartesian terms
-    const flip = { x: a === 0 ? S.neg(S.variable('x')) : S.variable('x'), y: a === 1 ? S.neg(S.variable('y')) : S.variable('y'), z: a === 2 ? S.neg(S.variable('z')) : S.variable('z') };
-    let dens;
-    const usesOwn = ['r', 'theta', 'rho', 'phi'].some((v) => !S.freeOf(F.expr, v));
-    if (usesOwn) {
-      // r, ρ are unchanged by every reflection; θ and φ are not: only r and ρ are allowed then
-      if (!S.freeOf(F.expr, 'theta') || !S.freeOf(F.expr, 'phi')) continue;
-      dens = S.key(S.subst(F.expr, flip)) === S.key(F.expr);
-    } else dens = S.key(S.subst(F.expr, flip)) === S.key(F.expr);
-    if (!dens) continue;
-    // the body: test points across its bounding box, each with its mirror image
-    let tested = 0, bad = false;
-    const idx = new Array(d).fill(0);
-    for (let k = 0; k < N ** d && !bad; k++) {
-      let t = k; for (let i = 0; i < d; i++) { idx[i] = t % N; t = Math.floor(t / N); }
-      const p = idx.map((j, i) => { const L = Math.min(lo[i], -hi[i]), U = Math.max(hi[i], -lo[i]); return L + (U - L) * (j + 0.5 + 0.013 * (i + 1)) / N; });
-      const q = p.slice(); q[a] = -q[a];
-      const A = inR(p), B = inR(q); if (A === null || B === null) continue;
-      tested++; if (A !== B) bad = true;
-    }
-    if (!bad && tested > 50) symm.push(`The density is unchanged by ${coords()[a]} ↦ −${coords()[a]} (its formula, exactly) and so is the body (on ${tested.toLocaleString('en-US')} test points), so the ${coords()[a]}-moment is 0 and ${coords()[a]}̄ = 0 by symmetry; the computation above confirms it.`);
-  }
+  for (const f of symmetryFindings(region, F)) symm.push(`The density is unchanged by ${f.axis} ↦ −${f.axis} (its formula, exactly) and so is the body (on ${f.tested.toLocaleString('en-US')} test points), so the ${f.axis}-moment is 0 and ${f.axis}̄ = 0 by symmetry; the computation above confirms it.`);
 }
 
 // ---------------------------------------------------------------- drawing

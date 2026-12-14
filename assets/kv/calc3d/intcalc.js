@@ -4,7 +4,7 @@
 import * as S from '../calc/sym.js';
 import { Q } from '../la/rational.js';
 import * as P from '../calc/poly.js';
-import { decide } from '../calc/regions.js';
+import { decide, mapper as mapperOf } from '../calc/regions.js';
 
 // ---------------------------------------------------------------- C1: Riemann sums over a rectangle
 // rect: { a, b, c, d } as readNumber results ({ node, value }); rule: 'll' | 'mid' | 'ur'. Exact (a KP) when fPoly is a
@@ -115,4 +115,55 @@ export function squareImage({ tx, ty }, [u0, v0], h) {
   for (let k = 0; k < 4; k++) for (let m = 0; m < 64; m++) { const a = c[k], b = c[(k + 1) % 4], t = m / 64, u = a[0] + (b[0] - a[0]) * t, v = a[1] + (b[1] - a[1]) * t; pts.push([tx([u, v]), ty([u, v])]); }
   let A = 0; for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length]; A += p[0] * q[1] - q[0] * p[1]; }
   return { pts, signed: A / 2 };
+}
+
+// ---------------------------------------------------------------- C7: symmetry of a body and its density
+// membership of a Cartesian point in a region of any system: the point in the region's own coordinates (θ also with
+// ±2π and +4π), then each variable between its bounds, outermost first; null within a hair of an edge
+export function memberAny(region) {
+  const fs = region.order.map((v, i) => { const outer = region.order.slice(i + 1); return { v, lo: S.compileFloat({ expr: region.lo[v].expr, conditions: [], variables: outer }, outer), hi: S.compileFloat({ expr: region.hi[v].expr, conditions: [], variables: outer }, outer), outer }; });
+  const toSys = (p) => {
+    const [x, y, z = 0] = p, r = Math.hypot(x, y), th = Math.atan2(y, x), rho = Math.hypot(x, y, z);
+    return [th, th + 2 * Math.PI, th - 2 * Math.PI, th + 4 * Math.PI].map((t) => ({ x, y, z, r, theta: t, rho, phi: rho > 0 ? Math.acos(Math.max(-1, Math.min(1, z / rho))) : 0 }));
+  };
+  return (p) => {
+    let best = 0;
+    for (const c of toSys(p)) {
+      let ok = 1;
+      for (let i = fs.length - 1; i >= 0; i--) {
+        const { v, lo, hi, outer } = fs[i], a = lo(outer.map((w) => c[w])), b = hi(outer.map((w) => c[w])), x = c[v];
+        const tol = 1e-7 * (1 + Math.abs(a) + Math.abs(b));
+        if (!Number.isFinite(a) || !Number.isFinite(b)) { ok = 0; break; }
+        if (Math.abs(x - a) <= tol || Math.abs(x - b) <= tol) { ok = null; break; }
+        if (x < a || x > b) { ok = 0; break; }
+      }
+      if (ok === 1) return 1;
+      if (ok === null) best = null;
+    }
+    return best;
+  };
+}
+// For each coordinate axis a: is the density's formula unchanged by the reflection (exactly: the same sym key), and is
+// the body unchanged on a grid of test points (with their mirror images; points within a hair of an edge skipped)?
+// Densities using θ or φ are not tested (a reflection changes them); r and ρ are unchanged by every reflection.
+export function symmetryFindings(region, F) {
+  const d = region.dims, m = mapperOf(region), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], K = d === 2 ? 24 : 10;
+  for (let k = 0; k < (K + 1) ** d; k++) { const u = []; let t = k; for (let i = 0; i < d; i++) { u.push((t % (K + 1)) / K); t = Math.floor(t / (K + 1)); } const p = m(u).p; p.forEach((v, i) => { if (Number.isFinite(v)) { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); } }); }
+  const inR = memberAny(region), N = d === 2 ? 97 : 23, axes = ['x', 'y', 'z'].slice(0, d), out = [];
+  if (!S.freeOf(F.expr, 'theta') || !S.freeOf(F.expr, 'phi')) return out;
+  for (let a = 0; a < d; a++) {
+    const flip = { x: a === 0 ? S.neg(S.variable('x')) : S.variable('x'), y: a === 1 ? S.neg(S.variable('y')) : S.variable('y'), z: a === 2 ? S.neg(S.variable('z')) : S.variable('z') };
+    if (S.key(S.subst(F.expr, flip)) !== S.key(F.expr)) continue;
+    let tested = 0, bad = false;
+    const idx = new Array(d).fill(0);
+    for (let k = 0; k < N ** d && !bad; k++) {
+      let t = k; for (let i = 0; i < d; i++) { idx[i] = t % N; t = Math.floor(t / N); }
+      const p = idx.map((j, i) => { const L = Math.min(lo[i], -hi[i]), U = Math.max(hi[i], -lo[i]); return L + (U - L) * (j + 0.5 + 0.013 * (i + 1)) / N; });
+      const q = p.slice(); q[a] = -q[a];
+      const A = inR(p), B = inR(q); if (A === null || B === null) continue;
+      tested++; if (A !== B) bad = true;
+    }
+    if (!bad && tested > 50) out.push({ axis: axes[a], tested });
+  }
+  return out;
 }
