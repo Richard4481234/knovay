@@ -381,6 +381,24 @@
       ],
       "script": "assets/kv/calc3d/iterated-integrals.js",
       "group": "Integration"
+    },
+    {
+      "slug": "polar-double-integrals",
+      "title": "Double integrals in polar coordinates",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Integrate over discs, annuli, cardioids and petals with dA = r dr dθ, see where the r comes from in one polar cell, unwrap the region into the (θ, r) plane, and compare with Cartesian coordinates.",
+      "lede": "A polar cell far from the origin is bigger than one near it, by the factor r. Integrate over round regions with dA = r dr dθ, exactly where the method allows, and see what forgetting the r does.",
+      "keywords": [
+        "polar coordinates",
+        "double integral",
+        "dA = r dr dθ",
+        "polar rectangle",
+        "cardioid",
+        "annulus"
+      ],
+      "script": "assets/kv/calc3d/polar-double-integrals.js",
+      "group": "Integration"
     }
   ],
   "groups": [
@@ -630,6 +648,19 @@
         "Write a region between two graphs as an iterated integral with y inside or with x inside.",
         "Reverse the order of integration with new bounds, splitting the region where needed.",
         "State Fubini's and Tonelli's theorems, and explain why the counterexample's two orders disagree."
+      ]
+    },
+    {
+      "title": "Round regions",
+      "explorer": "polar-double-integrals",
+      "prerequisites": [
+        "Iterated integrals (step 17).",
+        "Cylindrical and spherical coordinates (step 8): polar coordinates in the plane."
+      ],
+      "objectives": [
+        "Describe discs, annuli, sectors, cardioids and petals with bounds in r and θ.",
+        "Explain from the area of a polar cell why dA = r dr dθ.",
+        "Compute an integral in polar coordinates and compare it with the Cartesian one."
       ]
     }
   ]
