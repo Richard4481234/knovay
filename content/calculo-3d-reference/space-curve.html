@@ -1,0 +1,37 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This page needs JavaScript to draw the curve and compute its invariants.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The curve</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-r-h">
+    <h2 id="c3-r-h" class="la-h2">The curve r(t)</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-x">x(t) =</label><input id="c3-x" class="c3-input" type="text" value="cos(t)" spellcheck="false" autocomplete="off">
+    <label class="c3-label" for="c3-y">y(t) =</label><input id="c3-y" class="c3-input" type="text" value="sin(t)" spellcheck="false" autocomplete="off">
+    <label class="c3-label" for="c3-z">z(t) =</label><input id="c3-z" class="c3-input" type="text" value="t/4" spellcheck="false" autocomplete="off">
+    <label class="c3-label" for="c3-a">t from, to</label>
+    <div class="c3-row"><input id="c3-a" class="c3-input" type="text" value="0" aria-label="t from"><input id="c3-b" class="c3-input" type="text" value="4pi" aria-label="t to"></div>
+    <p class="la-msg" id="c3-msg" role="alert"></p>
+    <label class="c3-label" for="c3-t">t = <output id="c3-t-out" for="c3-t"></output></label>
+    <input id="c3-t" type="range" min="0" max="12.55" step="0.05" value="1">
+    <dl class="c3-readouts">
+      <dt>r(t)</dt><dd id="c3-r"></dd>
+      <dt>Speed |r′(t)|</dt><dd id="c3-speed"></dd>
+      <dt>Curvature κ</dt><dd id="c3-kappa" aria-live="polite"></dd>
+      <dt>Torsion τ</dt><dd id="c3-tau"></dd>
+      <dt>Length on the interval</dt><dd id="c3-len"></dd>
+      <dt>Lower bound</dt><dd id="c3-low"></dd>
+    </dl>
+  </section>
+</div>
+<section class="kv-section" aria-labelledby="c3-how-h"><div class="kv-wrap">
+  <h2 id="c3-how-h">What this page demonstrates</h2>
+  <ul>
+    <li>Symbolic r′, r″ and r‴, so speed, curvature and torsion are exact at exact parameter values (for the helix, κ = 16/17 and τ = 4/17 everywhere).</li>
+    <li>The Frenet frame drawn at the moving point: tangent T (orange), normal N (blue), binormal B (purple), and no N or B where the curve is straight there.</li>
+    <li>Length by quadrature with an error estimate, and the inscribed polygon as a guaranteed lower bound: an estimate and a bound are labelled differently.</li>
+    <li>Adaptive sampling that breaks the curve where it is undefined or jumps, and cuts it at the window.</li>
+  </ul>
+</div></section>

@@ -38,7 +38,7 @@ function tokenize(src) {
     if (c === ' ' || c === '\t') { i++; continue; }
     if (isDigit(c) || (c === '.' && isDigit(s[i + 1] || ''))) {
       const m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(s.slice(i));
-      out.push({ t: 'num', v: Number(m[0]) }); i += m[0].length; continue;
+      out.push({ t: 'num', v: Number(m[0]), s: m[0] }); i += m[0].length; continue;
     }
     if (isLetter(c)) {
       const m = /^[A-Za-z_π][A-Za-z_0-9]*/.exec(s.slice(i));
@@ -53,11 +53,11 @@ function tokenize(src) {
 
 // Recursive descent: expr := term (('+'|'-') term)* ; term := unary (('*'|'/'|implicit) unary)* ;
 // unary := '-' unary | '+' unary | power ; power := atom ('^' unary)?   (right-associative, binds tighter than unary minus on its left)
-function parse(tokens) {
+function parse(tokens, maxDepth = LIMITS.depth) {
   let i = 0;
   const peek = () => tokens[i], next = () => tokens[i++];
   const expect = (t) => { const k = next(); if (!k || k.t !== t) throw new ExprError(`Expected "${t}"`); };
-  function guard(d) { if (d > LIMITS.depth) throw new ExprError('Too deeply nested'); }
+  function guard(d) { if (d > maxDepth) throw new ExprError('Too deeply nested'); }
   function expr(d) {
     guard(d); let left = term(d + 1);
     while (peek() && (peek().t === '+' || peek().t === '-')) { const op = next().t; left = { k: 'bin', op, a: left, b: term(d + 1) }; }
@@ -86,7 +86,7 @@ function parse(tokens) {
   function atom(d) {
     guard(d); const k = next();
     if (!k) throw new ExprError('Incomplete expression');
-    if (k.t === 'num') return { k: 'num', v: k.v };
+    if (k.t === 'num') return { k: 'num', v: k.v, s: k.s };   // s: the digits as typed, so exact arithmetic can read 0.1 as 1/10
     if (k.t === '(') { const e = expr(d + 1); expect(')'); return e; }
     if (k.t === 'id') {
       if (peek() && peek().t === '(') {
@@ -103,7 +103,7 @@ function parse(tokens) {
         if (startsAtom(peek())) return { k: 'call', f: k.v, args: [power(d + 1)] };
         throw new ExprError(`${k.v} needs a value in brackets`);
       }
-      if (Object.prototype.hasOwnProperty.call(CONSTANTS, k.v)) return { k: 'const', v: CONSTANTS[k.v] };
+      if (Object.prototype.hasOwnProperty.call(CONSTANTS, k.v)) return { k: 'const', v: CONSTANTS[k.v], name: k.v === 'π' ? 'pi' : k.v };
       return { k: 'var', name: k.v };
     }
     throw new ExprError(`Unexpected "${k.t}"`);
@@ -157,3 +157,48 @@ export function readNumber(text) {
     return { ok: true, value: v };
   } catch (e) { return { ok: false, error: e instanceof ExprError ? e.message + '.' : 'Could not read that number.' }; }
 }
+
+// ---------------------------------------------------------------- syntax trees (Milestone 3A.0)
+// parseTree() gives the tree that compile() evaluates, for code that needs the structure itself: symbolic
+// derivatives, domains, exact evaluation (assets/kv/calc/). The tree is plain data, frozen:
+//   { k: 'num', v, s } | { k: 'const', v, name: 'pi' | 'e' } | { k: 'var', name } | { k: 'neg', a }
+//   | { k: 'bin', op: '+' | '-' | '*' | '/' | '^', a, b } | { k: 'call', f, args }
+// With options.variables (for example ['x', 'y']) every name must be one of them, a constant or a function; a run of
+// letters such as "xy" or "2xy" is read as a product of variables when it can be split exactly into them, as people
+// write it, and anything else is refused with a message naming the variables. Greek letters may be typed as θ, φ, ρ or
+// as theta, phi, rho. The limits on length, symbols and nesting are the same as for compile().
+// Grammar levels, not brackets: each bracket costs about five, so 24 (the lessons' limit) allows only about five levels
+// of brackets. Typed calculus needs more; 64 still bounds the recursion.
+export const TREE_DEPTH = 64;
+const GREEK = { 'θ': 'theta', 'φ': 'phi', 'ϕ': 'phi', 'ρ': 'rho' };
+export function parseTree(src, { variables = null } = {}) {
+  if (typeof src !== 'string') throw new ExprError('Not a text expression');
+  if (src.length > LIMITS.length) throw new ExprError(`Too long (at most ${LIMITS.length} characters)`);
+  const text = src.replace(/[θφϕρ]/g, (c) => ` ${GREEK[c]} `);
+  let tokens = tokenize(text.length > LIMITS.length ? src.replace(/[θφϕρ]/g, (c) => GREEK[c]) : text);
+  if (variables) tokens = splitTokens(tokens, variables);
+  if (tokens.length > LIMITS.tokens) throw new ExprError('Too many symbols');
+  return deepFreeze(parse(tokens, TREE_DEPTH));
+}
+// "xy^2" must mean x·y², so names are split into variables before parsing, where "^" can bind to the last one.
+function splitTokens(tokens, variables) {
+  const vars = new Set(variables);
+  const names = [...vars, 'pi', 'e'].sort((a, b) => b.length - a.length);
+  const list = variables.length === 1 ? variables[0] : `${variables.slice(0, -1).join(', ')} and ${variables[variables.length - 1]}`;
+  function split(word) {
+    if (!word) return [];
+    for (const nm of names) if (word.startsWith(nm)) { const rest = split(word.slice(nm.length)); if (rest) return [nm, ...rest]; }
+    return null;
+  }
+  const out = [];
+  tokens.forEach((t, i) => {
+    const isCall = tokens[i + 1] && tokens[i + 1].t === '(';
+    if (t.t !== 'id' || vars.has(t.v) || own(CONSTANTS, t.v) || own(FUNCTIONS, t.v)) { out.push(t); return; }
+    if (isCall) throw new ExprError(`Unknown function "${t.v}"`);
+    const parts = split(t.v);
+    if (!parts) throw new ExprError(`Unknown name "${t.v}"; the variables here are ${list}`);
+    for (const p of parts) out.push({ t: 'id', v: p });
+  });
+  return out;
+}
+function deepFreeze(o) { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); for (const v of Object.values(o)) deepFreeze(v); } return o; }

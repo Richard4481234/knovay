@@ -1,0 +1,102 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the surface and compute derivatives. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap">
+  <div class="la-tabs c3-modetabs" role="tablist" aria-label="Which form of the chain rule">
+    <button type="button" role="tab" id="c3-tab-path" aria-selected="true" aria-controls="c3-mode-path">Along a path</button>
+    <button type="button" role="tab" id="c3-tab-jac" aria-selected="false" aria-controls="c3-mode-jac" tabindex="-1">Jacobian matrices</button>
+    <button type="button" role="tab" id="c3-tab-imp" aria-selected="false" aria-controls="c3-mode-imp" tabindex="-1">Implicit differentiation</button>
+  </div>
+</div>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The drawing</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <figure class="la-figure c3-mapfig">
+      <svg id="c3-map" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-map-t" aria-describedby="c3-map-d" tabindex="0"><title id="c3-map-t">Contour map</title></svg>
+      <figcaption class="la-help" id="c3-map-d"></figcaption>
+    </figure>
+    <figure class="la-figure">
+      <svg id="c3-plot" class="c3-plot" viewBox="0 0 400 220" role="img" aria-labelledby="c3-plot-t"><title id="c3-plot-t">The height along the path</title></svg>
+    </figure>
+  </section>
+  <section class="la-panelcol">
+    <div id="c3-mode-path" role="tabpanel" aria-labelledby="c3-tab-path">
+      <h2 class="la-h2">A path on the map</h2>
+      <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets-path"></div></fieldset>
+      <label class="c3-label" for="c3-pf">f(x, y) =</label><input id="c3-pf" class="c3-input" value="x^2 + y^2" spellcheck="false" autocomplete="off">
+      <label class="c3-label" for="c3-xt">x(t) =</label><input id="c3-xt" class="c3-input" value="2cos(t)" spellcheck="false" autocomplete="off">
+      <label class="c3-label" for="c3-yt">y(t) =</label><input id="c3-yt" class="c3-input" value="2sin(t)" spellcheck="false" autocomplete="off">
+      <div class="c3-row"><label>t from <input id="c3-a" class="c3-input" value="0" autocomplete="off"></label><label>to <input id="c3-b" class="c3-input" value="2pi" autocomplete="off"></label></div>
+      <p class="la-msg" id="c3-path-msg" role="alert"></p>
+      <label class="c3-label" for="c3-t">t</label><input id="c3-t" type="range" min="0" max="6.28" step="0.01" value="0.785">
+      <label class="c3-label" for="c3-tt">or type an exact t</label><input id="c3-tt" class="c3-input" value="pi/4" autocomplete="off">
+      <dl class="c3-readouts">
+        <dt>r(t)</dt><dd id="c3-rt"></dd>
+        <dt>r′(t), the velocity</dt><dd id="c3-vt"></dd>
+        <dt>∇f at r(t)</dt><dd id="c3-gt"></dd>
+        <dt>Jacobian product Df · Dr</dt><dd id="c3-mat" class="c3-formula"></dd>
+        <dt>Chain rule: f_x x′ + f_y y′</dt><dd id="c3-chain" aria-live="polite"></dd>
+        <dt>d/dt f(r(t)), computed directly</dt><dd id="c3-direct"></dd>
+        <dt>A difference quotient, beside</dt><dd id="c3-fd"></dd>
+      </dl>
+      <p class="c3-verdict" id="c3-agree"></p>
+    </div>
+    <div id="c3-mode-jac" role="tabpanel" aria-labelledby="c3-tab-jac" hidden>
+      <h2 class="la-h2">h = f∘g, with g(u, v) = (x, y)</h2>
+      <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets-jac"></div></fieldset>
+      <label class="c3-label" for="c3-jf">f(x, y) =</label><input id="c3-jf" class="c3-input" value="x^2 + y^2" spellcheck="false" autocomplete="off">
+      <label class="c3-label" for="c3-g1">x(u, v) =</label><input id="c3-g1" class="c3-input" value="u*cos(v)" spellcheck="false" autocomplete="off">
+      <label class="c3-label" for="c3-g2">y(u, v) =</label><input id="c3-g2" class="c3-input" value="u*sin(v)" spellcheck="false" autocomplete="off">
+      <div class="c3-row"><label>u = <input id="c3-u0" class="c3-input" value="2" autocomplete="off"></label><label>v = <input id="c3-v0" class="c3-input" value="pi/3" autocomplete="off"></label></div>
+      <p class="la-msg" id="c3-jac-msg" role="alert"></p>
+      <div id="c3-jac"></div>
+      <p class="c3-verdict" id="c3-jac-note"></p>
+      <p class="la-help">Matrix products and why their order matters: Linearia's <a href="/linear-algebra/composition-inverses/">Composition and inverse transformations</a>.</p>
+    </div>
+    <div id="c3-mode-imp" role="tabpanel" aria-labelledby="c3-tab-imp" hidden>
+      <h2 class="la-h2">A curve F(x, y) = c</h2>
+      <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets-imp"></div></fieldset>
+      <label class="c3-label" for="c3-iF">F(x, y) =</label><input id="c3-iF" class="c3-input" value="x^2 + y^2" spellcheck="false" autocomplete="off">
+      <label class="c3-label" for="c3-ic">c =</label><input id="c3-ic" class="c3-input" value="1" autocomplete="off">
+      <div class="c3-row"><label>P: x = <input id="c3-ix" class="c3-input" value="3/5" autocomplete="off"></label><label>y = <input id="c3-iy" class="c3-input" value="4/5" autocomplete="off"></label></div>
+      <p class="la-msg" id="c3-imp-msg" role="alert"></p>
+      <p class="la-help">Type an exact point, or click the map near the curve to move P onto it (then it is on the curve to floating-point accuracy).</p>
+      <dl class="c3-readouts"><dt>On the curve?</dt><dd id="c3-on"></dd><dt>Partial derivatives of F</dt><dd id="c3-Fxy"></dd><dt>dy/dx at P</dt><dd id="c3-dydx" aria-live="polite"></dd></dl>
+    </div>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: picking an example does not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="level-path"><b>Level all the way.</b> Type a function and a path (not a single point) along which the function does not change at all. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="momentary"><b>Momentarily level.</b> On a path where the point is moving and ∇f ≠ 0, find a t where the rate of climb is 0 (to within 0.01). Where is the velocity pointing then? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="implicit"><b>Slope −1 on the circle.</b> On the circle x² + y² = 1, put P where the tangent has slope −1 (to within 0.02). <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: one chain rule, three ways to see it</summary>
+  <h3>Along a path</h3>
+  <p>Walk along a path r(t) = (x(t), y(t)) on the map. Your height is g(t) = f(x(t), y(t)), and if f is differentiable at r(t) and the path is differentiable at t,</p>
+  <p class="kv-math">g′(t) = f_x · x′(t) + f_y · y′(t) = ∇f(r(t)) · r′(t).</p>
+  <p>Each partial derivative is multiplied by how fast its own variable is changing; adding the partials without x′ and y′ is the usual mistake. The rate of climb is the gradient dotted with the velocity: it is 0 where the velocity runs along a level curve, and largest, for a given speed, when it points along ∇f. A path that stops (r′ = 0) climbs at rate 0 there.</p>
+  <p>The page computes g′(t) twice: by the formula, and directly, as the derivative of the composite g (decided at the point, like every derivative here). They must agree where f is differentiable. Where f is not, the formula does not apply, but the composite can still behave either way: through the tip of the cone √(x² + y²), the path (t, 0) gives g(t) = |t|, with no derivative at 0, while the path (t², 0) gives g(t) = t², with derivative 0.</p>
+  <h3>A product of Jacobian matrices</h3>
+  <p>For h(u, v) = f(g(u, v)) with g(u, v) = (x(u, v), y(u, v)), the chain rule is a matrix product: the 1 × 2 matrix Df = [f_x f_y], taken at g(u, v), times the 2 × 2 Jacobian matrix Dg = [[x_u, x_v], [y_u, y_v]]:</p>
+  <p class="kv-math">[h_u h_v] = [f_x f_y] · [[x_u, x_v], [y_u, y_v]], so h_u = f_x x_u + f_y y_u and h_v = f_x x_v + f_y y_v.</p>
+  <p>The outer function's derivative comes first, as in composing linear maps: the derivative of a composite is the composite of the derivatives. In polar coordinates with f = x² + y², h = u², and the product gives [2u, 0], as it must.</p>
+  <h3>Implicit differentiation</h3>
+  <p>A curve F(x, y) = c that is, near P, the graph of a function y(x) has F(x, y(x)) = c, so by the chain rule F_x + F_y · y′ = 0 and</p>
+  <p class="kv-math">dy/dx = −F_x / F_y, where F_y ≠ 0.</p>
+  <p>Where F_y = 0 but F_x ≠ 0 the tangent is vertical and the curve is a graph x(y) instead. Where both are 0 (the cusp of y² = x³ at the origin, or the crossing of the folium) the implicit function theorem says nothing, and the curve may have no tangent line at all.</p>
+  <h3>What is exact</h3>
+  <p>Values at exact t, exact (u, v) and exact points are exact where the formulas apply. A point moved onto the curve by clicking is found by Newton's method, so it lies on the curve only to floating-point accuracy, and the page says so.</p>
+  </details>
+</div></section>

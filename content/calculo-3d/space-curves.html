@@ -1,0 +1,60 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the curve and move along it. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The curve in space</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="c3-legend"><span class="c3-key c3-key-curve">Traced so far</span><span class="c3-key c3-key-box">Still to come</span><span class="c3-key c3-key-dir">Arrows: the direction of increasing t</span></p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-r-h">
+    <h2 id="c3-r-h" class="la-h2">The curve r(t) = (x(t), y(t), z(t))</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-x">x(t) =</label><input id="c3-x" class="c3-input" value="cos(t)" spellcheck="false" autocomplete="off">
+    <label class="c3-label" for="c3-y">y(t) =</label><input id="c3-y" class="c3-input" value="sin(t)" spellcheck="false" autocomplete="off">
+    <label class="c3-label" for="c3-z">z(t) =</label><input id="c3-z" class="c3-input" value="t/4" spellcheck="false" autocomplete="off">
+    <div class="c3-row"><label>t from <input id="c3-a" class="c3-input" value="0" autocomplete="off"></label><label>to <input id="c3-b" class="c3-input" value="4pi" autocomplete="off"></label></div>
+    <p class="la-msg" id="c3-msg" role="alert"></p>
+    <div class="c3-chips" role="group" aria-label="Reparametrize">
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-double">Twice as fast: t → 2t</button>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-reverse">Reverse: t → −t</button>
+    </div>
+    <label class="c3-label" for="c3-t">The moving point: t = <output id="c3-t-out" for="c3-t"></output></label>
+    <input id="c3-t" type="range" min="0" max="12.56" step="0.01" value="2">
+    <label class="c3-label" for="c3-tt">or type an exact t</label><input id="c3-tt" class="c3-input" value="2" autocomplete="off">
+    <p class="c3-check"><label><input id="c3-shadow" type="checkbox" checked> Show the shadows on the floor and walls</label></p>
+    <dl class="c3-readouts">
+      <dt>r(t)</dt><dd id="c3-r" aria-live="polite"></dd>
+      <dt>x + y + z</dt><dd id="c3-sum"></dd>
+      <dt>Drawn</dt><dd id="c3-drawn"></dd>
+    </dl>
+    <details class="c3-tablebox"><summary>Points of the curve as a table</summary><div id="c3-table"></div></details>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this curve</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="helix-twice"><b>Twice as fast.</b> Find a parametrization that traces the helix (cos t, sin t, t/4) twice as fast. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="cubic-plane"><b>Through a plane.</b> Find the t where the twisted cubic (t, t², t³) crosses the plane x + y + z = 1, to within 0.02. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="on-cylinder"><b>On a cylinder.</b> Make a curve that lies on the cylinder x² + y² = 4 and is not a single point. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: curves and their parametrizations</summary>
+  <h3>A point that moves</h3>
+  <p>A <b>parametric curve</b> r(t) = (x(t), y(t), z(t)) gives a point in space for each value of the parameter t in an interval [a, b]. Think of t as time: the point moves as t grows, and the curve is the path it leaves. The picture is not a graph of anything against t; t does not appear as an axis at all, only as the position of the moving point.</p>
+  <h3>A curve and a parametrization are different things</h3>
+  <p>The same set of points can be traced in many ways. (cos 2t, sin 2t, t/2) on [0, 2π] traces exactly the same helix as (cos t, sin t, t/4) on [0, 4π], twice as fast. (cos(−t), sin(−t), −t/4) traces it backwards. A <b>parametrization</b> is the curve together with the way it is traced: its direction, its speed, how often it covers each part. The two buttons substitute 2t or −t for t and change the interval so that the same points are traced.</p>
+  <h3>Shadows</h3>
+  <p>The thin grey curves on the floor and walls are the curve's projections: (x(t), y(t)) seen from above, (x(t), z(t)) from the front and (y(t), z(t)) from the side. The helix's shadow on the floor is a circle; on the walls, waves.</p>
+  <h3>What is drawn</h3>
+  <p>The curve is sampled: about 64 pieces at first, each split again where the curve turns or a chord is long, so straight chords stand in for the curve between samples. A curve that is undefined somewhere, or leaves the window, is drawn in pieces. Points at exact parameter values (t = 1/2, t = π/3) are evaluated exactly; the drawing is approximate.</p>
+  </details>
+</div></section>

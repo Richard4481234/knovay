@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6b+wf4R9SELCq5coaDPC5Z6HuSK/TcUKTxQ3hwwI1AY=' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A contour map and its surface: interactive explorer | Calculo 3D reference pages | Knovay</title>
+<meta name="description" content="Level curves on a flat map beside the surface they come from, with the highlighted level drawn on both and the number of pieces counted.">
+<link rel="canonical" href="https://knovay.com/dev/calculo-3d-reference/contour-map/">
+<meta name="theme-color" content="#12305A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Knovay">
+<meta property="og:title" content="A contour map and its surface: interactive explorer | Calculo 3D reference pages | Knovay">
+<meta property="og:description" content="Level curves on a flat map beside the surface they come from, with the highlighted level drawn on both and the number of pieces counted.">
+<meta property="og:url" content="https://knovay.com/dev/calculo-3d-reference/contour-map/">
+<meta property="og:image" content="https://knovay.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/kv/fonts/source-sans-3-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/kv/fonts/source-serif-4-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
+<link rel="stylesheet" href="/assets/kv/la/la.css?v=90a49b2adc">
+<link rel="stylesheet" href="/assets/kv/view3d/view3d.css?v=089b612b97">
+<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=44392f4acd">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+
+</head>
+<body>
+<a class="kv-skip" href="#main">Skip to content</a>
+<header class="kv-header kv-header--platform"><div class="kv-wrap">
+<a class="kv-brand" href="/" aria-label="Knovay home"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg><b>Knovay</b></a>
+<nav class="kv-nav" id="kv-nav" aria-label="Main"><a href="/explore/">Explore</a><a href="/subjects/" aria-current="page">Subjects</a><a href="/#paths">Guided paths</a><a href="/#teachers">Teachers</a><div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="kv-labs-list" id="kv-labs-list" hidden><li><a href="https://geoproof.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg><span><b>GeoProof</b><small>Geometry explorers</small></span></a></li><li><a href="https://physica.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg><span><b>Physica</b><small>Physics experiments</small></span></a></li><li><a href="https://calculo.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Calculo</b><small>Calculus labs</small></span></a></li><li><a href="https://knovay.com/linear-algebra/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span><b>Linearia</b><small>Linear algebra laboratory</small></span></a></li><li><a href="https://uil.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg><span><b>UIL Practice</b><small>UIL contest practice</small></span></a></li><li><a href="https://knovay.com/games/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg><span><b>Math Games</b><small>Puzzles and games</small></span></a></li></ul></div><a href="/about/">About</a><a class="kv-show-xs" href="/settings/">Settings</a></nav>
+<div class="kv-tools">
+<a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
+<button class="kv-iconbtn" type="button" data-kv-theme title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
+<a class="kv-iconbtn kv-hide-xs" href="/settings/" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M10.23 4.61 10.43 1.52h3.14l.2 3.09 2.2.91 2.34-2.04 2.21 2.21-2.04 2.34.91 2.2 3.09.2v3.14l-3.09.2-.91 2.2 2.04 2.34-2.21 2.21-2.34-2.04-2.2.91-.2 3.09h-3.14l-.2-3.09-2.2-.91-2.34 2.04-2.21-2.21 2.04-2.34-.91-2.2-3.09-.2v-3.14l3.09-.2.91-2.2-2.04-2.34 2.21-2.21 2.34 2.04zM15.7 12a3.7 3.7 0 1 0-7.4 0 3.7 3.7 0 0 0 7.4 0z"/></svg><span class="kv-visually-hidden">Settings</span></a>
+<button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
+</div></div></header>
+<main id="main">
+<div class="la-page" data-explorer="contour-map" data-product="calculo"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/dev/calculo-3d-reference/">Calculo 3D reference pages</a></li><li><span aria-current="page">A contour map and its surface</span></li></ol></nav><p class="la-devnote" role="note"><b>Developer reference, not published.</b> Milestone 3A.0 reference implementation, generated for developers only. It is not in the site’s menus, search or sitemap, and it is excluded from the deployed site.</p><p class="la-eyebrow">Calculo 3D reference pages, introductory</p><h1>A contour map and its surface</h1><p class="kv-lede">Choose a level. The curve where the surface has that height appears on the surface and on the map.</p></div></div>
+<noscript><div class="kv-wrap"><p class="kv-notice">This page needs JavaScript to draw the surface and its contour map.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface and its contour map</h2>
+    <div id="c3-view"></div>
+    <figure class="la-figure">
+      <svg id="c3-map" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-map-t" aria-describedby="c3-map-d"><title id="c3-map-t">Contour map: the level curves of f seen from above</title></svg>
+      <figcaption class="la-help" id="c3-map-d"></figcaption>
+    </figure>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-f-h">
+    <h2 id="c3-f-h" class="la-h2">The function</h2>
+    <label class="c3-label" for="c3-f">z = f(x, y) =</label>
+    <input id="c3-f" class="c3-input" type="text" value="2exp(-((x-1)^2+y^2)) + 1.6exp(-((x+1.2)^2+(y-0.5)^2)/0.6) - 0.5exp(-(x^2+(y+1.4)^2))" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg">
+    <p class="la-help" id="c3-f-read"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-c">Highlighted level c = <output id="c3-c-out" for="c3-c"></output></label>
+    <input id="c3-c" type="range" min="-2" max="2" step="0.05" value="0.5">
+    <p class="c3-check"><label><input id="c3-on-surface" type="checkbox" checked> Show the level curves on the surface</label></p>
+    <dl class="c3-readouts">
+      <dt>Level curve f = c</dt><dd id="c3-pieces" aria-live="polite"></dd>
+      <dt class="kv-visually-hidden">Drawing</dt><dd id="c3-fallback" class="la-help"></dd>
+      <dt>Other levels</dt><dd id="c3-levels"></dd>
+    </dl>
+    <p class="la-help">Click the surface to put a probe there; it appears on both views.</p>
+    <dl class="c3-readouts"><dt>Probe</dt><dd id="c3-probe"></dd></dl>
+  </section>
+</div>
+<section class="kv-section" aria-labelledby="c3-how-h"><div class="kv-wrap">
+  <h2 id="c3-how-h">What this page demonstrates</h2>
+  <ul>
+    <li>Contour lines by marching squares, with each crossing refined on f itself (not by straight-line interpolation alone), and saddle cells decided by f at the cell's centre.</li>
+    <li>The same level drawn on the surface and on the flat map, and the number of separate pieces of the level curve inside the window.</li>
+    <li>Picking: a click on the surface finds the nearest triangle under the pointer, the same way whichever library draws.</li>
+  </ul>
+</div></section>
+<section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
+<ul class="la-devlist"><li><a href="/dev/calculo-3d-reference/surface/">A surface z = f(x, y)</a></li><li><a href="/dev/calculo-3d-reference/tangent-plane/">A saddle and its tangent plane</a></li><li><a href="/dev/calculo-3d-reference/space-curve/">A curve in space</a></li><li><a href="/dev/calculo-3d-reference/vector-field/">A vector field in space</a></li><li><a href="/dev/calculo-3d-reference/derivatives/">Derivatives and kinds of result</a></li></ul>
+<p class="la-help">These are technical reference pages for the shared engine, not finished explorers. <a href="/dev/calculo-3d-reference/">All Calculo 3D reference pages explorers</a>.</p></div></section></div>
+</main>
+<footer class="kv-footer"><div class="kv-wrap"><div class="kv-cols">
+<div class="kv-about"><b><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg>Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
+<nav aria-labelledby="kv-f-labs"><h2 id="kv-f-labs">Labs</h2><ul><li><a href="https://geoproof.knovay.com/">GeoProof</a></li><li><a href="https://physica.knovay.com/">Physica</a></li><li><a href="https://calculo.knovay.com/">Calculo</a></li><li><a href="https://knovay.com/linear-algebra/">Linearia</a></li><li><a href="https://uil.knovay.com/">UIL Practice</a></li><li><a href="https://knovay.com/games/">Math Games</a></li><li><a href="/explore/">Search all labs</a></li></ul></nav>
+<nav aria-labelledby="kv-f-subj"><h2 id="kv-f-subj">Subjects</h2><ul><li><a href="/subjects/geometry/">Geometry</a></li><li><a href="/subjects/trigonometry/">Trigonometry</a></li><li><a href="/subjects/calculus/">Calculus</a></li><li><a href="/subjects/number-and-algebra/">Number and algebra</a></li><li><a href="/subjects/logic-and-strategy/">Logic and strategy</a></li><li><a href="/subjects/probability-and-statistics/">Probability and statistics</a></li><li><a href="/subjects/">All subjects</a></li></ul></nav>
+<nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/#teachers">For teachers</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
+</div><div class="kv-legal">&copy; 2026 Knovay. Free to use, no account needed.</div></div></footer>
+<script src="/assets/kv/kv-analytics.js?v=8e5a12172d" defer></script>
+<script src="/assets/kv/kv-search.js?v=f486b335b9" defer></script>
+<script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
+<script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
+
+<script type="module" src="/assets/kv/calc3d/contour-map.js?v=79c892a9b7"></script>
+</body>
+</html>

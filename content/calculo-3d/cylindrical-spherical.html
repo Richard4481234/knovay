@@ -1,0 +1,79 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to convert coordinates and draw the coordinate surfaces. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The point and its coordinate surfaces</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> Cylindrical (r, θ, z): x = r cos θ, y = r sin θ, with r ≥ 0 and θ in [0, 2π). Spherical (ρ, θ, φ): x = ρ sin φ cos θ, y = ρ sin φ sin θ, z = ρ cos φ, with ρ ≥ 0 and φ in [0, π]. φ is measured down from the positive z-axis; some physics books call this angle θ and use φ for the angle in the xy-plane.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-p-h">
+    <h2 id="c3-p-h" class="la-h2">The point</h2>
+    <div class="la-tabs" role="tablist" aria-label="Enter the point in">
+      <button type="button" role="tab" id="c3-tab-car" aria-selected="true" aria-controls="c3-entry">Cartesian</button>
+      <button type="button" role="tab" id="c3-tab-cyl" aria-selected="false" aria-controls="c3-entry" tabindex="-1">Cylindrical</button>
+      <button type="button" role="tab" id="c3-tab-sph" aria-selected="false" aria-controls="c3-entry" tabindex="-1">Spherical</button>
+    </div>
+    <div id="c3-entry" role="tabpanel" aria-labelledby="c3-tab-car">
+      <div class="c3-row"><label><span id="c3-n0">x</span> <input class="c3-input" id="c3-e0" value="1" autocomplete="off"></label><label><span id="c3-n1">y</span> <input class="c3-input" id="c3-e1" value="1" autocomplete="off"></label><label><span id="c3-n2">z</span> <input class="c3-input" id="c3-e2" value="sqrt(2)" autocomplete="off"></label></div>
+      <p class="la-help">Exact entries: <code>sqrt(2)</code>, <code>2pi/3</code>, <code>1/2</code>. Or drag the point in the view (it moves in steps of 0.25 and switches to Cartesian).</p>
+    </div>
+    <p class="la-msg" id="c3-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <table class="c3-table c3-coords" aria-label="The point in the three systems">
+      <thead><tr><th scope="col">System</th><th scope="col">Coordinates</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Cartesian (x, y, z)</th><td id="c3-car"></td></tr>
+        <tr><th scope="row">Cylindrical (r, θ, z)</th><td id="c3-cyl"></td></tr>
+        <tr><th scope="row">Spherical (ρ, θ, φ)</th><td id="c3-sph"></td></tr>
+      </tbody>
+    </table>
+    <p class="la-help" id="c3-check" aria-live="polite"></p>
+    <p class="la-help" id="c3-pnotes"></p>
+    <fieldset class="c3-fs"><legend>Coordinate surfaces through the point</legend>
+      <div class="c3-chips">
+        <label class="c3-radio"><input type="radio" name="c3-surf" value="none"> None</label>
+        <label class="c3-radio"><input type="radio" name="c3-surf" value="cyl" checked> Cylindrical</label>
+        <label class="c3-radio"><input type="radio" name="c3-surf" value="sph"> Spherical</label>
+      </div>
+      <p class="la-help" id="c3-surfdesc"></p>
+    </fieldset>
+    <h2 class="la-h2" id="c3-reg-h">A region</h2>
+    <p class="c3-check"><label><input id="c3-reg-on" type="checkbox"> Draw a region described by bounds</label></p>
+    <div id="c3-reg" hidden>
+      <div class="c3-chips" role="radiogroup" aria-label="Region in"><label class="c3-radio"><input type="radio" name="c3-rsys" value="cyl"> Cylindrical</label><label class="c3-radio"><input type="radio" name="c3-rsys" value="sph" checked> Spherical</label></div>
+      <div class="c3-row" id="c3-rb"></div>
+      <p class="la-msg" id="c3-rmsg" role="alert"></p>
+      <p class="la-help" id="c3-rdesc" aria-live="polite"></p>
+    </div>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this point</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="phi-quarter"><b>On a cone and a cylinder.</b> Find a point with φ = π/4 exactly and r = 1 exactly. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="ice-cream"><b>An ice-cream cone.</b> Describe the solid inside the sphere ρ = 2 and inside the cone φ = π/6 by choosing spherical bounds. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="rho-equals-r"><b>ρ = r.</b> Find a point, other than the origin, where ρ = r. Where are all such points? <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: three ways to name a point</summary>
+  <h3>Cylindrical coordinates</h3>
+  <p>Keep z, and describe (x, y) in polar coordinates: r is the distance from the z-axis and θ the angle from the positive x-axis. So x = r cos θ, y = r sin θ, and back again r = √(x² + y²), with θ found from the direction of (x, y) (all four quadrants, not just arctan(y/x)). The <b>coordinate surfaces</b> r = constant, θ = constant and z = constant are a cylinder around the z-axis, a half-plane hinged on it, and a horizontal plane.</p>
+  <h3>Spherical coordinates</h3>
+  <p>ρ is the distance from the origin, θ the same angle as in cylindrical coordinates, and φ the angle down from the positive z-axis, from 0 (straight up) to π (straight down). So z = ρ cos φ and r = ρ sin φ, which gives x = ρ sin φ cos θ and y = ρ sin φ sin θ. The coordinate surfaces are spheres ρ = constant, half-planes θ = constant and cones φ = constant (a cone opening upward for φ &lt; π/2, the xy-plane for φ = π/2, downward beyond).</p>
+  <h3>Not one name per point</h3>
+  <p>(r, θ, z) and (r, θ + 2π, z) are the same point, so this page reports θ in [0, 2π) and reduces any other angle you type, saying so. On the z-axis r = 0 and every θ gives the same point: θ is <b>undefined</b> there, not 0. At the origin ρ = 0 and both θ and φ are undefined. A negative r or ρ is refused: they are distances.</p>
+  <h3>Regions</h3>
+  <p>Regions with circular symmetry have simple bounds in these coordinates. The solid inside the sphere ρ = 2 and inside the cone φ = π/6 (an ice-cream cone) is 0 ≤ ρ ≤ 2, 0 ≤ θ ≤ 2π, 0 ≤ φ ≤ π/6: three constant bounds for a shape whose Cartesian description is awkward. Triple integrals over such regions come later, with the volume factors r and ρ² sin φ.</p>
+  <h3>Exact and approximate</h3>
+  <p>Every conversion is exact: √2, 2π/3, arctan(2), arccos(2/3). Angles that are multiples of π/6 or π/4 are recognised, but only after checking exactly that they give back the point. The page then converts back and says whether the result equals the original exactly, or only to floating-point accuracy (when the engine cannot simplify, as with cos(arctan 2)).</p>
+  </details>
+</div></section>

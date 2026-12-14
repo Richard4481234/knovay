@@ -1,0 +1,25 @@
+{
+ "what": "Canvas 2D fallback on the reference pages at view.detail.canvas, CPU slowed 4x, pixel ratio 2, 3 page loads x 40 frames each; software, not a real device",
+ "results": {
+  "surface": {
+   "median": 6,
+   "p95": 13.6
+  },
+  "tangent-plane": {
+   "median": 8.3,
+   "p95": 18.7
+  },
+  "contour-map": {
+   "median": 13.1,
+   "p95": 22.3
+  },
+  "space-curve": {
+   "median": 13.4,
+   "p95": 21.5
+  },
+  "vector-field": {
+   "median": 9.2,
+   "p95": 18.1
+  }
+ }
+}

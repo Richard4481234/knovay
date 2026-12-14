@@ -1,0 +1,154 @@
+/* Calculo 3D (Milestone 3A.0): Calculo's own colour on pages that use Linearia's explorer layout (la.css). */
+.la-page[data-product="calculo"] .kv-pagehead { border-bottom-color: var(--kv-calc); }
+.la-page[data-product="calculo"] .la-eyebrow { color: var(--kv-calc-ink); }
+.la-page[data-product="calculo"] .la-badge { background: var(--kv-calc-tint); color: var(--kv-calc-ink); border-color: var(--kv-calc); }
+html[data-dark] .la-page[data-product="calculo"] .la-badge { background: #0F2A22; }   /* kv.css has no dark Calculo tint; ink #6FD3B0 on this is 9:1 */
+.la-devnote { margin: 0 0 var(--kv-s3); padding: 8px 12px; border-left: 4px solid var(--kv-gold); background: var(--kv-paper-2); font-size: var(--kv-fs-sm); }
+.c3-label { display: block; margin: var(--kv-s3) 0 4px; font-weight: 600; }
+.c3-check { margin: var(--kv-s2) 0 0; }
+.c3-check input { margin-right: 6px; width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
+.c3-input { width: 100%; min-height: 44px; padding: 6px 10px; border: 2px solid var(--kv-line-strong); border-radius: var(--kv-r-control); background: var(--kv-paper); color: var(--kv-ink); font: 600 var(--kv-fs-md)/1.2 var(--kv-sans, inherit); }
+.c3-input[aria-invalid="true"] { border-color: var(--kv-err); }
+.c3-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--kv-s2); }
+.c3-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.c3-readouts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: var(--kv-s3) 0; }
+.c3-readouts dt { font-weight: 600; }
+.c3-readouts dd { margin: 0; overflow-wrap: anywhere; }
+.c3-readouts dd[data-kind="undefined"], .c3-readouts dd[data-kind="indeterminate"], .c3-readouts dd[data-kind="divergent"], .c3-readouts dd[data-kind="unresolved"] { color: var(--kv-err); }
+.c3-devtools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kv-s2); margin: var(--kv-s2) 0 0; padding: 8px; border: 1px dashed var(--kv-line-strong); border-radius: var(--kv-r-control); font-size: var(--kv-fs-sm); }
+.c3-devtools select, .c3-panel select { min-height: 36px; }
+.c3-map { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #fff; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); }
+.c3-map .c3-level { fill: none; stroke: #5b6473; stroke-width: 1; }
+.c3-map .c3-level-hi { fill: none; stroke: #C2410C; stroke-width: 3; }
+.c3-map .c3-probe { fill: #C2410C; stroke: #fff; stroke-width: 2; }
+.c3-map .c3-axis { stroke: #1b2433; stroke-width: 1; }
+.c3-map .c3-wait, .c3-plot .c3-wait { fill: #5b6473; font-size: 16px; }
+.c3-table { border-collapse: collapse; margin: var(--kv-s2) 0; }
+.c3-table th, .c3-table td { border: 1px solid var(--kv-line); padding: 6px 10px; text-align: left; vertical-align: top; }
+.la-devlist { columns: 2; }
+
+/* Milestone 3A explorers */
+.c3-select { min-height: 40px; margin-left: 6px; padding: 2px 8px; border: 2px solid var(--kv-line-strong); border-radius: var(--kv-r-control); background: var(--kv-paper); color: var(--kv-ink); font: 600 var(--kv-fs-sm)/1.2 var(--kv-sans, inherit); }
+.c3-point { border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); padding: var(--kv-s2) var(--kv-s3) var(--kv-s3); margin: 0 0 var(--kv-s3); }
+.c3-point legend, .c3-fs legend { font-weight: 700; padding: 0 6px; }
+.c3-point label, .c3-row > label { display: block; font-weight: 600; font-size: var(--kv-fs-sm); }
+.c3-point .c3-input, .c3-row > label .c3-input { margin-top: 4px; }
+.c3-fs { border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); padding: var(--kv-s2) var(--kv-s3) var(--kv-s3); margin: 0 0 var(--kv-s3); }
+.c3-inline { display: inline-block; width: 5.2em; min-height: 40px; margin: 2px 2px; text-align: center; }
+.c3-eqline { line-height: 2.6; }
+.c3-steps { padding-left: 1.4em; font-size: var(--kv-fs-sm); }
+.c3-aside { margin: var(--kv-s5) 0; padding: var(--kv-s3) var(--kv-s4); border-left: 4px solid var(--kv-calc); background: var(--kv-paper-2); }
+.c3-aside h3 { margin: 0 0 var(--kv-s2); font-size: var(--kv-fs-md); }
+.c3-aside p { margin: var(--kv-s2) 0; }
+.c3-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: var(--kv-s2) 0; font-size: var(--kv-fs-sm); }
+.c3-key::before { content: ""; display: inline-block; width: 18px; height: 4px; margin-right: 6px; vertical-align: middle; border-radius: 2px; background: var(--c3-key, #5b6473); }
+.c3-key-p { --c3-key: #C2410C; } .c3-key-q { --c3-key: #1D4ED8; } .c3-key-seg { --c3-key: #0A6E52; } .c3-key-box { --c3-key: #8A93A3; }
+.c3-key-t { --c3-key: #C2410C; } .c3-key-n { --c3-key: #1D4ED8; } .c3-key-b { --c3-key: #7E22CE; } .c3-key-v { --c3-key: #0A6E52; } .c3-key-a { --c3-key: #B45309; }
+.c3-key-sec { --c3-key: #7E22CE; } .c3-key-curve { --c3-key: #0A6E52; } .c3-key-trace { --c3-key: #C2410C; } .c3-key-plane { --c3-key: #6B8FD6; }
+.c3-map .c3-dom-in { fill: #9fd8c2; } .c3-map .c3-dom-edge { fill: #d4efe4; } .c3-map .c3-dom-out { fill: #e4e7ec; }
+.c3-map .c3-dom-cut { fill: none; stroke: #B42318; stroke-width: 2.5; }
+.c3-map .c3-dom-hole { fill: #fff; stroke: #B42318; stroke-width: 2.5; }
+.c3-map .c3-conic { fill: none; stroke: #C2410C; stroke-width: 3; }
+.c3-map .c3-grid { stroke: #e4e7ec; stroke-width: 1; }
+.c3-map .c3-tick { font: 12px var(--kv-sans, sans-serif); fill: #3b4352; }
+.c3-map .c3-cross { fill: #fff; stroke: #1b2433; stroke-width: 2; }
+html[data-dark] .c3-map { background: #0f1724; border-color: #2b3646; }
+html[data-dark] .c3-map .c3-axis { stroke: #c9d1dd; }
+html[data-dark] .c3-map .c3-level { stroke: #9aa5b5; }
+html[data-dark] .c3-map .c3-level-hi, html[data-dark] .c3-map .c3-conic { stroke: #FB923C; }
+html[data-dark] .c3-map .c3-dom-in { fill: #1f5c47; } html[data-dark] .c3-map .c3-dom-edge { fill: #173a2e; } html[data-dark] .c3-map .c3-dom-out { fill: #1b2230; }
+html[data-dark] .c3-map .c3-dom-cut { stroke: #F87171; } html[data-dark] .c3-map .c3-dom-hole { fill: #0f1724; stroke: #F87171; }
+html[data-dark] .c3-map .c3-grid { stroke: #222c3a; } html[data-dark] .c3-map .c3-tick { fill: #c9d1dd; }
+.c3-progress { display: flex; align-items: center; gap: var(--kv-s2); margin: var(--kv-s2) 0; }
+.c3-progress progress { flex: 1; height: 10px; }
+.c3-vec { font-variant-numeric: tabular-nums; }
+.c3-done { margin-left: 4px; }
+@media (max-width: 600px) { .c3-inline { width: 4.2em; } }
+.c3-wide { width: 100%; margin-left: 0; }
+.c3-sign { min-width: 40px; font-size: var(--kv-fs-md); }
+.c3-radio { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid var(--kv-line-strong); border-radius: var(--kv-r-chip); font-weight: 600; cursor: pointer; }
+.c3-radio input { width: 1.1em; height: 1.1em; }
+.c3-domainfig .c3-map, .c3-insetfig .c3-map { max-width: 340px; }
+.la-panelcol input[type="range"] { width: 100%; min-height: 32px; }
+.c3-modetabs { margin-top: var(--kv-s4); margin-bottom: 0; }
+.c3-mapfig .c3-map { max-width: 420px; }
+.c3-key-dir { --c3-key: #12305A; }
+.v3d-label.c3-dot { font-size: 13px; }
+/* the Calculo 3D activities (lesson pages load this stylesheet through the lab's lessonSims) */
+.kl-sim .c3-map .kl-mt-path { fill: none; stroke: #7E22CE; stroke-width: 3; stroke-linecap: round; }
+html[data-dark] .kl-sim .c3-map .kl-mt-path { stroke: #C084FC; }
+.kl-sim .c3-map .c3-tick { font-size: 15px; font-weight: 700; }
+.kl-sim-view { min-height: 260px; }
+.kl-sim-fig { margin: var(--kv-s3) 0 0; }
+.kl-sim-fig .c3-map { max-width: 360px; }
+.kl-sim-caption { font-size: var(--kv-fs-sm); color: var(--kv-text-2); margin: 6px 0 0; }
+/* white numbers need at least 4.5 : 1: --kv-calc (#0E8A67) gives 4.3, so the darker Calculo ink (#0A6E52, 6.3), fixed in both
+   themes because the dark theme's ink is light (Milestone 3B; axe skipped the one-digit numbers 1–9, not 10–15) */
+.la-page[data-product="calculo"] .la-step-n { background: #0A6E52; }
+.la-page[data-product="calculo"] .la-path { border-left-color: var(--kv-calc); }
+.la-page[data-product="calculo"] .la-qgroup { border-top-color: var(--kv-calc); }
+.c3-tablebox { margin: var(--kv-s3) 0; }
+.c3-tablebox summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.c3-tablebox > div { overflow-x: auto; }
+.c3-values { font-variant-numeric: tabular-nums; font-size: var(--kv-fs-sm); }
+.c3-values caption { text-align: left; color: var(--kv-text-2); padding-bottom: 4px; }
+.c3-coords { width: 100%; }
+
+/* Display formulas (a paragraph of mathematics) may break at their spaces on a narrow screen; Knovay's .kv-math keeps
+   inline mathematics on one line, which made these wider than a phone (390 px) and scrolled the whole page sideways. */
+p.kv-math { white-space: normal; }
+
+/* Milestone 3B: maps and graphs */
+.c3-plot { display: block; width: 100%; height: auto; aspect-ratio: 400 / 220; background: #fff; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); }
+.c3-plot .c3-plotbg { fill: transparent; }
+.c3-plot .c3-curve, .c3-map .c3-curve { fill: none; stroke: #0A6E52; stroke-width: 2.5; }
+.c3-plot .c3-tan, .c3-map .c3-tan { fill: none; stroke: #C2410C; stroke-width: 2; }
+.c3-plot .c3-sec, .c3-map .c3-sec { fill: none; stroke: #1D4ED8; stroke-width: 2; stroke-dasharray: 6 4; }
+.c3-plot .c3-mark { stroke: #9AA3B2; stroke-width: 1; stroke-dasharray: 3 3; }
+.c3-plot .c3-pt, .c3-map .c3-pt { fill: #C2410C; stroke: #fff; stroke-width: 2; }
+.c3-plot .c3-pt2, .c3-map .c3-pt2 { fill: #1D4ED8; stroke: #fff; stroke-width: 2; }
+.c3-plot .c3-axis { stroke: #1b2433; stroke-width: 1; }
+.c3-plot .c3-tick { font: 12px var(--kv-sans, sans-serif); fill: #3b4352; }
+.c3-map .c3-grad { stroke: #12305a; stroke-width: 3; } .c3-map .c3-grad .c3-head { fill: #12305a; stroke: none; }
+.c3-map .c3-dir { stroke: #C2410C; stroke-width: 3; } .c3-map .c3-dir .c3-head { fill: #C2410C; stroke: none; }
+.c3-map .c3-vel { stroke: #0A6E52; stroke-width: 3; } .c3-map .c3-vel .c3-head { fill: #0A6E52; stroke: none; }
+.c3-map .c3-gg { stroke: #7E22CE; stroke-width: 3; } .c3-map .c3-gg .c3-head { fill: #7E22CE; stroke: none; }
+.c3-map .c3-path { fill: none; stroke: #0A6E52; stroke-width: 2.5; }
+.c3-map .c3-constraint { fill: none; stroke: #7E22CE; stroke-width: 3.5; }
+.c3-map .c3-region { fill: rgba(10, 110, 82, 0.10); stroke: #0A6E52; stroke-width: 2.5; }
+.c3-map .c3-region-open { fill: rgba(10, 110, 82, 0.10); stroke: #0A6E52; stroke-width: 2.5; stroke-dasharray: 6 5; }
+.c3-map .c3-level-on { fill: none; stroke: #C2410C; stroke-width: 2.5; }
+.c3-map .c3-cand { fill: #fff; stroke: #1b2433; stroke-width: 2; }
+.c3-map .c3-cand-max, .c3-plot .c3-cand-max { fill: #C2410C; stroke: #1b2433; stroke-width: 1.5; }
+.c3-map .c3-cand-min, .c3-plot .c3-cand-min { fill: #1D4ED8; stroke: #1b2433; stroke-width: 1.5; }
+.c3-map .c3-sing { fill: #fff; stroke: #B42318; stroke-width: 3; }
+.c3-map .c3-unconfirmed { stroke-dasharray: 2 2; }
+.c3-table tr.c3-unconfirmed th, .c3-table tr.c3-unconfirmed td { font-style: italic; }
+.c3-map .c3-eig { stroke: #7E22CE; stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
+.c3-formula { font-variant-numeric: tabular-nums; }
+.c3-verdict { border-left: 4px solid var(--kv-line); padding: var(--kv-s1, 6px) var(--kv-s2, 10px); margin: var(--kv-s2, 10px) 0; }
+.c3-verdict[data-kind="proved"] { border-color: #0A6E52; } .c3-verdict[data-kind="disproved"] { border-color: #B42318; } .c3-verdict[data-kind="evidence"] { border-color: #B45309; }
+html[data-dark] .c3-plot { background: #0f1724; border-color: #2b3646; }
+html[data-dark] .c3-plot .c3-axis { stroke: #c9d1dd; } html[data-dark] .c3-plot .c3-tick, html[data-dark] .c3-map .c3-tick { fill: #c9d1dd; }
+html[data-dark] .c3-plot .c3-curve, html[data-dark] .c3-map .c3-curve, html[data-dark] .c3-map .c3-path { stroke: #34D399; }
+html[data-dark] .c3-plot .c3-tan, html[data-dark] .c3-map .c3-tan, html[data-dark] .c3-map .c3-level-on { stroke: #FB923C; }
+html[data-dark] .c3-plot .c3-sec, html[data-dark] .c3-map .c3-sec { stroke: #93C5FD; }
+html[data-dark] .c3-map .c3-grad { stroke: #BFDBFE; } html[data-dark] .c3-map .c3-grad .c3-head { fill: #BFDBFE; }
+html[data-dark] .c3-map .c3-dir { stroke: #FB923C; } html[data-dark] .c3-map .c3-dir .c3-head { fill: #FB923C; }
+html[data-dark] .c3-map .c3-vel { stroke: #34D399; } html[data-dark] .c3-map .c3-vel .c3-head { fill: #34D399; }
+html[data-dark] .c3-map .c3-gg, html[data-dark] .c3-map .c3-constraint, html[data-dark] .c3-map .c3-eig { stroke: #D8B4FE; } html[data-dark] .c3-map .c3-gg .c3-head { fill: #D8B4FE; }
+html[data-dark] .c3-map .c3-region, html[data-dark] .c3-map .c3-region-open { fill: rgba(52, 211, 153, 0.12); stroke: #34D399; }
+html[data-dark] .c3-map .c3-cand, html[data-dark] .c3-map .c3-sing { fill: #0f1724; }
+.c3-key-tan { --c3-key: #C2410C; } .c3-key-secb { --c3-key: #1D4ED8; } .c3-key-grad { --c3-key: #12305A; } .c3-key-u { --c3-key: #C2410C; }
+.c3-key-path { --c3-key: #0A6E52; } .c3-key-con { --c3-key: #7E22CE; } .c3-key-quad { --c3-key: #7E22CE; } .c3-key-region { --c3-key: #0A6E52; }
+.c3-radios { border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); padding: 6px 12px 10px; margin: var(--kv-s2, 10px) 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.c3-radios legend { padding: 0 4px; }
+/* Milestone 3B (layout shift): the 3D view is built by script after the page has been laid out. Until then its place
+   is kept: the drawing area's own shape (4 : 3, as .v3d-stage in view3d.css) plus about the height of the buttons and
+   the shortest description under it, so the content below does not jump when the view appears. */
+#c3-view:empty { box-sizing: content-box; aspect-ratio: 4 / 3; max-height: 78vh; padding-bottom: 120px; }
+@media (max-width: 600px) { #c3-view:empty { padding-bottom: 200px; } }
+/* Milestone 3B.1: the hub's list of what each kind of result means */
+.la-results { max-width: 70ch; margin: 0 0 var(--kv-s4); }
+.la-results dt { font-weight: 700; margin-top: var(--kv-s2); }
+.la-results dd { margin: 2px 0 0; }
