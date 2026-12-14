@@ -442,6 +442,10 @@ def check_c2(C, D):
     C.eq('c2 Fubini', sp.integrate(sp.integrate(f, (y, 0, 1)), (x, 0, 1)), sp.pi / 4, 'dy dx')
     C.eq('c2 Fubini', sp.integrate(sp.integrate(f, (x, 0, 1)), (y, 0, 1)), -sp.pi / 4, 'dx dy')
     C.eq('c2 Fubini', sp.integrate(f.subs(x, sp.Rational(1, 2)), (y, 0, 1)), sp.Rational(4, 5), 'the slice at x = 1/2')
+    # the page's numerical illustration, slice by slice: within 10⁻⁶ of ±π/4 (the outer integral is improper at 0)
+    if D.get('c2fubini'):
+        C.floating('c2 Fubini illustration', D['c2fubini']['yx'], math.pi / 4, 1e-6, 'dy dx, slice by slice')
+        C.floating('c2 Fubini illustration', D['c2fubini']['xy'], -math.pi / 4, 1e-6, 'dx dy, slice by slice')
 
 
 # ---------------------------------------------------------------- C3, C4, C5

@@ -5,7 +5,7 @@
 import * as S from '../calc/sym.js';
 import { Q } from '../la/rational.js';
 import * as P from '../calc/poly.js';
-import { integrate as quad1, quad as quadF } from '../calc/quad.js';
+import { integrate as quad1 } from '../calc/quad.js';
 import { sig } from '../calc/result.js';
 import { parseRegion, mapper, sameRegion, describeIntegral } from '../calc/regions.js';
 import { paramSurface, ramp, segments } from '../view3d/meshes.js';
@@ -48,8 +48,9 @@ function parseAll(o) {
 
 // ---------------------------------------------------------------- computing
 const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: async (by, st) => {
-  if (st.cancelled || st.failed) { results = { yx: null, xy: null }; sameFound = null; showAll(); return; }
+  if (st.cancelled || st.failed) { results = { yx: null, xy: null }; sameFound = null; fubFound = null; showAll(); return; }
   sameFound = by.same && by.same.kind === 'same' ? by.same : null;
+  fubFound = by.fub && by.fub.kind === 'fubini' ? by.fub : null;
   for (const o of ['yx', 'xy']) {
     results[o] = parsed[o].length && parsed[o].length === pieces[o].length ? await combine(parsed[o].map((_, i) => by[`${o}:${i}`])) : null;
     areas[o] = parsed[o].length && parsed[o].length === pieces[o].length ? await combine(parsed[o].map((_, i) => by[`a${o}:${i}`])) : null;
@@ -83,8 +84,9 @@ async function recompute(byLearner) {
     }
   }
   setText($('#c3-r-msg'), msgs.join(' '));
-  results = { yx: null, xy: null }; areas = { yx: null, xy: null }; sameFound = null; showAll();
+  results = { yx: null, xy: null }; areas = { yx: null, xy: null }; sameFound = null; fubFound = null; showAll();
   const items = [];
+  if (isFubini()) items.push({ key: 'fub', fubini: preset.f });
   if (parsed.yx.length && parsed.xy.length && parsed.yx.length === pieces.yx.length && parsed.xy.length === pieces.xy.length) {
     const specs = (o) => pieces[o].map((b) => ({ system: 'cartesian2', order: ORDERS[o], bounds: b }));
     items.push({ key: 'same', same: { a: specs('yx'), b: specs('xy') } });
@@ -139,20 +141,15 @@ async function compare() {
   }
   setText(el, t);
 }
+// the slices are integrated in the worker (intcalc.js: fubiniSlices), with the integrals
+let fubFound = null;
+const isFubini = () => !!(preset && preset.fubini && F && S.key(F.expr) === S.key(S.fromText(preset.f, ['x', 'y']).expr));
 function fubiniBox() {
   const box = $('#c3-fubini');
-  if (!preset || !preset.fubini || !F || S.key(F.expr) !== S.key(S.fromText(preset.f, ['x', 'y']).expr)) { box.hidden = true; return; }
+  if (!isFubini()) { box.hidden = true; return; }
   box.hidden = false;
-  if (!box.dataset.done) {
-    box.dataset.done = '1';
-    // one integral at a time, numerically: the inner integral for each x > 0 is proper; the outer one is improper at
-    // x = 0 (the inner integral diverges there), and is computed only to illustrate
-    const fx = S.compileFloat(S.fromText(preset.f, ['x', 'y']));
-    const inner = (o, t) => { const r = quadF(o === 'yx' ? (y) => fx([t, y]) : (x) => fx([x, t]), 0, 1, { tol: 1e-11, maxEval: 60000 }); return r.kind === 'approx' || r.kind === 'exact' ? r.value : NaN; };
-    const outer = (o) => { let s = 0; const n = 400, g1 = 0.5 - 0.5 / Math.sqrt(3), g2 = 0.5 + 0.5 / Math.sqrt(3); for (let k = 0; k < n; k++) { const a = k / n, h = 1 / n; s += (inner(o, a + h * g1) + inner(o, a + h * g2)) * h / 2; } return s; };
-    const v1 = outer('yx'), v2 = outer('xy');
-    box.innerHTML = `<p><b>Fubini’s counterexample.</b> The engine refuses ∬ f dA here: f is not defined at (0, 0), a corner of the square, and is unbounded near it, so the double integral is improper (in fact ∬ |f| dA is infinite). One integral at a time, the two orders still give numbers, and they disagree:</p><ul><li>dy dx: the inner integral is 1/(1 + x²) for every x &gt; 0 (from ∂/∂y [y/(x² + y²)] = f), and ∫₀¹ dx/(1 + x²) = <b>π/4</b> ≈ 0.785398. Numerically, slice by slice: ≈ ${esc(sig(v1, 6))}.</li><li>dx dy: by the same steps with x and y exchanged, <b>−π/4</b>. Numerically: ≈ ${esc(sig(v2, 6))}.</li></ul><p class="la-help">The numerical values come from 800 slices, each integrated adaptively (each inner integral is proper for x &gt; 0); the outer integral is improper at 0, so they illustrate the exact values and do not replace them. Neither Fubini’s theorem (∬ |f| dA is infinite) nor Tonelli’s (f takes both signs) applies.</p>`;
-  }
+  const num = (v) => (Number.isFinite(v) ? `≈ ${esc(sig(v, 6))}` : 'being computed…');
+  box.innerHTML = `<p><b>Fubini’s counterexample.</b> The engine refuses ∬ f dA here: f is not defined at (0, 0), a corner of the square, and is unbounded near it, so the double integral is improper (in fact ∬ |f| dA is infinite). One integral at a time, the two orders still give numbers, and they disagree:</p><ul><li>dy dx: the inner integral is 1/(1 + x²) for every x &gt; 0 (from ∂/∂y [y/(x² + y²)] = f), and ∫₀¹ dx/(1 + x²) = <b>π/4</b> ≈ 0.785398. Numerically, slice by slice: ${num(fubFound && fubFound.yx)}.</li><li>dx dy: by the same steps with x and y exchanged, <b>−π/4</b>. Numerically: ${num(fubFound && fubFound.xy)}.</li></ul><p class="la-help">The numerical values come from 800 slices, each integrated adaptively (each inner integral is proper for x &gt; 0); the outer integral is improper at 0, so they illustrate the exact values and do not replace them. Neither Fubini’s theorem (∬ |f| dA is infinite) nor Tonelli’s (f takes both signs) applies.</p>`;
 }
 
 // ---------------------------------------------------------------- one slice

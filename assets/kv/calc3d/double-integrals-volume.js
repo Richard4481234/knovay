@@ -150,7 +150,9 @@ function fromJSON(list) {
   for (const [p, comps] of list) { while (t.length <= p) t.push(P.K.of(0)); t[p] = new P.K(comps.map((s) => Q.parse(s))); }
   return new P.KP(t);
 }
-// sums on n × n grids, after the main readouts (exact sums of n = 64 take a moment)
+// sums on n × n grids, after the main readouts, in floating point: the table shows 8 significant digits, and exact
+// sums on a 64 × 64 grid would hold up the page (the readouts above stay exact)
+const riemannFloat = (mm, nn, rr) => riemannSum({ fPoly: null, f, rect, m: mm, n: nn, rule: rr });
 let convTimer = null;
 function convergence() {
   clearTimeout(convTimer);
@@ -158,7 +160,7 @@ function convergence() {
     const el = $('#c3-conv'); if (!el || !rect) return;
     const rows = [];
     for (const k of [1, 2, 4, 8, 16, 32, 64]) {
-      const r1 = riemann(k, k, rule), r2 = rule === 'mid' ? r1 : riemann(k, k, 'mid');
+      const r1 = riemannFloat(k, k, rule), r2 = rule === 'mid' ? r1 : riemannFloat(k, k, 'mid');
       const err = (r) => (integral && (integral.kind === 'exact' || integral.kind === 'approx') && !r.bad ? sig(r.value - integral.value, 3) : '');
       rows.push(`<tr><th scope="row">${k} × ${k}</th>${rule === 'mid' ? '' : `<td>${esc(r1.bad ? 'not defined' : sig(r1.value, 8))}</td><td>${esc(err(r1))}</td>`}<td>${esc(r2.bad ? 'not defined' : sig(r2.value, 8))}</td><td>${esc(err(r2))}</td></tr>`);
     }

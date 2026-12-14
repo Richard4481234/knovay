@@ -5,6 +5,7 @@ import * as S from '../calc/sym.js';
 import { Q } from '../la/rational.js';
 import * as P from '../calc/poly.js';
 import { decide, mapper as mapperOf } from '../calc/regions.js';
+import { quad } from '../calc/quad.js';
 
 // ---------------------------------------------------------------- C1: Riemann sums over a rectangle
 // rect: { a, b, c, d } as readNumber results ({ node, value }); rule: 'll' | 'mid' | 'ur'. Exact (a KP) when fPoly is a
@@ -167,4 +168,16 @@ export function symmetryFindings(region, F) {
     if (!bad && tested > 50) out.push({ axis: axes[a], tested });
   }
   return out;
+}
+
+// ---------------------------------------------------------------- C2: Fubini's counterexample, one order at a time
+// The iterated integrals of f over [0, 1]², numerically, to illustrate the exact values on the page (π/4 and −π/4): for
+// each slice the inner integral is proper (x > 0, or y > 0), computed adaptively; the outer integral, improper at 0, by
+// two-point Gauss on 400 equal pieces. An illustration, not a computation of the (non-existent) double integral.
+export function fubiniSlices(fText) {
+  const fx = S.compileFloat(S.fromText(fText, ['x', 'y']));
+  const inner = (o, t) => { const r = quad(o === 'yx' ? (y) => fx([t, y]) : (x) => fx([x, t]), 0, 1, { tol: 1e-11, maxEval: 60000 }); return r.kind === 'approx' || r.kind === 'exact' ? r.value : NaN; };
+  const g1 = 0.5 - 0.5 / Math.sqrt(3), g2 = 0.5 + 0.5 / Math.sqrt(3), n = 400;
+  const outer = (o) => { let s = 0; for (let k = 0; k < n; k++) { const a = k / n, h = 1 / n; s += (inner(o, a + h * g1) + inner(o, a + h * g2)) * h / 2; } return s; };
+  return { yx: outer('yx'), xy: outer('xy') };
 }

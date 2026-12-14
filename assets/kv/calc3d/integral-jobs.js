@@ -3,9 +3,9 @@
 // worker. The results are plain objects (regions.js), the same either way.
 import * as S from '../calc/sym.js';
 import { parseRegion, integrateSteps, checkRegion, sameRegion, SYSTEMS } from '../calc/regions.js';
-import { symmetryFindings, areaOnce } from './intcalc.js';
+import { symmetryFindings, areaOnce, fubiniSlices } from './intcalc.js';
 
-// job: { items: [{ key, spec, f, opts } | { key, spec, check: true } | { key, spec, f, symmetry: true } | { key, area: { x, y, d } } | { key, same: { a: [spec], b: [spec] } }] } → { items: [{ key, result }] }; yields
+// job: { items: [{ key, spec, f, opts } | { key, spec, check: true } | { key, spec, f, symmetry: true } | { key, area: { x, y, d } } | { key, same: { a: [spec], b: [spec] } } | { key, fubini: f }] } → { items: [{ key, result }] }; yields
 // { item, of, phase, evaluations }. An item with check: true returns the region's check ({ kind: 'check', ok,
 // problems, notes, overlap }): the pages show its notes. The check is the slow part of setting up an integral (interval
 // decisions over the region), so it is made here, off the page, once per region in a job, and shared by the job's
@@ -15,6 +15,11 @@ export function* runIntegralJob(job) {
   const checkOf = (spec, region) => { const k = JSON.stringify(spec); if (!checks.has(k)) checks.set(k, checkRegion(region)); return checks.get(k); };
   for (let i = 0; i < items.length; i++) {
     const { key, spec, f, opts = {} } = items[i];
+    if (items[i].fubini) {   // C2: Fubini's counterexample, each order one slice at a time (an illustration)
+      yield { item: i, of: items.length, key, phase: 'integrating' };
+      try { out.push({ key, result: { kind: 'fubini', ...fubiniSlices(items[i].fubini) } }); } catch (e) { out.push({ key, result: { kind: 'unresolved', reason: e.message } }); }
+      continue;
+    }
     if (items[i].same) {   // C2: are two lists of pieces the same region? (regions.js: test points)
       yield { item: i, of: items.length, key, phase: 'checking' };
       const read = (list) => list.map((sp) => parseRegion(sp)), A = read(items[i].same.a), B = read(items[i].same.b);

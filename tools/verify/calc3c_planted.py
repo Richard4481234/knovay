@@ -133,6 +133,8 @@ def mutations():
         v = only(d['activities'], 'order2', lambda c: (c['v']['lo'], c['v']['hi']) == ('y2', 'sqrty')); v['st'] = {**v['st'], 'match': 1}; d['activities'] = {'order2': [v], 'unwrap': []}
     def m_unwrap(d):                          # the strips computed at the outer radius when the inner rule is chosen
         v = only(d['activities'], 'unwrap', lambda c: c['v']['rule'] == 'inner' and c['v']['n'] == 4); v['st'] = {**v['st'], 'strips': v['st']['strips'] * 1.5}; d['activities'] = {'order2': [], 'unwrap': [v]}
+    def m_fubini_illustration(d):            # the page's slice-by-slice value for dy dx with the wrong sign
+        d['c2fubini'] = {**d['c2fubini'], 'yx': -d['c2fubini']['yx']}
     def m_check(d):                           # crossing bounds accepted by the region check
         v = only(d, 'checks', lambda c: c['name'] == 'crossing bounds'); v['ok'] = True; d['checks'] = [v]
     return [m_missing_r, m_missing_r_numeric, m_swapped_order, m_wrong_split, m_true_claim_denied, m_jacobian_no_abs, m_jacobian_no_abs_fold,
@@ -140,7 +142,7 @@ def mutations():
             m_trig_component, m_polygon, m_tetra_orientation, m_random_region, m_spherical_random, m_fubini_computed, m_witness,
             m_reversed_bounds_accepted, m_scale_exact, m_scale_float, m_riemann_sum, m_riemann_rule, m_plane_claim, m_order_differs,
             m_other_system, m_det, m_det_point, m_sign_kind, m_sign_singular, m_sign_zero, m_fake_overlap, m_missed_overlap, m_squares,
-            m_area_once, m_centre, m_centre_float, m_false_symmetry, m_symmetry_region, m_mass, m_order2, m_order2_match, m_unwrap, m_check]
+            m_area_once, m_centre, m_centre_float, m_false_symmetry, m_symmetry_region, m_mass, m_order2, m_order2_match, m_unwrap, m_fubini_illustration, m_check]
 
 
 AREAS = ['trig', 'shapes', 'regions', 'adversarial', 'scale', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'checks']
@@ -158,6 +160,8 @@ def main():
         for k in AREAS:
             if k not in touched:
                 d[k] = []
+        if d.get('c2fubini') == data.get('c2fubini'):
+            d['c2fubini'] = None
         if d['activities'] == data['activities']:
             d['activities'] = {'order2': [], 'unwrap': []}
         C = K.run(d)

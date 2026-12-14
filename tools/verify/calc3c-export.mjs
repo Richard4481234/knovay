@@ -154,6 +154,9 @@ for (const [name, f, A, B] of c2presets) {
   out.c2.push({ name, f, yx: A, xy: B, same: same.same, mismatch: same.mismatch, tested: same.tested, yxResults: A.map((b) => one(C2(['y', 'x'], b), f, { tol: 1e-9 })), xyResults: B.map((b) => one(C2(['x', 'y'], b), f, { tol: 1e-9 })) });
 }
 
+// C2's illustration of Fubini's counterexample, one order at a time (computed in the worker on the page)
+out.c2fubini = IC.fubiniSlices('(x^2 - y^2)/(x^2 + y^2)^2');
+
 // ---------------------------------------------------------------- 8. C3, C4, C5: the explorers' examples, with and without the factor, in other systems
 out.c3 = [];
 for (const [name, f, b, cart] of [
