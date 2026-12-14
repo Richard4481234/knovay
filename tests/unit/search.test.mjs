@@ -97,12 +97,15 @@ test('edit distance', () => {
   assert.equal(S.editDistance('ab', 'ba', 2), 1); // transposition
   assert.ok(S.editDistance('abcdef', 'uvwxyz', 1) > 1);
 });
-test('performance: 200 searches over the full registry in well under a second', () => {
+// 3C.1: measured in this process's CPU time, not wall-clock time. npm test runs the test files in parallel, and on a
+// busy machine (CI, or 2 cores shared with a browser) the wall-clock time of this loop grew past the budget while the
+// work did not change: reproduced in 7 of 8 runs with the CPU loaded (1.10–1.23 s wall clock; about 0.75 s unloaded).
+test('performance: 200 searches over the full registry in well under a second of CPU time', () => {
   const qs = ['triangle', 'pythagorean theorem', 'electric fields', 'riemann sums', 'uil number sense', 'projectle', 'monty hall', 'circle angle'];
-  const t0 = performance.now();
+  const c0 = process.cpuUsage(), t0 = performance.now();
   for (let i = 0; i < 200; i++) idx.search(qs[i % qs.length]);
-  const ms = performance.now() - t0;
-  assert.ok(ms < 1000, `took ${ms.toFixed(0)} ms`);
+  const cpu = process.cpuUsage(c0), ms = (cpu.user + cpu.system) / 1000, wall = performance.now() - t0;
+  assert.ok(ms < 1000, `took ${ms.toFixed(0)} ms of CPU time (${wall.toFixed(0)} ms wall clock)`);
 });
 test('the linear algebra lab and the guided lessons are found, simulations before lessons', () => {
   assert.equal(first('row reduction'), 'linear-algebra/row-reduction');
