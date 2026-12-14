@@ -33,7 +33,7 @@ program checks them with SymPy and mpmath, which share no code with the engine.
 
 ## 3.2 Results
 
-**2,399 comparisons, 0 failures**: 1,104 exact, 1,273 in floating point, 22 heuristic (the measured areas and the
+**2,401 comparisons, 0 failures**: 1,104 exact, 1,275 in floating point, 22 heuristic (the measured areas and the
 shrinking squares, which are approximations by design). In 3 cases the engine declined, and those are correct refusals
 to guess:
 
@@ -52,7 +52,7 @@ By area, as the check prints them:
 | Adversarial integrands (7 computed: bound and estimate) | 14 | | |
 | Scale | 18 | | |
 | C1: 120 exact sums, 36 float sums, 13 integrals, the plane's midpoint claim | 140 | 36 | |
-| C2: both orders, same region, Fubini's π/4 and −π/4 and the slice 4/5 | 35 | 1 | |
+| C2: both orders, same region, Fubini's π/4 and −π/4 and the slice 4/5, the page's slice-by-slice illustration | 35 | 3 | |
 | C3: with r, without r, Cartesian, and the stated exact values | 32 | | |
 | C4: up to six orders per example | 21 | | |
 | C5: with and without the factor, the other system, the volume elements | 30 | | |
@@ -60,9 +60,9 @@ By area, as the check prints them:
 | C7: masses, moments, exact centres, symmetry | 78 | | |
 | Activities | 396 | 1,232 | |
 | Region checks the pages report | 5 | | |
-| **Total** | **1,104** | **1,273** | **22** |
+| **Total** | **1,104** | **1,275** | **22** |
 
-## 3.3 Planted errors: 47 of 47 caught
+## 3.3 Planted errors: 48 of 48 caught
 
 Each of the proposal's planted errors, and more, run against the area it belongs to:
 
@@ -92,6 +92,7 @@ Each of the proposal's planted errors, and more, run against the area it belongs
 | A symmetry the density lacks; a symmetry the body lacks | C7 symmetry |
 | An activity's slice length, a false "matches the region", strips at the wrong radius | activities |
 | Crossing bounds accepted by the region check | checks |
+| The page's Fubini illustration with the wrong sign | C2 Fubini illustration |
 
 The check keeps its independent values in a cache beside the export (`calc3c.json.truths.json`), so that the planted
 run reuses them instead of recomputing. Each mutation runs only the area it belongs to, so any failure is the planted

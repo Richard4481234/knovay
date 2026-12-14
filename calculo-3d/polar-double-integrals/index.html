@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
 <link rel="stylesheet" href="/assets/kv/la/la.css?v=90a49b2adc">
 <link rel="stylesheet" href="/assets/kv/view3d/view3d.css?v=089b612b97">
-<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=23efadcd88">
+<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=b3bb30cf9a">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"Calculo 3D","item":"https://knovay.com/calculo-3d/"},{"@type":"ListItem","position":3,"name":"Double integrals in polar coordinates","item":"https://knovay.com/calculo-3d/polar-double-integrals/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Double integrals in polar coordinates","description":"Integrate over discs, annuli, cardioids and petals with dA = r dr dθ, see where the r comes from in one polar cell, unwrap the region into the (θ, r) plane, and compare with Cartesian coordinates.","url":"https://knovay.com/calculo-3d/polar-double-integrals/","learningResourceType":"Interactive simulation","educationalLevel":"Intermediate","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Calculo 3D","url":"https://knovay.com/calculo-3d/"},"about":"Multivariable calculus"}</script>
@@ -77,9 +77,9 @@
     <p class="la-help c3-status"><span id="c3-status" role="status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
     <h2 class="la-h2">Where the r comes from</h2>
     <div class="c3-row">
-      <label>Grid <select id="c3-grid" class="c3-select"><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8" selected>8 × 8</option><option value="12">12 × 12</option><option value="16">16 × 16</option><option value="32">32 × 32</option></select></label>
-      <label>Cell: ring <select id="c3-ring" class="c3-select"></select></label>
-      <label>wedge <select id="c3-wedge" class="c3-select"></select></label>
+      <label>Grid <select id="c3-grid" class="c3-select c3-iselect"><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8" selected>8 × 8</option><option value="12">12 × 12</option><option value="16">16 × 16</option><option value="32">32 × 32</option></select></label>
+      <label>Cell: ring <select id="c3-ring" class="c3-select c3-iselect"></select></label>
+      <label>wedge <select id="c3-wedge" class="c3-select c3-iselect"></select></label>
     </div>
     <dl class="c3-readouts"><dt>The highlighted cell</dt><dd id="c3-cell" aria-live="polite"></dd></dl>
     <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this integral</button> <span id="c3-link-status" role="status"></span></p>

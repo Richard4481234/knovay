@@ -158,7 +158,8 @@ html[data-dark] .c3-map .c3-cand, html[data-dark] .c3-map .c3-sing { fill: #0f17
 .c3-brow label { display: flex; flex-direction: column; font-size: var(--kv-fs-sm); }
 .c3-bvar { font: 700 1.15rem var(--kv-serif, serif); padding-bottom: 10px; }
 .c3-buses { grid-column: 2 / 4; font-size: var(--kv-fs-sm); color: var(--kv-ink-2); margin-top: -2px; }
-.c3-select { min-height: 44px; width: 100%; }
+/* 3C's selects only: the older explorers' selects keep their own width */
+.c3-iselect { min-height: 44px; width: 100%; }
 .c3-intreadouts dd { min-height: 1.5em; }
 .c3-rkind { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: var(--kv-fs-sm); font-weight: 700; background: var(--kv-paper-2); border: 1px solid var(--kv-line); }
 dd[data-kind="exact"] .c3-rkind { background: var(--kv-calc-tint); border-color: var(--kv-calc); color: var(--kv-calc-ink); }
@@ -177,7 +178,7 @@ html[data-c3-busy] .c3-intreadouts { opacity: 0.85; }
 .c3-map .c3-img { fill: #f2c94c; fill-opacity: 0.5; stroke: #8a5a00; stroke-width: 1.5; }
 .c3-map .c3-cellsq { fill: #C2410C; fill-opacity: 0.35; stroke: #C2410C; stroke-width: 2; }
 .c3-map .c3-fold { fill: none; stroke: #B42318; stroke-width: 3; }
-.c3-map .c3-sing { fill: none; stroke: #6b21a8; stroke-width: 3; stroke-dasharray: 2 4; }
+.c3-map .c3-jsing { fill: none; stroke: #6b21a8; stroke-width: 3; stroke-dasharray: 2 4; }
 .c3-map .c3-com { fill: #C2410C; stroke: #fff; stroke-width: 2; }
 .c3-maps2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--kv-s2); }
 @media (max-width: 560px) { .c3-maps2 { grid-template-columns: 1fr; } }

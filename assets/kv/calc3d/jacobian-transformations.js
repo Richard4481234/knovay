@@ -188,7 +188,7 @@ function drawAll() {
   info.curves = { fold: kinds.filter((k) => k === 'fold').length, sing: kinds.filter((k) => k === 'sing').length, unknown: kinds.filter((k) => k === 'unknown').length };
   let s = `<title id="c3-dom-t">The domain D in the (u, v) plane</title>${fr.svg}<path class="c3-region-fill" d="${pathOf([inD(0, 0), inD(1, 0), inD(1, 1), inD(0, 1)], fr.T)}Z"/>`;
   s += `<path class="c3-level" d="${lines.map((l) => pathOf(l, fr.T)).join('')}" stroke-opacity="0.5"/>`;
-  s += `<path class="c3-fold" d="${segPath('fold', fr.T)}"/><path class="c3-sing" d="${segPath('sing', fr.T)}"/><path class="c3-level" d="${segPath('unknown', fr.T)}"/>`;
+  s += `<path class="c3-fold" d="${segPath('fold', fr.T)}"/><path class="c3-jsing" d="${segPath('sing', fr.T)}"/><path class="c3-level" d="${segPath('unknown', fr.T)}"/>`;
   s += `<path class="c3-cellsq" d="${pathOf(sqc, fr.T)}Z"/><circle class="c3-com" cx="${fr.T(sqc[0])[0].toFixed(1)}" cy="${fr.T(sqc[0])[1].toFixed(1)}" r="5"/>`;
   s += `<text class="c3-tick" x="390" y="392" text-anchor="end">u</text><text class="c3-tick" x="6" y="14">v</text>`;
   dom.innerHTML = s;
@@ -199,7 +199,7 @@ function drawAll() {
   const ok = (l) => l.filter((p) => p.every(Number.isFinite));
   let t = `<title id="c3-img-t">The image T(D) in the (x, y) plane</title>${fr2.svg}`;
   t += `<path class="c3-level" d="${iLines.map((l) => pathOf(ok(l), fr2.T)).join('')}" stroke-opacity="0.55"/><path class="c3-region-edge" d="${pathOf(ok(edge), fr2.T)}"/>`;
-  t += `<path class="c3-fold" d="${segPath('fold', (p) => fr2.T(Tp(p)))}"/><path class="c3-sing" d="${segPath('sing', (p) => fr2.T(Tp(p)))}"/>`;
+  t += `<path class="c3-fold" d="${segPath('fold', (p) => fr2.T(Tp(p)))}"/><path class="c3-jsing" d="${segPath('sing', (p) => fr2.T(Tp(p)))}"/>`;
   if (info.square) { t += `<path class="c3-cellsq" d="${pathOf(ok(info.square.pts), fr2.T)}Z"/>`; const c0 = Tp(sqc[0]); if (c0.every(Number.isFinite)) t += `<circle class="c3-com" cx="${fr2.T(c0)[0].toFixed(1)}" cy="${fr2.T(c0)[1].toFixed(1)}" r="5"/>`; }
   if (info.overlap) { const q = fr2.T(info.overlap.x); t += `<circle class="c3-dom-hole" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8"/>`; }
   t += `<text class="c3-tick" x="390" y="392" text-anchor="end">x</text><text class="c3-tick" x="6" y="14">y</text>`;

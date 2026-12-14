@@ -17,7 +17,7 @@ deploying need your approval (§7 of `08-decisions.md`).
 | `08-decisions.md` | **The decisions that need you**: the changed lab introduction, C6 and the flagship label, the Linearia link, the release itself |
 | `01-implementation-report.md` | What was built: the engine, the seven explorers, the activities, the hub, the tests |
 | `02-mathematics.md` | How each kind of answer is obtained (exact, estimate, certified bound, refused), and what each label promises |
-| `03-verification-results.md` | The independent SymPy/mpmath check (2,399 comparisons, 0 failures), 47 planted errors (all caught), unit and browser tests |
+| `03-verification-results.md` | The independent SymPy/mpmath check (2,401 comparisons, 0 failures), 48 planted errors (all caught), unit and browser tests |
 | `04-performance-report.md` | Measurements in this workspace's headless Chrome (not a device), before and after moving work into the worker |
 | `05-accessibility.md` | Automated scans, keyboard paths, what a screen reader is given, and what was not tested |
 | `06-known-limitations.md` | What the pages cannot do, and what they say when they cannot |
