@@ -98,8 +98,8 @@ const swap = (a, b) => { if (!page.includes(a)) throw new Error(`device-test/ind
 swap('<title>Calculo 3D device check</title>', `<title>Calculo 3D device test</title>
 <meta name="claude:search" content="A checklist page for trying the Calculo 3D public beta on a real phone, tablet or computer. It describes the device, opens eight multivariable-calculus pages in a frame and times how they draw and respond, then asks the tester to try each page by hand and gives a summary to copy or save. Also called a device test or compatibility check.">`);
 swap('<p class="muted">Nothing on this page is sent anywhere by itself.', `<p class="warn"><b>This is a copy running inside claude.ai.</b> It holds the eight pages of the testing route as
-they are in the public-beta release candidate (commit <code>${commit}</code>), which is not on knovay.com yet. Because
-the pages run inside this claude.ai page, times and behaviour can differ a little from the real site. The site's
+they are in the build it was made from (commit <code>${commit}</code>). Because the pages run inside this claude.ai
+page, times and behaviour can differ a little from the real site. The site's
 own fonts and its feedback button are left out of this copy: the pages use this device's fonts instead.</p>
 <p class="muted">Nothing on this page is sent anywhere by itself.`);
 swap('Open each page with its link (it opens in a new tab), try what it says, come back to this tab and answer.',
