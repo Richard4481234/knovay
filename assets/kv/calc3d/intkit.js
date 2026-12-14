@@ -7,7 +7,7 @@ import { sig } from '../calc/result.js';
 import { paramSurface } from '../view3d/meshes.js';
 import { jobRunner } from './jobs.js';
 import { runIntegralJob } from './integral-jobs.js';
-import { $, setText } from './explorer.js';
+import { $, setText, announce } from './explorer.js';
 
 // 3C.1: let the browser handle input and paint between two parts of a long piece of work (a message to itself: no
 // 4 ms clamp, unlike setTimeout)
@@ -53,21 +53,29 @@ export function boundsForm(el, { order, bounds, onChange, prefix = 'c3-b' }) {
 // ---------------------------------------------------------------- integrals in the background
 // integrals({ status, cancel, onDone }): run(items) sends a job (integral-jobs.js) to the worker; progress goes to
 // status, Cancel ends it. onDone(results by key, { cancelled }) runs for the newest request only.
+// 3C.1, announcements: the status line changes many times a second during a long integral, so it is not a live
+// region (a screen reader would read every change). What is announced instead, through the page's polite live region:
+// a calculation still running after 1.5 s (once), its cancellation, and its failure. Results are announced by their
+// own live readouts when they arrive; input errors by their alerts.
 export function integrals({ status, cancel, onDone }) {
-  let started = 0;
-  const busy = (on) => { if (cancel) cancel.hidden = !on; document.documentElement.toggleAttribute('data-c3-busy', on); };
+  let started = 0, slowTimer = 0;
+  const busy = (on) => { if (cancel) cancel.hidden = !on; document.documentElement.toggleAttribute('data-c3-busy', on); if (!on) clearTimeout(slowTimer); };
   const runner = jobRunner(new URL('./integral-worker.js', import.meta.url), runIntegralJob, {
     onDone: (out) => { busy(false); setText(status, ''); const by = {}; for (const it of out.items) by[it.key] = it.result; onDone(by, { cancelled: false }); },
-    onError: (m) => { busy(false); setText(status, `The calculation failed: ${m}`); onDone({}, { failed: m }); },
+    onError: (m) => { busy(false); setText(status, `The calculation failed: ${m}`); announce(`The calculation failed: ${m}`); onDone({}, { failed: m }); },
     onProgress: (p) => {
       const secs = ((performance.now() - started) / 1000).toFixed(1);
       const what = p.phase === 'bounding' ? 'computing the interval bound' : p.phase === 'confirming' ? 'confirming with a finer division' : p.phase === 'checking' ? 'checking the region' : p.phase === 'measuring' ? 'measuring the area' : p.phase === 'deciding' ? 'deciding the sign of det J and searching for overlaps' : 'integrating';
       setText(status, `Calculating${p.of > 1 ? ` (${p.item + 1} of ${p.of})` : ''}: ${what}${p.evaluations ? `, ${grouped(p.evaluations)} evaluations` : ''}${p.pieces ? ` on ${grouped(p.pieces)} pieces` : ''} (${secs} s).`);
     },
   });
-  if (cancel) cancel.addEventListener('click', () => { runner.cancel(); busy(false); setText(status, 'Cancelled. Nothing was computed for these settings; change a setting or choose an example to start again.'); onDone({}, { cancelled: true }); });
+  if (cancel) cancel.addEventListener('click', () => { runner.cancel(); busy(false); const t = 'Cancelled. Nothing was computed for these settings; change a setting or choose an example to start again.'; setText(status, t); announce(t); onDone({}, { cancelled: true }); });
   return {
-    run(items) { started = performance.now(); busy(true); setText(status, 'Calculating…'); runner.request({ items }); },
+    run(items) {
+      started = performance.now(); busy(true); setText(status, 'Calculating…'); runner.request({ items });
+      clearTimeout(slowTimer);
+      slowTimer = setTimeout(() => { if (document.documentElement.hasAttribute('data-c3-busy')) announce('Still calculating. The Cancel button stops the calculation.'); }, 1500);
+    },
     get usingWorker() { return runner.usingWorker; },
     cancel() { runner.cancel(); busy(false); },
   };

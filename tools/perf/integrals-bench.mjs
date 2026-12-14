@@ -38,8 +38,8 @@ const pct = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y)
 const url = (slug) => `${BASE}/calculo-3d/${slug}/${RENDERER === 'canvas' ? '?renderer=canvas' : ''}`;
 const b = await chromium.launch({ channel: 'chrome', args: ['--no-proxy-server', '--enable-unsafe-swiftshader'] });
 const rows = [];
-async function settle(p, ms = 90000) {   // until no integral is being computed (and at least one frame has passed)
-  return p.evaluate(async (max) => { const t = performance.now(); await new Promise((r) => setTimeout(r, 60)); while (document.documentElement.hasAttribute('data-c3-busy') && performance.now() - t < max) await new Promise((r) => setTimeout(r, 10)); return Math.round(performance.now() - t); }, ms);
+async function settle(p, ms = 90000) {   // until no integral is being computed, after the inputs' 350–400 ms debounce
+  return p.evaluate(async (max) => { const t = performance.now(); await new Promise((r) => setTimeout(r, 600)); while (document.documentElement.hasAttribute('data-c3-busy') && performance.now() - t < max) await new Promise((r) => setTimeout(r, 10)); return Math.round(performance.now() - t); }, ms);
 }
 async function window_(p, fn) {   // run fn, and report the input events and long tasks that started meanwhile
   const t0 = await p.evaluate(() => performance.now());

@@ -140,8 +140,13 @@ test('Cancel: a long numerical integral stops when cancelled and never reports b
   await page.goto(url('double-integrals-volume')); await ready(page);
   await page.locator('#c3-f').fill('sin(50x)*cos(50y)*exp(x*y)'); await page.locator('#c3-f').dispatchEvent('change');
   await expect(page.locator('#c3-status')).toContainText('Calculating', W);
+  // 3C.1: the status line is not a live region (it changes many times a second); a calculation still running after
+  // 1.5 s, and its cancellation, are announced once each through the page's polite live region
+  expect(await page.locator('#c3-status').getAttribute('role')).toBeNull();
+  await expect(page.locator('#c3-live')).toHaveText('Still calculating. The Cancel button stops the calculation.', W);
   await page.locator('#c3-cancel').click();
   await expect(page.locator('#c3-status')).toContainText('Cancelled');
+  await expect(page.locator('#c3-live')).toContainText('Cancelled. Nothing was computed');
   await page.waitForTimeout(2000);
   await expect(page.locator('#c3-status')).toContainText('Cancelled');
   await expect(page.locator('#c3-int')).toHaveText('Cancelled.');
