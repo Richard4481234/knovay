@@ -25,8 +25,22 @@ test('the lab has exactly the twenty-two explorers A1–A8, B1–B7 and C1–C7 
   expect(LAB.pages.visibility).toBe('public');   // release candidate
 });
 
+// C6 draws two flat maps (SVG) and no 3D view: it is checked once, without a backend
+const FLAT = ['jacobian-transformations'];
+for (const slug of FLAT) {
+  test(`${slug} (flat maps): draws both maps, fills its readouts and descriptions, no errors`, async ({ page, errors, blocked }) => {
+    await page.goto(url(slug));
+    await expect(page.locator('#c3-det')).not.toBeEmpty({ timeout: 20000 });
+    for (const id of ['#c3-dom', '#c3-img']) expect(await page.locator(`${id} path, ${id} polygon, ${id} polyline`).count(), id).toBeGreaterThan(0);
+    await expect(page.locator('#c3-dom-d')).not.toBeEmpty(); await expect(page.locator('#c3-img-d')).not.toBeEmpty();
+    await expect(page.locator('.c3-readouts dd').first()).not.toBeEmpty();
+    await expect(page.locator('.la-devnote')).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    expect(errors).toEqual([]); expect(blocked).toEqual([]);
+  });
+}
 for (const backend of ['ogl', 'canvas']) {
-  for (const slug of SLUGS) {
+  for (const slug of SLUGS.filter((s) => !FLAT.includes(s))) {
     test(`${slug} (${backend}): draws, fills its readouts and description, no errors`, async ({ page, errors, blocked }, info) => {
       test.skip(info.project.name !== 'desktop' && backend === 'canvas', 'the fallback on desktop only');
       await page.goto(url(slug, backend === 'canvas' ? 'canvas' : null));
