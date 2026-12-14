@@ -23,7 +23,7 @@ export function createBackend(canvas) {
       if (!obj.indices.length) { g.dispose(); items.set(id, null); return; }
       g.setAttribute('normal', new BufferAttribute(obj.normals, 3)); g.setIndex(new BufferAttribute(obj.indices, 1));
       const transparent = obj.opacity < 1, u = uniforms(); u.uAlpha.value = obj.opacity;
-      m = new Mesh(g, new RawShaderMaterial({ vertexShader: MESH_VERT, fragmentShader: MESH_FRAG, uniforms: u, transparent, depthWrite: !transparent, side: DoubleSide }));
+      m = new Mesh(g, new RawShaderMaterial({ vertexShader: MESH_VERT, fragmentShader: MESH_FRAG, uniforms: u, transparent, depthWrite: !transparent, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }));
     } else {
       if (!obj.positions.length) { g.dispose(); items.set(id, null); return; }
       m = new LineSegments(g, new RawShaderMaterial({ vertexShader: LINE_VERT, fragmentShader: LINE_FRAG, uniforms: uniforms() }));

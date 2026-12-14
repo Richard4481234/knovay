@@ -117,6 +117,27 @@ the renderer.
   faster first drawing made this likely; 3B was not affected in 10 of 10 runs. `readHash` (`explorer.js`) now reads the
   address as the page was opened. After the fix: 20 of 20 probes and 15 of 15 repeats of the test passed.
 
+### The 3D surfaces' look (13 December 2026, at your request)
+
+You found the 3D graphs "plastic". Three changes, in the shared 3D view, so every explorer and activity has them
+(`screenshots/look-before-after.jpg`):
+
+- **Colours.** The ramp still runs navy (low), green, gold (high), now through teal and yellow-green, blended in a
+  perceptual colour space (OKLab) instead of straight RGB. It no longer passes through dark muddy olive, and its
+  lightness rises evenly, so height also reads in greyscale.
+- **Mesh lines.** Graphs and parametric surfaces carry thin lines along about 12 rows and 12 columns of their grid, in
+  a darker shade of the surface's own colour, like the mesh on a printed figure. They are left off see-through surfaces
+  and off A4's surface, whose contour lines already do this job. WebGL draws each surface a hair behind the lines on it
+  (polygon offset), which also keeps curves drawn on a surface from flickering. The Canvas fallback leaves the mesh out
+  while the view moves.
+- **Light.** A softer, brighter matte light (more ambient), darkened a little where a surface turns away from the
+  viewer, so its outline reads. The Canvas fallback uses the same formula.
+
+Checked: unit tests (`tests/unit/view3d-look.test.mjs`), the Calculo 3D browser tests, and the 3A.0 and 3A
+verifications (0 failures, the same counts). Measured on A2, B5 and A3 (two trials, 1× and 4×), every figure stays
+within the earlier ranges; the Canvas fallback's blocking time on A2 at 4× rose from about 41 to 75 ms (budget 200),
+from drawing the mesh once the view settles. The colours, the mesh and the light change no number or description.
+
 ## 1.4 Tests passed
 
 See report 3 for the details.

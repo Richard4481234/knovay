@@ -7,12 +7,32 @@
 // (calc/sample.js), and only those are meshed. What that decision does and does not guarantee is set out at the top
 // of sample.js.
 
-// Knovay colours: navy (low), Calculo green (middle), gold (high). Height is also shown by shading and by the
-// contour lines, never by colour alone.
-const RAMP = [[0x12, 0x30, 0x5a], [0x0e, 0x8a, 0x67], [0xf2, 0xb6, 0x32]].map((c) => c.map((x) => x / 255));
+// Knovay colours: navy (low), through teal and Calculo green, to gold (high). Height is also shown by shading and by
+// the contour lines, never by colour alone. 3B.1 (the owner found the old surfaces "plastic"): the stops are blended in
+// OKLab, a perceptual colour space, instead of straight RGB, so the ramp no longer passes through dark muddy olive; its
+// lightness rises evenly from low to high, so height also reads in greyscale.
+const RAMP_STOPS = ['#1d3d6b', '#1f7586', '#249b78', '#9fbf58', '#efc04f'];
+const toLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4), toSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+function oklab(hexc) {
+  const n = parseInt(hexc.slice(1), 16), [r, g, b] = [n >> 16 & 255, n >> 8 & 255, n & 255].map((x) => toLin(x / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * q, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * q, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q];
+}
+function fromOklab([L, A, B]) {
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3, q = (L - 0.0894841775 * A - 1.2914855480 * B) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * q].map((x) => Math.max(0, Math.min(1, toSrgb(Math.max(0, x)))));
+}
+const RAMP_N = 256, RAMP_LUT = (() => {
+  const lab = RAMP_STOPS.map(oklab), out = [];
+  for (let k = 0; k <= RAMP_N; k++) {
+    const s = (k / RAMP_N) * (lab.length - 1), i = Math.min(lab.length - 2, Math.floor(s)), f = s - i, a = lab[i], b = lab[i + 1];
+    out.push(fromOklab([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]));
+  }
+  return out;
+})();
 export function ramp(t) {
   t = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0.5));
-  const s = t * 2, i = Math.min(1, Math.floor(s)), f = s - i, a = RAMP[i], b = RAMP[i + 1];
+  const s = t * RAMP_N, i = Math.min(RAMP_N - 1, Math.floor(s)), f = s - i, a = RAMP_LUT[i], b = RAMP_LUT[i + 1];
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
 export const hex = (h) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
@@ -21,12 +41,26 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const norm = (a) => { const n = Math.hypot(a[0], a[1], a[2]); return n > 0 ? [a[0] / n, a[1] / n, a[2] / n] : [0, 0, 1]; };
 
+// Mesh lines (3B.1): thin lines along every k-th row and column of a surface's grid, in a darker shade of the surface's
+// own colour, like the mesh on a printed figure. They show the shape as the view turns and replace the smooth
+// "plastic" look. A segment is drawn only where a drawn cell touches it. The lines ride with the surface object
+// (obj.mesh); the view adds them beside it, and WebGL draws the surface slightly behind its lines (polygon offset).
+const MESH_TARGET = 12, MESH_SHADE = 0.56;
+function meshLines(cols, rows, vertexOf, drawnLeft, drawnRight, colorOf) {
+  const pos = [], col = [], ki = Math.max(1, Math.round((cols - 1) / MESH_TARGET)), kj = Math.max(1, Math.round((rows - 1) / MESH_TARGET));
+  const seg = (a, b) => { const pa = vertexOf(a[0], a[1]), pb = vertexOf(b[0], b[1]); if (!pa || !pb) return; pos.push(...pa, ...pb); const ca = colorOf(pa), cb = colorOf(pb); col.push(...ca.map((x) => x * MESH_SHADE), ...cb.map((x) => x * MESH_SHADE)); };
+  const lines = (n, k) => { const out = []; for (let i = 0; i < n; i += k) out.push(i); if (out[out.length - 1] !== n - 1) out.push(n - 1); return out; };
+  for (const j of lines(rows, kj)) for (let i = 0; i + 1 < cols; i++) if (drawnLeft(i, j - 1) || drawnLeft(i, j)) seg([i, j], [i + 1, j]);
+  for (const i of lines(cols, ki)) for (let j = 0; j + 1 < rows; j++) if (drawnRight(i - 1, j) || drawnRight(i, j)) seg([i, j], [i, j + 1]);
+  return pos.length ? { kind: 'lines', positions: new Float32Array(pos), colors: new Float32Array(col), onSurface: true } : null;
+}
+
 // A sampled grid surface: grid = { nx, ny, points (Float64Array, nx·ny·3, NaN where undefined),
 // cells (Uint8Array, (nx−1)(ny−1), 1 where the cell may be drawn) }. color(p) gives rgb for a point.
 // clipZ: [zmin, zmax]. A cell left out only because it reaches beyond the z-window (kind CLIPPED, all four corners
 // finite: it passed every domain and continuity test) is cut at the window's planes instead, so the surface ends in a
 // clean edge at z = zmin or zmax rather than a ragged one. The cut follows the cell's two flat triangles.
-export function gridSurface(grid, { color = (p) => ramp(0.5), opacity = 1, normals = null, clipZ = null } = {}) {
+export function gridSurface(grid, { color = (p) => ramp(0.5), opacity = 1, normals = null, clipZ = null, mesh = true } = {}) {
   const { nx, ny, points, cells } = grid;
   const used = new Int32Array(nx * ny).fill(-1), pos = [], col = [], nrm = [], idx = [];
   const P = (i) => [points[3 * i], points[3 * i + 1], points[3 * i + 2]];
@@ -77,7 +111,12 @@ export function gridSurface(grid, { color = (p) => ramp(0.5), opacity = 1, norma
       }
     }
   }
-  return triangles(pos, nrm, col, idx, opacity);
+  const out = triangles(pos, nrm, col, idx, opacity);
+  if (mesh && opacity >= 1 && idx.length) {
+    const drawn = (cx, cy) => cx >= 0 && cy >= 0 && cx < nx - 1 && cy < ny - 1 && !!cells[cy * (nx - 1) + cx];
+    out.mesh = meshLines(nx, ny, (i, j) => (used[j * nx + i] >= 0 ? P(j * nx + i) : null), drawn, drawn, color);
+  }
+  return out;
 }
 
 function triangles(pos, nrm, col, idx, opacity = 1) {
@@ -95,7 +134,7 @@ export function indexedMesh(positions, normals, indices, { color = [0.45, 0.62, 
 // A parametric surface p(u, v) on a grid of nu × nv cells, for surfaces drawn from exact parametrizations (quadrics,
 // coordinate surfaces). A cell is left out when one of its corners is not a finite point or lies outside the box,
 // so a surface is cut at the window (with a jagged edge up to one cell wide) and never drawn beyond it.
-export function paramSurface(p, [u0, u1], [v0, v1], nu, nv, { box = null, color = [0.45, 0.62, 0.86], colorAt = null, opacity = 1 } = {}) {
+export function paramSurface(p, [u0, u1], [v0, v1], nu, nv, { box = null, color = [0.45, 0.62, 0.86], colorAt = null, opacity = 1, mesh = true } = {}) {
   const pts = [], ok = [];
   const inBox = (q) => !box || (q[0] >= box.x[0] - 1e-9 && q[0] <= box.x[1] + 1e-9 && q[1] >= box.y[0] - 1e-9 && q[1] <= box.y[1] + 1e-9 && q[2] >= box.z[0] - 1e-9 && q[2] <= box.z[1] + 1e-9);
   for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = p(u0 + (u1 - u0) * i / nu, v0 + (v1 - v0) * j / nv); pts.push(q); ok.push(q.every(Number.isFinite) && inBox(q)); }
@@ -111,7 +150,12 @@ export function paramSurface(p, [u0, u1], [v0, v1], nu, nv, { box = null, color 
     const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
     idx.push(a, b, d, a, d, c);
   }
-  return triangles(pos, nrm, col, idx, opacity);
+  const out = triangles(pos, nrm, col, idx, opacity);
+  if (mesh && opacity >= 1 && idx.length) {
+    const drawn = (i, j) => i >= 0 && j >= 0 && i < nu && j < nv && ok[at(i, j)] && ok[at(i + 1, j)] && ok[at(i, j + 1)] && ok[at(i + 1, j + 1)];
+    out.mesh = meshLines(nu + 1, nv + 1, (i, j) => (used[at(i, j)] >= 0 ? pts[at(i, j)] : null), drawn, drawn, (q) => (colorAt ? colorAt(q) : color));
+  }
+  return out;
 }
 
 // A flat parallelogram: centre p, edge vectors u and v (full lengths), one colour.
