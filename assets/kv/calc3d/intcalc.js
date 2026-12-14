@@ -41,10 +41,11 @@ export function onUnit(expr, D) {
   return S.subst(expr, env);
 }
 export const inD = (D, s, t) => [D.u[0].value + (D.u[1].value - D.u[0].value) * s, D.v[0].value + (D.v[1].value - D.v[0].value) * t];
-// kind: 'positive' | 'negative' | 'fold' | 'singular+' | 'singular-' | 'unresolved', with witness points (u, v) where the
+// kind: 'positive' | 'negative' | 'fold' | 'singular+' | 'singular-' | 'zero' (det J is identically 0) | 'unresolved', with witness points (u, v) where the
 // decisions found them: neg/pos (where det J < 0 or > 0, for a fold), zero (where det J = 0 is not ruled out), and
 // edge (true when ≥ 0 or ≤ 0 holds except in small cells checked at sample points)
 export function jacobianSign(detExpr, D) {
+  if (detExpr.t === 'n' && detExpr.q.isZero()) return { kind: 'zero' };
   const g = onUnit(detExpr, D), ng = S.neg(g);
   const pos = decide([{ rel: '>0', expr: g, why: 'det J > 0' }], 2), neg = decide([{ rel: '>0', expr: ng, why: 'det J < 0' }], 2);
   const nn = decide([{ rel: '>=0', expr: g, why: 'det J ≥ 0' }], 2), np = decide([{ rel: '>=0', expr: ng, why: 'det J ≤ 0' }], 2);

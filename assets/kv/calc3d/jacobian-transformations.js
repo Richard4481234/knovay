@@ -87,6 +87,7 @@ function signOfDet() {
     fold: r.kind === 'fold' ? `det J takes both signs on D: it is negative near (u, v) ≈ ${at(r.neg)} and positive near ${at(r.pos)}. By continuity it is 0 along a curve between them, where T folds: orientation reverses across it, and T is not one-to-one near it.` : '',
     'singular+': `det J ≥ 0 on D${r.edge ? ' (proved except in small cells where it is 0, checked at sample points)' : ' (proved)'}, and it is 0 somewhere${r.zero ? `, for example near ${at(r.zero)}` : ''}. T has singular points but does not fold: the sign never changes.`,
     'singular-': `det J ≤ 0 on D, and it is 0 somewhere${r.zero ? `, for example near ${at(r.zero)}` : ''}: singular points, no fold.`,
+    zero: 'det J = 0 at every point: T squashes D onto a curve or a point, so T(D) has area 0 and every integral with |det J| is 0.',
     unresolved: 'The sign of det J on D could not be decided with interval arithmetic.',
   }[r.kind];
   info.sign = r.kind;
@@ -137,7 +138,7 @@ function linear() {
 function runJobs() {
   // f(T(u, v)) |det J| as an integrand in u and v, written with x and y for the worker's Cartesian system
   let F; try { F = S.fromText($('#c3-f').value, ['x', 'y']); setText($('#c3-f-msg'), ''); } catch (e) { setText($('#c3-f-msg'), e.message); return; }
-  const absDet = info.sign === 'positive' || info.sign === 'singular+' ? detF.expr : info.sign === 'negative' || info.sign === 'singular-' ? S.neg(detF.expr) : S.fn('abs', detF.expr);
+  const absDet = info.sign === 'positive' || info.sign === 'singular+' || info.sign === 'zero' ? detF.expr : info.sign === 'negative' || info.sign === 'singular-' ? S.neg(detF.expr) : S.fn('abs', detF.expr);
   const comp = (e) => S.subst(S.subst(e, { x: Tx.expr, y: Ty.expr }), {});
   const rename = (e) => S.subst(e, { u: S.variable('x'), v: S.variable('y') });
   const spec = { system: 'cartesian2', order: ['y', 'x'], bounds: { y: [D.texts[2], D.texts[3]], x: [D.texts[0], D.texts[1]] } };
@@ -155,7 +156,7 @@ function integralsShow() {
   showResult($('#c3-absint'), res.abs || null, { name: 'The integral of |det J| over D' });
   if (res.abs) $('#c3-absint').insertAdjacentHTML('beforeend', `<span class="c3-rnotes">The area of T(D), counted once for each preimage${info.overlap || info.sign === 'fold' ? ': here some points are counted more than once' : ''}.</span>`);
   showResult($('#c3-sgnint'), res.sgn || null, { name: 'The integral of det J over D, without the absolute value' });
-  if (res.sgn) $('#c3-sgnint').insertAdjacentHTML('beforeend', `<span class="c3-rnotes">Without the absolute value: ${info.sign === 'positive' || info.sign === 'singular+' ? 'the same, since det J ≥ 0 here' : info.sign === 'fold' ? 'parts where T reverses orientation count negatively, so this is not an area' : 'negative where T reverses orientation, so this is not an area'}.</span>`);
+  if (res.sgn) $('#c3-sgnint').insertAdjacentHTML('beforeend', `<span class="c3-rnotes">Without the absolute value: ${info.sign === 'positive' || info.sign === 'singular+' || info.sign === 'zero' ? 'the same, since det J ≥ 0 here' : info.sign === 'fold' ? 'parts where T reverses orientation count negatively, so this is not an area' : 'negative where T reverses orientation, so this is not an area'}.</span>`);
   showResult($('#c3-fint'), res.f || null, { name: 'The change of variables integral' });
   if (res.direct) {
     showResult($('#c3-direct'), res.direct, { name: 'The integral over T(D), computed directly' });
