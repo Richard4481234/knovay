@@ -400,3 +400,61 @@ export function describeIntegral(r, { digits = 8 } = {}) {
 }
 // The kind of a result in the page's three words: exact, certified bound, estimate (proposal §9.4)
 export const labelOf = (r) => (r.kind === 'exact' ? 'exact' : r.kind === 'approx' ? (r.certified ? 'estimate, with a certified bound' : 'estimate') : r.refused ? 'not computed' : 'unresolved');
+
+// ---------------------------------------------------------------- comparing two descriptions of a region
+// membership(region) → (point) → 1 (inside), 0 (outside) or null (within a hair of the edge, where rounding cannot
+// tell), for Cartesian regions: the point is inside when each variable lies between its bounds, given the outer ones.
+export function membership(region) {
+  if (region.system !== 'cartesian2' && region.system !== 'cartesian3') throw new Error('membership: Cartesian regions only');
+  const vars = region.def.vars, idx = Object.fromEntries(vars.map((v, i) => [v, i]));
+  const fs = region.order.map((v, i) => {
+    const outer = region.order.slice(i + 1);
+    return { v, lo: S.compileFloat({ expr: region.lo[v].expr, conditions: region.lo[v].conditions, variables: outer }, outer), hi: S.compileFloat({ expr: region.hi[v].expr, conditions: region.hi[v].conditions, variables: outer }, outer), outer };
+  });
+  return (p, eps = 1e-7) => {
+    let edge = false;
+    for (const { v, lo, hi, outer } of fs) {
+      const args = outer.map((w) => p[idx[w]]), a = lo(args), b = hi(args), x = p[idx[v]];
+      if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
+      const tol = eps * (1 + Math.abs(a) + Math.abs(b));
+      if (Math.abs(x - a) <= tol || Math.abs(x - b) <= tol) { edge = true; continue; }
+      if (x < Math.min(a, b) || x > Math.max(a, b)) return 0;
+    }
+    return edge ? null : 1;
+  };
+}
+// sameRegion(A, B): A and B are lists of pieces (parsed Cartesian regions, all of one dimension). Every point of a
+// grid over the pieces' bounding box (n per side, shifted off the grid lines) is counted in each list (a point in two
+// pieces counts twice); points within a hair of an edge are skipped. Returns { same, tested, mismatch } with the first
+// point where the counts differ nearest the middle, and how many points differ. Evidence that the regions agree, not a proof: a sliver thinner than the grid can
+// differ unseen (the pages also compare the areas).
+export function sameRegion(A, B, { n = null } = {}) {
+  const d = A[0].dims, N = n || (d === 2 ? 121 : 41), mA = A.map(membership), mB = B.map(membership);
+  const box = boundingBox([...A, ...B]);
+  let tested = 0, mismatch = null, differ = 0, best = Infinity;
+  const at = (k, i) => box[i][0] + (box[i][1] - box[i][0]) * ((k + 0.5 + 0.0137 * (i + 1)) / N);
+  const centre = box.map(([a, b]) => (a + b) / 2);
+  const idx = new Array(d).fill(0);
+  for (let m = 0; m < N ** d; m++) {
+    let t = m; for (let i = 0; i < d; i++) { idx[i] = t % N; t = Math.floor(t / N); }
+    const p = idx.map((k, i) => at(k, i));
+    const cA = mA.map((f) => f(p)), cB = mB.map((f) => f(p));
+    if (cA.includes(null) || cB.includes(null)) continue;
+    tested++;
+    const a = cA.reduce((s, x) => s + x, 0), b = cB.reduce((s, x) => s + x, 0);
+    if (a !== b) { differ++; const dist = Math.hypot(...p.map((v, i) => (v - centre[i]) / (box[i][1] - box[i][0]))); if (dist < best) { best = dist; mismatch = { point: p, inA: a, inB: b }; } }
+  }
+  return { same: !mismatch, tested, mismatch, differ };
+}
+function boundingBox(regions) {
+  const d = regions[0].dims, lo = new Array(d).fill(Infinity), hi = new Array(d).fill(-Infinity);
+  for (const R of regions) {
+    const m = mapper(R), K = d === 2 ? 24 : 10, idx = new Array(d).fill(0);
+    for (let k = 0; k < (K + 1) ** d; k++) {
+      let t = k; for (let i = 0; i < d; i++) { idx[i] = t % (K + 1); t = Math.floor(t / (K + 1)); }
+      const p = m(idx.map((j) => j / K)).p;
+      p.forEach((v, i) => { if (Number.isFinite(v)) { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); } });
+    }
+  }
+  return lo.map((a, i) => { const pad = (hi[i] - a) * 0.02 + 1e-9; return [a - pad, hi[i] + pad]; });
+}

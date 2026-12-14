@@ -363,6 +363,24 @@
       ],
       "script": "assets/kv/calc3d/double-integrals-volume.js",
       "group": "Integration"
+    },
+    {
+      "slug": "iterated-integrals",
+      "title": "Iterated integrals and the order of integration",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Describe a region with y inside or with x inside, compute the iterated integral both ways, check that two descriptions are the same region, and meet Fubini's counterexample, where the two orders disagree.",
+      "lede": "Slice a region, integrate each slice, then add the slices. The order can be turned around, but the bounds change completely, and the page checks that both descriptions are the same region.",
+      "keywords": [
+        "iterated integral",
+        "order of integration",
+        "type I and type II regions",
+        "Fubini's theorem",
+        "Tonelli's theorem",
+        "reversing the order"
+      ],
+      "script": "assets/kv/calc3d/iterated-integrals.js",
+      "group": "Integration"
     }
   ],
   "groups": [
@@ -599,6 +617,19 @@
         "Build a Riemann sum over a rectangle and explain each column's volume.",
         "Explain why the double integral is a signed volume, and find a function whose integral is 0.",
         "Compare corner and midpoint sums as the grid gets finer."
+      ]
+    },
+    {
+      "title": "One variable at a time",
+      "explorer": "iterated-integrals",
+      "prerequisites": [
+        "Double integrals as volume (step 16).",
+        "Definite integrals of one variable, and the fundamental theorem of calculus."
+      ],
+      "objectives": [
+        "Write a region between two graphs as an iterated integral with y inside or with x inside.",
+        "Reverse the order of integration with new bounds, splitting the region where needed.",
+        "State Fubini's and Tonelli's theorems, and explain why the counterexample's two orders disagree."
       ]
     }
   ]

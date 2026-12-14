@@ -75,6 +75,7 @@ export function showResult(el, r, { name = 'The integral', digits = 8 } = {}) {
   if (!r) { el.innerHTML = ''; el.dataset.kind = ''; return; }
   el.dataset.kind = r.kind === 'approx' ? (r.certified ? 'certified' : 'estimate') : r.kind;
   const notes = resultNotes(r);
+  if (r.kind !== 'exact' && r.kind !== 'approx') { el.innerHTML = `<span class="c3-rkind">${esc(labelOf(r).replace(/^./, (c) => c.toUpperCase()))}</span> <span class="c3-rnotes">${esc(String(r.reason || '').replace(/^./, (c) => c.toUpperCase()))}</span>`; el.setAttribute('aria-label', `${name}: ${describeIntegral(r, { digits })}`); return; }
   el.innerHTML = `<span class="c3-rkind">${esc(labelOf(r).replace(/^./, (c) => c.toUpperCase()))}</span> <span class="c3-rval">${esc(r.kind === 'exact' ? r.text : r.kind === 'approx' ? `≈ ${sig(r.value, digits)}` : '')}</span>${r.kind === 'exact' && /[π√/]/.test(r.text) ? ` <span class="c3-rdec">≈ ${esc(sig(r.value, digits))}</span>` : ''}${notes.length ? `<span class="c3-rnotes">${notes.map((t) => esc(t)).join(' ')}</span>` : ''}`;
   el.setAttribute('aria-label', `${name}: ${describeIntegral(r, { digits })}`);
 }
@@ -178,3 +179,24 @@ export function regionWords(spec) {
 }
 export function busyButton(btn, on) { if (btn) { btn.disabled = !!on; } }
 export { $ };
+
+// Tabs with arrow keys (the pattern of 3A's coordinates explorer): ids in order, panel the tabpanel element.
+export function tabs(ids, panel, onSelect) {
+  const set = (k, focus) => {
+    ids.forEach((id, i) => { const b = $(id); b.setAttribute('aria-selected', String(i === k)); b.tabIndex = i === k ? 0 : -1; });
+    if (panel) panel.setAttribute('aria-labelledby', ids[k].slice(1));
+    if (focus) $(ids[k]).focus();
+  };
+  ids.forEach((id, i) => {
+    $(id).addEventListener('click', () => { set(i); onSelect(i, true); });
+    $(id).addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const k = (i + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length; set(k, true); onSelect(k, true); } });
+  });
+  return { select(k) { set(k); } };
+}
+// An exact value from a result's components (regions.js), for exact comparisons on the page
+export async function kpFrom(list) {
+  const P = await import('../calc/poly.js'), { Q } = await import('../la/rational.js');
+  const t = [];
+  for (const [p, comps] of list) { while (t.length <= p) t.push(P.K.of(0)); t[p] = new P.K(comps.map((s) => Q.parse(s))); }
+  return new P.KP(t);
+}
