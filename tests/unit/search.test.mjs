@@ -28,7 +28,9 @@ test('topics with no content yet say so instead of returning noise', () => {
   const clt = idx.search('Central limit theorem');
   assert.ok(clt.planned.some((p) => p.label === 'A statistics module'));
   assert.ok(clt.results.length <= 3, 'at most a few loose matches');
-  assert.ok(idx.search('stokes theorem').planned.some((p) => p.label === 'Multiple integrals and vector calculus'));
+  assert.ok(idx.search('stokes theorem').planned.some((p) => p.label === 'Vector calculus'));
+  // Milestone 3C: multiple integrals are found, not announced as planned
+  for (const [q, id] of [['double integral', 'calculo/double-integrals-volume'], ['iterated integral', 'calculo/iterated-integrals'], ['triple integral', 'calculo/triple-integrals'], ['jacobian', 'calculo/jacobian-transformations'], ['centre of mass', 'calculo/mass-centre-of-mass']]) { assert.equal(first(q), id, q); assert.equal(idx.search(q).planned.length, 0, q); }
   // release candidate: what Calculo 3D covers is found, not announced as planned
   for (const [q, id] of [['partial derivative', 'calculo/partial-derivatives'], ['lagrange multipliers', 'calculo/lagrange-multipliers'], ['tangent plane', 'calculo/tangent-planes'], ['gradient', 'calculo/gradient-directional']]) {
     assert.equal(first(q), id, q); assert.equal(idx.search(q).planned.length, 0, q);
