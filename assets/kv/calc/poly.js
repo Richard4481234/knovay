@@ -179,6 +179,14 @@ export class Poly {
     }
     return out;
   }
+  // the value at a point with exact coordinates (Q or KP), exactly
+  evalAt(xs) {
+    const X = xs.map((v) => (v instanceof KP ? v : KP.of(v))), powers = X.map(() => [ONEP]);
+    const pw = (i, e) => { const P = powers[i]; while (P.length <= e) P.push(P[P.length - 1].mul(X[i])); return P[e]; };
+    let s = ZERO;
+    for (const [k, c] of this.terms) { let t = c; k.split(',').forEach((e, i) => { if (+e) t = t.mul(pw(i, +e)); }); s = s.add(t); }
+    return s;
+  }
   evalFloat(x) { let s = 0; for (const [k, c] of this.terms) { let t = c.toNumber(); k.split(',').forEach((e, i) => { if (+e) t *= x[i] ** +e; }); s += t; } return s; }
 }
 export class PolyError extends Error {}

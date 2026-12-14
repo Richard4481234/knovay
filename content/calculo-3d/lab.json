@@ -345,6 +345,24 @@
         "sensitivity"
       ],
       "script": "assets/kv/calc3d/lagrange-multipliers.js"
+    },
+    {
+      "slug": "double-integrals-volume",
+      "title": "Double integrals as volume",
+      "section": "Integration",
+      "level": "Introductory",
+      "description": "Build Riemann sums of columns over a rectangle, watch them approach the double integral as the grid gets finer, and see why the integral is a signed volume.",
+      "lede": "Stand columns on a grid under a surface and add their volumes. As the columns get thinner the sums settle on one number, the double integral, exact when the function is a polynomial.",
+      "keywords": [
+        "double integral",
+        "Riemann sum",
+        "volume",
+        "signed volume",
+        "midpoint rule",
+        "Monte Carlo"
+      ],
+      "script": "assets/kv/calc3d/double-integrals-volume.js",
+      "group": "Integration"
     }
   ],
   "groups": [
@@ -367,6 +385,10 @@
     {
       "name": "Optimization",
       "blurb": "Critical points and the Hessian, extreme values on regions, and Lagrange multipliers."
+    },
+    {
+      "name": "Integration",
+      "blurb": "Double and triple integrals, iterated integrals, polar, cylindrical and spherical coordinates, the Jacobian, and mass."
     }
   ],
   "pathway": [
@@ -564,6 +586,19 @@
         "Solve ∇f = λ∇g, g = c, and check the solutions.",
         "Explain the method’s need for ∇g ≠ 0, and local against global extrema.",
         "Interpret λ as the rate of change of the optimum."
+      ]
+    },
+    {
+      "title": "Volume under a surface",
+      "explorer": "double-integrals-volume",
+      "prerequisites": [
+        "Riemann sums and the definite integral in one variable (Calculo's Riemann sums lab).",
+        "Graphs of functions of two variables (step 2)."
+      ],
+      "objectives": [
+        "Build a Riemann sum over a rectangle and explain each column's volume.",
+        "Explain why the double integral is a signed volume, and find a function whose integral is 0.",
+        "Compare corner and midpoint sums as the grid gets finer."
       ]
     }
   ]

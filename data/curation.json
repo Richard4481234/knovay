@@ -36,7 +36,7 @@
       "rules": [{ "product": "linear-algebra", "type": "simulation" }] },
     { "slug": "multivariable-calculus", "color": "#0A6E52", "name": "Multivariable calculus", "group": "Mathematics", "status": "available",
       "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, and optimization. Multiple integrals and vector calculus are planned for future releases.",
-      "rules": [{ "product": "calculo", "type": "simulation", "section": "Space" }, { "product": "calculo", "type": "simulation", "section": "Surfaces" }, { "product": "calculo", "type": "simulation", "section": "Curves" }, { "product": "calculo", "type": "simulation", "section": "Differentiation" }, { "product": "calculo", "type": "simulation", "section": "Optimization" }] },
+      "rules": [{ "product": "calculo", "type": "simulation", "section": "Space" }, { "product": "calculo", "type": "simulation", "section": "Surfaces" }, { "product": "calculo", "type": "simulation", "section": "Curves" }, { "product": "calculo", "type": "simulation", "section": "Differentiation" }, { "product": "calculo", "type": "simulation", "section": "Optimization" }, { "product": "calculo", "type": "simulation", "section": "Integration" }] },
 
     { "slug": "mechanics", "color": "#5B47D6", "name": "Mechanics", "group": "Physics", "status": "available",
       "intro": "Motion, forces, energy, momentum, rotation, oscillation and gravity, each simulated from its governing equations.",
