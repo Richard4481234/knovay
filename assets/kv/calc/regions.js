@@ -93,11 +93,47 @@ function compose(region) {
   }
   return { env, jac };
 }
-// The integrand F (typed in the system's integrand variables) in the region's own variables
+// The integrand F (typed in the system's integrand variables) in the region's own variables, with cos²u + sin²u
+// replaced by 1 wherever the two appear with the same factor (x² + y² becomes r², and x² + y² + z² becomes ρ²). That
+// identity holds everywhere, and without it interval enclosures of x² + y² in polar coordinates are needlessly wide.
 function inSystem(region, expr) {
   const def = region.def, sv = def.vars, m = {};
   for (const [k, t] of Object.entries(def.map)) if (!sv.includes(k)) m[k] = node(t, sv);
-  return S.subst(expr, m);
+  return def.angles.length ? pythagoras(S.subst(expr, m)) : S.subst(expr, m);
+}
+const isTrigSq = (x, f) => x.t === 'pow' && x.e.t === 'n' && x.e.q.eq(2) && x.b.t === 'fn' && x.b.f === f;
+function splitTrig(term, f) {   // every way to write term = rest · f(arg)²: [{ arg, rest }]
+  if (isTrigSq(term, f)) return [{ arg: term.b.x, rest: S.int(1) }];
+  if (term.t === 'mul') return term.a.map((y, i) => (isTrigSq(y, f) ? { arg: y.b.x, rest: S.mul(...term.a.filter((_, j) => j !== i)) } : null)).filter(Boolean);
+  return [];
+}
+export function pythagoras(x) {
+  switch (x.t) {
+    case 'add': {
+      let terms = x.a.map(pythagoras);
+      for (let changed = true; changed;) {
+        changed = false;
+        outer: for (let i = 0; i < terms.length; i++) {
+          for (const c of splitTrig(terms[i], 'cos')) {
+            for (let j = 0; j < terms.length; j++) {
+              if (j === i) continue;
+              for (const s2 of splitTrig(terms[j], 'sin')) {
+                if (S.key(s2.arg) === S.key(c.arg) && S.key(s2.rest) === S.key(c.rest)) {
+                  terms = terms.filter((_, k) => k !== i && k !== j); terms.push(c.rest); changed = true; break outer;
+                }
+              }
+            }
+          }
+        }
+        if (changed) { const t = S.add(...terms); terms = t.t === 'add' ? t.a : [t]; }
+      }
+      return terms.length === 1 ? terms[0] : S.add(...terms);
+    }
+    case 'mul': return S.mul(...x.a.map(pythagoras));
+    case 'pow': return S.pow(pythagoras(x.b), pythagoras(x.e));
+    case 'fn': return S.fn(x.f, pythagoras(x.x));
+    default: return x;
+  }
 }
 // mapper(region) → (u) → { v: { r, theta, … }, p: [x, y(, z)] }: for drawing the region from its parameters
 export function mapper(region) {

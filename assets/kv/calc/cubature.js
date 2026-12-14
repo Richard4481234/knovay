@@ -81,19 +81,23 @@ export function tightEnclosure(enc, grad) {
     const E = enc(box); if (!E) return E;
     const G = grad(box), Ec = enc(box.map(([a, b]) => { const m = (a + b) / 2; return [m, m]; }));
     if (!G || !Ec || !G.every((Gi) => Gi && Number.isFinite(Gi[0]) && Number.isFinite(Gi[1]))) return E;
-    let rem = 0; G.forEach((Gi, i) => { rem += Math.max(Math.abs(Gi[0]), Math.abs(Gi[1])) * (box[i][1] - box[i][0]) / 2; });
+    let rem = 0, axis = 0, most = -1;
+    G.forEach((Gi, i) => { const t = Math.max(Math.abs(Gi[0]), Math.abs(Gi[1])) * (box[i][1] - box[i][0]) / 2; rem += t; if (t > most) { most = t; axis = i; } });
     rem = up(rem * (1 + 2 ** -40));
     const lo = Math.max(E[0], down(Ec[0] - rem)), hi = Math.min(E[1], up(Ec[1] + rem));
-    return lo <= hi ? [lo, hi] : E;
+    const out = lo <= hi ? [lo, hi] : E.slice();
+    out.axis = axis;   // the direction that contributes most to the width: the one to split
+    return out;
   };
 }
 // an enclosure of the integrand over a piece: the union of its enclosures over the 2^d halves (tighter than one box)
 function encloseCell(enc, box, d) {
   let parts = [box];
   for (let i = 0; i < d; i++) parts = parts.flatMap((b) => splitBox(b, i));
-  let lo = Infinity, hi = -Infinity, any = false;
-  for (const b of parts) { const E = enc(b); if (E) { any = true; if (E[0] < lo) lo = E[0]; if (E[1] > hi) hi = E[1]; } }
-  return any ? [lo, hi] : null;
+  let lo = Infinity, hi = -Infinity, any = false, axis, wid = -1;
+  for (const b of parts) { const E = enc(b); if (E) { any = true; if (E[0] < lo) lo = E[0]; if (E[1] > hi) hi = E[1]; if (E.axis !== undefined && E[1] - E[0] > wid) { wid = E[1] - E[0]; axis = E.axis; } } }
+  if (!any) return null;
+  const out = [lo, hi]; out.axis = axis; return out;
 }
 
 // cubatureSteps(g, d, options): a generator. It yields { phase, evaluations, pieces } now and then, so that a worker
@@ -121,9 +125,13 @@ export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d
   // Pieces smaller than hmin are no longer split for the feature test: where the integrand is not smooth (a square
   // root reaching 0 on the edge), enclosures stay loose however small the pieces get, and splitting would never end.
   // Such pieces are counted as unsettled; their possible contribution is inside the certified bound.
-  const hmin = d === 2 ? 2 ** -9 : 2 ** -5;
-  const flagged = (x) => x.over > Math.max(4 * (x.hi - x.lo), 1e-9 * scale) && x.vol * x.over > tol * scale;
-  const hides = (x) => flagged(x) && Math.max(...x.h) > hmin;
+  const hmin = d === 2 ? 2 ** -9 : 2 ** -4;
+  // A piece is flagged when its enclosure exceeds its samples by more than four times their spread and by more than
+  // 0.2% of the integrand's largest sampled size (below that, enclosures' own overestimation near a smooth maximum
+  // would flag every piece there), and that excess could matter at the tolerance.
+  const flagged = (x) => x.over > Math.max(4 * (x.hi - x.lo), 0.002 * scale) && x.vol * x.over > tol * scale;
+  const splitAxis = (x) => { if (x.E && x.E.axis !== undefined) return x.E.axis; let a = 0; for (let i = 1; i < d; i++) if (x.h[i] > x.h[a]) a = i; return a; };
+  const hides = (x) => flagged(x) && x.h[splitAxis(x)] > hmin;
   const addCell = (x) => { cells.push(x); runT += x.value; runE += x.err; if (enclose && x.over > 0) sus.push(x); };
   const n0 = Math.max(1, Math.min(8, initial)), h0 = 1 / (2 * n0);
   const idx = new Array(d).fill(0);
@@ -169,7 +177,9 @@ export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d
         const [, E2] = total();
         phases.push({ value: fine, coarse: T, estimate: E2, pieces: liveCount(), evaluations: evals });
         yield { phase: 'confirming', evaluations: evals, pieces: liveCount() };
-        if (Math.abs(fine - T) <= Math.max(tol * scale, floor) && E2 <= Math.max(tol * scale, floor)) break;
+        const agree = Math.abs(fine - T) <= Math.max(tol * scale, floor) && E2 <= Math.max(tol * scale, floor);
+        if (agree && !(enclose && cells.items.some((x) => !x.dead && hides(x)))) break;
+        if (agree) continue;   // the new pieces still need the feature test; the refinement before agreed
         level++;
         if (level > 12) return unresolved(`successive refinements kept disagreeing (last two: ${T.toPrecision(8)} and ${fine.toPrecision(8)})`, { evaluations: evals });
         continue;
@@ -185,7 +195,7 @@ export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d
     w.dead = true; runT -= w.value; runE -= w.err;
     if (feature) refinedForFeatures++;
     let axis = w.axis;
-    if (feature) { axis = 0; for (let i = 1; i < d; i++) if (w.h[i] > w.h[axis]) axis = i; }
+    if (feature) axis = splitAxis(w);
     const kids = split(w, axis); if (!kids) return noSplit();
     addCell(kids[0]); addCell(kids[1]);
     if (badAt) return failBad();
