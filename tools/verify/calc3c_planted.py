@@ -163,7 +163,7 @@ def mutations():
             m_factor_wrong_angle, m_factor_r_squared, m_image_bounds, m_multiplicity, m_bound_misses, m_estimate_small, m_adversarial_peak,
             m_trig_component, m_polygon, m_tetra_orientation, m_random_region, m_spherical_random, m_fubini_computed, m_witness,
             m_reversed_bounds_accepted, m_scale_exact, m_scale_float, m_riemann_sum, m_riemann_rule, m_plane_claim, m_order_differs,
-            m_other_system, m_det, m_det_point, m_sign_kind, m_sign_singular, m_sign_zero, m_fake_overlap, m_missed_overlap, m_squares,
+            m_other_system, m_det, m_det_point, m_worker_differs, m_sign_kind, m_sign_singular, m_sign_zero, m_fake_overlap, m_missed_overlap, m_squares,
             m_area_once, m_centre, m_centre_float, m_false_symmetry, m_symmetry_region, m_mass, m_order2, m_order2_match, m_unwrap, m_fubini_illustration, m_check,
             m_witness_sign, m_unconditional, m_certified_word, m_validity_claim, m_improper_diverges, m_improper_computed, m_narrow_invalid,
             m_false_proof, m_extreme_scale, m_near_zero]
