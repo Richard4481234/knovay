@@ -192,7 +192,7 @@ function drawAll() {
   s += `<path class="c3-cellsq" d="${pathOf(sqc, fr.T)}Z"/><circle class="c3-com" cx="${fr.T(sqc[0])[0].toFixed(1)}" cy="${fr.T(sqc[0])[1].toFixed(1)}" r="5"/>`;
   s += `<text class="c3-tick" x="390" y="392" text-anchor="end">u</text><text class="c3-tick" x="6" y="14">v</text>`;
   dom.innerHTML = s;
-  setText($('#c3-dom-d'), `D: u from ${D.texts[0]} to ${D.texts[1]}, v from ${D.texts[2]} to ${D.texts[3]}, with a 12 × 12 grid and the orange square of side 1/${H} around (u₀, v₀); its first corner is marked.${info.curves.fold ? ' Red: where det J = 0 and changes sign.' : ''}${info.curves.sing ? ' Purple: where det J = 0 without changing sign.' : ''}`);
+  setText($('#c3-dom-d'), `D: u from ${D.texts[0]} to ${D.texts[1]}, v from ${D.texts[2]} to ${D.texts[3]}, with a 12 × 12 grid and the orange square of side 1/${H} around (u₀, v₀); its first corner is marked.${info.curves.fold ? ' Solid red line: where det J = 0 and changes sign.' : ''}${info.curves.sing ? ' Dotted purple line: where det J = 0 without changing sign.' : ''}`);
   // the image
   const Tp = (p) => [tx(p), ty(p)], iLines = lines.map((l) => l.map(Tp)), edge = [0, 1, 2, 3].flatMap((k) => Array.from({ length: 97 }, (_, m) => inD(...[[m / 96, 0], [1, m / 96], [1 - m / 96, 1], [0, 1 - m / 96]][k]))).map(Tp);
   const fr2 = planeFrame(boxOf([edge, ...iLines]));
@@ -204,7 +204,7 @@ function drawAll() {
   if (info.overlap) { const q = fr2.T(info.overlap.x); t += `<circle class="c3-dom-hole" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8"/>`; }
   t += `<text class="c3-tick" x="390" y="392" text-anchor="end">x</text><text class="c3-tick" x="6" y="14">y</text>`;
   img.innerHTML = t;
-  setText($('#c3-img-d'), `T(D) in the (x, y) plane: the images of the grid lines (grey), of D's edge (green), and of the orange square, with the image of its first corner marked.${info.overlap ? ' The red ring marks a point covered twice.' : ''} ${$('#c3-sq').textContent}`);
+  setText($('#c3-img-d'), `T(D) in the (x, y) plane: the images of the grid lines (grey), of D's edge (green), and of the orange square, with the image of its first corner marked.${info.curves.fold ? ' Solid red line: the image of the fold (across it, T reverses orientation).' : ''}${info.curves.sing ? ' Dotted purple line: the image of the curve where det J = 0 without changing sign.' : ''}${info.overlap ? ' The red ring marks a point covered twice.' : ''} ${$('#c3-sq').textContent}`);
 }
 
 // ---------------------------------------------------------------- controls

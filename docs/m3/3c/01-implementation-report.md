@@ -59,6 +59,13 @@ Changed existing modules: `calc3d/jobs.js` (progress and Cancel), `calc3d/explor
   squashes D onto a curve"). It was reported as "≥ 0 with singular points". Found by the verification's random maps.
 - Region checks, C7's symmetry, C6's measured area and C2's comparison moved from the page into the worker
   (`04-performance-report.md`). The answers are the same; the tests compare them.
+- Two 3C style rules applied to the older explorers too: a full width for every `.c3-select` (A2, A3, A4 and others
+  use that class) and C6's dashed purple `.c3-sing` (B6 and B7 use that class for their singular points). Both are now
+  scoped to the 3C pages (`.c3-iselect`, `.c3-jsing`).
+  - Found by comparing screenshots of the fifteen older explorers, two older activities and Linearia's determinant
+    page, pixel by pixel, between `main` and the branch.
+  - After the fix, every older explorer is identical to `main` down to its "Keep going" section. That section now says
+    "Step n of 22" and lists the new explorers. The two activities and the Linearia page are identical.
 - C1's table of sums on finer grids is computed in floating point. It shows 8 significant digits, and exact sums on a
   64 × 64 grid took up to 0.3 s of the page's time at 4× CPU. The readouts above it stay exact.
 
