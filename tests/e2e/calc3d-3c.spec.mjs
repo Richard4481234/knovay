@@ -158,3 +158,35 @@ test('the 3C activities: progress in Calculo 3D\'s own store, tasks only from th
   expect((await storageKeys(page)).filter((k) => k !== 'kv-learn:lessons:calculo-3d')).toEqual([]);   // never the site's general store
   expect(errors).toEqual([]);
 });
+
+// Milestone 3C.1: the visual cues. A scale other than 1 is shown on the drawing; C7 labels its two points in two
+// colours (one label where they coincide); C6 fills T(D) in D's colour; an unresolved Cartesian ball points to the
+// spherical explorer; result notes are a list.
+test('3C.1: scale badge, C7 labels, C6 image fill, the ball hint, and result notes as a list', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  test.setTimeout(90_000);
+  await page.goto(url('double-integrals-volume') + '#f=100*x*y'); await ready(page);
+  await expect(page.locator('#c3-view .c3-scale-badge')).toHaveText('Heights × 1/256 (drawing only)', W);
+  await expect(page.locator('#c3-view .c3-scale-badge')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('#c3-notes')).toContainText('the numbers are not scaled');
+  await openLink(page, url('double-integrals-volume')); await ready(page);
+  await expect(page.locator('#c3-view .c3-scale-badge')).toHaveText('Heights × 1/4 (drawing only)', W);   // 0 to 8 over a side of 2
+  await press(page, 'Saddle');
+  await expect(page.locator('#c3-view .c3-scale-badge')).toHaveCount(0);                                 // −1 to 1: drawn at its size
+  await page.goto(url('mass-centre-of-mass')); await ready(page);
+  await expect(page.locator('#c3-view .v3d-label.c3-com-text')).toHaveText('centre of mass = centroid', W);   // density 1
+  await press(page, 'Triangle, density x');
+  await expect(page.locator('#c3-view .v3d-label.c3-com-text')).toHaveText('centre of mass', W);
+  await expect(page.locator('#c3-view .v3d-label.c3-cen-text')).toHaveText('centroid');
+  await page.goto(url('jacobian-transformations'));   // two flat maps, no 3D view
+  await expect(page.locator('#c3-det')).not.toBeEmpty(W);
+  await expect(page.locator('#c3-img .c3-imgcell')).toHaveCount(144, W);
+  await expect(page.locator('#c3-img-d')).toContainText('covered more than once looks darker');
+  await page.goto(url('iterated-integrals')); await ready(page);
+  await expect(page.locator('#c3-int ul.c3-rnotes li b').first()).toHaveText('Exact:', W);
+  const ball = JSON.stringify({ z: ['-sqrt(1 - x^2 - y^2)', 'sqrt(1 - x^2 - y^2)'], y: ['-sqrt(1 - x^2)', 'sqrt(1 - x^2)'], x: ['-1', '1'] });
+  await openLink(page, url('triple-integrals') + `#f=1&o=zyx&b=${encodeURIComponent(ball)}`); await ready(page);
+  await expect(page.locator('#c3-int .c3-rkind')).toHaveText('Unresolved', { timeout: 60000 });
+  await expect(page.locator('#c3-int .c3-hint a')).toHaveAttribute('href', '/calculo-3d/cylindrical-spherical-integrals/');
+  expect(errors).toEqual([]);
+});

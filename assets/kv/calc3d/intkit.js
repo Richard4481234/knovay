@@ -77,14 +77,36 @@ export function regionNotes(chk, el = document.querySelector('#c3-r-notes')) {
 
 // ---------------------------------------------------------------- results
 // A result in a readout: the value with its kind in words, then the details (as a list) in a smaller paragraph.
-export function showResult(el, r, { name = 'The integral', digits = 8 } = {}) {
+// a note as a list item, its leading term (up to the first colon) in bold
+const noteItem = (t) => { const m = /^([^:]{2,40}):\s(.*)$/s.exec(t); return `<li>${m ? `<b>${esc(m[1])}:</b> ${esc(m[2])}` : esc(t)}</li>`; };
+export function showResult(el, r, { name = 'The integral', digits = 8, hint = '' } = {}) {
   if (!el) return;
   if (!r) { el.innerHTML = ''; el.dataset.kind = ''; return; }
   el.dataset.kind = r.kind === 'approx' ? (r.bound ? (r.conditional ? 'conditional' : 'bound') : 'estimate') : r.kind;
-  const notes = resultNotes(r);
-  if (r.kind !== 'exact' && r.kind !== 'approx') { el.innerHTML = `<span class="c3-rkind">${esc(labelOf(r).replace(/^./, (c) => c.toUpperCase()))}</span> <span class="c3-rnotes">${esc(String(r.reason || '').replace(/^./, (c) => c.toUpperCase()))}</span>`; el.setAttribute('aria-label', `${name}: ${describeIntegral(r, { digits })}`); return; }
-  el.innerHTML = `<span class="c3-rkind">${esc(labelOf(r).replace(/^./, (c) => c.toUpperCase()))}</span> <span class="c3-rval">${esc(r.kind === 'exact' ? r.text : r.kind === 'approx' ? `≈ ${sig(r.value, digits)}` : '')}</span>${r.kind === 'exact' && /[π√/]/.test(r.text) ? ` <span class="c3-rdec">≈ ${esc(sig(r.value, digits))}</span>` : ''}${notes.length ? `<span class="c3-rnotes">${notes.map((t) => esc(t)).join(' ')}</span>` : ''}`;
+  const notes = resultNotes(r), hintHtml = hint ? `<span class="c3-hint">${hint}</span>` : '';
+  if (r.kind !== 'exact' && r.kind !== 'approx') { el.innerHTML = `<span class="c3-rkind">${esc(labelOf(r).replace(/^./, (c) => c.toUpperCase()))}</span> <span class="c3-rnotes">${esc(String(r.reason || '').replace(/^./, (c) => c.toUpperCase()))}</span>${hintHtml}`; el.setAttribute('aria-label', `${name}: ${describeIntegral(r, { digits })}`); return; }
+  el.innerHTML = `<span class="c3-rkind">${esc(labelOf(r).replace(/^./, (c) => c.toUpperCase()))}</span> <span class="c3-rval">${esc(r.kind === 'exact' ? r.text : r.kind === 'approx' ? `≈ ${sig(r.value, digits)}` : '')}</span>${r.kind === 'exact' && /[π√/]/.test(r.text) ? ` <span class="c3-rdec">≈ ${esc(sig(r.value, digits))}</span>` : ''}${notes.length ? `<ul class="c3-rnotes">${notes.map(noteItem).join('')}</ul>` : ''}${hintHtml}`;
   el.setAttribute('aria-label', `${name}: ${describeIntegral(r, { digits })}`);
+}
+// 3C.1: a pointer to the coordinates that suit a round region, shown under an unresolved result whose Cartesian bounds
+// use square roots of x² and y² (a disc, a sphere): the same region in polar, cylindrical or spherical coordinates has
+// constant bounds
+export function roundRegionHint(r, system, boundsText) {
+  if (!r || r.kind !== 'unresolved' || r.refused || !/^cartesian/.test(system || '')) return '';
+  const text = String(boundsText || '').replace(/\s+/g, '');
+  if (!/sqrt|√|\^\(?1\/2/.test(text) || !/[xyz]\^2|[xyz]\*[xyz]/.test(text)) return '';
+  return system === 'cartesian3'
+    ? 'Balls, hemispheres and cones have square-root bounds in Cartesian coordinates, which the numerical method finds hard near their edges. In spherical or cylindrical coordinates their bounds are constants: try this solid in <a href="/calculo-3d/cylindrical-spherical-integrals/">Cylindrical and spherical integrals</a>.'
+    : 'Discs have square-root bounds in Cartesian coordinates, which the numerical method finds hard near their edges. In polar coordinates their bounds are constants: try this region in <a href="/calculo-3d/polar-double-integrals/">Double integrals in polar coordinates</a>.';
+}
+// 3C.1: the vertical scale of a 3D view, when it is not 1, on the drawing itself (hidden from screen readers: the view's
+// description and the notes under it say the same in words)
+export function scaleBadge(host, k, what = 'Heights') {
+  if (!host) return;
+  let b = host.querySelector(':scope > .c3-scale-badge');
+  if (k === 1 || !k) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('p'); b.className = 'c3-scale-badge'; b.setAttribute('aria-hidden', 'true'); host.appendChild(b); }
+  b.textContent = `${what} × ${k < 1 ? `1/${1 / k}` : k} (drawing only)`;
 }
 // how a check was established, in words (regions.js: validity)
 const HOW = { exact: 'shown exactly', interval: 'shown by interval arithmetic', sampled: 'checked partly at sample points' };

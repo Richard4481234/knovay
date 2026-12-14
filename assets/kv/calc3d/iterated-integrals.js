@@ -10,7 +10,7 @@ import { sig } from '../calc/result.js';
 import { parseRegion, mapper, sameRegion, describeIntegral } from '../calc/regions.js';
 import { paramSurface, ramp, segments } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, boundsForm, tabs, esc, outline, fillPath, planeFrame, boxOf, pathOf, kpFrom, regionWords } from './intkit.js';
+import { integrals, showResult, scaleBadge, roundRegionHint, boundsForm, tabs, esc, outline, fillPath, planeFrame, boxOf, pathOf, kpFrom, regionWords } from './intkit.js';
 
 const ORDERS = { yx: ['y', 'x'], xy: ['x', 'y'] };
 const PRESETS = [
@@ -115,7 +115,7 @@ async function recompute(byLearner) {
 function showAll() {
   setText($('#c3-int-name'), `∬ f dA, ${orderName(ord)}`); setText($('#c3-int2-name'), `The other order, ${orderName(other(ord))}`);
   const r1 = results[ord], r2 = results[other(ord)];
-  if (r1) showResult($('#c3-int'), r1, { name: `The integral, ${orderName(ord)}` }); else { showResult($('#c3-int'), null); setText($('#c3-int'), parsed[ord].length === pieces[ord].length ? '' : 'Fix the bounds above.'); }
+  if (r1) showResult($('#c3-int'), r1, { name: `The integral, ${orderName(ord)}`, hint: roundRegionHint(r1, 'cartesian2', JSON.stringify(pieces[ord])) }); else { showResult($('#c3-int'), null); setText($('#c3-int'), parsed[ord].length === pieces[ord].length ? '' : 'Fix the bounds above.'); }
   if (r2) showResult($('#c3-int2'), r2, { name: `The integral, ${orderName(other(ord))}` });
   else { showResult($('#c3-int2'), null); setText($('#c3-int2'), pieces[other(ord)].length && parsed[other(ord)].length === pieces[other(ord)].length ? '' : `Not described yet: open the ${orderName(other(ord))} tab and type the region with ${other(ord) === 'xy' ? 'x' : 'y'} inside. This page does not reverse typed bounds for you.`); }
   compare();
@@ -269,8 +269,9 @@ function surfaces() {
     const segs = []; for (const pts of outline(R, 80)) for (let j = 0; j + 1 < pts.length; j++) segs.push([[...pts[j], 0], [...pts[j + 1], 0]]);
     view.set(`floor${i}`, segments(segs, { color: [0.04, 0.42, 0.31] }));
   });
-  const note = k === 1 ? '' : `Heights are drawn at ${k < 1 ? `1/${1 / k} of` : `${k} times`} their size, so that the picture fits.`;
+  const note = k === 1 ? '' : `Heights are drawn at ${k < 1 ? `1/${1 / k} of` : `${k} times`} their size, so that the picture fits; the numbers are not scaled.`;
   setText($('#c3-notes'), note);
+  scaleBadge($('#c3-view .v3d-stage'), k);
   view.describe();
 }
 function curtain() {

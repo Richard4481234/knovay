@@ -8,7 +8,7 @@ import { sig } from '../calc/result.js';
 import { parseRegion, mapper, SYSTEMS } from '../calc/regions.js';
 import { paramSurface, ramp, segments } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, boundsForm, esc, outline, fillPath, planeFrame, boxOf, pathOf, kpFrom, regionWords, regionNotes } from './intkit.js';
+import { integrals, showResult, scaleBadge, boundsForm, esc, outline, fillPath, planeFrame, boxOf, pathOf, kpFrom, regionWords, regionNotes } from './intkit.js';
 
 const VARS = SYSTEMS.polar.integrand, ORDER = ['r', 'theta'];
 const PRESETS = [
@@ -93,7 +93,8 @@ function drawMaps() {
   for (let j = 0; j <= G; j++) { const t = th[0] + j * dth; grid += pathOf([[0, 0], [rMax * Math.cos(t), rMax * Math.sin(t)]], fr.T); }
   s += `<path class="c3-level" d="${grid}" stroke-opacity="0.55"/>`;
   const r0 = cell[0] * dr, t0 = th[0] + cell[1] * dth, cellPts = [...arc(r0, t0, t0 + dth), ...arc(r0 + dr, t0 + dth, t0)];
-  s += `<path class="c3-cellsq" d="${pathOf(cellPts, fr.T)}Z"/>`;
+  const cellD = `${pathOf(cellPts, fr.T)}Z`;
+  s += `<path class="c3-cellhalo" d="${cellD}"/><path class="c3-cellsq" d="${cellD}"/>`;
   svg.innerHTML = s;
   setText($('#c3-map-d'), `The region in the plane (green): ${regionWords({ order: ORDER, bounds })}. Grey: a polar grid of ${G} rings and ${G} wedges; orange: the highlighted cell.`);
   // the (θ, r) plane
@@ -104,7 +105,8 @@ function drawMaps() {
   u += `<path class="c3-region-fill" d="${pathOf(lowP, fr2.T)}L${highP.slice().reverse().map((p) => fr2.T(p).map((v) => v.toFixed(1)).join(' ')).join('L')}Z"/>`;
   u += `<path class="c3-region-edge" d="${pathOf(lowP, fr2.T)}"/><path class="c3-region-edge" d="${pathOf(highP, fr2.T)}"/>`;
   const [a1, b1] = fr2.T([t0, r0]), [a2, b2] = fr2.T([t0 + dth, r0 + dr]);
-  u += `<path class="c3-cellsq" d="M${a1.toFixed(1)} ${b1.toFixed(1)}H${a2.toFixed(1)}V${b2.toFixed(1)}H${a1.toFixed(1)}Z"/>`;
+  const cellU = `M${a1.toFixed(1)} ${b1.toFixed(1)}H${a2.toFixed(1)}V${b2.toFixed(1)}H${a1.toFixed(1)}Z`;
+  u += `<path class="c3-cellhalo" d="${cellU}"/><path class="c3-cellsq" d="${cellU}"/>`;
   u += `<text class="c3-tick" x="380" y="392" text-anchor="end">θ</text><text class="c3-tick" x="6" y="14">r</text>`;
   un.innerHTML = u;
   setText($('#c3-unw-d'), `The same region unwrapped, with θ across and r up: for each θ from ${sig(th[0], 4)} to ${sig(th[1], 4)}, r runs between the two curves. Every cell here is a rectangle of the same size Δr·Δθ; in the plane it is bigger by the factor r.`);
@@ -134,7 +136,8 @@ function surface() {
   view.set('surf', paramSurface((u, v) => { const q = m([u, v]), z = f([...q.p, q.v.r, q.v.theta]); return [q.p[0], q.p[1], Number.isFinite(z) ? z * k : NaN]; }, [0, 1], [0, 1], 24, 48, { colorAt: (q) => ramp((q[2] / k - zRange[0]) / (zRange[1] - zRange[0])), opacity: 0.9, mesh: false }));
   const segs = []; for (const pts of outline(region, 120)) for (let j = 0; j + 1 < pts.length; j++) segs.push([[...pts[j], 0], [...pts[j + 1], 0]]);
   view.set('floor', segments(segs, { color: [0.04, 0.42, 0.31] }));
-  setText($('#c3-notes'), k === 1 ? '' : `Heights are drawn at ${k < 1 ? `1/${1 / k} of` : `${k} times`} their size, so that the picture fits.`);
+  setText($('#c3-notes'), k === 1 ? '' : `Heights are drawn at ${k < 1 ? `1/${1 / k} of` : `${k} times`} their size, so that the picture fits; the numbers are not scaled.`);
+  scaleBadge($('#c3-view .v3d-stage'), k);
   view.describe();
 }
 function describe() {

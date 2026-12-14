@@ -7,8 +7,8 @@ import { sig } from '../calc/result.js';
 import * as P from '../calc/poly.js';
 import { parseRegion, mapper, SYSTEMS } from '../calc/regions.js';
 import { paramSurface, ramp } from '../view3d/meshes.js';
-import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, markPoint } from './explorer.js';
-import { integrals, showResult, boundsForm, esc, solidFaces, kpFrom, regionWords, regionNotes } from './intkit.js';
+import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
+import { integrals, showResult, roundRegionHint, boundsForm, esc, solidFaces, kpFrom, regionWords, regionNotes } from './intkit.js';
 
 const ORD = { cartesian2: ['y', 'x'], polar: ['r', 'theta'], cartesian3: ['z', 'y', 'x'], cylindrical: ['z', 'r', 'theta'], spherical: ['rho', 'phi', 'theta'] };
 const ALL = ['x', 'y', 'z', 'r', 'theta', 'rho', 'phi'];
@@ -72,7 +72,7 @@ async function centres() {
 function readouts() {
   const two = dims() === 2;
   setText($('#c3-M-name'), two ? 'Mass M = ∬ δ dA' : 'Mass M = ∭ δ dV'); setText($('#c3-V-name'), two ? 'Area' : 'Volume');
-  if (res.M) showResult($('#c3-M'), res.M, { name: 'The mass' }); else { showResult($('#c3-M'), null); setText($('#c3-M'), region ? '' : 'Fix the bounds above.'); }
+  if (res.M) showResult($('#c3-M'), res.M, { name: 'The mass', hint: roundRegionHint(res.M, sys, JSON.stringify(bounds)) }); else { showResult($('#c3-M'), null); setText($('#c3-M'), region ? '' : 'Fix the bounds above.'); }
   if (res.V) showResult($('#c3-V'), res.V, { name: two ? 'The area' : 'The volume', digits: 7 }); else showResult($('#c3-V'), null);
   const show = (c) => (c ? `(${c.map((x) => x.text).join(', ')})${c.every((x) => x.exact) ? (c.some((x) => /[π√/]/.test(x.text)) ? ` ≈ (${c.map((x) => sig(x.value, 5)).join(', ')})` : '') + ' exactly' : `, each with an estimated error below ${sig(Math.max(...c.map((x) => x.err || 0)), 2)}`}` : '');
   setText($('#c3-com'), centre ? show(centre) : res.M && !num(res.M) ? 'not computed: the mass could not be computed' : res.M && num(res.M) && res.M.value === 0 ? 'not defined: the total mass is 0' : '');
@@ -121,8 +121,11 @@ function drawMarks() {
   if (!view) return;
   const lab = [];
   const at = (c) => (dims() === 2 ? [c[0].value, c[1].value, 0] : c.map((x) => x.value));
-  if (centre) lab.push(...markPoint(at(centre), 'centre of mass'));
-  if (centroid && centre && centroid.some((x, i) => Math.abs(x.value - centre[i].value) > 1e-9 * (1 + Math.abs(x.value)))) lab.push({ position: at(centroid), text: '○', dx: -5, dy: 5, cls: 'c3-dot' }, { position: at(centroid), text: 'centroid', dy: 16 });
+  // 3C.1: a filled orange disc for the centre of mass and a blue ring for the centroid, each with its label in the same
+  // colour; where the two coincide (constant density) one label says so
+  const apart = centroid && centre && centroid.some((x, i) => Math.abs(x.value - centre[i].value) > 1e-9 * (1 + Math.abs(x.value)));
+  if (centroid && apart) lab.push({ position: at(centroid), text: '○', dx: -9, dy: 9, cls: 'c3-cen-dot' }, { position: at(centroid), text: 'centroid', dx: 14, dy: 22, cls: 'c3-cen-text' });
+  if (centre) lab.push({ position: at(centre), text: '●', dx: -8, dy: 8, cls: 'c3-com-dot' }, { position: at(centre), text: centroid && !apart ? 'centre of mass = centroid' : 'centre of mass', dx: 14, dy: -8, cls: 'c3-com-text' });
   view.labels(lab); view.describe();
   setText($('#c3-notes'), centre ? `Centre of mass ${$('#c3-com').textContent}.` : '');
 }

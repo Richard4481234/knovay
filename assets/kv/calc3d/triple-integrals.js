@@ -9,7 +9,7 @@ import { sig } from '../calc/result.js';
 import { parseRegion, mapper, describeIntegral, sameRegion } from '../calc/regions.js';
 import { paramSurface, ramp } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { integrals, showResult, boundsForm, esc, solidFaces, kpFrom, regionWords, regionNotes } from './intkit.js';
+import { integrals, showResult, roundRegionHint, boundsForm, esc, solidFaces, kpFrom, regionWords, regionNotes } from './intkit.js';
 
 const VARS = ['x', 'y', 'z'];
 const ORDERS = ['zyx', 'zxy', 'yzx', 'yxz', 'xzy', 'xyz'];   // innermost first: 'zyx' is dz dy dx
@@ -58,8 +58,8 @@ function recompute(byLearner) {
 }
 function readouts() {
   setText($('#c3-int-name'), `∭ f dV, ${short(ord)}`);
-  if (res.I) showResult($('#c3-int'), res.I, { name: 'The triple integral' }); else { showResult($('#c3-int'), null); setText($('#c3-int'), region ? '' : 'Fix the bounds above.'); }
-  if (res.V) showResult($('#c3-vol'), res.V, { name: 'The volume', digits: 6 }); else showResult($('#c3-vol'), null);
+  if (res.I) showResult($('#c3-int'), res.I, { name: 'The triple integral', hint: roundRegionHint(res.I, 'cartesian3', JSON.stringify(bounds)) }); else { showResult($('#c3-int'), null); setText($('#c3-int'), region ? '' : 'Fix the bounds above.'); }
+  if (res.V) showResult($('#c3-vol'), res.V, { name: 'The volume', digits: 6, hint: res.I && res.I.kind === 'unresolved' ? '' : roundRegionHint(res.V, 'cartesian3', JSON.stringify(bounds)) }); else showResult($('#c3-vol'), null);
   ordersTable();
 }
 async function ordersTable() {

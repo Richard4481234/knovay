@@ -5,7 +5,7 @@
 import * as S from '../calc/sym.js';
 import { sig } from '../calc/result.js';
 import { parseRegion, mapper, SYSTEMS } from '../calc/regions.js';
-import { paramSurface, ramp } from '../view3d/meshes.js';
+import { paramSurface, ramp, tubes, hex } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
 import { integrals, showResult, boundsForm, tabs, esc, solidFaces, regionWords, regionNotes } from './intkit.js';
 
@@ -99,7 +99,7 @@ async function draw() {
   const B = { x: pad(lo[0], hi[0]), y: pad(lo[1], hi[1]), z: pad(lo[2], hi[2]) }, key = JSON.stringify(B), span = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
   while (making) await making;
   if (!view || view.__win !== key) {
-    making = (async () => { const reuse = view; view = null; view = await explorerView($('#c3-view'), { bounds: B, label: 'The solid and one volume element', describe, axesOptions: { step: span > 6 ? 2 : span > 2.5 ? 1 : 0.5 } }, reuse); view.__win = key; view.on('backend', () => { faces(); drawCell(); }); })();
+    making = (async () => { const reuse = view; view = null; view = await explorerView($('#c3-view'), { bounds: B, label: 'The solid and one volume element', describe, axesOptions: { step: span > 6 ? 2 : span > 2.5 ? 1 : 0.5 } }, reuse); view.__win = key; view.__span = span; view.on('backend', () => { faces(); drawCell(); }); })();
     await making; making = null;
   }
   faces(); drawCell();
@@ -107,18 +107,26 @@ async function draw() {
 function faces() {
   if (!view || !region) return;
   for (let i = 0; i < 6; i++) view.remove(`face${i}`);
-  solidFaces(region, { n: 28, color: ramp(0.45), opacity: 0.5 }).forEach((mesh, i) => view.set(`face${i}`, mesh));
+  solidFaces(region, { n: 28, color: ramp(0.45), opacity: 0.38 }).forEach((mesh, i) => view.set(`face${i}`, mesh));
   view.describe();
 }
 function drawCell() {
   if (!view || !cellBox) return;
   const vars = SYSTEMS[sys].vars, X = XYZ[sys];
   for (let i = 0; i < 6; i++) view.remove(`cell${i}`);
+  view.remove('celledges');
   let n = 0;
   vars.forEach((v) => { for (const end of [0, 1]) {
     const [a, b] = vars.filter((w) => w !== v);
-    view.set(`cell${n++}`, paramSurface((s, t) => X(vars.map((w) => (w === v ? cellBox[w][end] : w === a ? cellBox[a][0] + (cellBox[a][1] - cellBox[a][0]) * s : cellBox[b][0] + (cellBox[b][1] - cellBox[b][0]) * t))), [0, 1], [0, 1], 6, 6, { color: [0.76, 0.25, 0.05], opacity: 1, mesh: false }));
+    view.set(`cell${n++}`, paramSurface((s, t) => X(vars.map((w) => (w === v ? cellBox[w][end] : w === a ? cellBox[a][0] + (cellBox[a][1] - cellBox[a][0]) * s : cellBox[b][0] + (cellBox[b][1] - cellBox[b][0]) * t))), [0, 1], [0, 1], 6, 6, { color: [0.95, 0.42, 0.1], opacity: 1, mesh: false }));
   } });
+  // 3C.1: the element's twelve edges as dark tubes, so its shape reads through the solid's faces
+  const lerp = (w, s) => cellBox[w][0] + (cellBox[w][1] - cellBox[w][0]) * s, edges = [];
+  vars.forEach((v) => { const [a, b] = vars.filter((w) => w !== v); for (const ea of [0, 1]) for (const eb of [0, 1]) edges.push(Array.from({ length: 13 }, (_, i) => X(vars.map((w) => (w === v ? lerp(v, i / 12) : w === a ? cellBox[a][ea] : cellBox[b][eb]))))); });
+  // and a label on top of the drawing, which the solid's faces cannot hide
+  const mid = X(vars.map((w) => lerp(w, 0.5)));
+  view.labels(mid.every(Number.isFinite) ? [{ position: mid, text: 'dV', dx: 12, dy: -10, cls: 'c3-cell-label' }] : []);
+  view.set('celledges', tubes(edges.map((e) => e.filter((p) => p.every(Number.isFinite))), { radius: 0.007 * (view.__span || 1), sides: 6, color: hex('#7c2d12') }));
   view.describe();
 }
 function describe() { return region ? `The solid ${regionWords({ order: ORD[sys], bounds })} in ${sys} coordinates, drawn from its bounding surfaces, with one orange volume element near the middle of its coordinates. ${$('#c3-int').getAttribute('aria-label') || ''}` : ''; }

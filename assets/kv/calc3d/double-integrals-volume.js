@@ -9,7 +9,7 @@ import { sig } from '../calc/result.js';
 import { sampleGraph } from '../calc/sample.js';
 import { gridSurface, ramp, columns, segments } from '../view3d/meshes.js';
 import { $, explorerView, expressionInput, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips, gridNotes, readNumber } from './explorer.js';
-import { integrals, showResult, esc } from './intkit.js';
+import { integrals, showResult, scaleBadge, esc } from './intkit.js';
 import { riemann as riemannSum, OFF } from './intcalc.js';
 
 const PRESETS = [
@@ -97,6 +97,7 @@ function draw(announceIt) {
   const notes = gridNotes(G, '');
   const scaleNote = k === 1 ? '' : `Heights are drawn at ${k < 1 ? `1/${1 / k} of` : `${k} times`} their size, so that the picture fits; the numbers are not scaled.`;
   setText($('#c3-notes'), [scaleNote, notes.length ? `The surface: ${notes.join('; ')}.` : ''].filter(Boolean).join(' '));
+  scaleBadge($('#c3-view .v3d-stage'), k);
   view.describe();
   if (announceIt) announce(`${m} by ${n} columns at the ${RULES[rule]}: sum ${$('#c3-sum').textContent}`);
 }

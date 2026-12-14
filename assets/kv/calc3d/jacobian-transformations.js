@@ -202,7 +202,8 @@ function drawAll() {
   let s = `<title id="c3-dom-t">The domain D in the (u, v) plane</title>${fr.svg}<path class="c3-region-fill" d="${pathOf([inD(0, 0), inD(1, 0), inD(1, 1), inD(0, 1)], fr.T)}Z"/>`;
   s += `<path class="c3-level" d="${lines.map((l) => pathOf(l, fr.T)).join('')}" stroke-opacity="0.5"/>`;
   s += `<path class="c3-fold" d="${segPath('fold', fr.T)}"/><path class="c3-jsing" d="${segPath('sing', fr.T)}"/><path class="c3-level" d="${segPath('unknown', fr.T)}"/>`;
-  s += `<path class="c3-cellsq" d="${pathOf(sqc, fr.T)}Z"/><circle class="c3-com" cx="${fr.T(sqc[0])[0].toFixed(1)}" cy="${fr.T(sqc[0])[1].toFixed(1)}" r="5"/>`;
+  s += `<path class="c3-region-edge" d="${pathOf([inD(0, 0), inD(1, 0), inD(1, 1), inD(0, 1), inD(0, 0)], fr.T)}"/>`;
+  s += `<path class="c3-cellhalo" d="${pathOf(sqc, fr.T)}Z"/><path class="c3-cellsq" d="${pathOf(sqc, fr.T)}Z"/><circle class="c3-com" cx="${fr.T(sqc[0])[0].toFixed(1)}" cy="${fr.T(sqc[0])[1].toFixed(1)}" r="5"/>`;
   s += `<text class="c3-tick" x="390" y="392" text-anchor="end">u</text><text class="c3-tick" x="6" y="14">v</text>`;
   dom.innerHTML = s;
   setText($('#c3-dom-d'), `D: u from ${D.texts[0]} to ${D.texts[1]}, v from ${D.texts[2]} to ${D.texts[3]}, with a 12 × 12 grid and the orange square of side 1/${H} around (u₀, v₀); its first corner is marked.${info.curves.fold ? ' Solid red line: where det J = 0 and changes sign.' : ''}${info.curves.sing ? ' Dotted purple line: where det J = 0 without changing sign.' : ''}`);
@@ -211,13 +212,18 @@ function drawAll() {
   const fr2 = planeFrame(boxOf([edge, ...iLines]));
   const ok = (l) => l.filter((p) => p.every(Number.isFinite));
   let t = `<title id="c3-img-t">The image T(D) in the (x, y) plane</title>${fr2.svg}`;
+  // 3C.1: T(D) filled in D's colour, one translucent piece per grid cell, so that a part of the plane covered twice
+  // shows darker (where T is not one-to-one)
+  const cellImg = [];
+  for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) { const ring = []; for (let q = 0; q < 4; q++) for (let m = 0; m < 6; m++) { const w = m / 6, [s0, t0] = [[w, 0], [1, w], [1 - w, 1], [0, 1 - w]][q]; ring.push(Tp(inD((a + s0) / L, (b + t0) / L))); } if (ring.every((p) => p.every(Number.isFinite))) cellImg.push(`${pathOf(ring, fr2.T)}Z`); }
+  t += `<g class="c3-imgcells">${cellImg.map((d) => `<path class="c3-imgcell" d="${d}"/>`).join('')}</g>`;
   t += `<path class="c3-level" d="${iLines.map((l) => pathOf(ok(l), fr2.T)).join('')}" stroke-opacity="0.55"/><path class="c3-region-edge" d="${pathOf(ok(edge), fr2.T)}"/>`;
   t += `<path class="c3-fold" d="${segPath('fold', (p) => fr2.T(Tp(p)))}"/><path class="c3-jsing" d="${segPath('sing', (p) => fr2.T(Tp(p)))}"/>`;
-  if (info.square) { t += `<path class="c3-cellsq" d="${pathOf(ok(info.square.pts), fr2.T)}Z"/>`; const c0 = Tp(sqc[0]); if (c0.every(Number.isFinite)) t += `<circle class="c3-com" cx="${fr2.T(c0)[0].toFixed(1)}" cy="${fr2.T(c0)[1].toFixed(1)}" r="5"/>`; }
+  if (info.square) { t += `<path class="c3-cellhalo" d="${pathOf(ok(info.square.pts), fr2.T)}Z"/><path class="c3-cellsq" d="${pathOf(ok(info.square.pts), fr2.T)}Z"/>`; const c0 = Tp(sqc[0]); if (c0.every(Number.isFinite)) t += `<circle class="c3-com" cx="${fr2.T(c0)[0].toFixed(1)}" cy="${fr2.T(c0)[1].toFixed(1)}" r="5"/>`; }
   if (info.overlap) { const q = fr2.T(info.overlap.x); t += `<circle class="c3-dom-hole" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8"/>`; }
   t += `<text class="c3-tick" x="390" y="392" text-anchor="end">x</text><text class="c3-tick" x="6" y="14">y</text>`;
   img.innerHTML = t;
-  setText($('#c3-img-d'), `T(D) in the (x, y) plane: the images of the grid lines (grey), of D's edge (green), and of the orange square, with the image of its first corner marked.${info.curves.fold ? (preset && fromPreset && preset.fold ? ' Solid red line: the image of the fold (across it, T reverses orientation).' : ' Solid red line: the image of the curve where det J changes sign (T reverses orientation across it).') : ''}${info.curves.sing ? ' Dotted purple line: the image of the curve where det J = 0 without changing sign.' : ''}${info.overlap ? ' The red ring marks a point covered twice.' : ''} ${$('#c3-sq').textContent}`);
+  setText($('#c3-img-d'), `T(D) in the (x, y) plane: filled in D's green, one translucent piece for the image of each grid cell, so that a part of the plane covered more than once looks darker; the images of the grid lines (grey), of D's edge (green), and of the orange square, with the image of its first corner marked.${info.curves.fold ? (preset && fromPreset && preset.fold ? ' Solid red line: the image of the fold (across it, T reverses orientation).' : ' Solid red line: the image of the curve where det J changes sign (T reverses orientation across it).') : ''}${info.curves.sing ? ' Dotted purple line: the image of the curve where det J = 0 without changing sign.' : ''}${info.overlap ? ' The red ring marks a point covered twice.' : ''} ${$('#c3-sq').textContent}`);
 }
 
 // ---------------------------------------------------------------- controls
