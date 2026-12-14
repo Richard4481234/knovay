@@ -136,7 +136,9 @@ function load(url) {
 async function until(test, ms) { const t = performance.now(); for (;;) { let v = null; try { v = test(); } catch (e) { v = null; } if (v) return performance.now() - t; if (performance.now() - t > ms) return null; await sleep(16); } }
 const viewOf = (w) => w.kvView3d || null;
 const busy = (doc) => doc.documentElement.hasAttribute('data-c3-busy');
-async function idle(doc, ms = 60000) { await sleep(450); return until(() => !busy(doc), ms); }   // past the inputs' debounce
+// until no calculation is running. A tap on an example starts its calculation at once; a typed change starts it after the
+// inputs' debounce (350–400 ms), so the check waits that long first (after = 450)
+async function idle(doc, ms = 60000, after = 40) { await sleep(after); return until(() => !busy(doc), ms); }
 function overflowOf(doc) {
   const de = doc.documentElement, W = de.clientWidth, wide = [];
   if (de.scrollWidth <= W + 1) return { fits: true, wide };
@@ -177,7 +179,7 @@ async function checkPage(p, { canvas = false } = {}) {
   const shown = p.flat ? () => (doc.querySelector('#c3-det') || {}).textContent : () => viewOf(w) && viewOf(w).stats.frames > 0;
   const first = await until(shown, 30000);
   r.firstPictureMs = first == null ? null : r0(L.loadMs + first);
-  await idle(doc);
+  await idle(doc, 60000, 450);
   r.loadTasks = tasksSince(tStart);
   const v = viewOf(w);
   r.drawnWith = p.flat ? 'two flat maps (SVG)' : v ? (v.isFallback ? 'Canvas (simpler drawing)' : `WebGL (${v.backend})`) : 'no 3D view found';
@@ -242,7 +244,8 @@ async function checkPage(p, { canvas = false } = {}) {
 const results = [];
 const cls = (ok) => (ok === true ? 'pass' : ok === false ? 'fail' : 'info');
 const cell = (text, ok) => `<td class="${cls(ok)}">${esc(text)}</td>`;
-const ms = (x) => (x == null ? '—' : `${x} ms`);
+// times are found by checking every 16 ms or so, so a smaller one is shown as “under 16 ms”
+const ms = (x) => (x == null ? '—' : x < 16 ? 'under 16 ms' : `${x} ms`);
 function render() {
   $('#auto').innerHTML = results.map((r) => {
     if (r.error) return `<tr><th scope="row">${esc(r.page)}${r.canvas ? ' (Canvas)' : ''}</th><td colspan="9" class="fail">${esc(r.error)}</td></tr>`;
@@ -252,7 +255,7 @@ function render() {
       + `${cell(r.canvas ? '—' : ms(r.tapMedianMs), r.tapMedianMs == null ? null : r.tapMedianMs <= TARGET.tapMs)}`
       + `${cell(r.canvas ? '—' : r.calcMaxMs == null ? '—' : `${r.calcMaxMs} ms (${r.slowestExample})`, null)}`
       + `${cell(r.rapid ? (r.rapid.showsLast ? `yes, ${r.rapid.settledMs} ms` : 'NO') : '—', r.rapid ? r.rapid.showsLast : null)}`
-      + `${cell(r.cancel ? `${r.cancel.status}${r.cancel.ms != null ? `, ${r.cancel.ms} ms` : ''}` : '—', r.cancel ? r.cancel.status === 'pass' : null)}`
+      + `${cell(r.cancel ? `${r.cancel.status}${r.cancel.ms != null ? `, ${ms(r.cancel.ms)}` : ''}` : '—', r.cancel ? r.cancel.status === 'pass' : null)}`
       + `${cell(r.fit ? (r.fit.fits ? 'yes' : `no (${r.fit.width} px)`) : '—', r.fit ? r.fit.fits : null)}`
       + `${cell(r.reset ? `${r.reset.status}${r.reset.ms ? `, ${r.reset.ms} ms` : ''}` : '—', r.reset && r.reset.status !== 'n/a' ? r.reset.status === 'pass' : null)}`
       + `${cell(r.errors && r.errors.length ? r.errors.length : 'none', !(r.errors && r.errors.length))}</tr>`;
@@ -346,7 +349,7 @@ function summary() {
     if (r.turn) L.push(`    turning and zooming: ${r.turn.fps} frames/s, JavaScript ${r.turn.jsMedian} ms per frame (95%: ${r.turn.jsP95} ms)${r.turn.longTasks != null ? `, ${r.turn.longTasks} long tasks` : ''}`);
     if (r.examples) L.push(`    examples: picture after a tap ${ms(r.tapMedianMs)} (median); slowest calculation ${ms(r.calcMaxMs)}${r.slowestExample ? ` (${r.slowestExample})` : ''}; longest task during an example ${LONGTASKS ? `${Math.max(0, ...r.examples.map((e) => (e.tasks ? e.tasks.longest : 0)))} ms` : 'not reported'}`);
     if (r.rapid) L.push(`    rapid taps: ${r.rapid.showsLast ? 'ends showing the last example' : 'DOES NOT end showing the last example'}, settled in ${ms(r.rapid.settledMs)}; ${lt(r.rapid.tasks)}`);
-    if (r.cancel) L.push(`    cancel: ${r.cancel.status}${r.cancel.ms != null ? `, stopped in ${r.cancel.ms} ms` : ''}${r.cancel.stayedCancelled === false ? ', but a result appeared afterwards' : ''}${r.cancel.note ? ` (${r.cancel.note})` : ''}`);
+    if (r.cancel) L.push(`    cancel: ${r.cancel.status}${r.cancel.ms != null ? `, stopped in ${ms(r.cancel.ms)}` : ''}${r.cancel.stayedCancelled === false ? ', but a result appeared afterwards' : ''}${r.cancel.note ? ` (${r.cancel.note})` : ''}`);
     L.push(`    fits the screen: ${r.fit ? (r.fit.fits ? 'yes' : `no (${r.fit.width} px wide in ${r.fit.window}: ${r.fit.wide.join(', ')})`) : '—'}; graphics reset: ${r.reset ? `${r.reset.status}${r.reset.ms ? ` (${r.reset.ms} ms)` : ''}` : '—'}${r.memoryMB != null ? `; memory ${r.memoryMB} MB` : ''}; errors: ${r.errors && r.errors.length ? r.errors.join(' | ') : 'none seen'}`);
   }
   L.push('', `Turned between portrait and landscape: ${turns.length ? turns.map((t) => `${t.to} (${t.fits ? 'fits' : 'too wide'})`).join(', ') : 'not while this page was open'}`, '', 'Tried by hand:');
