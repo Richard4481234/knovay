@@ -1,0 +1,62 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw solids and compute their integrals. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The solid and one volume element</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> As in the coordinates explorer: cylindrical x = r cos θ, y = r sin θ, z = z with r ≥ 0; spherical x = ρ sin φ cos θ, y = ρ sin φ sin θ, z = ρ cos φ, with ρ ≥ 0 and φ from 0 (straight up) to π (straight down). The orange piece is one volume element of the coordinate grid.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-p-h">
+    <h2 id="c3-p-h" class="la-h2">The integrand and the solid</h2>
+    <label class="c3-label" for="c3-f">f =</label>
+    <input class="c3-input" id="c3-f" value="1" autocomplete="off" spellcheck="false" aria-describedby="c3-f-read c3-f-msg">
+    <p class="la-help" id="c3-f-read"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <div class="la-tabs" role="tablist" aria-label="Coordinates">
+      <button type="button" role="tab" id="c3-tab-cyl" aria-selected="true" aria-controls="c3-sys-panel">Cylindrical (dz dr dθ)</button>
+      <button type="button" role="tab" id="c3-tab-sph" aria-selected="false" aria-controls="c3-sys-panel" tabindex="-1">Spherical (dρ dφ dθ)</button>
+    </div>
+    <div id="c3-sys-panel" role="tabpanel" aria-labelledby="c3-tab-cyl"><div id="c3-bounds"></div></div>
+    <p class="la-msg" id="c3-r-msg" role="alert"></p>
+    <p class="la-help" id="c3-r-notes"></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt id="c3-int-name">∭ f dV</dt><dd id="c3-int" aria-live="polite"></dd>
+      <dt id="c3-nof-name">Without the factor</dt><dd id="c3-nof"></dd>
+      <dt>The other system</dt><dd id="c3-oth"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status" role="status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <h2 class="la-h2">Where the factor comes from</h2>
+    <label class="c3-label" for="c3-cell-n">The grid in each coordinate</label>
+    <select id="c3-cell-n" class="c3-select"><option value="4">4 steps</option><option value="8" selected>8 steps</option><option value="16">16 steps</option><option value="64">64 steps</option></select>
+    <dl class="c3-readouts"><dt>One volume element</dt><dd id="c3-cell" aria-live="polite"></dd></dl>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this integral</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="tall-cone"><b>A taller cone.</b> In cylindrical coordinates, find the volume of the cone r ≤ z ≤ 2 exactly. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="shell"><b>A spherical shell.</b> Find the volume between the spheres of radius 1 and 2, centred at the origin, exactly. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="cone-spherical"><b>The cone in spherical coordinates.</b> Describe the cone 0 ≤ r ≤ z ≤ 1 in spherical coordinates (its top is the plane z = 1, that is ρ cos φ = 1) and check that its volume is π/3. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: dV = r dz dr dθ and dV = ρ² sin φ dρ dφ dθ</summary>
+  <h3>Cylindrical volume elements</h3>
+  <p>The piece between r and r + Δr, θ and θ + Δθ, z and z + Δz is a polar cell (from the polar explorer) times a height: its volume is (r + Δr/2) Δr Δθ Δz, which is r Δr Δθ Δz to first order. So dV = r dz dr dθ.</p>
+  <h3>Spherical volume elements</h3>
+  <p>The piece between ρ and ρ + Δρ, φ and φ + Δφ, θ and θ + Δθ is nearly a box with edges Δρ (along the radius), ρ Δφ (along a meridian) and ρ sin φ Δθ (along a circle of latitude, whose radius is ρ sin φ). Its exact volume is ⅓((ρ + Δρ)³ − ρ³) (cos φ − cos(φ + Δφ)) Δθ, which is ρ² sin φ Δρ Δφ Δθ to first order. So dV = ρ² sin φ dρ dφ dθ, and the factor belongs with the volume element: ∭ f dV = ∫∫∫ f · ρ² sin φ dρ dφ dθ.</p>
+  <h3>Choosing coordinates by symmetry</h3>
+  <p>A solid with an axis of symmetry (cylinders, cones, paraboloids, bowls) usually has simple cylindrical bounds; one with a centre (balls, shells, cones from the centre) has simple spherical bounds. The ball of radius 1 is 0 ≤ ρ ≤ 1, 0 ≤ φ ≤ π, 0 ≤ θ ≤ 2π: three constant bounds, where Cartesian bounds need square roots in two variables (and are slow to integrate numerically, see the triple integrals explorer). The integrand matters too: x² + y² is r², and x² + y² + z² is ρ².</p>
+  <h3>Comparisons</h3>
+  <p>For the examples, the same solid is also described in the other system, and the integral is computed there independently. "Without the factor" leaves out r or ρ² sin φ: it is the integral of f over the box of coordinates, not over the solid. When the integrand is a polynomial and the bounds are polynomials in the coordinates and in the sines and cosines of the angles, with angle bounds at multiples of π/12, the integral is exact, combining rational numbers, √2, √3 and π; otherwise it is numerical, with its estimate and, where possible, a certified bound.</p>
+  </details>
+</div></section>

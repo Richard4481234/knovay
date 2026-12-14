@@ -417,6 +417,24 @@
       ],
       "script": "assets/kv/calc3d/triple-integrals.js",
       "group": "Integration"
+    },
+    {
+      "slug": "cylindrical-spherical-integrals",
+      "title": "Cylindrical and spherical integrals",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Integrate over cylinders, cones, bowls, balls and shells with dV = r dz dr dθ and dV = ρ² sin φ dρ dφ dθ, see where each factor comes from in one volume element, and compare the two systems on the same solid.",
+      "lede": "Choose coordinates by symmetry: a ball has three constant bounds in spherical coordinates. One volume element of the grid shows where r and ρ² sin φ come from.",
+      "keywords": [
+        "cylindrical coordinates",
+        "spherical coordinates",
+        "triple integral",
+        "volume element",
+        "dV = ρ² sin φ dρ dφ dθ",
+        "symmetry"
+      ],
+      "script": "assets/kv/calc3d/cylindrical-spherical-integrals.js",
+      "group": "Integration"
     }
   ],
   "groups": [
@@ -692,6 +710,19 @@
         "Describe a solid between two surfaces with iterated bounds.",
         "Rewrite a triple integral in another order by projecting onto the plane of the outer variables.",
         "Compute a volume as the triple integral of 1."
+      ]
+    },
+    {
+      "title": "Coordinates that fit the solid",
+      "explorer": "cylindrical-spherical-integrals",
+      "prerequisites": [
+        "Cylindrical and spherical coordinates (step 8).",
+        "Triple integrals (step 19) and polar double integrals (step 18)."
+      ],
+      "objectives": [
+        "Describe cylinders, cones, balls and shells with cylindrical or spherical bounds.",
+        "Explain the factors r and ρ² sin φ from the volume of one coordinate cell.",
+        "Choose a coordinate system from the symmetry of the solid and of the integrand."
       ]
     }
   ]
