@@ -1,0 +1,65 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to compute masses and centres of mass. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The region or solid, coloured by density, with its centre of mass</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> A lamina is a thin plate: a region of the plane with a density δ (mass per unit area); a solid has a density per unit volume. Colours run from light (low density) to dark (high). The orange dot is the centre of mass; the black ring is the centroid, the centre of mass for a uniform density.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-p-h">
+    <h2 id="c3-p-h" class="la-h2">The body and its density</h2>
+    <label class="c3-label" for="c3-sys">Described in</label>
+    <select id="c3-sys" class="c3-select">
+      <option value="cartesian2">A lamina, Cartesian (dy dx)</option>
+      <option value="polar">A lamina, polar (dr dθ)</option>
+      <option value="cartesian3">A solid, Cartesian (dz dy dx)</option>
+      <option value="cylindrical">A solid, cylindrical (dz dr dθ)</option>
+      <option value="spherical">A solid, spherical (dρ dφ dθ)</option>
+    </select>
+    <label class="c3-label" for="c3-f">Density δ =</label>
+    <input class="c3-input" id="c3-f" value="1" autocomplete="off" spellcheck="false" aria-describedby="c3-f-read c3-f-msg">
+    <p class="la-help" id="c3-f-read"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <div id="c3-bounds"></div>
+    <p class="la-msg" id="c3-r-msg" role="alert"></p>
+    <p class="la-help" id="c3-r-notes"></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt id="c3-M-name">Mass M = ∬ δ dA</dt><dd id="c3-M" aria-live="polite"></dd>
+      <dt>Centre of mass</dt><dd id="c3-com" aria-live="polite"></dd>
+      <dt>Symmetry</dt><dd id="c3-sym"></dd>
+      <dt id="c3-V-name">Area</dt><dd id="c3-V"></dd>
+      <dt>Centroid (uniform density)</dt><dd id="c3-cen"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status" role="status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <details class="la-more"><summary>The moments</summary><div id="c3-moments"></div></details>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this body</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="triangle-centroid"><b>Balance a triangle.</b> With a uniform density, find the centre of mass of the triangle with corners (0, 0), (1, 0) and (0, 1). <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="move-centre"><b>Move the centre.</b> Keep the unit square 0 ≤ x ≤ 1, 0 ≤ y ≤ 1, and choose a density that puts its centre of mass at x̄ = 2/3 exactly. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="lopsided"><b>Heavier on one side.</b> Give the half ball 0 ≤ ρ ≤ 1, 0 ≤ φ ≤ π/2 a density that is not constant and that puts its centre of mass exactly at height 1/2. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: mass, moments and the balance point</summary>
+  <h3>Mass</h3>
+  <p>A small piece of a lamina near (x, y), of area ΔA, has mass about δ(x, y) ΔA. Adding the pieces, the mass is M = ∬_R δ dA; for a solid, M = ∭_E δ dV. With δ = 1 the mass is the area or the volume.</p>
+  <h3>Moments and the centre of mass</h3>
+  <p>The moments weight each piece by its position: ∬ x δ dA and ∬ y δ dA for a lamina, and also ∭ z δ dV for a solid. The centre of mass is the average position, weighted by mass: x̄ = (∬ x δ dA)/M, ȳ = (∬ y δ dA)/M, and z̄ for a solid. A lamina balances on a pin at (x̄, ȳ). With a uniform density, the centre of mass is the <b>centroid</b>, which depends only on the shape. The half disc's centroid is at height 4/(3π) ≈ 0.424, a little below half its radius; the half ball's is at 3/8 of its radius.</p>
+  <h3>Symmetry</h3>
+  <p>If both the body and the density are unchanged by x ↦ −x, every piece at x has a partner of the same mass at −x, so the moment ∬ x δ dA is 0 and x̄ = 0 without computing anything. This page checks the density's symmetry exactly (its formula is unchanged) and the body's on about ten thousand test points (evidence, not a proof), and then computes the moment anyway, to confirm it.</p>
+  <h3>Exact and numerical</h3>
+  <p>Each integral is exact where the method allows; the centre of mass is then the exact ratio of two exact numbers (written with π in a denominator when needed, as in 4/(3π)). Otherwise the ratio of two numerical values is shown with ≈.</p>
+  </details>
+</div></section>

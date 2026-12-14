@@ -349,3 +349,26 @@ export function iterated(p, steps) {
   const c = cur.constantValue();
   return c === null ? cur : c;
 }
+
+// ---------------------------------------------------------------- exact ratios, for centres of mass
+// a / b exactly when b is a single power of π with a coefficient in K (π/2, 16π/3 − 8√3π/3, 1/3): returns
+// { text, value }, writing negative powers of π as a denominator (4/(3π)); null otherwise.
+export function ratio(a, b) {
+  const nz = b.t.map((k, p) => [k, p]).filter(([k]) => !k.isZero());
+  if (nz.length !== 1) return null;
+  const [c, k] = nz[0], inv = c.inv(), terms = [];
+  a.t.forEach((x, p) => { if (!x.isZero()) terms.push([x.mul(inv), p - k]); });
+  if (!terms.length) return { text: '0', value: 0 };
+  const value = terms.reduce((s, [x, p]) => s + x.toNumber() * Math.PI ** p, 0);
+  const one = (x, p) => {   // x·π^p for one K coefficient x
+    const pos = new KP(p >= 0 ? [...Array(p).fill(K0), x] : [x]);
+    if (p >= 0) return kpText(pos);
+    const t = kpText(pos), pi = p === -1 ? 'π' : `π${p === -2 ? '²' : `^${-p}`}`;
+    const m = /^(−?)(\d+)\/(\d+)$/.exec(t);
+    if (m) return `${m[1]}${m[2]}/(${m[3]}${pi})`;
+    if (/^−?\d+$/.test(t)) return `${t}/${pi}`;
+    return `(${t})/${pi}`;
+  };
+  const parts = terms.map(([x, p]) => one(x, p));
+  return { text: parts.map((t, i) => (i === 0 ? t : t.startsWith(MINUS) ? ` − ${t.slice(1)}` : ` + ${t}`)).join(''), value };
+}

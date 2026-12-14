@@ -441,7 +441,6 @@
       "title": "The Jacobian and changes of variables",
       "section": "Integration",
       "level": "Intermediate",
-      "flagship": true,
       "description": "Map a grid and a small square through T(u, v), watch the square's area approach |det J| times its own, find where T folds or is singular, test whether T is one-to-one, and check the change of variables formula against a direct integral.",
       "lede": "Near any point, a map stretches small squares by the factor |det J|. See it happen, find the folds where det J changes sign, and see why the change of variables formula needs the absolute value and a one-to-one map.",
       "keywords": [
@@ -455,6 +454,25 @@
       ],
       "script": "assets/kv/calc3d/jacobian-transformations.js",
       "group": "Integration"
+    },
+    {
+      "slug": "mass-centre-of-mass",
+      "title": "Volume, mass and centre of mass",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Give a lamina or a solid a density, compute its mass and moments, find its centre of mass as an exact ratio where possible, compare it with the centroid, and use symmetry before computing.",
+      "lede": "A thin plate balances on a pin at its centre of mass. Compute it from the mass and the moments, exactly where the method allows (4/(3π) for the half disc), and let symmetry do half the work.",
+      "keywords": [
+        "mass",
+        "density",
+        "centre of mass",
+        "centroid",
+        "moments",
+        "symmetry"
+      ],
+      "script": "assets/kv/calc3d/mass-centre-of-mass.js",
+      "group": "Integration",
+      "application": "the mass and the balance point of a plate or a solid whose density varies"
     }
   ],
   "groups": [
@@ -757,6 +775,18 @@
         "Explain |det J| as the local area factor of a map, from the images of small squares.",
         "Tell a fold (det J changes sign) from a singular point without one.",
         "Apply the change of variables formula, with |det J| and bounds from the domain, and explain what goes wrong when the map is not one-to-one."
+      ]
+    },
+    {
+      "title": "Mass and balance",
+      "explorer": "mass-centre-of-mass",
+      "prerequisites": [
+        "Double and triple integrals (steps 16–21), in the coordinates that fit the body."
+      ],
+      "objectives": [
+        "Compute the mass of a lamina or a solid from its density.",
+        "Find the centre of mass from the first moments, and the centroid for a uniform density.",
+        "Use the symmetry of the body and the density to find a coordinate of the centre of mass without computing."
       ]
     }
   ]
