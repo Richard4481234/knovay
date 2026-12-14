@@ -109,4 +109,25 @@ one.
 
 ## 3.5 Browser test results
 
-See the final run recorded at the end of this file.
+The final local run (Chrome, two workers) on the committed code covered the 3C tests, the explorer suite (all 22
+explorers), the 3B tests, the Calculo 3D reference tests, site, learn, labs, CSP, home, visual snapshots and
+accessibility: **508 passed, 0 failed, 401 skipped**.
+
+- The skips are by design: tests limited to one device project (desktop, tablet or phone), and the Canvas fallback
+  checked on desktop only.
+- The visual snapshots of the homepage and subject pages are unchanged.
+- After that run, three small changes were tested by the tests that cover them, all passing: C6's captions, C7's
+  marker words and the style scoping. Those were the 3C tests and the explorer suite for C6 and C7, and the unit
+  tests.
+
+CI runs on the pushed branch as well (`.github/workflows`), and its result is noted in the reply that delivers this
+package.
+
+**Older pages compared with `main`.** Each of the fifteen older explorers, two older activities and Linearia's
+determinant page was screenshotted on `main` and on the branch, and the two were compared pixel by pixel.
+
+- Every older explorer is identical down to its "Keep going" section, which now says "Step n of 22" and lists the new
+  explorers.
+- The activities and the Linearia page are identical.
+- This comparison found two style rules that had leaked into older pages, both fixed (`01-implementation-report.md`
+  §1.5).

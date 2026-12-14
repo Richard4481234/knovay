@@ -16,7 +16,10 @@ The two activities (`/learn/turn-the-order-around/`, 25 minutes; `/learn/unwrap-
 existing eight-stage activity format and two new simulations, `order2` and `unwrap`. Their progress is kept in Calculo
 3D's own browser store (`kv-learn:lessons:calculo-3d`), as 3A's and 3B's are; nothing is sent anywhere.
 
-The hub at `/calculo-3d/` gains a group "Integration" holding C1–C7, as pathway steps 16–22. Search finds the new
+The hub at `/calculo-3d/` gains a group "Integration" holding C1–C7, as pathway steps 16–22. Because C7 is marked as an
+application, the hub's "Jump to an explorer" heading now has the line "For a practical application, try *Volume, mass
+and centre of mass*: the mass and the balance point of a plate or a solid whose density varies." Each older explorer's
+"Keep going" section counts 22 steps. Search finds the new
 pages ("double integral" finds C1), and its "planned" vocabulary now holds vector calculus alone.
 
 ## 1.2 The engine (new modules)
@@ -66,6 +69,10 @@ Changed existing modules: `calc3d/jobs.js` (progress and Cancel), `calc3d/explor
     page, pixel by pixel, between `main` and the branch.
   - After the fix, every older explorer is identical to `main` down to its "Keep going" section. That section now says
     "Step n of 22" and lists the new explorers. The two activities and the Linearia page are identical.
+- C7's text called the centre-of-mass marker "the orange dot" and the centroid "the black ring"; the 3D view draws
+  them as ● and ○ in the label colour. The text now says "the dot (●)" and "the ring (○)".
+- C6's map captions now name the line styles as well as the colours of the fold (solid red) and singular (dotted
+  purple) curves, and the image map's caption describes them too.
 - C1's table of sums on finer grids is computed in floating point. It shows 8 significant digits, and exact sums on a
   64 × 64 grid took up to 0.3 s of the page's time at 4× CPU. The readouts above it stay exact.
 
