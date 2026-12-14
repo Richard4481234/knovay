@@ -66,7 +66,7 @@ async function draw2() {
   const grid = sampleGraph(s2.f, B2, view.detail.contour, { zWindow: B2.z, domain: s2.F, detail: false });
   await new Promise((r) => setTimeout(r, 0)); if (tok !== drawing || !view || mode !== '2') return;
   s2.grid = grid;
-  view.set('surface', gridSurface(s2.grid, { color: (p) => ramp((p[2] - B2.z[0]) / (B2.z[1] - B2.z[0])), clipZ: B2.z }), { pickable: true });
+  view.set('surface', gridSurface(s2.grid, { color: (p) => ramp((p[2] - B2.z[0]) / (B2.z[1] - B2.z[0])), clipZ: B2.z, mesh: false }), { pickable: true });   // its contour lines are the mesh here
   const xs = [-2, -1, 0, 1, 2].map((v) => ({ v, label: `x = ${v}`.replace('-', '−') })), ys = [2, 1, 0, -1, -2].map((v) => ({ v, label: `y = ${v}`.replace('-', '−') }));
   valueTable($('#c3-table'), { caption: 'f(x, y) at whole-number points (to 4 significant figures)', rowHead: 'y', colHead: 'x', rows: ys, cols: xs, cell: (r, c) => { const v = s2.f([c.v, r.v]); return Number.isFinite(v) ? sig(v, 4) : 'undefined'; } });
   await new Promise((r) => setTimeout(r, 0)); if (tok !== drawing || !view || mode !== '2') return;

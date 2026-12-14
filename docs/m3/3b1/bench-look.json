@@ -1,0 +1,1227 @@
+{
+ "ranOn": "2026-12-14T04:23:46.714Z",
+ "note": "Headless Chrome in a cloud workspace, software-rendered WebGL (no GPU). Not a device measurement.",
+ "trials": 2,
+ "rows": [
+  {
+   "slug": "functions-of-two-variables",
+   "backend": "ogl",
+   "cpu": 1,
+   "trial": 0,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 566,
+   "vitals": {
+    "lcp": 180,
+    "cls": 0.0234,
+    "tbt": 12,
+    "longTasks": 2,
+    "longest": 58
+   },
+   "nav": {
+    "domContentLoaded": 347.39999999990687,
+    "load": 349.10000000009313,
+    "transfer": 214951
+   },
+   "frameJs": {
+    "median": 0.3,
+    "p95": 1
+   },
+   "frameInterval": {
+    "median": 16.7,
+    "p95": 17
+   },
+   "interaction": {
+    "median": 0.6,
+    "p95": 1.2,
+    "max": 1.2
+   },
+   "toFrame": {
+    "median": 34.2,
+    "p95": 59.9,
+    "max": 59.9,
+    "noFrame": 0
+   },
+   "heapMB": 3.2,
+   "worker": null,
+   "recovery": {
+    "ms": 122.4000000001397,
+    "restored": true,
+    "backend": "ogl"
+   },
+   "errors": []
+  },
+  {
+   "slug": "functions-of-two-variables",
+   "backend": "ogl",
+   "cpu": 1,
+   "trial": 1,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 543,
+   "vitals": {
+    "lcp": 168,
+    "cls": 0.0234,
+    "tbt": 1,
+    "longTasks": 1,
+    "longest": 51
+   },
+   "nav": {
+    "domContentLoaded": 357.60000000009313,
+    "load": 359.5,
+    "transfer": 214951
+   },
+   "frameJs": {
+    "median": 0.3,
+    "p95": 2
+   },
+   "frameInterval": {
+    "median": 16.7,
+    "p95": 18.2
+   },
+   "interaction": {
+    "median": 0.5,
+    "p95": 1.1,
+    "max": 1.1
+   },
+   "toFrame": {
+    "median": 29.5,
+    "p95": 56,
+    "max": 56,
+    "noFrame": 0
+   },
+   "heapMB": 3.2,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "functions-of-two-variables",
+   "backend": "ogl",
+   "cpu": 4,
+   "trial": 0,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 744,
+   "vitals": {
+    "lcp": 228,
+    "cls": 0.0234,
+    "tbt": 100,
+    "longTasks": 3,
+    "longest": 146
+   },
+   "nav": {
+    "domContentLoaded": 465,
+    "load": 466,
+    "transfer": 214951
+   },
+   "frameJs": {
+    "median": 1.2,
+    "p95": 2.9
+   },
+   "frameInterval": {
+    "median": 17,
+    "p95": 24.1
+   },
+   "interaction": {
+    "median": 2.3,
+    "p95": 5.5,
+    "max": 5.5
+   },
+   "toFrame": {
+    "median": 63.8,
+    "p95": 171.6,
+    "max": 171.6,
+    "noFrame": 0
+   },
+   "heapMB": 3.3,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "functions-of-two-variables",
+   "backend": "ogl",
+   "cpu": 4,
+   "trial": 1,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 966,
+   "vitals": {
+    "lcp": 288,
+    "cls": 0.0234,
+    "tbt": 196,
+    "longTasks": 3,
+    "longest": 208
+   },
+   "nav": {
+    "domContentLoaded": 553.5,
+    "load": 559,
+    "transfer": 214951
+   },
+   "frameJs": {
+    "median": 2.1,
+    "p95": 3.5
+   },
+   "frameInterval": {
+    "median": 22.5,
+    "p95": 30.1
+   },
+   "interaction": {
+    "median": 1.9,
+    "p95": 6,
+    "max": 6
+   },
+   "toFrame": {
+    "median": 64.8,
+    "p95": 152.7,
+    "max": 152.7,
+    "noFrame": 0
+   },
+   "heapMB": 3.3,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "functions-of-two-variables",
+   "backend": "canvas",
+   "cpu": 1,
+   "trial": 0,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 461,
+   "vitals": {
+    "lcp": 168,
+    "cls": 0.0234,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 333.10000000009313,
+    "load": 334.60000000009313,
+    "transfer": 203201
+   },
+   "frameJs": {
+    "median": 0.5,
+    "p95": 1.4
+   },
+   "frameInterval": {
+    "median": 16.7,
+    "p95": 17
+   },
+   "interaction": {
+    "median": 0.6,
+    "p95": 0.9,
+    "max": 0.9
+   },
+   "toFrame": {
+    "median": 15.3,
+    "p95": 43.4,
+    "max": 43.4,
+    "noFrame": 0
+   },
+   "heapMB": 3.2,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "functions-of-two-variables",
+   "backend": "canvas",
+   "cpu": 1,
+   "trial": 1,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 525,
+   "vitals": {
+    "lcp": 172,
+    "cls": 0.0234,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 381.69999999995343,
+    "load": 383,
+    "transfer": 203201
+   },
+   "frameJs": {
+    "median": 0.8,
+    "p95": 2.1
+   },
+   "frameInterval": {
+    "median": 16.6,
+    "p95": 18.6
+   },
+   "interaction": {
+    "median": 0.7,
+    "p95": 3.4,
+    "max": 3.4
+   },
+   "toFrame": {
+    "median": 22.6,
+    "p95": 78.7,
+    "max": 78.7,
+    "noFrame": 0
+   },
+   "heapMB": 3.2,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "functions-of-two-variables",
+   "backend": "canvas",
+   "cpu": 4,
+   "trial": 0,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 827,
+   "vitals": {
+    "lcp": 324,
+    "cls": 0.0234,
+    "tbt": 103,
+    "longTasks": 3,
+    "longest": 116
+   },
+   "nav": {
+    "domContentLoaded": 555.5,
+    "load": 564.1000000000931,
+    "transfer": 203201
+   },
+   "frameJs": {
+    "median": 0.8,
+    "p95": 4.8
+   },
+   "frameInterval": {
+    "median": 16.5,
+    "p95": 19.4
+   },
+   "interaction": {
+    "median": 2.5,
+    "p95": 18.7,
+    "max": 18.7
+   },
+   "toFrame": {
+    "median": 53.7,
+    "p95": 140.9,
+    "max": 140.9,
+    "noFrame": 0
+   },
+   "heapMB": 3.2,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "functions-of-two-variables",
+   "backend": "canvas",
+   "cpu": 4,
+   "trial": 1,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 830,
+   "vitals": {
+    "lcp": 312,
+    "cls": 0.0234,
+    "tbt": 46,
+    "longTasks": 3,
+    "longest": 73
+   },
+   "nav": {
+    "domContentLoaded": 557.5,
+    "load": 559.5999999998603,
+    "transfer": 203201
+   },
+   "frameJs": {
+    "median": 2.3,
+    "p95": 10.1
+   },
+   "frameInterval": {
+    "median": 16.6,
+    "p95": 25.9
+   },
+   "interaction": {
+    "median": 3,
+    "p95": 9.4,
+    "max": 9.4
+   },
+   "toFrame": {
+    "median": 51.5,
+    "p95": 180.3,
+    "max": 180.3,
+    "noFrame": 0
+   },
+   "heapMB": 3.2,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "hessian-critical-points",
+   "backend": "ogl",
+   "cpu": 1,
+   "trial": 0,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 602,
+   "vitals": {
+    "lcp": 216,
+    "cls": 0.0183,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 379,
+    "load": 383.4000000001397,
+    "transfer": 361016
+   },
+   "frameJs": {
+    "median": 0.5,
+    "p95": 1.2
+   },
+   "frameInterval": {
+    "median": 16.7,
+    "p95": 21.9
+   },
+   "interaction": {
+    "median": 0.9,
+    "p95": 2.5,
+    "max": 2.5
+   },
+   "toFrame": {
+    "median": 16.1,
+    "p95": 55.8,
+    "max": 55.8,
+    "noFrame": 0
+   },
+   "heapMB": 4.5,
+   "worker": null,
+   "recovery": {
+    "ms": 114.9000000001397,
+    "restored": true,
+    "backend": "ogl"
+   },
+   "errors": []
+  },
+  {
+   "slug": "hessian-critical-points",
+   "backend": "ogl",
+   "cpu": 1,
+   "trial": 1,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 580,
+   "vitals": {
+    "lcp": 164,
+    "cls": 0.0183,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 362.80000000004657,
+    "load": 364.5,
+    "transfer": 361016
+   },
+   "frameJs": {
+    "median": 0.5,
+    "p95": 1.9
+   },
+   "frameInterval": {
+    "median": 16.7,
+    "p95": 21.5
+   },
+   "interaction": {
+    "median": 1,
+    "p95": 4.6,
+    "max": 4.6
+   },
+   "toFrame": {
+    "median": 34.1,
+    "p95": 61,
+    "max": 61,
+    "noFrame": 0
+   },
+   "heapMB": 4.8,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "hessian-critical-points",
+   "backend": "ogl",
+   "cpu": 4,
+   "trial": 0,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 944,
+   "vitals": {
+    "lcp": 320,
+    "cls": 0.0183,
+    "tbt": 91,
+    "longTasks": 3,
+    "longest": 105
+   },
+   "nav": {
+    "domContentLoaded": 569.8000000000466,
+    "load": 578.1000000000931,
+    "transfer": 361016
+   },
+   "frameJs": {
+    "median": 1.7,
+    "p95": 3.8
+   },
+   "frameInterval": {
+    "median": 23.9,
+    "p95": 30.3
+   },
+   "interaction": {
+    "median": 3.9,
+    "p95": 9.6,
+    "max": 9.6
+   },
+   "toFrame": {
+    "median": 31.5,
+    "p95": 105.3,
+    "max": 105.3,
+    "noFrame": 0
+   },
+   "heapMB": 4.8,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "hessian-critical-points",
+   "backend": "ogl",
+   "cpu": 4,
+   "trial": 1,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 1215,
+   "vitals": {
+    "lcp": 408,
+    "cls": 0.0183,
+    "tbt": 135,
+    "longTasks": 5,
+    "longest": 104
+   },
+   "nav": {
+    "domContentLoaded": 634.7000000001863,
+    "load": 652.1000000000931,
+    "transfer": 361016
+   },
+   "frameJs": {
+    "median": 2.2,
+    "p95": 6.1
+   },
+   "frameInterval": {
+    "median": 27.7,
+    "p95": 35
+   },
+   "interaction": {
+    "median": 4.2,
+    "p95": 16.1,
+    "max": 16.1
+   },
+   "toFrame": {
+    "median": 36.3,
+    "p95": 72.5,
+    "max": 72.5,
+    "noFrame": 0
+   },
+   "heapMB": 4.8,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "hessian-critical-points",
+   "backend": "canvas",
+   "cpu": 1,
+   "trial": 0,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 563,
+   "vitals": {
+    "lcp": 172,
+    "cls": 0.0183,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 357.39999999990687,
+    "load": 361.69999999995343,
+    "transfer": 349266
+   },
+   "frameJs": {
+    "median": 1.9,
+    "p95": 3.3
+   },
+   "frameInterval": {
+    "median": 16.7,
+    "p95": 17.8
+   },
+   "interaction": {
+    "median": 1,
+    "p95": 2.6,
+    "max": 2.6
+   },
+   "toFrame": {
+    "median": 5.9,
+    "p95": 48.5,
+    "max": 48.5,
+    "noFrame": 0
+   },
+   "heapMB": 5,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "hessian-critical-points",
+   "backend": "canvas",
+   "cpu": 1,
+   "trial": 1,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 569,
+   "vitals": {
+    "lcp": 164,
+    "cls": 0.0183,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 362.29999999981374,
+    "load": 364.5999999998603,
+    "transfer": 349266
+   },
+   "frameJs": {
+    "median": 2.2,
+    "p95": 4.7
+   },
+   "frameInterval": {
+    "median": 16.6,
+    "p95": 18.8
+   },
+   "interaction": {
+    "median": 0.8,
+    "p95": 2.7,
+    "max": 2.7
+   },
+   "toFrame": {
+    "median": 5.1,
+    "p95": 30.5,
+    "max": 30.5,
+    "noFrame": 0
+   },
+   "heapMB": 5,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "hessian-critical-points",
+   "backend": "canvas",
+   "cpu": 4,
+   "trial": 0,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 835,
+   "vitals": {
+    "lcp": 344,
+    "cls": 0.0183,
+    "tbt": 37,
+    "longTasks": 3,
+    "longest": 68
+   },
+   "nav": {
+    "domContentLoaded": 500.39999999990687,
+    "load": 508.10000000009313,
+    "transfer": 349266
+   },
+   "frameJs": {
+    "median": 6.9,
+    "p95": 15.5
+   },
+   "frameInterval": {
+    "median": 22,
+    "p95": 36.3
+   },
+   "interaction": {
+    "median": 2.4,
+    "p95": 9.3,
+    "max": 9.3
+   },
+   "toFrame": {
+    "median": 18.9,
+    "p95": 64.9,
+    "max": 64.9,
+    "noFrame": 0
+   },
+   "heapMB": 5,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "hessian-critical-points",
+   "backend": "canvas",
+   "cpu": 4,
+   "trial": 1,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 988,
+   "vitals": {
+    "lcp": 392,
+    "cls": 0.0183,
+    "tbt": 50,
+    "longTasks": 3,
+    "longest": 95
+   },
+   "nav": {
+    "domContentLoaded": 618.6000000000931,
+    "load": 631.6000000000931,
+    "transfer": 349266
+   },
+   "frameJs": {
+    "median": 8.3,
+    "p95": 13.8
+   },
+   "frameInterval": {
+    "median": 26.4,
+    "p95": 34.6
+   },
+   "interaction": {
+    "median": 3.7,
+    "p95": 16.3,
+    "max": 16.3
+   },
+   "toFrame": {
+    "median": 22.9,
+    "p95": 98.1,
+    "max": 98.1,
+    "noFrame": 0
+   },
+   "heapMB": 5,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "traces-quadrics",
+   "backend": "ogl",
+   "cpu": 1,
+   "trial": 0,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 598,
+   "vitals": {
+    "lcp": 168,
+    "cls": 0.0145,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 361.39999999990687,
+    "load": 365.60000000009313,
+    "transfer": 235827
+   },
+   "frameJs": {
+    "median": 0.4,
+    "p95": 2.3
+   },
+   "frameInterval": {
+    "median": 16.6,
+    "p95": 18.7
+   },
+   "interaction": {
+    "median": 0.4,
+    "p95": 0.7,
+    "max": 0.7
+   },
+   "toFrame": {
+    "median": 24.5,
+    "p95": 38.1,
+    "max": 38.1,
+    "noFrame": 0
+   },
+   "heapMB": 2.7,
+   "worker": null,
+   "recovery": {
+    "ms": 72.5999999998603,
+    "restored": true,
+    "backend": "ogl"
+   },
+   "errors": []
+  },
+  {
+   "slug": "traces-quadrics",
+   "backend": "ogl",
+   "cpu": 1,
+   "trial": 1,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 603,
+   "vitals": {
+    "lcp": 164,
+    "cls": 0.0145,
+    "tbt": 2,
+    "longTasks": 1,
+    "longest": 52
+   },
+   "nav": {
+    "domContentLoaded": 362.29999999981374,
+    "load": 367.5999999998603,
+    "transfer": 235827
+   },
+   "frameJs": {
+    "median": 0.4,
+    "p95": 1.8
+   },
+   "frameInterval": {
+    "median": 16.7,
+    "p95": 18.3
+   },
+   "interaction": {
+    "median": 0.3,
+    "p95": 0.5,
+    "max": 0.5
+   },
+   "toFrame": {
+    "median": 21.1,
+    "p95": 24.9,
+    "max": 24.9,
+    "noFrame": 0
+   },
+   "heapMB": 2.7,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "traces-quadrics",
+   "backend": "ogl",
+   "cpu": 4,
+   "trial": 0,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 872,
+   "vitals": {
+    "lcp": 248,
+    "cls": 0.0145,
+    "tbt": 103,
+    "longTasks": 2,
+    "longest": 151
+   },
+   "nav": {
+    "domContentLoaded": 464,
+    "load": 466,
+    "transfer": 235827
+   },
+   "frameJs": {
+    "median": 1.4,
+    "p95": 4.4
+   },
+   "frameInterval": {
+    "median": 19.7,
+    "p95": 29.4
+   },
+   "interaction": {
+    "median": 1.5,
+    "p95": 5.3,
+    "max": 5.3
+   },
+   "toFrame": {
+    "median": 54.4,
+    "p95": 78.6,
+    "max": 78.6,
+    "noFrame": 0
+   },
+   "heapMB": 2.8,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "traces-quadrics",
+   "backend": "ogl",
+   "cpu": 4,
+   "trial": 1,
+   "info": {
+    "backend": "ogl",
+    "webgl": 2,
+    "renderer": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)"
+   },
+   "firstFrame": 980,
+   "vitals": {
+    "lcp": 276,
+    "cls": 0.0145,
+    "tbt": 170,
+    "longTasks": 4,
+    "longest": 201
+   },
+   "nav": {
+    "domContentLoaded": 500.5,
+    "load": 519.8000000000466,
+    "transfer": 235827
+   },
+   "frameJs": {
+    "median": 1.8,
+    "p95": 3.7
+   },
+   "frameInterval": {
+    "median": 20.5,
+    "p95": 27.1
+   },
+   "interaction": {
+    "median": 1.5,
+    "p95": 3.3,
+    "max": 3.3
+   },
+   "toFrame": {
+    "median": 48.2,
+    "p95": 96.7,
+    "max": 96.7,
+    "noFrame": 0
+   },
+   "heapMB": 2.7,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "traces-quadrics",
+   "backend": "canvas",
+   "cpu": 1,
+   "trial": 0,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 581,
+   "vitals": {
+    "lcp": 164,
+    "cls": 0.0145,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 383.80000000004657,
+    "load": 388.9000000001397,
+    "transfer": 224077
+   },
+   "frameJs": {
+    "median": 1.2,
+    "p95": 3.8
+   },
+   "frameInterval": {
+    "median": 16.6,
+    "p95": 19
+   },
+   "interaction": {
+    "median": 0.3,
+    "p95": 0.6,
+    "max": 0.6
+   },
+   "toFrame": {
+    "median": 11.7,
+    "p95": 23.3,
+    "max": 23.3,
+    "noFrame": 0
+   },
+   "heapMB": 2.6,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "traces-quadrics",
+   "backend": "canvas",
+   "cpu": 1,
+   "trial": 1,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 559,
+   "vitals": {
+    "lcp": 180,
+    "cls": 0.0145,
+    "tbt": 0,
+    "longTasks": 0,
+    "longest": 0
+   },
+   "nav": {
+    "domContentLoaded": 369.30000000004657,
+    "load": 374.30000000004657,
+    "transfer": 224077
+   },
+   "frameJs": {
+    "median": 1.4,
+    "p95": 4.3
+   },
+   "frameInterval": {
+    "median": 16.7,
+    "p95": 18.7
+   },
+   "interaction": {
+    "median": 0.4,
+    "p95": 0.7,
+    "max": 0.7
+   },
+   "toFrame": {
+    "median": 11,
+    "p95": 23,
+    "max": 23,
+    "noFrame": 0
+   },
+   "heapMB": 2.6,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "traces-quadrics",
+   "backend": "canvas",
+   "cpu": 4,
+   "trial": 0,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 948,
+   "vitals": {
+    "lcp": 300,
+    "cls": 0.0145,
+    "tbt": 49,
+    "longTasks": 2,
+    "longest": 87
+   },
+   "nav": {
+    "domContentLoaded": 542,
+    "load": 551.6000000000931,
+    "transfer": 224077
+   },
+   "frameJs": {
+    "median": 2.5,
+    "p95": 9.6
+   },
+   "frameInterval": {
+    "median": 16.7,
+    "p95": 23.9
+   },
+   "interaction": {
+    "median": 1.8,
+    "p95": 3.4,
+    "max": 3.4
+   },
+   "toFrame": {
+    "median": 40.8,
+    "p95": 62.3,
+    "max": 62.3,
+    "noFrame": 0
+   },
+   "heapMB": 2.6,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  },
+  {
+   "slug": "traces-quadrics",
+   "backend": "canvas",
+   "cpu": 4,
+   "trial": 1,
+   "info": {
+    "backend": "canvas",
+    "webgl": 0,
+    "renderer": "Canvas 2D"
+   },
+   "firstFrame": 1000,
+   "vitals": {
+    "lcp": 324,
+    "cls": 0.0145,
+    "tbt": 115,
+    "longTasks": 3,
+    "longest": 132
+   },
+   "nav": {
+    "domContentLoaded": 579.8999999999069,
+    "load": 587,
+    "transfer": 224077
+   },
+   "frameJs": {
+    "median": 2.5,
+    "p95": 13.6
+   },
+   "frameInterval": {
+    "median": 16.5,
+    "p95": 31.2
+   },
+   "interaction": {
+    "median": 1.3,
+    "p95": 2.3,
+    "max": 2.3
+   },
+   "toFrame": {
+    "median": 34.5,
+    "p95": 43.2,
+    "max": 43.2,
+    "noFrame": 0
+   },
+   "heapMB": 2.6,
+   "worker": null,
+   "recovery": null,
+   "errors": []
+  }
+ ],
+ "load": [
+  {
+   "slug": "functions-of-two-variables",
+   "cpu": 1,
+   "firstFrame": 2009,
+   "vitals": {
+    "lcp": 728,
+    "cls": 0.0162,
+    "tbt": 0,
+    "longTasks": 1,
+    "longest": 50
+   },
+   "transferKB": 210
+  },
+  {
+   "slug": "functions-of-two-variables",
+   "cpu": 4,
+   "firstFrame": 2383,
+   "vitals": {
+    "lcp": 872,
+    "cls": 0.0162,
+    "tbt": 197,
+    "longTasks": 3,
+    "longest": 188
+   },
+   "transferKB": 210
+  },
+  {
+   "slug": "hessian-critical-points",
+   "cpu": 1,
+   "firstFrame": 2315,
+   "vitals": {
+    "lcp": 692,
+    "cls": 0.0124,
+    "tbt": 1,
+    "longTasks": 1,
+    "longest": 51
+   },
+   "transferKB": 353
+  },
+  {
+   "slug": "hessian-critical-points",
+   "cpu": 4,
+   "firstFrame": 2575,
+   "vitals": {
+    "lcp": 864,
+    "cls": 0.0124,
+    "tbt": 114,
+    "longTasks": 3,
+    "longest": 122
+   },
+   "transferKB": 353
+  },
+  {
+   "slug": "traces-quadrics",
+   "cpu": 1,
+   "firstFrame": 2259,
+   "vitals": {
+    "lcp": 720,
+    "cls": 0.0174,
+    "tbt": 23,
+    "longTasks": 1,
+    "longest": 73
+   },
+   "transferKB": 230
+  },
+  {
+   "slug": "traces-quadrics",
+   "cpu": 4,
+   "firstFrame": 2613,
+   "vitals": {
+    "lcp": 864,
+    "cls": 0.0174,
+    "tbt": 171,
+    "longTasks": 4,
+    "longest": 206
+   },
+   "transferKB": 230
+  }
+ ]
+}

@@ -15,6 +15,7 @@
 // nothing is drawn while the tab is hidden.
 import { CAMERAS, clampCamera, fit, viewMatrix, rayTriangle } from './camera.js';
 import { axesAndFloor } from './meshes.js';
+const MESH_SUFFIX = '~mesh';   // the id of a surface's mesh lines: the surface's own id with this suffix
 
 export const BACKENDS = {
   ogl: () => import('./backend-ogl.js'),
@@ -328,11 +329,20 @@ export async function createView3d(container, opts = {}) {
     set(oid, obj, { pickable = false } = {}) {
       const P = obj.positions, n = P.length / 3, c = [0, 0, 0];
       for (let i = 0; i < n; i++) { c[0] += P[3 * i]; c[1] += P[3 * i + 1]; c[2] += P[3 * i + 2]; }
-      objects.set(oid, { obj, pickable, centroid: n ? c.map((x) => x / n) : fitted.center });
+      const centroid = n ? c.map((x) => x / n) : fitted.center;
+      objects.set(oid, { obj, pickable, centroid });
       if (backend) backend.add(oid, obj);
+      // a surface's mesh lines (meshes.js) are drawn as their own object beside it, never picked
+      const mid = oid + MESH_SUFFIX;
+      if (obj.mesh) { objects.set(mid, { obj: obj.mesh, pickable: false, centroid }); if (backend) backend.add(mid, obj.mesh); }
+      else if (objects.has(mid)) { objects.delete(mid); if (backend) backend.remove(mid); }
       invalidate();
     },
-    remove(oid) { objects.delete(oid); if (backend) backend.remove(oid); invalidate(); },
+    remove(oid) {
+      objects.delete(oid); if (backend) backend.remove(oid);
+      const mid = oid + MESH_SUFFIX; if (objects.has(mid)) { objects.delete(mid); if (backend) backend.remove(mid); }
+      invalidate();
+    },
     has: (oid) => objects.has(oid),
     labels(list) { labelList = list.slice(); invalidate(); },
     handles: setHandles,

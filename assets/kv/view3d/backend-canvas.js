@@ -54,7 +54,7 @@ export function createBackend(canvas) {
       for (let i = 0; i < n; i++) { const s = toScreen([P[3 * i], P[3 * i + 1], P[3 * i + 2]]); S[3 * i] = s[0]; S[3 * i + 1] = s[1]; S[3 * i + 2] = s[2]; }
       return S;
     };
-    let k = 0;
+    let k = 0; const onSurf = [];
     objs.forEach((o, oi) => {
       const S = project(o);
       if (o.kind === 'triangles') {
@@ -85,11 +85,21 @@ export function createBackend(canvas) {
           let d = 0; for (let e = a0; e < b0; e++) d += S[6 * e + 2] + S[6 * e + 5];
           depth[k] = d / (2 * (b0 - a0)); ref[k] = (oi << 22) | ri; sty[k] = style(C[6 * a0], C[6 * a0 + 1], C[6 * a0 + 2], 1); k++;
         });
+      } else if (o.onSurface) {
+        // a surface's mesh lines (3B.1): left out while the view moves (they are many short segments), and sorted a
+        // little nearer than their own depth, so the surface they lie on is drawn before them
+        if (vm.moving) return;
+        const C = o.colors, n = o.positions.length / 3;
+        for (let i = 0; i + 1 < n; i += 2, k++) { depth[k] = (S[3 * i + 2] + S[3 * i + 5]) / 2; ref[k] = (oi << 22) | (i / 2); sty[k] = style(C[3 * i], C[3 * i + 1], C[3 * i + 2], 1); onSurf.push(k); }
       } else {
         const C = o.colors, n = o.positions.length / 3;
         for (let i = 0; i + 1 < n; i += 2, k++) { depth[k] = (S[3 * i + 2] + S[3 * i + 5]) / 2; ref[k] = (oi << 22) | (i / 2); sty[k] = style(C[3 * i], C[3 * i + 1], C[3 * i + 2], 1); }
       }
     });
+    if (onSurf.length) {
+      let lo = Infinity, hi = -Infinity; for (let j = 0; j < k; j++) { if (depth[j] < lo) lo = depth[j]; if (depth[j] > hi) hi = depth[j]; }
+      const bias = 0.015 * (hi - lo); for (const j of onSurf) depth[j] -= bias;
+    }
     const idx = new Uint32Array(k); for (let i = 0; i < k; i++) idx[i] = i;
     idx.sort((p, q) => depth[q] - depth[p]);   // farthest first
     // draw in order, one path for each run of primitives of the same object and style

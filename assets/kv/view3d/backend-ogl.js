@@ -10,6 +10,8 @@ export function createBackend(canvas) {
   const gl = renderer.gl;
   if (!gl) throw new Error('WebGL is not available');
   gl.clearColor(1, 1, 1, 1);
+  // surfaces sit a hair behind the lines drawn on them (mesh lines, curves on a surface), so the lines never flicker
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2);
   const scene = new Transform(), camera = new Camera(gl), items = new Map();
   const uniforms = () => ({ uMVP: { value: new Float32Array(16) }, uRot: { value: new Float32Array(9) }, uAlpha: { value: 1 } });
   // One compiled program per kind of object (Milestone 3B, performance): triangles at a given opacity, or lines. Every
