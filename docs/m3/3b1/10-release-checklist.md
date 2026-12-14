@@ -6,8 +6,9 @@
 - the 3B release candidate (`knovay-3/3b-public-beta-rc`, `8a5de85`) merged into it, with the conflicts resolved
   (report 1, §1.6).
 
-It is not merged into `main`, so GitHub Pages has not published it. The Calculo repository is unchanged; its link is
-still the patch `docs/m3/3b/calculo-link.patch`.
+Update, 13 December 2026: it was merged into `main` (`4ae55bc`) and is live. The Calculo link patch
+`docs/m3/3b/calculo-link.patch` was then applied in the calculo repository and published there (calculo `main` = `81343d5`;
+row B8).
 
 ## 10.1 What the updated release candidate adds to the 3B candidate
 
@@ -58,7 +59,7 @@ Measured on `knovay-3/3b1-public-beta-rc` at `d12937f` (report 3 has the details
 | B5 | The home page's Calculo 3D card: its look, its place, and "Six labs" in the heading (decision D2) | released as built (D2: "Six labs" kept) |
 | B6 | Remaining performance budget exceptions (report 4, §4.5): accept them for the beta, or ask for more work first | **accepted by you for the beta, 13 December 2026**; to be revisited with the device results |
 | B7 | Merge the release candidate into `main` (this deploys it) | **done**: `main` = `4ae55bc` (Knovay 2.3), published on GitHub Pages 13 December 2026, at your request ("publish all of them") |
-| B8 | After it is live, apply `docs/m3/3b/calculo-link.patch` in the calculo repository and deploy Calculo | not done (needs your approval) |
+| B8 | After it is live, apply `docs/m3/3b/calculo-link.patch` in the calculo repository and deploy Calculo | done with your approval: calculo branch `knovay-3/calculo-3d-link` (`bf31450`), calculo CI run 49217073268 passed, merged to calculo `main` as `81343d5` and published by GitHub Pages; live check: calculo.knovay.com shows the section after "Volumes, Curves & Series", all 23 lab cards are still there, and the link opens https://knovay.com/calculo-3d/ |
 | B9 | Check the live site: the home page's card, `/calculo-3d/`, B6 and B7 with a typed function, one activity, search for "gradient", the subject page, `/sitemap.xml` | **done** on the live site: the home page card (15 explorers, 5 activities, Public beta), `/calculo-3d/` (200), B7 with the review case (exactly (±1, 0), no singular point), 16 Calculo 3D addresses in the sitemap; `/dev/` and `/docs/` are not served (404) |
 | B10 | Tag the release (owner-side; tag pushes are blocked from this workspace) | after B7 |
 

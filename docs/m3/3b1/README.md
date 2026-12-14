@@ -18,7 +18,7 @@ testing, a manual accessibility check and a human mathematical review are still 
 | 10 | [Updated release checklist](10-release-checklist.md) | what the updated release candidate contains, and what remains before release |
 | 11 | [Rollback instructions](11-rollback.md) | how to undo each possible merge |
 | — | `screenshots/` | desktop (1440 × 1000) and phone-sized (390 × 844) screenshots of the release candidate, taken in headless Chrome in this workspace: the home-page card, the hub's new sections, B7's review case and its results, B7 while it calculates (the worker held back 6 s on purpose), a curve of solutions, B6's scaled example, B5's principal-curvature paragraph, the subject tile, and the device check. They are not device screenshots |
-| — | `calculo-link.patch` | the cross-link for the separate Calculo repository, kept as a patch (from 3B; not applied) |
+| — | `calculo-link.patch` | the cross-link for the separate Calculo repository, kept as a patch (from 3B); applied and live in calculo `main` `81343d5` |
 
 **In the review package** (`Knovay-3B1-review.zip`) these documents are in `docs/`, beside two builds:
 
