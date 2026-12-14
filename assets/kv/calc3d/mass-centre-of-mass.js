@@ -130,7 +130,7 @@ function drawMarks() {
   view.labels(lab); view.describe();
   setText($('#c3-notes'), centre ? `Centre of mass ${$('#c3-com').textContent}.` : '');
 }
-function describe() { return region ? `${dims() === 2 ? 'The lamina' : 'The solid'} ${regionWords({ order: ORD[sys], bounds })}, coloured by the density ${S.pretty(F.expr)} from light (low) to dark (high). ${centre ? `The dot (●) is the centre of mass, at ${$('#c3-com').textContent}.` : ''}` : ''; }
+function describe() { return region ? `${dims() === 2 ? 'The lamina' : 'The solid'} ${regionWords({ order: ORD[sys], bounds })}, coloured by the density ${S.pretty(F.expr)} from light (low) to dark (high). ${centre ? `The orange dot (●) is the centre of mass, at ${$('#c3-com').textContent}${centroid && centroid.some((x, i) => Math.abs(x.value - centre[i].value) > 1e-9 * (1 + Math.abs(x.value))) ? `; the blue ring (○) is the centroid, at ${$('#c3-cen').textContent}` : centroid ? ', which is also the centroid (the density is constant)' : ''}.` : ''}` : ''; }
 
 // ---------------------------------------------------------------- controls
 $('#c3-sys').value = sys;
