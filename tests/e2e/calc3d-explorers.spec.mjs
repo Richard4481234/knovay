@@ -1,5 +1,5 @@
-// Milestones 3A and 3B: the fifteen Calculo 3D explorers (dev/calculo-3d/, a private preview) and the activities
-// (dev/learn/); the 3B-specific behaviour is in calc3d-3b.spec.mjs. WebGL in a test browser is software rendering: these tests check behaviour, not speed.
+// Milestones 3A, 3B and 3C: the twenty-two Calculo 3D explorers and the activities; the 3B- and 3C-specific
+// behaviour is in calc3d-3b.spec.mjs and calc3d-3c.spec.mjs. WebGL in a test browser is software rendering: these tests check behaviour, not speed.
 import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const LAB = JSON.parse(fs.readFileSync(new URL('../../content/calculo-3d/lab.json', import.meta.url), 'utf8'));
 const SLUGS = LAB.explorers.map((e) => e.slug);
-const ACTIVITIES = ['read-the-mountain', 'ride-the-helix', 'walk-uphill-fastest', 'is-it-a-saddle', 'best-box-on-a-budget'].map((s) => `/learn/${s}/`);
+const ACTIVITIES = ['read-the-mountain', 'ride-the-helix', 'walk-uphill-fastest', 'is-it-a-saddle', 'best-box-on-a-budget', 'turn-the-order-around', 'unwrap-the-disc'].map((s) => `/learn/${s}/`);
 const url = (p, r) => `/calculo-3d/${p}/${r ? `?renderer=${r}` : ''}`;
 test.use({ launchOptions: { args: ['--disable-background-networking', '--no-proxy-server', '--enable-unsafe-swiftshader'] } });
 
@@ -17,9 +17,10 @@ async function ready(page) {
 }
 const storageKeys = (page) => page.evaluate(() => Object.keys(localStorage).sort());
 
-test('the lab has exactly the fifteen explorers A1–A8 and B1–B7 of the specifications, in pathway order', () => {
+test('the lab has exactly the twenty-two explorers A1–A8, B1–B7 and C1–C7 of the specifications, in pathway order', () => {
   expect(SLUGS).toEqual(['coordinates-distance', 'functions-of-two-variables', 'traces-quadrics', 'contour-maps', 'space-curves', 'tangents-arc-length', 'velocity-curvature', 'cylindrical-spherical',
-    'partial-derivatives', 'tangent-planes', 'gradient-directional', 'multivariable-chain-rule', 'hessian-critical-points', 'extreme-values', 'lagrange-multipliers']);
+    'partial-derivatives', 'tangent-planes', 'gradient-directional', 'multivariable-chain-rule', 'hessian-critical-points', 'extreme-values', 'lagrange-multipliers',
+    'double-integrals-volume', 'iterated-integrals', 'polar-double-integrals', 'triple-integrals', 'cylindrical-spherical-integrals', 'jacobian-transformations', 'mass-centre-of-mass']);
   expect(LAB.pathway.map((p) => p.explorer)).toEqual(SLUGS);
   expect(LAB.pages.visibility).toBe('public');   // release candidate
 });

@@ -60,7 +60,7 @@ export function integrals({ status, cancel, onDone }) {
       setText(status, `Calculating${p.of > 1 ? ` (${p.item + 1} of ${p.of})` : ''}: ${what}${p.evaluations ? `, ${p.evaluations.toLocaleString('en-US')} evaluations` : ''}${p.pieces ? ` on ${p.pieces.toLocaleString('en-US')} pieces` : ''} (${secs} s).`);
     },
   });
-  if (cancel) cancel.addEventListener('click', () => { runner.cancel(); busy(false); setText(status, 'Cancelled. Nothing was computed for these settings; change something, or press Compute, to start again.'); onDone({}, { cancelled: true }); });
+  if (cancel) cancel.addEventListener('click', () => { runner.cancel(); busy(false); setText(status, 'Cancelled. Nothing was computed for these settings; change a setting or choose an example to start again.'); onDone({}, { cancelled: true }); });
   return {
     run(items) { started = performance.now(); busy(true); setText(status, 'Calculating…'); runner.request({ items }); },
     get usingWorker() { return runner.usingWorker; },
