@@ -399,6 +399,24 @@
       ],
       "script": "assets/kv/calc3d/polar-double-integrals.js",
       "group": "Integration"
+    },
+    {
+      "slug": "triple-integrals",
+      "title": "Triple integrals",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Describe solids by iterated bounds in any of the six orders, slice them, and compute triple integrals and volumes, exactly for polynomials and in the background otherwise, with every order of an example computed on its own.",
+      "lede": "A solid between two surfaces over a region of the plane: integrate innermost first. The same solid has six orders of integration, and the examples compute every one of them independently.",
+      "keywords": [
+        "triple integral",
+        "six orders of integration",
+        "volume",
+        "tetrahedron",
+        "iterated integral",
+        "solid"
+      ],
+      "script": "assets/kv/calc3d/triple-integrals.js",
+      "group": "Integration"
     }
   ],
   "groups": [
@@ -661,6 +679,19 @@
         "Describe discs, annuli, sectors, cardioids and petals with bounds in r and θ.",
         "Explain from the area of a polar cell why dA = r dr dθ.",
         "Compute an integral in polar coordinates and compare it with the Cartesian one."
+      ]
+    },
+    {
+      "title": "Solids and six orders",
+      "explorer": "triple-integrals",
+      "prerequisites": [
+        "Iterated integrals (step 17).",
+        "Functions of two variables and their graphs (step 2)."
+      ],
+      "objectives": [
+        "Describe a solid between two surfaces with iterated bounds.",
+        "Rewrite a triple integral in another order by projecting onto the plane of the outer variables.",
+        "Compute a volume as the triple integral of 1."
       ]
     }
   ]
