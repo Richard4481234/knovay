@@ -120,8 +120,14 @@ accessibility: **508 passed, 0 failed, 401 skipped**.
   marker words and the style scoping. Those were the 3C tests and the explorer suite for C6 and C7, and the unit
   tests.
 
-CI runs on the pushed branch as well (`.github/workflows`), and its result is noted in the reply that delivers this
-package.
+**CI on the pushed branch** (GitHub Actions run 49253542824, on `knovay-3/3c-integrals`): all five jobs pass.
+
+- The browser job runs every end-to-end test on desktop, tablet and phone.
+- The Calculo 3D verification job now includes the 3C check. It reports 1,104 exact, 1,275 floating-point and 22
+  heuristic checks, 3 unresolved by the engine and 0 failures, with 48 of 48 planted errors caught: the same result as
+  here.
+- The first CI run had found one failure outside the 3C tests. `analytics.spec.mjs` searched for "double integral
+  sums" as an example of a *planned* topic, and double integrals now exist. The test now uses "stokes theorem flux".
 
 **Older pages compared with `main`.** Each of the fifteen older explorers, two older activities and Linearia's
 determinant page was screenshotted on `main` and on the branch, and the two were compared pixel by pixel.

@@ -66,6 +66,7 @@ two activities and the new hub group at once.
 
 - Rollback: `git revert -m 1 <merge commit>` on `main`, as for 3A and 3B.
 - The release checklist of 3B.1 (`docs/m3/3b1/10-release-checklist.md`) applies, with the 3C checks added:
-  `npm run verify:calc3c` passes, and `tests/e2e/calc3d-3c.spec.mjs` passes in CI.
+  `npm run verify:calc3c` passes, and `tests/e2e/calc3d-3c.spec.mjs` passes in CI. Both already pass on the branch
+  (CI run 49253542824); CI now runs the 3C verification on every push.
 
 **Decide:** approve the merge and deployment when you are ready. Nothing will be merged or deployed before you say so.

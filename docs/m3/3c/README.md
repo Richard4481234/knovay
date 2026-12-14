@@ -44,8 +44,9 @@ The verification needs Python 3 with SymPy and mpmath, as the 3A and 3B checks d
 `fb29757` C1 · `05953d4` C2 · `596edb4` C3 · `31b5d77` C4 · `3efa38d` C5 · `e834c2f` C6 · `08a1934` C7 ·
 `de1e292` activities · `f45949b` lab texts and tests · `0063efe` and `d17b9c1` shared computations ·
 `fc078d2` verification and unit tests · `18ca50a` browser tests, Cancel fix, Linearia patch · `d97ea6e` C6 in the
-explorer suite, benchmark · `e3ba590` work moved into the worker · and the commits after this package was written
-(the performance and documentation commits listed in `git log`).
+explorer suite, benchmark · `e3ba590` and `7ee98ee` work moved into the worker · `1f6f8f2` styles scoped to the 3C
+pages · `ddaab8e` and `618b531` captions, marker words, this package · then the analytics test and CI's 3C
+verification step. CI on the branch: all jobs pass (run 49253542824).
 
 Commit messages on the branch describe C6 as "(flagship)" because the proposal named it so. It is **not** marked as a
 flagship in `lab.json`; see `08-decisions.md` §2.
