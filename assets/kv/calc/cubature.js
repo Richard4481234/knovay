@@ -74,6 +74,19 @@ function heap(key) {
 
 const boxOf = (cell) => cell.c.map((ci, i) => [ci - cell.h[i], ci + cell.h[i]]);
 function splitBox(box, axis) { const m = (box[axis][0] + box[axis][1]) / 2; const a = box.map((x) => x.slice()), b = box.map((x) => x.slice()); a[axis][1] = m; b[axis][0] = m; return [a, b]; }
+// natural ∩ centred enclosure over a box (the centred form g(c) + ∇g(box)·(box − c) needs encloseGrad)
+export function tightEnclosure(enc, grad) {
+  if (!grad) return enc;
+  return (box) => {
+    const E = enc(box); if (!E) return E;
+    const G = grad(box), Ec = enc(box.map(([a, b]) => { const m = (a + b) / 2; return [m, m]; }));
+    if (!G || !Ec || !G.every((Gi) => Gi && Number.isFinite(Gi[0]) && Number.isFinite(Gi[1]))) return E;
+    let rem = 0; G.forEach((Gi, i) => { rem += Math.max(Math.abs(Gi[0]), Math.abs(Gi[1])) * (box[i][1] - box[i][0]) / 2; });
+    rem = up(rem * (1 + 2 ** -40));
+    const lo = Math.max(E[0], down(Ec[0] - rem)), hi = Math.min(E[1], up(Ec[1] + rem));
+    return lo <= hi ? [lo, hi] : E;
+  };
+}
 // an enclosure of the integrand over a piece: the union of its enclosures over the 2^d halves (tighter than one box)
 function encloseCell(enc, box, d) {
   let parts = [box];
@@ -93,26 +106,36 @@ function encloseCell(enc, box, d) {
 export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d === 2 ? 4 : 3, enclose = null, encloseGrad = null, certify = 20000 } = {}) {
   if (d !== 2 && d !== 3) throw new Error('cubature: d must be 2 or 3');
   const W = WEIGHTS(d), per = POINTS[d];
+  const tight = enclose ? tightEnclosure(enclose, encloseGrad) : null;
   let evals = 0, scale = 0, badAt = null;
   const G = (p) => { const v = g(p); if (!Number.isFinite(v)) { if (badAt === null) badAt = p.slice(); return NaN; } const a = Math.abs(v); if (a > scale) scale = a; return v; };
   const withOver = (cell) => {
     cell.over = 0;
-    if (enclose) { const E = encloseCell(enclose, boxOf(cell), d); cell.E = E; cell.over = E ? Math.max(E[1] - cell.hi, cell.lo - E[0], 0) : Infinity; }
+    if (enclose) { const E = encloseCell(tight, boxOf(cell), d); cell.E = E; cell.over = E ? Math.max(E[1] - cell.hi, cell.lo - E[0], 0) : Infinity; }
     return cell;
   };
   const make = (c, h) => { evals += per; return withOver(rule(G, c, h, d, W)); };
   const cells = heap((x) => x.err);
+  // running totals (recomputed exactly at every check) and the pieces flagged by the feature test when made
+  let runT = 0, runE = 0, sus = [];
+  // Pieces smaller than hmin are no longer split for the feature test: where the integrand is not smooth (a square
+  // root reaching 0 on the edge), enclosures stay loose however small the pieces get, and splitting would never end.
+  // Such pieces are counted as unsettled; their possible contribution is inside the certified bound.
+  const hmin = d === 2 ? 2 ** -9 : 2 ** -5;
+  const flagged = (x) => x.over > Math.max(4 * (x.hi - x.lo), 1e-9 * scale) && x.vol * x.over > tol * scale;
+  const hides = (x) => flagged(x) && Math.max(...x.h) > hmin;
+  const addCell = (x) => { cells.push(x); runT += x.value; runE += x.err; if (enclose && x.over > 0) sus.push(x); };
   const n0 = Math.max(1, Math.min(8, initial)), h0 = 1 / (2 * n0);
   const idx = new Array(d).fill(0);
   for (let m = 0; m < n0 ** d; m++) {
     let t = m; for (let i = 0; i < d; i++) { idx[i] = t % n0; t = Math.floor(t / n0); }
-    cells.push(make(idx.map((k) => (2 * k + 1) * h0), new Array(d).fill(h0)));
+    addCell(make(idx.map((k) => (2 * k + 1) * h0), new Array(d).fill(h0)));
   }
   const failBad = () => unresolved(`the integrand is undefined or infinite at a sample point (${badAt.map((v) => v.toPrecision(4)).join(', ')} in the region's own coordinates)`, { evaluations: evals });
   if (badAt) return failBad();
-  const total = () => { let v = 0, e = 0; for (const x of cells.items) { v += x.value; e += x.err; } return [v, e]; };
-  // may this piece hide a feature its samples missed? (the test of quad.js, in d dimensions)
-  const hides = (x) => x.over > Math.max(4 * (x.hi - x.lo), 1e-9 * scale) && x.vol * x.over > tol * scale && Math.max(...x.h) > 2 ** -30;
+  const total = () => { let v = 0, e = 0; for (const x of cells.items) if (!x.dead) { v += x.value; e += x.err; } runT = v; runE = e; return [v, e]; };
+  const popLive = () => { for (;;) { const x = cells.pop(); if (!x) return null; if (!x.dead) return x; } };
+  const liveCount = () => cells.items.reduce((n, x) => n + (x.dead ? 0 : 1), 0);
   // The loop: refine the piece with the largest estimate until the estimates sum to less than the target; then split
   // EVERY piece once (a uniform refinement, chosen without the estimates) and compare. A piece whose halves disagree
   // with it keeps that disagreement as its estimate, so a piece whose estimate was too optimistic is found and refined.
@@ -126,50 +149,59 @@ export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d
   };
   const noSplit = () => unresolved('a piece could not be divided further in floating point', { evaluations: evals });
   for (let iter = 0; ; iter++) {
-    const [T, E] = total();
-    const suspects = enclose ? cells.items.filter(hides) : [];
-    const floor = 64 * Number.EPSILON * scale * Math.sqrt(cells.size), target = Math.max(tol * scale / (level ? 8 : 1), floor);
-    if (E <= target && !suspects.length) {
-      if (evals + per * cells.size > maxEval) {
-        return unresolved(`the cubature reached its tolerance (≈ ${T.toPrecision(6)}), but the budget of ${maxEval} evaluations ran out before a uniform refinement could confirm it`, { evaluations: evals });
+    let w = null, feature = false;
+    while (sus.length && !w) { const x = sus.pop(); if (!x.dead && hides(x)) { w = x; feature = true; } }
+    if (!w && runE <= Math.max(tol * scale / (level ? 8 : 1), 64 * Number.EPSILON * scale * 4)) {
+      const [T, E] = total(), n = liveCount();
+      const floor = 64 * Number.EPSILON * scale * Math.sqrt(n), target = Math.max(tol * scale / (level ? 8 : 1), floor);
+      const suspects = enclose ? cells.items.filter((x) => !x.dead && hides(x)) : [];
+      if (suspects.length) { sus.push(...suspects); continue; }
+      if (E <= target) {
+        if (evals + per * n > maxEval) return unresolved(`the cubature reached its tolerance (≈ ${T.toPrecision(6)}), but the budget of ${maxEval} evaluations ran out before a uniform refinement could confirm it`, { evaluations: evals });
+        const old = cells.items.splice(0).filter((x) => !x.dead); let fine = 0; runT = 0; runE = 0;
+        for (const x of old) {
+          const kids = split(x, x.axis); if (!kids) return noSplit();
+          const diff = Math.abs(kids[0].value + kids[1].value - x.value);
+          for (const k of kids) { k.err = Math.max(k.err, diff / 2); addCell(k); }
+          fine += kids[0].value + kids[1].value;
+        }
+        if (badAt) return failBad();
+        const [, E2] = total();
+        phases.push({ value: fine, coarse: T, estimate: E2, pieces: liveCount(), evaluations: evals });
+        yield { phase: 'confirming', evaluations: evals, pieces: liveCount() };
+        if (Math.abs(fine - T) <= Math.max(tol * scale, floor) && E2 <= Math.max(tol * scale, floor)) break;
+        level++;
+        if (level > 12) return unresolved(`successive refinements kept disagreeing (last two: ${T.toPrecision(8)} and ${fine.toPrecision(8)})`, { evaluations: evals });
+        continue;
       }
-      const old = cells.items.splice(0); let fine = 0, worst = 0;
-      for (const w of old) {
-        const kids = split(w, w.axis); if (!kids) return noSplit();
-        const diff = Math.abs(kids[0].value + kids[1].value - w.value);
-        for (const k of kids) { k.err = Math.max(k.err, diff / 2); cells.push(k); }
-        fine += kids[0].value + kids[1].value; worst = Math.max(worst, diff);
-      }
-      if (badAt) return failBad();
-      const [, E2] = total();
-      phases.push({ value: fine, coarse: T, estimate: E2, pieces: cells.size, evaluations: evals });
-      yield { phase: 'confirming', evaluations: evals, pieces: cells.size };
-      if (Math.abs(fine - T) <= Math.max(tol * scale, floor) && E2 <= Math.max(tol * scale, floor)) break;
-      level++;
-      if (level > 12) return unresolved(`successive refinements kept disagreeing (last two: ${T.toPrecision(8)} and ${fine.toPrecision(8)})`, { evaluations: evals });
-      continue;
     }
     if (evals + 2 * per > maxEval) {
-      if (suspects.length) return unresolved(`the samples give ≈ ${T.toPrecision(6)}, but an interval enclosure shows the integrand may be much larger than the samples near (${suspects[0].c.map((v) => v.toPrecision(3)).join(', ')}) in the region's own coordinates, and the budget of ${maxEval} evaluations ran out before that was settled`, { evaluations: evals });
+      const [T, E] = total();
+      if (feature) return unresolved(`the samples give ≈ ${T.toPrecision(6)}, but an interval enclosure shows the integrand may be much larger than the samples near (${w.c.map((v) => v.toPrecision(3)).join(', ')}) in the region's own coordinates, and the budget of ${maxEval} evaluations ran out before that was settled`, { evaluations: evals });
       return unresolved(`the cubature did not reach its tolerance in ${maxEval} evaluations (estimated error ${E.toPrecision(2)}); the integrand may vary too fast or have a narrow feature`, { evaluations: evals });
     }
-    let w;
-    if (suspects.length) { w = suspects.reduce((a, b) => (b.vol > a.vol ? b : a)); refinedForFeatures++; cells.items.splice(cells.items.indexOf(w), 1); rebuild(cells); }
-    else w = cells.pop();
+    if (!w) w = popLive();
+    if (!w) return unresolved('no pieces left', { evaluations: evals });
+    w.dead = true; runT -= w.value; runE -= w.err;
+    if (feature) refinedForFeatures++;
     let axis = w.axis;
-    if (suspects.length) { axis = 0; for (let i = 1; i < d; i++) if (w.h[i] > w.h[axis]) axis = i; }
+    if (feature) { axis = 0; for (let i = 1; i < d; i++) if (w.h[i] > w.h[axis]) axis = i; }
     const kids = split(w, axis); if (!kids) return noSplit();
-    cells.push(kids[0]); cells.push(kids[1]);
+    addCell(kids[0]); addCell(kids[1]);
     if (badAt) return failBad();
-    if (iter % 64 === 0) yield { phase: 'integrating', evaluations: evals, pieces: cells.size };
+    if (iter % 256 === 0) { total(); if (cells.items.length > 4 * liveCount() + 64) { const live = cells.items.filter((x) => !x.dead); cells.items.length = 0; for (const x of live) cells.push(x); } yield { phase: 'integrating', evaluations: evals, pieces: liveCount() }; }
   }
-  const items = cells.items;
+  const items = cells.items.filter((x) => !x.dead);
   let value = 0, err = 0; for (const x of items) { value += x.value; err += x.err; }
   const last = phases[phases.length - 1];
   err = Math.max(err, Math.abs(last.value - last.coarse));   // the uniform refinement's change is part of the estimate
   err = Math.max(err, 1e-15 * Math.max(Math.abs(value), scale) * Math.sqrt(items.length));
   const gap = Math.max(...items.map((x) => Math.max(...x.h))) * GAP(d);
   const extra = { evaluations: evals, pieces: items.length, gap, refinedForFeatures, scale, levels: phases.length };
+  if (enclose) {
+    const un = items.filter(flagged);
+    if (un.length) extra.unsettled = { pieces: un.length, possible: un.reduce((t, x) => t + x.vol * x.over, 0) };
+  }
   if (enclose && certify > 0) {
     yield { phase: 'bounding', evaluations: evals, pieces: items.length };
     const cert = yield* certifiedBound(enclose, encloseGrad, items, d, certify, err);
@@ -180,7 +212,6 @@ export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d
   }
   return approx(value, `adaptive cubature (Genz–Malik degree-7 rule, ${items.length} pieces)`, estimate(err), extra);
 }
-function rebuild(h) { const all = h.items.splice(0); for (const x of all) h.push(x); }
 
 // The certified bound. On a piece B (centre c, half-widths a, volume V), two enclosures of ∫_B g are combined:
 //   - V × [min, max] of the enclosure of g over B (first order: its width shrinks like the piece);
