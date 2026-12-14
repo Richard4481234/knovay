@@ -16,6 +16,10 @@
 .kv-btn--ghost:hover { border-color: #fff; color: #fff; background: rgba(255, 255, 255, .06); }
 .kv-hero-stats { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: var(--kv-s5) 0 0; padding: var(--kv-s4) 0 0; border-top: 1px solid rgba(255, 255, 255, .14); color: #B9C6D8; font-size: var(--kv-fs-sm); }
 .kv-hero-stats b { color: #fff; font-size: 1.125rem; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.kv-hero-note { margin: var(--kv-s2) 0 0; font-size: var(--kv-fs-xs); color: #B9C6D8; }
+.kv-hero-users { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 var(--kv-s5); padding: 8px 18px 8px 14px; border: 1px solid rgba(242, 182, 50, .65); border-radius: 999px; background: rgba(242, 182, 50, .13); color: #fff; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+.kv-hero-users svg { color: #F2B632; flex: none; }
+.kv-hero-users b { color: #F2B632; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 2px; }
 
 /* The lab: white paper on the bench; each tab carries its lab's colour and mark */
 .kv-figure--bench { border: 0; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08); }
@@ -43,6 +47,8 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
   .kv-hero-cta .kv-btn { flex: 1 1 0; padding: 0 12px; min-width: 0; }
   .kv-hero-stats { gap: 2px 14px; margin-top: var(--kv-s4); padding-top: var(--kv-s3); font-size: var(--kv-fs-xs); }
   .kv-hero-stats b { font-size: 1rem; }
+  .kv-hero-users { margin-bottom: var(--kv-s4); padding: 6px 14px 6px 12px; font-size: 1rem; }
+  .kv-hero-users b { font-size: 1.25rem; }
   .kv-figure--bench .kv-figure-tabs { padding: 4px 4px 0; }
   .kv-figure--bench .kv-figure-tabs button { flex: 1 1 0; justify-content: center; padding: 10px 4px 11px; font-size: var(--kv-fs-sm); gap: 6px; }
   .kv-figure--bench .kv-figure-panel { padding: 12px 12px 14px; }
