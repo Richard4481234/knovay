@@ -56,7 +56,7 @@ export function integrals({ status, cancel, onDone }) {
     onError: (m) => { busy(false); setText(status, `The calculation failed: ${m}`); onDone({}, { failed: m }); },
     onProgress: (p) => {
       const secs = ((performance.now() - started) / 1000).toFixed(1);
-      const what = p.phase === 'bounding' ? 'checking the certified bound' : p.phase === 'confirming' ? 'confirming with a finer division' : p.phase === 'checking' ? 'checking the region' : p.phase === 'measuring' ? 'measuring the area' : 'integrating';
+      const what = p.phase === 'bounding' ? 'computing the interval bound' : p.phase === 'confirming' ? 'confirming with a finer division' : p.phase === 'checking' ? 'checking the region' : p.phase === 'measuring' ? 'measuring the area' : 'integrating';
       setText(status, `Calculating${p.of > 1 ? ` (${p.item + 1} of ${p.of})` : ''}: ${what}${p.evaluations ? `, ${p.evaluations.toLocaleString('en-US')} evaluations` : ''}${p.pieces ? ` on ${p.pieces.toLocaleString('en-US')} pieces` : ''} (${secs} s).`);
     },
   });
@@ -80,25 +80,41 @@ export function regionNotes(chk, el = document.querySelector('#c3-r-notes')) {
 export function showResult(el, r, { name = 'The integral', digits = 8 } = {}) {
   if (!el) return;
   if (!r) { el.innerHTML = ''; el.dataset.kind = ''; return; }
-  el.dataset.kind = r.kind === 'approx' ? (r.certified ? 'certified' : 'estimate') : r.kind;
+  el.dataset.kind = r.kind === 'approx' ? (r.bound ? (r.conditional ? 'conditional' : 'bound') : 'estimate') : r.kind;
   const notes = resultNotes(r);
   if (r.kind !== 'exact' && r.kind !== 'approx') { el.innerHTML = `<span class="c3-rkind">${esc(labelOf(r).replace(/^./, (c) => c.toUpperCase()))}</span> <span class="c3-rnotes">${esc(String(r.reason || '').replace(/^./, (c) => c.toUpperCase()))}</span>`; el.setAttribute('aria-label', `${name}: ${describeIntegral(r, { digits })}`); return; }
   el.innerHTML = `<span class="c3-rkind">${esc(labelOf(r).replace(/^./, (c) => c.toUpperCase()))}</span> <span class="c3-rval">${esc(r.kind === 'exact' ? r.text : r.kind === 'approx' ? `≈ ${sig(r.value, digits)}` : '')}</span>${r.kind === 'exact' && /[π√/]/.test(r.text) ? ` <span class="c3-rdec">≈ ${esc(sig(r.value, digits))}</span>` : ''}${notes.length ? `<span class="c3-rnotes">${notes.map((t) => esc(t)).join(' ')}</span>` : ''}`;
   el.setAttribute('aria-label', `${name}: ${describeIntegral(r, { digits })}`);
 }
+// how a check was established, in words (regions.js: validity)
+const HOW = { exact: 'shown exactly', interval: 'shown by interval arithmetic', sampled: 'checked partly at sample points' };
 export function resultNotes(r) {
   const out = [];
-  if (r.kind === 'exact') out.push('Exact: the integrand and the bounds are polynomials, so the iterated integral was computed in exact arithmetic.');
+  if (r.kind === 'exact') {
+    out.push('Exact: the integrand and the bounds are polynomials, so the iterated integral as written was computed in exact arithmetic.');
+    const v = r.validity && r.validity.region;
+    if (v && v.how === 'sampled') out.push(`That these bounds describe a region was ${HOW.sampled}: ${v.sampled.map((x) => x.what).join('; ')} was checked at sample points only, in thin pieces where it holds with equality. Elsewhere it was proved.`);
+    else if (v) out.push(`That these bounds describe a region (each lower bound below its upper one) was ${HOW[v.how]}.`);
+  }
   if (r.kind === 'approx') {
     out.push(`Estimated error ${sig(r.error.value, 2)}: what the method believes, from comparing two rules on ${r.pieces.toLocaleString('en-US')} pieces and a finer division; not a guarantee.`);
-    if (r.certified) out.push(`Certified: interval arithmetic shows the integral lies between ${sig(r.certified[0], 8)} and ${sig(r.certified[1], 8)} (a proof, assuming the browser computes standard functions to within a few units in the last place; usually much wider than the estimate).`);
-    else out.push('No certified bound: the interval enclosures were not finite everywhere.');
-    if (r.edge) out.push(`Near ${r.edge.interior ? 'places where its conditions hold with equality' : 'the edge of the region'} (pieces totalling ${sig(r.edge.measure, 2)} of the region's own coordinates) the integrand's conditions were checked at sample points only; elsewhere they were proved.`);
-    if (r.unsettled) out.push(`In ${r.unsettled.pieces} small piece${r.unsettled.pieces === 1 ? '' : 's'} the enclosures could not rule out a narrow feature between the samples; the certified bound includes whatever could be there, the estimate does not.`);
+    if (r.bound) {
+      out.push(`Interval bound: interval arithmetic with outward rounding places the integral between ${sig(r.bound[0], 8)} and ${sig(r.bound[1], 8)}, usually a much wider range than the estimate. This is rigorous only if the browser's built-in functions (square roots, exp, sin and so on) are accurate to within 64 units in the last digit the computer stores; JavaScript does not guarantee that, although common browsers are far more accurate.`);
+      if (r.conditional) out.push(`Conditional: the bound also assumes ${conditionalWhat(r)} in thin pieces where this was checked at sample points only, not proved.`);
+    } else out.push('No interval bound: the interval enclosures were not finite everywhere.');
+    if (r.edge) out.push(`Near ${r.edge.interior ? 'places where its conditions hold with equality' : 'the edge of the region'} (pieces totalling ${sig(r.edge.measure, 2)} of the region's own coordinates) the integrand's conditions were checked at sample points only; elsewhere they were shown by interval arithmetic.`);
+    if (r.unsettled) out.push(`In ${r.unsettled.pieces} small piece${r.unsettled.pieces === 1 ? '' : 's'} the enclosures could not rule out a narrow feature between the samples; the interval bound includes whatever could be there, the estimate does not.`);
     if (r.notExact) out.push(`Not exact because ${r.notExact}.`);
   }
   if (r.overlap) out.push('The region overlaps itself: points covered twice are counted twice.');
   return out;
+}
+function conditionalWhat(r) {
+  const parts = [];
+  const v = r.validity || {};
+  if (v.region && v.region.how === 'sampled') parts.push(...v.region.sampled.map((x) => x.what));
+  if (r.edge) parts.push('that the integrand is defined');
+  return parts.length ? parts.join(', and ') : 'that every condition holds';
 }
 
 // ---------------------------------------------------------------- drawing a plane region

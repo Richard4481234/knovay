@@ -11,7 +11,7 @@ different way from the engine's:
               flux through the faces, where the engine maps each simplex onto a standard one)
   regions     exact results against SymPy's iterated integral in the region's own coordinates with the factor r or
               rho^2 sin(phi) written out by hand; numerical results against mpmath at 20 or more digits (or SymPy's
-              closed form): a certified bound must contain the value, and the estimate must cover the actual error,
+              closed form): an interval bound must contain the value, and the estimate must cover the actual error,
               or the case fails; refusals are checked to be justified (the integrand is undefined at the witness, or
               the bounds really fail)
   adversarial narrow peaks, fast oscillation, near-singular integrands and cancellation: closed forms or mpmath with
@@ -192,14 +192,29 @@ def truth_of(spec, f, factor=True):
         return None, None
 
 
+def labels_honest(C, area, res):
+    """3C.1: a bound is called conditional exactly when a condition it rests on was checked only at sample points, and
+    the label says so; an exact value reports how its region was established."""
+    if res['kind'] == 'approx':
+        v = res.get('validity') or {}
+        sampled = (v.get('region') or {}).get('how') == 'sampled' or bool(res.get('edge'))
+        if res.get('bound'):
+            C.exact(area + ' (bound labelled honestly)', bool(res.get('conditional')) == sampled and (('conditional' in (res.get('label') or '')) == sampled), f"conditional={res.get('conditional')} label={res.get('label')!r} sampled={sampled}")
+        C.exact(area + ' (no "certified")', 'certif' not in (res.get('label') or ''), res.get('label'))
+    elif res['kind'] == 'exact':
+        v = (res.get('validity') or {}).get('region') or {}
+        C.exact(area + ' (exact: region validity reported)', v.get('how') in ('exact', 'interval', 'sampled'), str(v))
+
+
 def check_result(C, area, res, spec, f, factor=True, truth=None):
-    """An engine result against the truth: exact equality, or a certified bound that contains it and an estimate that
+    """An engine result against the truth: exact equality, or an interval bound that contains it and an estimate that
     covers the error. Refusals and unresolved results are counted as such (refusals are judged elsewhere)."""
     if res is None:
         return C.exact(area, False, 'no result')
     if res['kind'] in ('unresolved',):
         C.unresolved(area, res.get('reason', '')[:120])
         return True
+    labels_honest(C, area, res)
     if truth is None:
         truth = truth_of(spec, f, factor)
     kind, T = truth
@@ -212,12 +227,12 @@ def check_result(C, area, res, spec, f, factor=True, truth=None):
         return C.floating(area, res['value'], float(T), 1e-12 * max(1, abs(float(T))), f'{f} exact vs mpmath')
     Tv = mpmath.mpf(T.evalf(40)) if kind == 'exact' else mpmath.mpf(T)
     ok = True
-    if res.get('certified'):
-        lo, hi = res['certified']
-        slack = mpmath.mpf('1e-14') * max(1, abs(Tv))
-        ok &= C.exact(area + ' (certified bound)', lo - slack <= Tv <= hi + slack, f'{f}: certified [{lo}, {hi}] misses {mpmath.nstr(Tv, 18)}')
+    if res.get('bound'):
+        lo, hi = res['bound']
+        slack = mpmath.mpf('1e-14') * max(abs(Tv), mpmath.mpf(10) ** -300)
+        ok &= C.exact(area + ' (interval bound)', lo - slack <= Tv <= hi + slack, f'{f}: interval bound [{lo}, {hi}] misses {mpmath.nstr(Tv, 18)}')
     err = abs(mpmath.mpf(res['value']) - Tv)
-    ok &= C.exact(area + ' (estimate covers the error)', err <= mpmath.mpf(res['estimate']) * (1 + 1e-9) + mpmath.mpf('1e-15') * max(1, abs(Tv)), f'{f}: error {mpmath.nstr(err, 3)} above the estimate {res["estimate"]}')
+    ok &= C.exact(area + ' (estimate covers the error)', err <= mpmath.mpf(res['estimate']) * (1 + 1e-9) + mpmath.mpf('1e-15') * abs(Tv) + mpmath.mpf(10) ** -300, f'{f}: error {mpmath.nstr(err, 3)} above the estimate {res["estimate"]}')
     return ok
 
 
@@ -301,7 +316,13 @@ def witness_undefined(spec, f, w):
         val = sp.simplify(val)
     except Exception:
         return True
-    return val.has(sp.zoo, sp.nan, sp.oo, -sp.oo) or val.is_real is False or val is sp.nan or (val.is_number and not val.is_finite)
+    if val.has(sp.zoo, sp.nan, sp.oo, -sp.oo) or val.is_real is False or val is sp.nan or (val.is_number and not val.is_finite):
+        return True
+    # a zero of a denominator found by bisection is within rounding of the true zero, where the integrand blows up
+    try:
+        return abs(float(val)) > 1e8
+    except Exception:
+        return True
 
 
 def check_regions(C, D):
@@ -340,13 +361,41 @@ def adversarial_truth(name):
         mpmath.mp.dps = old
 
 
+# 3C.1: cases that must be refused because the integrand is undefined on a set of positive area (a narrow disc, ball or
+# strip), or at a point (a singularity): the engine must not return a number for them
+MUST_REFUSE = {'singular point inside, on a grid line', 'narrow invalid disc, radius 10^-3', 'narrow invalid disc, radius 10^-5',
+               'narrow invalid strip', 'tan across its pole', '3D: narrow invalid ball'}
+MAY_DECLINE = {'singular point inside, between samples'}   # undefined at one point: refused or unresolved, never a number
+
+
 def check_adversarial(C, D):
     for c in D['adversarial']:
+        r = c['result']
+        if c['name'] in MUST_REFUSE or c['name'] in MAY_DECLINE:
+            if c['name'] in MUST_REFUSE:
+                ok = C.exact('adversarial (refused)', r['kind'] == 'unresolved' and r['refused'], f"{c['name']}: {r['kind']} {r.get('value')}")
+                if ok and r.get('witness'):
+                    C.exact('adversarial (refusal witness)', witness_undefined(c['spec'], c['f'], r['witness']), f"{c['name']}: defined at {r['witness']}")
+            else:
+                C.exact('adversarial (no number)', r['kind'] == 'unresolved', f"{c['name']}: {r['kind']}")
+            continue
         T = adversarial_truth(c['name'])
         if T is None:
             C.skip('adversarial', f"no truth for {c['name']}")
             continue
         check_result(C, 'adversarial', c['result'], c['spec'], c['f'], True, ('float', T))
+
+
+def spike(f, a, b, dps=25):
+    """∬ f over [0, 1]² for f with a narrow feature at (a, b): mpmath with breakpoints closing in on it"""
+    old = mpmath.mp.dps
+    mpmath.mp.dps = dps
+    try:
+        a, b = mpmath.mpf(a), mpmath.mpf(b)
+        pts = lambda c: sorted({mpmath.mpf(0), mpmath.mpf(1)} | {c + s * h for h in (mpmath.mpf('1e-4'), mpmath.mpf('1e-3'), mpmath.mpf('1e-2'), mpmath.mpf('1e-1')) for s in (-1, 1) if 0 < c + s * h < 1} | {c})
+        return mpmath.quad(lambda X: mpmath.quad(lambda Y: f(X, Y), pts(b)), pts(a))
+    finally:
+        mpmath.mp.dps = old
 
 
 ADVERSARIAL = {
@@ -358,7 +407,132 @@ ADVERSARIAL = {
     'cancellation': lambda: mpmath.quad(lambda X, Y: 1000 * (X - mpmath.mpf(1) / 2) * (Y + 1) + mpmath.exp(X * Y) / 1000, [0, 1], [0, 1]),
     'near singular': lambda: mpmath.quad(lambda X: mpmath.quad(lambda Y: 1 / mpmath.sqrt(X * X + Y * Y + mpmath.mpf('0.000001')), [0, '0.001', '0.01', '0.1', 1]), [0, '0.001', '0.01', '0.1', 1]),
     'oscillation near a point': lambda: mpmath.quad(lambda X: mpmath.quad(lambda Y: mpmath.sin(1 / (X * X + Y * Y + mpmath.mpf('0.01'))), [0, '0.05', '0.1', '0.2', '0.4', 1]), [0, '0.05', '0.1', '0.2', '0.4', 1]),
+    # 3C.1
+    'near-singular spike, defined everywhere': lambda: spike(lambda X, Y: 1 / ((X - mpmath.mpf('0.31415')) ** 2 + (Y - mpmath.mpf('0.27183')) ** 2 + mpmath.mpf('0.000001')), '0.31415', '0.27183'),
+    'log spike, defined everywhere': lambda: spike(lambda X, Y: mpmath.log((X - mpmath.mpf('0.31415')) ** 2 + (Y - mpmath.mpf('0.27183')) ** 2 + mpmath.mpf('1e-12')), '0.31415', '0.27183'),
+    'touches zero at an interior point': lambda: spike(lambda X, Y: mpmath.sqrt((X - mpmath.mpf('0.31415')) ** 2 + (Y - mpmath.mpf('0.27183')) ** 2), '0.31415', '0.27183'),
+    'asin at its limit on the edge': lambda: mpmath.mpf(0),   # asin is odd in x on [−1, 1]
+    'transcendental: exp(sin(10x))cos(y)': lambda: mpmath.sin(1) * mpmath.quad(lambda X: mpmath.exp(mpmath.sin(10 * X)), [0, 0.25, 0.5, 0.75, 1]),
+    'transcendental: atan(20(x - y))': lambda: mpmath.mpf(0),   # antisymmetric under x ↔ y on the square
+    'transcendental: tan near its pole': lambda: -mpmath.log(mpmath.cos(mpmath.mpf('1.5'))) / 2,
+    'near-zero: sin(2πx)sin(2πy)': lambda: mpmath.mpf(0),
+    'near-zero: (x - 1/2)e^y': lambda: mpmath.mpf(0),
+    'cancellation: 10^8(x - 1/2) + 10^-8 e^(xy)': lambda: mpmath.quad(lambda X, Y: mpmath.exp(X * Y), [0, 1], [0, 1]) / 10 ** 8,
+    'cancellation: (1 + 10^-10 e^x) - 1': lambda: (mpmath.e - 1) / mpmath.mpf(10) ** 10,
+    'extreme scale: 10^150 e^(x + y)': lambda: mpmath.mpf(10) ** 150 * (mpmath.e - 1) ** 2,
+    'extreme scale: 10^-150 e^(x + y)': lambda: mpmath.mpf(10) ** -150 * (mpmath.e - 1) ** 2,
+    'extreme scale: a 10^-6 square': lambda: mpmath.mpf(10) ** -12 * (mpmath.e - 1) ** 2,
+    'extreme scale: a 10^6 square': lambda: mpmath.mpf(10) ** 12 * (1 - mpmath.exp(-1)) ** 2,
 }
+
+
+# ---------------------------------------------------------------- 3C.1: improper integrals, validity, sign proofs
+def check_improper(C, D):
+    """Not computed, and the reason claims neither convergence nor divergence; the examples really are of each kind."""
+    for c in D.get('improper', []):
+        res = c['result']
+        C.exact('improper (not computed)', res['kind'] == 'unresolved' and res['refused'] and res['improper'], f"{c['name']}: {res['kind']}")
+        reason = (res.get('reason') or '').lower()
+        neutral = 'can converge or diverge' in reason and not any(w in reason for w in ('does not exist', ' diverges', 'has no value', 'is infinite', 'has no integral', 'not integrable'))
+        C.exact('improper (neutral wording)', neutral, f"{c['name']}: {res.get('reason')}")
+        if res.get('witness'):
+            C.exact('improper (witness)', witness_undefined(c['spec'], c['f'], res['witness']), f"{c['name']}: {res['witness']}")
+    # the classification of the examples, by SymPy
+    C.eq('improper (kind, SymPy)', sp.integrate(sp.log(y), (y, 0, 1), (x, 0, 1)), sp.Integer(-1), 'ln y converges to −1')
+    C.eq('improper (kind, SymPy)', sp.integrate(1 / sp.sqrt(x), (x, 0, 1), (y, 0, 1)), sp.Integer(2), '1/√x converges to 2')
+    C.eq('improper (kind, SymPy)', sp.integrate(sp.integrate((1 / r) * r, (r, 0, 1)), (th, 0, 2 * sp.pi)), 2 * sp.pi, '1/r on the disc converges to 2π')
+    C.exact('improper (kind, SymPy)', sp.integrate(1 / x ** 2, (x, 0, 1)) == sp.oo, '1/x² diverges')
+    C.exact('improper (kind, SymPy)', sp.integrate((1 / r ** 2) * r, (r, 0, 1)) == sp.oo, '1/(x² + y²) diverges on the disc')
+    C.exact('improper (kind, SymPy)', sp.limit(sp.sin(x) / x, x, 0) == 1, 'sin(x)/x: removable at 0')
+    C.exact('improper (kind, SymPy)', sp.simplify(sp.cancel((x ** 2 - y ** 2) / (x - y)) - (x + y)) == 0, '(x² − y²)/(x − y) = x + y off the diagonal')
+
+
+def univariate_nonneg(expr, var, a, b):
+    """True when a polynomial is ≥ 0 on [a, b], decided exactly (its real roots and the signs between them); None when
+    the expression is not a polynomial"""
+    try:
+        P_ = sp.Poly(sp.expand(expr), var)
+    except Exception:
+        return None
+    if any(not c.is_rational for c in P_.all_coeffs()):
+        return None
+    pts = [sp.Rational(a), sp.Rational(b)] + [rt for rt in P_.real_roots() if sp.Rational(a) < rt < sp.Rational(b)]
+    pts = sorted(set(pts), key=lambda q: float(q))
+    tests = pts + [(pts[i] + pts[i + 1]) / 2 for i in range(len(pts) - 1)]
+    return all(P_.eval(q) >= 0 for q in tests)
+
+
+def check_validity(C, D):
+    for c in D.get('validity', []):
+        v = c.get('validity') or {}
+        for k, res in c['results'].items():
+            if res['kind'] in ('exact', 'approx'):
+                labels_honest(C, 'validity', res)
+                rv = (res.get('validity') or {}).get('region') or {}
+                C.exact('validity (results report the region check)', rv.get('how') == v.get('how'), f"{c['name']} {k}: {rv} vs {v}")
+        if not c['ok']:
+            C.exact('validity (a non-region is not computed)', all(r['kind'] == 'unresolved' and r['refused'] for r in c['results'].values()), c['name'])
+            continue
+        # where the 2D Cartesian bounds are polynomials, their order is decided again exactly here
+        sp_ = c['spec']
+        if sp_['system'] == 'cartesian2':
+            inner, outer = sp_['order']
+            lo, hi = P(sp_['bounds'][inner][0]), P(sp_['bounds'][inner][1])
+            a, b = P(sp_['bounds'][outer][0]), P(sp_['bounds'][outer][1])
+            res = univariate_nonneg(hi - lo, NAME[outer], a, b)
+            if res is not None:
+                C.exact('validity (order, decided exactly by SymPy)', res, c['name'])
+            if v.get('how') == 'exact':
+                C.exact('validity (exact claims are polynomial)', res is True, f"{c['name']}: claimed exact")
+
+
+def bern_sympy(expr, depth=6):
+    """An independent implementation of the Bernstein sign test (SymPy rationals): True when proved ≥ 0 on [0, 1]²"""
+    u0, u1 = sp.symbols('u0 u1')
+    p = sp.Poly(sp.expand(expr), u0, u1)
+    n0, n1 = p.degree(u0), p.degree(u1)
+    def coeffs(poly, box):
+        (a0, b0), (a1, b1) = box
+        q = sp.Poly(sp.expand(poly.as_expr().subs({u0: a0 + (b0 - a0) * u0, u1: a1 + (b1 - a1) * u1}, simultaneous=True)), u0, u1)
+        A = [[q.coeff_monomial(u0 ** i * u1 ** j) for j in range(n1 + 1)] for i in range(n0 + 1)]
+        return [[sum(sp.binomial(i, k) / sp.binomial(n0, k) * sum(sp.binomial(j, m) / sp.binomial(n1, m) * A[k][m] for m in range(j + 1)) for k in range(i + 1)) for j in range(n1 + 1)] for i in range(n0 + 1)]
+    def visit(box, level):
+        Bc = coeffs(p, box)
+        if all(c >= 0 for row in Bc for c in row):
+            return True
+        if level == 0:
+            return None
+        (a0, b0), (a1, b1) = box
+        if (b0 - a0) >= (b1 - a1):
+            m = (a0 + b0) / 2; halves = [((a0, m), (a1, b1)), ((m, b0), (a1, b1))]
+        else:
+            m = (a1 + b1) / 2; halves = [((a0, b0), (a1, m)), ((a0, b0), (m, b1))]
+        out = True
+        for h in halves:
+            r_ = visit(h, level - 1)
+            if r_ is None: out = None
+        return out
+    return visit(((sp.Integer(0), sp.Integer(1)), (sp.Integer(0), sp.Integer(1))), depth)
+
+
+def check_bernstein(C, D):
+    u0, u1 = sp.symbols('u0 u1')
+    for c in D.get('bernstein', []):
+        e = parse_expr(DEC.sub(lambda m: f'Rational("{m.group(1)}")', c['text']), local_dict={'u0': u0, 'u1': u1, 'Rational': sp.Rational}, transformations=TR)
+        grid = [e.subs({u0: sp.Rational(i, 16), u1: sp.Rational(j, 16)}) for i in range(17) for j in range(17)]
+        if c['proved'] is True:
+            C.exact('sign proofs (a proof is right: no negative value on an exact 17 × 17 grid)', all(g >= 0 for g in grid), c['text'])
+            C.exact('sign proofs (an independent Bernstein test agrees)', bern_sympy(e) is True, c['text'])
+        elif c['proved'] is False:
+            # the engine refutes from a negative corner of a dyadic piece (a multiple of 1/64 after 6 halvings)
+            Pe = sp.Poly(sp.expand(e), u0, u1)
+            neg = any(Pe.eval({u0: sp.Rational(i, 64), u1: sp.Rational(j, 64)}) < 0 for i in range(65) for j in range(65))
+            C.exact('sign proofs (a refutation is right: a negative value at an exact dyadic point)', neg, c['text'])
+        else:
+            C.unresolved('sign proofs', f"not decided: {c['text']}")
+        if c['strict'] is True:
+            C.exact('sign proofs (strict: no zero or negative value on the grid)', all(g > 0 for g in grid), c['text'])
+
 
 
 # ---------------------------------------------------------------- scale
@@ -394,7 +568,7 @@ def check_c1(C, D):
             dx, dy = (b - a) / m, (d - cc) / n
             if s['exact']:
                 T = sp.Add(*[f.subs({x: a + (i + off) * dx, y: cc + (j + off) * dy}) for i in range(m) for j in range(n)]) * dx * dy
-                C.eq('c1 sums (exact)', KP(s['kp']), sp.nsimplify(T) if not T.has(sp.pi) else T, f"{c['f']} {m}x{n} {s['rule']}")
+                C.eq('c1 sums (exact)', KP(s['kp']), T, f"{c['f']} {m}x{n} {s['rule']}")
             else:
                 fl = sp.lambdify((x, y), f, 'mpmath')
                 T = sum(fl(mpmath.mpf((a + (i + off) * dx).evalf(30)), mpmath.mpf((cc + (j + off) * dy).evalf(30))) for i in range(m) for j in range(n)) * (dx * dy).evalf(30)
@@ -437,6 +611,12 @@ def check_c2(C, D):
             for b, res in zip(pieces, results):
                 spec = {'system': 'cartesian2', 'order': ['y', 'x'] if o == 'yx' else ['x', 'y'], 'bounds': b}
                 check_result(C, 'c2 orders', res, spec, c['f'])
+    # 3C.1: the page's written counterexample for the swapped letters, exactly: (1/2, 3/8) is in x² ≤ y ≤ x, 0 ≤ x ≤ 1
+    # and not in y² ≤ x ≤ y, 0 ≤ y ≤ 1
+    X0, Y0 = sp.Rational(1, 2), sp.Rational(3, 8)
+    C.exact('c2 written counterexample', (0 <= X0 <= 1 and X0 ** 2 <= Y0 <= X0) and not (0 <= Y0 <= 1 and Y0 ** 2 <= X0 <= Y0), '(1/2, 3/8)')
+    # and ∬|f| is infinite for Fubini's counterexample, as the page says: in polar coordinates |f| = |cos 2θ|/r²
+    C.exact('c2 Fubini (∬|f| infinite)', sp.integrate(1 / r, (r, 0, 1)) == sp.oo and sp.integrate(sp.Abs(sp.cos(2 * th)), (th, 0, sp.pi / 2)) > 0, '∫ dr/r diverges')
     # Fubini's counterexample: the two iterated integrals the page states
     f = (x ** 2 - y ** 2) / (x ** 2 + y ** 2) ** 2
     C.eq('c2 Fubini', sp.integrate(sp.integrate(f, (y, 0, 1)), (x, 0, 1)), sp.pi / 4, 'dy dx')
@@ -564,13 +744,26 @@ def check_c6(C, D):
         neg, pos = any(q.evalf() < -1e-30 for q in vals), any(q.evalf() > 1e-30 for q in vals)
         box = ((float(U0), float(U1)), (float(V0), float(V1)))
         kind = c['sign']['kind']
-        if kind == 'fold':
-            C.exact('c6 sign', neg and pos, f"{c['name']}: a fold needs both signs on the grid")
+        if kind == 'changes':
+            C.exact('c6 sign', neg and pos, f"{c['name']}: an orientation change needs both signs on the grid")
+            # the two witnesses: det J has the stated signs there (exactly, when the engine says exactly)
+            sg = c['sign']
+            dn, dp = det.subs({u: sp.nsimplify(sg['neg'][0]), v: sp.nsimplify(sg['neg'][1])}), det.subs({u: sp.nsimplify(sg['pos'][0]), v: sp.nsimplify(sg['pos'][1])})
+            C.exact('c6 sign (witnesses)', float(dn) < 0 and float(dp) > 0, f"{c['name']}: det J {float(dn)} at neg, {float(dp)} at pos")
+            if sg.get('exact'):
+                C.exact('c6 sign (exact witnesses are polynomial)', det.is_polynomial(u, v) and all(q.is_rational for q in sp.Poly(det, u, v).coeffs()), c['name'])
         elif kind in ('positive', 'negative'):
             s = 1 if kind == 'positive' else -1
             C.exact('c6 sign', iv_sign(det, box) == s and not (neg if s > 0 else pos), f"{c['name']}: det J not shown {kind} throughout by interval arithmetic")
         elif kind in ('singular+', 'singular-'):
             bad = neg if kind == 'singular+' else pos
+            if c['sign'].get('proved') and c['sign'].get('how') == 'exact':
+                # an exact proof of ≥ 0 must survive an independent Bernstein test of the same claim on D
+                sgn = 1 if kind == 'singular+' else -1
+                if det.is_polynomial(u, v) and all(q.is_rational for q in sp.Poly(det, u, v).coeffs()) and all(q.is_rational for q in (U0, U1, V0, V1)):
+                    u0_, u1_ = sp.symbols('u0 u1')
+                    onunit = sgn * det.subs({u: U0 + (U1 - U0) * u0_, v: V0 + (V1 - V0) * u1_}, simultaneous=True)
+                    C.exact('c6 sign (exact proof, independently)', bern_sympy(onunit) is True, c['name'])
             zero = c['sign'].get('zero')
             zok = zero is None or abs(float(det.subs({u: zero[0], v: zero[1]}))) <= 1e-9 * (1 + max(abs(float(q)) for q in vals))
             C.exact('c6 sign', not bad and zok and any(abs(q.evalf()) < 1e-30 for q in vals) or (not bad and zok and zero is not None), f"{c['name']}: {kind} but the grid shows the other sign or no zero")
@@ -588,6 +781,8 @@ def check_c6(C, D):
             C.exact('c6 overlap', far and inside and math.hypot(Ta[0] - Tb[0], Ta[1] - Tb[1]) <= 1e-9 * (1 + math.hypot(*Ta)), f"{c['name']}: overlap claim {o}")
         elif c['name'] in ('Polar, twice around', 'A fold'):
             C.heuristic('c6 overlap', False, f"{c['name']}: a known overlap was not found")
+        if kind in ('positive', 'negative') and o:
+            C.exact('c6 overlap (consistent)', False, f"{c['name']}: an overlap reported where det J is one-signed and the map is linear") if c['name'] in ('A linear map', 'A reflection and a stretch') else None
         # the shrinking squares: area / h^2 approaches |det J| at the point
         target = abs(float(dv))
         ratios = [abs(s['area']) * s['k'] ** 2 for s in c['shrink']]
@@ -603,11 +798,11 @@ def check_c6(C, D):
         check_result(C, 'c6 signed integral', c['sgn'], spec, str(det.subs(ren, simultaneous=True)), True, ('exact', sgn_truth) if sgn_truth is not None else None)
         absd = sp.Abs(det).subs(ren, simultaneous=True)
         dxy = det.subs(ren, simultaneous=True)
-        absT = ('float', quad_abs(sp.Integer(1), dxy, U0, U1, V0, V1)) if kind == 'fold' else None
+        absT = ('float', quad_abs(sp.Integer(1), dxy, U0, U1, V0, V1)) if kind == 'changes' else None
         check_result(C, 'c6 integral of |det J|', c['abs'], spec, str(absd), True, absT)
         fT = (P(c['f']).subs({x: X, y: Y}, simultaneous=True) * sp.Abs(det)).subs(ren, simultaneous=True)
         fTnoabs = P(c['f']).subs({x: X, y: Y}, simultaneous=True).subs(ren, simultaneous=True)
-        if kind == 'fold' and dxy.is_polynomial(x, y):
+        if kind == 'changes' and dxy.is_polynomial(x, y):
             covT = ('float', quad_abs(fTnoabs, dxy, U0, U1, V0, V1))
         else:
             sgn = -1 if kind in ('negative', 'singular-') else 1
@@ -685,7 +880,9 @@ def check_activities(C, D):
 
 
 def check_checks(C, D):
-    want = {'crossing bounds': (False, None), 'cardioid pinch': (True, 'meet'), 'twice around': (True, 'turns'), 'negative r': (False, None)}
+    # 3C.1: the cardioid's order 1 + cos θ ≥ 0, which touches 0 at the cusp, is now proved by interval arithmetic (exact
+    # zero sums), so no sampled note is expected
+    want = {'crossing bounds': (False, None), 'cardioid pinch': (True, None), 'twice around': (True, 'turns'), 'negative r': (False, None)}
     for c in D['checks']:
         ok, word = want[c['name']]
         C.exact('checks', c['ok'] == ok and (word is None or any(word in n for n in c['notes'])), f"{c['name']}: {c}")
@@ -695,7 +892,7 @@ def check_checks(C, D):
 
 def run(D):
     C = C3('calc3c')
-    for f in (check_trig, check_shapes, check_regions, check_adversarial, check_scale, check_c1, check_c2, check_c3, check_c4, check_c5, check_c6, check_c7, check_activities, check_checks):
+    for f in (check_trig, check_shapes, check_regions, check_adversarial, check_scale, check_c1, check_c2, check_c3, check_c4, check_c5, check_c6, check_c7, check_activities, check_checks, check_improper, check_validity, check_bernstein):
         if f.__name__.split('_', 1)[1] in D or f.__name__ in ('check_trig', 'check_shapes', 'check_regions'):
             f(C, D)
     return C

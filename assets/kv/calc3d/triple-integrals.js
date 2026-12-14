@@ -20,12 +20,12 @@ const tet = { zyx: { z: ['0', '1 - x - y'], y: ['0', '1 - x'], x: ['0', '1'] }, 
 const wedge = { zyx: { z: ['0', 'y'], y: ['0', '1'], x: ['0', '2'] }, zxy: { z: ['0', 'y'], x: ['0', '2'], y: ['0', '1'] }, yzx: { y: ['z', '1'], z: ['0', '1'], x: ['0', '2'] }, yxz: { y: ['z', '1'], x: ['0', '2'], z: ['0', '1'] }, xzy: { x: ['0', '2'], z: ['0', 'y'], y: ['0', '1'] }, xyz: { x: ['0', '2'], y: ['z', '1'], z: ['0', '1'] } };
 const boxB = (a, b, c) => Object.fromEntries(ORDERS.map((o) => [o, { x: ['0', a], y: ['0', b], z: ['0', c] }]));
 const PRESETS = [
-  { name: 'Tetrahedron: x', f: 'x', orders: tet, note: 'Exactly 1/24 in all six orders.' },
-  { name: 'A box: xyz', f: 'x*y*z', orders: boxB('1', '2', '3'), note: 'Exactly 9/2 = (1/2)(2)(9/2): over a box the integral of a product is a product of integrals.' },
-  { name: 'Under a paraboloid', f: '1', orders: { zyx: { z: ['0', '4 - x^2 - y^2'], y: ['-1', '1'], x: ['-1', '1'] }, zxy: { z: ['0', '4 - x^2 - y^2'], x: ['-1', '1'], y: ['-1', '1'] } }, note: 'The volume under z = 4 − x² − y² over the square: exactly 40/3. With z outside, the bounds would need square roots and pieces, so only two orders are given.' },
-  { name: 'A wedge: z', f: 'z', orders: wedge, note: 'Exactly 1/3 in all six orders.' },
-  { name: 'Under z = 1 − x over a triangle', f: 'y', orders: { zyx: { z: ['0', '1 - x'], y: ['0', 'x'], x: ['0', '1'] }, zxy: { z: ['0', '1 - x'], x: ['y', '1'], y: ['0', '1'] } }, note: 'Exactly 1/24. The investigations ask for this solid with x innermost.' },
-  { name: 'Exponential over the tetrahedron', f: 'exp(x + y + z)', orders: tet, note: 'e/2 − 1 ≈ 0.359141, computed numerically: the integrand is not a polynomial.' },
+  { name: 'Tetrahedron: x', f: 'x', orders: tet, note: 'Exactly 1/24 in all six orders.', solid: 'Each order describes the solid x ≥ 0, y ≥ 0, z ≥ 0, x + y + z ≤ 1: for any order, the innermost variable runs from 0 to 1 minus the other two, which keeps the sum at most 1, and the outer ones from 0 to what is left.' },
+  { name: 'A box: xyz', f: 'x*y*z', orders: boxB('1', '2', '3'), solid: 'Every order describes the same box: each variable has constant bounds.', note: 'Exactly 9/2 = (1/2)(2)(9/2): over a box the integral of a product is a product of integrals.' },
+  { name: 'Under a paraboloid', f: '1', orders: { zyx: { z: ['0', '4 - x^2 - y^2'], y: ['-1', '1'], x: ['-1', '1'] }, zxy: { z: ['0', '4 - x^2 - y^2'], x: ['-1', '1'], y: ['-1', '1'] } }, solid: 'Both orders describe −1 ≤ x ≤ 1, −1 ≤ y ≤ 1, 0 ≤ z ≤ 4 − x² − y²: only the order of the two outer variables differs.', note: 'The volume under z = 4 − x² − y² over the square: exactly 40/3. With z outside, the bounds would need square roots and pieces, so only two orders are given.' },
+  { name: 'A wedge: z', f: 'z', orders: wedge, note: 'Exactly 1/3 in all six orders.', solid: 'Each order describes 0 ≤ x ≤ 2, 0 ≤ z ≤ y ≤ 1: x is independent of the others, and 0 ≤ z ≤ y ≤ 1 reads 0 ≤ y ≤ 1, 0 ≤ z ≤ y with z inside, or 0 ≤ z ≤ 1, z ≤ y ≤ 1 with y inside.' },
+  { name: 'Under z = 1 − x over a triangle', f: 'y', orders: { zyx: { z: ['0', '1 - x'], y: ['0', 'x'], x: ['0', '1'] }, zxy: { z: ['0', '1 - x'], x: ['y', '1'], y: ['0', '1'] } }, solid: 'Both orders describe 0 ≤ y ≤ x ≤ 1, 0 ≤ z ≤ 1 − x: the triangle 0 ≤ y ≤ x ≤ 1 read either way.', note: 'Exactly 1/24. The investigations ask for this solid with x innermost.' },
+  { name: 'Exponential over the tetrahedron', f: 'exp(x + y + z)', orders: tet, solid: 'Each order describes the solid x ≥ 0, y ≥ 0, z ≥ 0, x + y + z ≤ 1 (as in the first example).', note: 'e/2 − 1 ≈ 0.359141, computed numerically: the integrand is not a polynomial.' },
 ];
 let zB = [0, 1], F = null, fPoly = null, ord = 'zyx', bounds = JSON.parse(JSON.stringify(tet.zyx)), preset = PRESETS[0], fromPreset = true, region = null, res = {}, sliceK = 20, view = null, check = () => {}, lastByLearner = false;
 
@@ -47,7 +47,7 @@ function recompute(byLearner) {
   if (region) {
     items.push({ key: 'chk', spec: { system: 'cartesian3', order: orderOf(ord), bounds }, check: true });
     items.push({ key: 'I', spec: { system: 'cartesian3', order: orderOf(ord), bounds }, f: $('#c3-f').value, opts: { tol: 1e-8 } });
-    items.push({ key: 'V', spec: { system: 'cartesian3', order: orderOf(ord), bounds }, f: '1', opts: { tol: 1e-8, certify: 6000 } });
+    items.push({ key: 'V', spec: { system: 'cartesian3', order: orderOf(ord), bounds }, f: '1', opts: { tol: 1e-8, boundBudget: 6000 } });
   }
   if (preset && fromPreset) for (const o of Object.keys(preset.orders)) if (o !== ord) items.push({ key: `o:${o}`, spec: { system: 'cartesian3', order: orderOf(o), bounds: preset.orders[o] }, f: $('#c3-f').value, opts: { tol: 1e-8 } });
   if (items.length) jobs.run(items);
@@ -78,7 +78,7 @@ async function ordersTable() {
     const tol = vals.reduce((s, r) => s + (r.kind === 'approx' ? r.error.value : 0), 0), spread = Math.max(...vals.map((r) => r.value)) - Math.min(...vals.map((r) => r.value));
     verdict = spread <= 10 * tol + 1e-13 * Math.abs(vals[0].value) ? `All ${vals.length} orders agree to within their estimated errors (spread ≈ ${sig(spread, 2)}): evidence, computed independently in each order.` : `The orders differ by ≈ ${sig(spread, 3)}, more than their errors allow.`;
   }
-  el.innerHTML = `<table class="c3-table"><caption>The same solid in each order with a description, each integral computed on its own</caption><thead><tr><th scope="col">Order</th><th scope="col">Bounds, outermost first</th><th scope="col">∭ f dV</th></tr></thead><tbody>${rows.join('')}</tbody></table><p class="la-help">${esc(verdict)}</p>`;
+  el.innerHTML = `<table class="c3-table"><caption>One solid, described in each order, each integral computed on its own</caption><thead><tr><th scope="col">Order</th><th scope="col">Bounds, outermost first</th><th scope="col">∭ f dV</th></tr></thead><tbody>${rows.join('')}</tbody></table><p class="la-help">${esc(preset.solid ? `Why these are the same solid: ${preset.solid} ` : '')}${esc(verdict)}</p>`;
 }
 
 // ---------------------------------------------------------------- the slice

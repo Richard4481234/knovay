@@ -1,6 +1,7 @@
 // Explorer C6: the Jacobian and changes of variables (Milestone 3C, flagship). A map T(u, v) = (x, y) on a rectangle
 // D: the image of D's grid and of a small square, whose area approaches |det J|·h² as the square shrinks; the sign of
-// det J on all of D decided with interval arithmetic (preserved, reversed, singular without a fold, or a fold); a
+// det J on all of D, with how each fact was shown (proved throughout, an orientation change detected at two points,
+// or singular points without one; "fold" only for the example whose fold is established); a
 // test of whether T is one-to-one; and the change of variables formula, with |det J|, over D, compared for the
 // examples with the integral computed directly over T(D). Linear maps link to Linearia's determinants explorer.
 import * as S from '../calc/sym.js';
@@ -19,13 +20,13 @@ import { jacobianSign, overlapSearch, squareImage, onUnit as unitOf, inD as inDo
 
 const UV = ['u', 'v'];
 const PRESETS = [
-  { name: 'Polar coordinates', x: 'u*cos(v)', y: 'u*sin(v)', d: ['0', '1', '0', '2pi'], p: ['1/2', 'pi/4'], image: { system: 'cartesian2', order: ['y', 'x'], bounds: { y: ['-sqrt(1 - x^2)', 'sqrt(1 - x^2)'], x: ['-1', '1'] } }, note: 'det J = u (that is r): the r of dA = r dr dθ. T(D) is the unit disc, area π.' },
-  { name: 'Polar, twice around', x: 'u*cos(v)', y: 'u*sin(v)', d: ['0', '1', '0', '4pi'], p: ['1/2', 'pi/4'], image: { system: 'cartesian2', order: ['y', 'x'], bounds: { y: ['-sqrt(1 - x^2)', 'sqrt(1 - x^2)'], x: ['-1', '1'] } }, note: 'Not one-to-one: every point of the disc is covered twice, so ∬|det J| = 2π, twice the area.' },
-  { name: 'A linear map', x: '2u + v', y: 'u + 3v', d: ['0', '1', '0', '1'], p: ['1/2', '1/2'], note: 'det J = 5 everywhere: the unit square becomes a parallelogram of area exactly 5.' },
-  { name: 'A reflection and a stretch', x: 'v', y: '2u', d: ['0', '1', '0', '1'], p: ['1/2', '1/2'], note: 'det J = −2: areas double, and orientation is reversed.' },
-  { name: 'A fold: (u, v²)', x: 'u', y: 'v^2', d: ['-1', '1', '-1', '1'], p: ['1/2', '1/2'], image: { system: 'cartesian2', order: ['y', 'x'], bounds: { y: ['0', '1'], x: ['-1', '1'] } }, note: 'det J = 2v changes sign on v = 0: T folds the square onto [−1, 1] × [0, 1], covering it twice.' },
-  { name: 'Singular, no fold: (u³, v)', x: 'u^3', y: 'v', d: ['-1', '1', '0', '1'], p: ['1/2', '1/2'], image: { system: 'cartesian2', order: ['y', 'x'], bounds: { y: ['0', '1'], x: ['-1', '1'] } }, note: 'det J = 3u² is 0 on u = 0 but never negative: T is one-to-one, and ∬|det J| = 2, the area of T(D).' },
-  { name: 'Squaring: (u² − v², 2uv)', x: 'u^2 - v^2', y: '2u*v', d: ['0', '1', '0', '1'], p: ['1/2', '1/2'], note: 'Complex squaring, z ↦ z²: det J = 4(u² + v²), zero only at the corner (0, 0). The square becomes a region bounded by parabolas, with area exactly 8/3.' },
+  { name: 'Polar coordinates', x: 'u*cos(v)', y: 'u*sin(v)', d: ['0', '1', '0', '2pi'], p: ['1/2', 'pi/4'], image: { system: 'cartesian2', order: ['y', 'x'], bounds: { y: ['-sqrt(1 - x^2)', 'sqrt(1 - x^2)'], x: ['-1', '1'] } }, note: 'det J = u (that is r): the r of dA = r dr dθ. T(D) is the unit disc, area π.', injective: 'One-to-one except on the edge of D, a set of zero area: (u, v) is the polar description of T(u, v), unique for u > 0 and 0 ≤ v < 2π (all points with u = 0 map to the origin, and v = 0 and v = 2π give the same points).' },
+  { name: 'Polar, twice around', x: 'u*cos(v)', y: 'u*sin(v)', d: ['0', '1', '0', '4pi'], p: ['1/2', 'pi/4'], image: { system: 'cartesian2', order: ['y', 'x'], bounds: { y: ['-sqrt(1 - x^2)', 'sqrt(1 - x^2)'], x: ['-1', '1'] } }, note: 'Not one-to-one: every point of the disc is covered twice, so ∬|det J| = 2π, twice the area.', injective: false, twice: 'Not one-to-one, exactly: (u, v) and (u, v + 2π) map to the same point for every 0 ≤ v ≤ 2π, so every point of the disc other than the centre has two preimages.' },
+  { name: 'A linear map', x: '2u + v', y: 'u + 3v', d: ['0', '1', '0', '1'], p: ['1/2', '1/2'], note: 'det J = 5 everywhere: the unit square becomes a parallelogram of area exactly 5.', injective: 'One-to-one, proved: a linear map with det ≠ 0 is invertible.' },
+  { name: 'A reflection and a stretch', x: 'v', y: '2u', d: ['0', '1', '0', '1'], p: ['1/2', '1/2'], note: 'det J = −2: areas double, and orientation is reversed.', injective: 'One-to-one, proved: a linear map with det ≠ 0 is invertible.' },
+  { name: 'A fold: (u, v²)', x: 'u', y: 'v^2', d: ['-1', '1', '-1', '1'], p: ['1/2', '1/2'], image: { system: 'cartesian2', order: ['y', 'x'], bounds: { y: ['0', '1'], x: ['-1', '1'] } }, fold: true, note: 'det J = 2v changes sign on v = 0: T folds the square along v = 0 onto [−1, 1] × [0, 1], covering it twice.', injective: false, twice: 'Not one-to-one, exactly: (u, v) and (u, −v) map to the same point, so every point of [−1, 1] × (0, 1] has two preimages.' },
+  { name: 'Singular, no fold: (u³, v)', x: 'u^3', y: 'v', d: ['-1', '1', '0', '1'], p: ['1/2', '1/2'], image: { system: 'cartesian2', order: ['y', 'x'], bounds: { y: ['0', '1'], x: ['-1', '1'] } }, note: 'det J = 3u² is 0 on u = 0 but never negative: T is one-to-one, and ∬|det J| = 2, the area of T(D).', injective: 'One-to-one, proved: u ↦ u³ is strictly increasing, so T(u, v) = (u³, v) determines u and v.' },
+  { name: 'Squaring: (u² − v², 2uv)', x: 'u^2 - v^2', y: '2u*v', d: ['0', '1', '0', '1'], p: ['1/2', '1/2'], note: 'Complex squaring, z ↦ z²: det J = 4(u² + v²), zero only at the corner (0, 0). The square becomes a region bounded by parabolas, with area exactly 8/3.', injective: 'One-to-one, proved: in polar form z ↦ z² doubles the angle, and the angles of the square lie in [0, π/2], which doubling sends one-to-one onto [0, π].' },
 ];
 let Tx = null, Ty = null, tx = null, ty = null, detF = null, detf = null, J = null, D = null, preset = PRESETS[0], fromPreset = true, H = 8, res = {}, info = {}, check = () => {}, lastByLearner = false;
 
@@ -81,16 +82,18 @@ function clearAll() { for (const id of ['#c3-J', '#c3-det', '#c3-sq', '#c3-sign'
 // ---------------------------------------------------------------- the sign of det J on D, decided with enclosures
 function signOfDet() {
   const r = jacobianSign(detF.expr, D), at = (p) => `(${sig(p[0], 3)}, ${sig(p[1], 3)})`;
+  const how = (h) => (h === 'exact' ? 'proved exactly' : 'proved with interval arithmetic');
+  const named = !!(preset && fromPreset && preset.fold);   // the fold is established for this example, not for typed maps
   const text = {
-    positive: 'det J > 0 on all of D (proved with interval arithmetic): T keeps orientation everywhere and has no singular points.',
-    negative: 'det J < 0 on all of D (proved): T reverses orientation everywhere and has no singular points.',
-    fold: r.kind === 'fold' ? `det J takes both signs on D: it is negative near (u, v) ≈ ${at(r.neg)} and positive near ${at(r.pos)}. By continuity it is 0 along a curve between them, where T folds: orientation reverses across it, and T is not one-to-one near it.` : '',
-    'singular+': `det J ≥ 0 on D${r.edge ? ' (proved except in small cells where it is 0, checked at sample points)' : ' (proved)'}, and it is 0 somewhere${r.zero ? `, for example near ${at(r.zero)}` : ''}. T has singular points but does not fold: the sign never changes.`,
-    'singular-': `det J ≤ 0 on D, and it is 0 somewhere${r.zero ? `, for example near ${at(r.zero)}` : ''}: singular points, no fold.`,
-    zero: 'det J = 0 at every point: T squashes D onto a curve or a point, so T(D) has area 0 and every integral with |det J| is 0.',
+    positive: `det J > 0 on all of D (${how(r.how)}): T keeps orientation everywhere and has no singular points.`,
+    negative: `det J < 0 on all of D (${how(r.how)}): T reverses orientation everywhere and has no singular points.`,
+    changes: r.kind === 'changes' ? `Orientation change detected: det J is negative at (u, v) ≈ ${at(r.neg)} and positive at ${at(r.pos)}${r.exact ? ' (both signs computed exactly, at rational points beside these)' : ` (det J ≈ ${sig(r.negVal, 3)} and ${sig(r.posVal, 3)} there, computed in floating point)`}. So det J is 0 somewhere between them, and T is not one-to-one on D: a continuously differentiable one-to-one map of a rectangle keeps one orientation. ${named ? 'Here T folds the square along v = 0, where det J = 2v is 0.' : 'Where det J changes sign, T may fold, as the (u, v²) example does; this page does not prove a fold for a typed map.'}` : '',
+    'singular+': `det J ≥ 0 on D${r.proved ? ` (${how(r.how)})` : ', shown by interval arithmetic except in thin cells where det J is near 0, which were checked at sample points only (not proved)'}, and it reaches 0${r.zero ? ` near ${at(r.zero)}` : ''}: singular points. ${r.proved ? 'Orientation never changes.' : 'No change of orientation was found.'} A zero of det J alone does not make T fold: u ↦ u³ is one-to-one.`,
+    'singular-': `det J ≤ 0 on D${r.proved ? ` (${how(r.how)})` : ', shown by interval arithmetic except in thin cells where det J is near 0, which were checked at sample points only (not proved)'}, and it reaches 0${r.zero ? ` near ${at(r.zero)}` : ''}: singular points. ${r.proved ? 'Orientation never changes.' : 'No change of orientation was found.'}`,
+    zero: 'det J is identically 0, as an expression: T squashes D onto a curve or a point, so T(D) has area 0 and every integral with |det J| is 0.',
     unresolved: 'The sign of det J on D could not be decided with interval arithmetic.',
   }[r.kind];
-  info.sign = r.kind;
+  info.sign = r.kind; info.signInfo = r;
   setText($('#c3-sign'), text);
 }
 
@@ -99,7 +102,15 @@ function injectivity() {
   const N = 32, dJ = J.map((row) => row.map((e) => S.compileFloat({ expr: e.expr, conditions: [], variables: UV }, UV)));
   const found = overlapSearch({ tx, ty, dJ, D, N });
   info.overlap = found;
-  setText($('#c3-inj'), found ? `No: (u, v) ≈ (${sig(found.a[0], 4)}, ${sig(found.a[1], 4)}) and (${sig(found.b[0], 4)}, ${sig(found.b[1], 4)}) both map to (x, y) ≈ (${sig(found.x[0], 4)}, ${sig(found.x[1], 4)}) (found on a grid of ${N} × ${N} cells, confirmed by solving T(u, v) = (x, y) again near the second point). The change of variables formula then counts such points more than once.` : `No overlap was found among the images of ${N} × ${N} cells${info.sign === 'fold' ? ', but det J changes sign, so T is not one-to-one near its fold (the overlap may be thinner than the grid)' : ': evidence that T is one-to-one on D, not a proof'}.`);
+  const known = preset && fromPreset ? preset : null;
+  const parts = [];
+  if (known && known.injective === false) parts.push(known.twice);
+  else if (known && known.injective) parts.push(known.injective);
+  if (found) parts.push(`Numerically detected overlap: (u, v) ≈ (${sig(found.a[0], 4)}, ${sig(found.a[1], 4)}) and (${sig(found.b[0], 4)}, ${sig(found.b[1], 4)}) both map to (x, y) ≈ (${sig(found.x[0], 4)}, ${sig(found.x[1], 4)}), to within about 10⁻⁹ (found on a grid of ${N} × ${N} cells, then refined by Newton's method: a numerical result, not a proof that the two preimages are exactly distinct).`);
+  else if (!(known && known.injective)) parts.push(`No overlap was found among the images of ${N} × ${N} cells: evidence that T is one-to-one on D, not a proof${info.sign === 'changes' ? '; but det J changes sign, which already shows that T is not one-to-one (the overlap may be thinner than the grid)' : ''}.`);
+  else parts.push(`No overlap was found among the images of ${N} × ${N} cells, as expected.`);
+  if (!(known && known.injective !== undefined) && info.sign === 'changes' && found) parts.push('With the change of orientation above, T is not one-to-one on D (proved by the orientation change, illustrated by the overlap).');
+  setText($('#c3-inj'), parts.join(' '));
 }
 
 // ---------------------------------------------------------------- at one point
@@ -136,7 +147,9 @@ function linear() {
 function runJobs() {
   // f(T(u, v)) |det J| as an integrand in u and v, written with x and y for the worker's Cartesian system
   let F; try { F = S.fromText($('#c3-f').value, ['x', 'y']); setText($('#c3-f-msg'), ''); } catch (e) { setText($('#c3-f-msg'), e.message); return; }
-  const absDet = info.sign === 'positive' || info.sign === 'singular+' || info.sign === 'zero' ? detF.expr : info.sign === 'negative' || info.sign === 'singular-' ? S.neg(detF.expr) : S.fn('abs', detF.expr);
+  // |det J| is replaced by ±det J only where its sign is proved (then the integral can be exact); otherwise |det J| stays
+  const proved = info.signInfo && (info.sign === 'positive' || info.sign === 'negative' || info.sign === 'zero' || info.signInfo.proved);
+  const absDet = proved && (info.sign === 'positive' || info.sign === 'singular+' || info.sign === 'zero') ? detF.expr : proved && (info.sign === 'negative' || info.sign === 'singular-') ? S.neg(detF.expr) : S.fn('abs', detF.expr);
   const comp = (e) => S.subst(S.subst(e, { x: Tx.expr, y: Ty.expr }), {});
   const rename = (e) => S.subst(e, { u: S.variable('x'), v: S.variable('y') });
   const spec = { system: 'cartesian2', order: ['y', 'x'], bounds: { y: [D.texts[2], D.texts[3]], x: [D.texts[0], D.texts[1]] } };
@@ -154,16 +167,16 @@ function runJobs() {
 function integralsShow() {
   setText($('#c3-once'), res.once && res.once.kind === 'area' ? `≈ ${sig(res.once.value, 4)} (measured from a 400 × 400 picture of the images of 128 × 128 cells, each drawn with straight sides: approximate, and the same however many times T covers a point)` : '');
   showResult($('#c3-absint'), res.abs || null, { name: 'The integral of |det J| over D' });
-  if (res.abs) $('#c3-absint').insertAdjacentHTML('beforeend', `<span class="c3-rnotes">The area of T(D), counted once for each preimage${info.overlap || info.sign === 'fold' ? ': here some points are counted more than once' : ''}.</span>`);
+  if (res.abs) $('#c3-absint').insertAdjacentHTML('beforeend', `<span class="c3-rnotes">For a continuously differentiable T this is the area of T(D) with each point counted once for each of its preimages in D (the area formula)${info.overlap || info.sign === 'changes' ? ': here some points are counted more than once' : ''}.</span>`);
   showResult($('#c3-sgnint'), res.sgn || null, { name: 'The integral of det J over D, without the absolute value' });
-  if (res.sgn) $('#c3-sgnint').insertAdjacentHTML('beforeend', `<span class="c3-rnotes">Without the absolute value: ${info.sign === 'positive' || info.sign === 'singular+' || info.sign === 'zero' ? 'the same, since det J ≥ 0 here' : info.sign === 'fold' ? 'parts where T reverses orientation count negatively, so this is not an area' : 'negative where T reverses orientation, so this is not an area'}.</span>`);
+  if (res.sgn) $('#c3-sgnint').insertAdjacentHTML('beforeend', `<span class="c3-rnotes">Without the absolute value: ${info.sign === 'positive' || info.sign === 'singular+' || info.sign === 'zero' ? 'the same, since det J ≥ 0 here' : info.sign === 'changes' ? 'parts where T reverses orientation count negatively, so this is not an area' : 'negative where T reverses orientation, so this is not an area'}.</span>`);
   showResult($('#c3-fint'), res.f || null, { name: 'The change of variables integral' });
   if (res.direct) {
     showResult($('#c3-direct'), res.direct, { name: 'The integral over T(D), computed directly' });
     const a = res.f, b = res.direct;
     if (a && ['exact', 'approx'].includes(a.kind) && ['exact', 'approx'].includes(b.kind)) {
       const tol = (a.kind === 'approx' ? a.error.value : 0) + (b.kind === 'approx' ? b.error.value : 0), d = Math.abs(a.value - b.value);
-      $('#c3-direct').insertAdjacentHTML('beforeend', `<span class="c3-rnotes">${esc(d <= 10 * tol + 1e-12 * Math.abs(b.value) ? `The two sides agree (difference ≈ ${sig(d, 2)}), each computed on its own: the change of variables formula holds here.` : `The two sides differ: ∬_D f(T)|det J| = ${sig(a.value, 6)} and ∬_{T(D)} f = ${sig(b.value, 6)}, a ratio of ${sig(a.value / b.value, 4)}. ${info.overlap || info.sign === 'fold' ? 'T covers part of T(D) more than once, so the formula counts it more than once.' : ''}`)}</span>`);
+      $('#c3-direct').insertAdjacentHTML('beforeend', `<span class="c3-rnotes">${esc(d <= 10 * tol + 1e-12 * Math.abs(b.value) ? `The two sides agree to within their estimated errors (difference ≈ ${sig(d, 2)}), each computed on its own: consistent with the change of variables formula, which needs T continuously differentiable and one-to-one except on a set of zero area.` : `The two sides differ: ∬_D f(T)|det J| = ${sig(a.value, 6)} and ∬_{T(D)} f = ${sig(b.value, 6)}, a ratio of ${sig(a.value / b.value, 4)}. ${info.overlap || info.sign === 'changes' ? 'T covers part of T(D) more than once, and the left side counts each point once for each preimage (the area formula), so the formula for one-to-one maps does not apply as it stands.' : 'If T is one-to-one, check that T(D) is described correctly.'}`)}</span>`);
     }
   } else { showResult($('#c3-direct'), null); setText($('#c3-direct'), preset && fromPreset && preset.image ? '' : 'Not computed: a direct description of T(D) is given only for some examples.'); }
 }
@@ -204,7 +217,7 @@ function drawAll() {
   if (info.overlap) { const q = fr2.T(info.overlap.x); t += `<circle class="c3-dom-hole" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8"/>`; }
   t += `<text class="c3-tick" x="390" y="392" text-anchor="end">x</text><text class="c3-tick" x="6" y="14">y</text>`;
   img.innerHTML = t;
-  setText($('#c3-img-d'), `T(D) in the (x, y) plane: the images of the grid lines (grey), of D's edge (green), and of the orange square, with the image of its first corner marked.${info.curves.fold ? ' Solid red line: the image of the fold (across it, T reverses orientation).' : ''}${info.curves.sing ? ' Dotted purple line: the image of the curve where det J = 0 without changing sign.' : ''}${info.overlap ? ' The red ring marks a point covered twice.' : ''} ${$('#c3-sq').textContent}`);
+  setText($('#c3-img-d'), `T(D) in the (x, y) plane: the images of the grid lines (grey), of D's edge (green), and of the orange square, with the image of its first corner marked.${info.curves.fold ? (preset && fromPreset && preset.fold ? ' Solid red line: the image of the fold (across it, T reverses orientation).' : ' Solid red line: the image of the curve where det J changes sign (T reverses orientation across it).') : ''}${info.curves.sing ? ' Dotted purple line: the image of the curve where det J = 0 without changing sign.' : ''}${info.overlap ? ' The red ring marks a point covered twice.' : ''} ${$('#c3-sq').textContent}`);
 }
 
 // ---------------------------------------------------------------- controls
@@ -227,8 +240,8 @@ const isPresetMap = () => PRESETS.some((p) => [p.x, p.y].every((t, i) => { try {
 function runCheck() { check({}, lastByLearner); }
 check = await setupInvestigations('jacobian-transformations', [
   { id: 'flip', title: 'Turn a square over', when: () => !fromPreset && info.det && (info.det.kind === 'exact' || info.det.kind === 'approx') && info.det.value < 0 && !isPresetMap() },
-  { id: 'fold', title: 'Make a fold', when: () => !fromPreset && info.sign === 'fold' && !isPresetMap() },
-  { id: 'singular', title: 'Singular, but no fold', when: () => !fromPreset && (info.sign === 'singular+' || info.sign === 'singular-') && !isPresetMap() },
+  { id: 'fold', title: 'Change the orientation', when: () => !fromPreset && info.sign === 'changes' && !isPresetMap() },
+  { id: 'singular', title: 'Singular, without an orientation change', when: () => !fromPreset && (info.sign === 'singular+' || info.sign === 'singular-') && !isPresetMap() },
 ]);
 
 // ---------------------------------------------------------------- a link

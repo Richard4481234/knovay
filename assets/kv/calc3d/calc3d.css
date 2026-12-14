@@ -163,9 +163,9 @@ html[data-dark] .c3-map .c3-cand, html[data-dark] .c3-map .c3-sing { fill: #0f17
 .c3-intreadouts dd { min-height: 1.5em; }
 .c3-rkind { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: var(--kv-fs-sm); font-weight: 700; background: var(--kv-paper-2); border: 1px solid var(--kv-line); }
 dd[data-kind="exact"] .c3-rkind { background: var(--kv-calc-tint); border-color: var(--kv-calc); color: var(--kv-calc-ink); }
-dd[data-kind="certified"] .c3-rkind, dd[data-kind="estimate"] .c3-rkind { background: #fff7e6; border-color: #e7b547; color: #6b4200; }
+dd[data-kind="bound"] .c3-rkind, dd[data-kind="conditional"] .c3-rkind, dd[data-kind="estimate"] .c3-rkind { background: #fff7e6; border-color: #e7b547; color: #6b4200; }
 html[data-dark] dd[data-kind="exact"] .c3-rkind { background: #0F2A22; }
-html[data-dark] dd[data-kind="certified"] .c3-rkind, html[data-dark] dd[data-kind="estimate"] .c3-rkind { background: #2e2410; color: #f6d48a; border-color: #8a6a1f; }
+html[data-dark] dd[data-kind="bound"] .c3-rkind, html[data-dark] dd[data-kind="conditional"] .c3-rkind, html[data-dark] dd[data-kind="estimate"] .c3-rkind { background: #2e2410; color: #f6d48a; border-color: #8a6a1f; }
 .c3-rval { font-weight: 700; }
 .c3-rdec { color: var(--kv-ink-2); }
 .c3-rnotes { display: block; margin-top: 4px; font-size: var(--kv-fs-sm); color: var(--kv-ink-2); }

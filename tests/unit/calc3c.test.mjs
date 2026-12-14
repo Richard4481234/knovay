@@ -1,4 +1,4 @@
-// Milestone 3C, multiple integrals: the exact engine (calc/poly.js), adaptive cubature with certified bounds
+// Milestone 3C, multiple integrals: the exact engine (calc/poly.js), adaptive cubature with interval bounds
 // (calc/cubature.js), regions and their integrals (calc/regions.js) and the explorers' shared computations
 // (calc3d/intcalc.js). The independent SymPy/mpmath check of many more cases is tools/verify/calc3c_check.py, with
 // planted errors in calc3c_planted.py.
@@ -8,6 +8,8 @@ import * as S from '../../assets/kv/calc/sym.js';
 import * as P from '../../assets/kv/calc/poly.js';
 import { cubature } from '../../assets/kv/calc/cubature.js';
 import { parseRegion, integrate, checkRegion, sameRegion, SYSTEMS, pythagoras, labelOf } from '../../assets/kv/calc/regions.js';
+import { provedSign, polyOf } from '../../assets/kv/calc/bernstein.js';
+import { compileEnclosure } from '../../assets/kv/calc/enclose.js';
 import { runIntegralJob } from '../../assets/kv/calc3d/integral-jobs.js';
 import * as IC from '../../assets/kv/calc3d/intcalc.js';
 import { readNumber } from '../../assets/kv/calc3d/explorer.js';
@@ -26,7 +28,7 @@ const exact = (r, text) => { assert.equal(r.kind, 'exact', `exact, not ${r.kind}
 const covers = (r, truth) => {
   assert.equal(r.kind, 'approx');
   assert.ok(Math.abs(r.value - truth) <= r.error.value * (1 + 1e-9) + 1e-15 * Math.abs(truth), `error ${Math.abs(r.value - truth)} above the estimate ${r.error.value}`);
-  if (r.certified) assert.ok(r.certified[0] <= truth && truth <= r.certified[1], `certified [${r.certified}] misses ${truth}`);
+  if (r.bound) assert.ok(r.bound[0] <= truth && truth <= r.bound[1], `interval bound [${r.bound}] misses ${truth}`);
 };
 
 // ---------------------------------------------------------------- poly.js
@@ -58,13 +60,13 @@ test('poly: exact ratios for centres of mass, with π in the denominator', () =>
 });
 
 // ---------------------------------------------------------------- cubature.js
-test('cubature: a narrow peak between the first samples is found, and the estimate and the certified bound cover it', () => {
+test('cubature: a narrow peak between the first samples is found, and the estimate and the interval bound cover it', () => {
   // the integral of exp(−10000((x − 0.3137)² + (y − 0.2211)²)) over the unit square is π/10000 to 16 digits (the peak's
   // tails beyond the square are below 1e-400). Through regions.js, as the pages run it, with interval enclosures: the
   // feature test splits pieces whose enclosure goes far beyond their samples.
   const r = run(spec2(['y', 'x'], { y: ['0', '1'], x: ['0', '1'] }), 'exp(-10000*((x - 3137/10000)^2 + (y - 2211/10000)^2))', { tol: 1e-9 });
   covers(r, Math.PI / 10000);
-  assert.ok(r.certified, 'a certified bound');
+  assert.ok(r.bound, 'an interval bound'); assert.equal(r.conditional, false, 'nothing here was only sampled');
 });
 
 test('cubature: scale invariance at 10^±14', () => {
@@ -90,7 +92,7 @@ test('regions: the factor r matters, and leaving it out is reported as a differe
   exact(run(polar(b), '1', { factor: false }), '2π');
 });
 
-test('regions: numerical integrals cover the truth with their estimates and certified bounds', () => {
+test('regions: numerical integrals cover the truth with their estimates and interval bounds', () => {
   covers(run(spec2(['y', 'x'], { y: ['0', '1'], x: ['0', '1'] }), 'exp(x + y)'), (Math.E - 1) ** 2);
   covers(run(spec2(['y', 'x'], { y: ['-sqrt(1 - x^2)', 'sqrt(1 - x^2)'], x: ['-1', '1'] }), '1'), Math.PI);
   covers(run(polar({ r: ['0', '2'], theta: ['0', '2pi'] }), 'exp(-(x^2 + y^2))'), Math.PI * (1 - Math.exp(-4)));
@@ -140,12 +142,12 @@ test('intcalc: Riemann sums, exactly for polynomials', () => {
   assert.equal(fl.exact, false); assert.ok(near(fl.value, (1 + Math.exp(0.5)) / 2, 1e-15));
 });
 
-test('intcalc: the sign of det J — positive, negative, fold, singular without a fold, and zero', () => {
+test('intcalc: the sign of det J — positive, negative, an orientation change, singular without one, and zero', () => {
   const det = (x, y) => { const X = S.fromText(x, ['u', 'v']), Y = S.fromText(y, ['u', 'v']); return pythagoras(S.sub(S.mul(S.derivative(X, 'u').expr, S.derivative(Y, 'v').expr), S.mul(S.derivative(X, 'v').expr, S.derivative(Y, 'u').expr))); };
   assert.equal(IC.jacobianSign(det('2u + v', 'u + 3v'), DD('0', '1', '0', '1')).kind, 'positive');
   assert.equal(IC.jacobianSign(det('v', '2u'), DD('0', '1', '0', '1')).kind, 'negative');
   const f = IC.jacobianSign(det('u', 'v^2'), DD('-1', '1', '-1', '1'));
-  assert.equal(f.kind, 'fold'); assert.ok(f.neg[1] < 0 && f.pos[1] > 0, 'witnesses on each side of v = 0');
+  assert.equal(f.kind, 'changes'); assert.ok(f.neg[1] < 0 && f.pos[1] > 0, 'witnesses on each side of v = 0'); assert.equal(f.exact, true, 'both signs exact');
   assert.equal(IC.jacobianSign(det('u^3', 'v'), DD('-1', '1', '0', '1')).kind, 'singular+');
   assert.equal(IC.jacobianSign(det('u*cos(v)', 'u*sin(v)'), DD('0', '1', '0', '2pi')).kind, 'singular+', 'polar: det = r, zero at r = 0');
   assert.equal(IC.jacobianSign(det('v', '1 + v'), DD('0', '1', '0', '1')).kind, 'zero');
@@ -200,4 +202,58 @@ test('integral jobs: region checks, symmetry, the counted-once area and same-reg
   assert.ok(near(by.once.value, Math.PI, 0.02 * Math.PI));
   assert.equal(by.same.kind, 'same'); assert.equal(by.same.same, true);
   exact(by.I, '2π'); assert.equal(by.I.overlap, true, 'the shared check is passed on to the integral');
+});
+
+// ---------------------------------------------------------------- 3C.1: what each result promises
+test('3C.1: exact sign proofs from Bernstein coefficients, and their limits', () => {
+  const pr = (t, o) => provedSign(polyOf(S.fromText(t, ['u0', 'u1']).expr, ['u0', 'u1'], P.fromSym), o);
+  assert.equal(pr('u0 - u0^2'), true, 'x − x² ≥ 0 on [0, 1], although it is 0 at both ends');
+  assert.equal(pr('(u0 - 1/2)^2'), true, 'a double root at a dyadic point');
+  assert.equal(pr('(u0 - 1/3)^2'), null, 'a double root at 1/3: not decided, and the caller says so');
+  assert.equal(pr('u0*u1 - 1/100'), false, 'negative at a corner');
+  assert.equal(pr('u0 - u0^2', { strict: true }), false, '0 at a corner is not > 0');
+});
+
+test('3C.1: a bound is called conditional exactly when a condition was only sampled', () => {
+  const lens = run(spec2(['x', 'y'], { x: ['y', 'sqrt(y)'], y: ['0', '1'] }), 'x*y');   // √y − y ≥ 0 touches 0 at both ends
+  assert.equal(lens.kind, 'approx'); assert.equal(lens.conditional, true); assert.match(labelOf(lens), /conditional interval bound/);
+  assert.equal(lens.validity.region.how, 'sampled');
+  const disc = run(spec2(['y', 'x'], { y: ['-sqrt(1 - x^2)', 'sqrt(1 - x^2)'], x: ['-1', '1'] }), 'exp(-(x^2 + y^2))');
+  assert.equal(disc.conditional, false, 'the disc’s bounds are proved by interval arithmetic'); assert.equal(disc.validity.region.how, 'interval');
+  const ex = run(spec2(['y', 'x'], { y: ['x^2', 'x'], x: ['0', '1'] }), 'x*y');
+  assert.equal(ex.kind, 'exact'); assert.equal(ex.validity.region.how, 'exact', 'x − x² ≥ 0 proved exactly');
+  const card = run(polar({ r: ['0', '1 + cos(theta)'], theta: ['0', '2pi'] }), 'exp(-r)');
+  assert.equal(card.validity.region.how, 'interval', '1 + cos θ ≥ 0 at the cusp: an exact zero sum');
+  for (const r of [lens, disc, card]) assert.doesNotMatch(labelOf(r), /certif/);
+});
+
+test('3C.1: narrow invalid regions are refused, not given a conditional value', () => {
+  const sq = spec2(['y', 'x'], { y: ['0', '1'], x: ['0', '1'] });
+  for (const f of ['sqrt((x - 0.3)^2 + (y - 0.4)^2 - 0.000001)', 'sqrt((x - 0.31415)^2 + (y - 0.27183)^2 - 0.0000000001)']) {
+    const r = run(sq, f); assert.equal(r.kind, 'unresolved', f); assert.ok(r.refused && r.improper, f);
+  }
+  const tan = run(spec2(['y', 'x'], { y: ['0', '1'], x: ['1', '2'] }), 'tan(x)');
+  assert.ok(tan.refused); assert.ok(Math.abs(tan.witness.point[0] - Math.PI / 2) < 1e-9, 'the witness is the pole itself');
+});
+
+test('3C.1: improper integrals are not computed, and the reason does not claim divergence', () => {
+  const sq = spec2(['y', 'x'], { y: ['0', '1'], x: ['0', '1'] });
+  for (const f of ['ln(y)', '1/sqrt(x)', '1/x^2', 'sin(x)/x', '(x^2 - y^2)/(x - y)']) {
+    const r = run(sq, f);
+    assert.ok(r.refused && r.improper, f);
+    assert.match(r.reason, /can converge or diverge/, f);
+    assert.doesNotMatch(r.reason, / diverges|does not exist|has no value/, f);
+  }
+});
+
+test('3C.1: numbers too large for exact arithmetic are integrated numerically, not an error', () => {
+  const r = run(spec2(['y', 'x'], { y: ['0', '1'], x: ['0', '1'] }), '10^150*exp(x + y)');
+  covers(r, 1e150 * (Math.E - 1) ** 2);
+});
+
+test('3C.1: enclosures keep exact zeros exact, so touching conditions can be proved', () => {
+  const E = compileEnclosure(S.fromText('1 + cos(2*pi*u1)', ['u0', 'u1']).expr, ['u0', 'u1']);
+  assert.equal(E([[0, 1], [255 / 512, 256 / 512]])[0], 0);
+  const R2 = compileEnclosure(S.fromText('2*sqrt(1 - u0^2)', ['u0']).expr, ['u0']);
+  assert.equal(R2([[0.99, 1]])[0], 0);
 });

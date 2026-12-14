@@ -1,6 +1,6 @@
 // Explorer C1: double integrals as volume (Milestone 3C). A function over a rectangle, the columns of a Riemann sum
 // (exact when f is a polynomial and the rectangle's corners are rational), the double integral (exact, or numerical
-// with an estimate and a certified bound, computed in a worker), finer and finer grids, and a labelled Monte Carlo
+// with an estimate and an interval bound, computed in a worker), finer and finer grids, and a labelled Monte Carlo
 // rough check.
 import * as S from '../calc/sym.js';
 import { Q } from '../la/rational.js';

@@ -4,7 +4,7 @@ one that passes means the checker is not checking what it claims, and this scrip
 
 The mutations include every planted error the 3C proposal lists (docs/m3/3b1/09-milestone-3c-proposal.md): the factor r
 left out, the order swapped without new bounds (a false "same region" claim), the Jacobian without its absolute value,
-the factor on the wrong angle, the integral over D reported as the integral over T(D), a certified bound that misses the
+the factor on the wrong angle, the integral over D reported as the integral over T(D), an interval bound that misses the
 truth, an estimate too small for its error; and more.
 
 Usage: python -I tools/verify/calc3c_planted.py /tmp/calc3c.json
@@ -54,14 +54,14 @@ def mutations():
     def m_image_bounds(d):                    # the integral over D reported as the integral over T(D) (bounds of D, not of the image)
         v = only(d, 'c6', lambda c: c['name'] == 'A fold'); v['direct'] = {**v['direct'], 'kind': 'exact', 'kp': [[0, ['4/3', '0', '0', '0']]], 'value': 4 / 3}; d['c6'] = [v]
     def m_multiplicity(d):                    # the fold's change of variables halved, as if T were one-to-one
-        v = only(d, 'c6', lambda c: c['name'] == 'A fold'); v['cov'] = {**v['cov'], 'value': v['cov']['value'] / 2, 'certified': None}; d['c6'] = [v]
-    def m_certified_misses(d):                # a certified bound that excludes the value
-        v = only(d, 'regions', lambda c: c['name'] == 'a bump'); r = v['result']; w = r['certified'][1] - r['certified'][0]
-        r['certified'] = [r['certified'][1] + w, r['certified'][1] + 2 * w]; d['regions'] = [v]
+        v = only(d, 'c6', lambda c: c['name'] == 'A fold'); v['cov'] = {**v['cov'], 'value': v['cov']['value'] / 2, 'bound': None}; d['c6'] = [v]
+    def m_bound_misses(d):                    # an interval bound that excludes the value
+        v = only(d, 'regions', lambda c: c['name'] == 'a bump'); r = v['result']; w = r['bound'][1] - r['bound'][0]
+        r['bound'] = [r['bound'][1] + w, r['bound'][1] + 2 * w]; d['regions'] = [v]
     def m_estimate_small(d):                  # the value moved by three times its error estimate
-        v = only(d, 'regions', lambda c: c['name'] == 'ball exp'); r = v['result']; r['value'] += 3 * max(r['estimate'], 1e-12); r['certified'] = None; d['regions'] = [v]
+        v = only(d, 'regions', lambda c: c['name'] == 'ball exp'); r = v['result']; r['value'] += 3 * max(r['estimate'], 1e-12); r['bound'] = None; d['regions'] = [v]
     def m_adversarial_peak(d):                # the peak between samples missed: an estimate of a flat function's integral
-        v = only(d, 'adversarial', lambda c: c['name'] == 'narrow peak between samples'); r = v['result']; r['value'] = 0.0; r['estimate'] = 1e-12; r['certified'] = None; d['adversarial'] = [v]
+        v = only(d, 'adversarial', lambda c: c['name'] == 'narrow peak between samples'); r = v['result']; r['value'] = 0.0; r['estimate'] = 1e-12; r['bound'] = None; d['adversarial'] = [v]
     def m_trig_component(d):                  # a √3 component wrong in an exact trig integral
         v = only(d, 'trig', lambda c: any(cs[2] != '0' for _, cs in c['kp'])); v['kp'] = [[p, [cs[0], cs[1], str(-int(cs[2].split('/')[0])) + ('/' + cs[2].split('/')[1] if '/' in cs[2] else ''), cs[3]]] for p, cs in v['kp']]; d['trig'] = [v]
     def m_polygon(d):                         # a polygon's integral off by 1/1000
@@ -74,7 +74,7 @@ def mutations():
         v = only(d, 'regions', lambda c: c['name'].startswith('spherical') and c['result']['kind'] == 'exact' and any(p == 1 for p, _ in c['result']['kp']))
         v['result']['kp'] = [[0 if p == 1 else p, [str(K.sp.Rational(q) * K.sp.Rational(22, 7)) if p == 1 else q for q in cs]] for p, cs in v['result']['kp']]; d['regions'] = [v]
     def m_fubini_computed(d):                 # the counterexample computed (dy dx gives π/4) instead of refused
-        v = only(d, 'regions', lambda c: c['name'] == 'Fubini counterexample'); v['result'] = {**v['result'], 'kind': 'approx', 'refused': False, 'improper': False, 'value': 0.785398163, 'estimate': 1e-9, 'certified': None}; d['regions'] = [v]
+        v = only(d, 'regions', lambda c: c['name'] == 'Fubini counterexample'); v['result'] = {**v['result'], 'kind': 'approx', 'refused': False, 'improper': False, 'value': 0.785398163, 'estimate': 1e-9, 'bound': None}; d['regions'] = [v]
     def m_witness(d):                         # a refusal's witness at a point where ln y is defined
         v = only(d, 'regions', lambda c: c['name'] == 'ln y on the square'); w = v['result']['witness']; w['point'] = [0.5, 0.5]; w['coords'] = {'x': 0.5, 'y': 0.5}; d['regions'] = [v]
     def m_reversed_bounds_accepted(d):        # crossing bounds integrated instead of refused
@@ -92,15 +92,35 @@ def mutations():
     def m_order_differs(d):                   # one of the six orders of the tetrahedron gives a different value
         v = d['c4'][0]; o = list(v['results'])[3]; v['results'][o]['kp'] = kp_times(v['results'][o]['kp'], '2'); d['c4'] = [v]
     def m_other_system(d):                    # the ball in cylindrical coordinates without r: π² for 4π/3
-        v = only(d, 'c5', lambda c: c['name'] == 'Ball'); v['other']['result'] = {**v['other']['result'], 'kind': 'approx', 'value': 9.869604401089358, 'estimate': 1e-9, 'certified': None}; d['c5'] = [v]
+        v = only(d, 'c5', lambda c: c['name'] == 'Ball'); v['other']['result'] = {**v['other']['result'], 'kind': 'approx', 'value': 9.869604401089358, 'estimate': 1e-9, 'bound': None}; d['c5'] = [v]
     def m_det(d):                             # det J with one sign wrong (u v' + u' v)
         v = only(d, 'c6', lambda c: c['name'] == 'A linear map'); v['det'] = '7'; d['c6'] = [v]
     def m_det_point(d):
         v = only(d, 'c6', lambda c: c['name'] == 'Squaring'); v['detAt'] = {'kind': 'exact', 'value': 1.5, 'text': '3/2'}; d['c6'] = [v]
-    def m_sign_kind(d):                       # a fold reported as orientation-preserving
+    def m_sign_kind(d):                       # an orientation change reported as orientation-preserving
         v = only(d, 'c6', lambda c: c['name'] == 'A fold'); v['sign'] = {'kind': 'positive'}; d['c6'] = [v]
-    def m_sign_singular(d):                   # a map with det J < 0 somewhere reported as singular, no fold
-        v = only(d, 'c6', lambda c: c['sign']['kind'] == 'fold' and c['name'].startswith('random')); v['sign'] = {'kind': 'singular+', 'edge': False, 'zero': None}; d['c6'] = [v]
+    def m_sign_singular(d):                   # a map with det J < 0 somewhere reported as singular, without a change
+        v = only(d, 'c6', lambda c: c['sign']['kind'] == 'changes' and c['name'].startswith('random')); v['sign'] = {'kind': 'singular+', 'edge': False, 'proved': False, 'zero': None}; d['c6'] = [v]
+    def m_witness_sign(d):                    # an orientation change whose 'negative' witness is where det J > 0
+        v = only(d, 'c6', lambda c: c['name'] == 'A fold'); v['sign'] = {**v['sign'], 'neg': v['sign']['pos']}; d['c6'] = [v]
+    def m_unconditional(d):                   # a bound resting on sampled cells, not called conditional
+        v = only(d, 'validity', lambda c: c['validity'] and c['validity']['how'] == 'sampled'); r = v['results']['exp']; r['conditional'] = False; r['label'] = 'estimate, with an interval bound'; d['validity'] = [v]
+    def m_certified_word(d):                  # the old word: a bound called certified
+        v = only(d, 'regions', lambda c: c['name'] == 'a bump'); v['result']['label'] = 'estimate, with a certified bound'; d['regions'] = [v]
+    def m_validity_claim(d):                  # a region whose order was only sampled, claimed proved exactly
+        v = only(d, 'validity', lambda c: c['name'] == 'lens x from y to √y'); v['validity'] = {'how': 'exact', 'sampled': []}; d['validity'] = [v]
+    def m_improper_diverges(d):               # a convergent improper integral refused with a claim of divergence
+        v = only(d, 'improper', lambda c: c['kind'] == 'converges'); v['result'] = {**v['result'], 'reason': 'The integrand is not defined at x ≈ 0, so the integral diverges.'}; d['improper'] = [v]
+    def m_improper_computed(d):               # an improper integral computed as an ordinary one
+        v = only(d, 'improper', lambda c: c['kind'] == 'removable'); v['result'] = {**v['result'], 'kind': 'approx', 'refused': False, 'improper': False}; d['improper'] = [v]
+    def m_narrow_invalid(d):                  # an integrand undefined on a narrow disc given a value
+        v = only(d, 'adversarial', lambda c: c['name'] == 'narrow invalid disc, radius 10^-5'); v['result'] = {**v['result'], 'kind': 'approx', 'refused': False, 'value': 0.457, 'estimate': 1e-10}; d['adversarial'] = [v]
+    def m_false_proof(d):                     # a sign proof claimed for a polynomial that is negative somewhere
+        v = only(d, 'bernstein', lambda c: c['proved'] is False); v['proved'] = True; d['bernstein'] = [v]
+    def m_extreme_scale(d):                   # 10^150 read as 10^149
+        v = only(d, 'adversarial', lambda c: c['name'] == 'extreme scale: 10^150 e^(x + y)'); r = v['result']; r['value'] /= 10; r['bound'] = [b / 10 for b in r['bound']] if r['bound'] else None; d['adversarial'] = [v]
+    def m_near_zero(d):                       # a near-zero integral reported as 10^-9 with a tiny estimate
+        v = only(d, 'adversarial', lambda c: c['name'] == 'near-zero: (x - 1/2)e^y'); r = v['result']; r['value'] = 1e-9; r['estimate'] = 1e-15; r['bound'] = None; d['adversarial'] = [v]
     def m_sign_zero(d):                       # a map reported as flattening D when it does not
         v = only(d, 'c6', lambda c: c['name'] == 'A linear map'); v['sign'] = {'kind': 'zero'}; d['c6'] = [v]
     def m_fake_overlap(d):                    # an overlap claimed for a one-to-one map
@@ -138,14 +158,16 @@ def mutations():
     def m_check(d):                           # crossing bounds accepted by the region check
         v = only(d, 'checks', lambda c: c['name'] == 'crossing bounds'); v['ok'] = True; d['checks'] = [v]
     return [m_missing_r, m_missing_r_numeric, m_swapped_order, m_wrong_split, m_true_claim_denied, m_jacobian_no_abs, m_jacobian_no_abs_fold,
-            m_factor_wrong_angle, m_factor_r_squared, m_image_bounds, m_multiplicity, m_certified_misses, m_estimate_small, m_adversarial_peak,
+            m_factor_wrong_angle, m_factor_r_squared, m_image_bounds, m_multiplicity, m_bound_misses, m_estimate_small, m_adversarial_peak,
             m_trig_component, m_polygon, m_tetra_orientation, m_random_region, m_spherical_random, m_fubini_computed, m_witness,
             m_reversed_bounds_accepted, m_scale_exact, m_scale_float, m_riemann_sum, m_riemann_rule, m_plane_claim, m_order_differs,
             m_other_system, m_det, m_det_point, m_sign_kind, m_sign_singular, m_sign_zero, m_fake_overlap, m_missed_overlap, m_squares,
-            m_area_once, m_centre, m_centre_float, m_false_symmetry, m_symmetry_region, m_mass, m_order2, m_order2_match, m_unwrap, m_fubini_illustration, m_check]
+            m_area_once, m_centre, m_centre_float, m_false_symmetry, m_symmetry_region, m_mass, m_order2, m_order2_match, m_unwrap, m_fubini_illustration, m_check,
+            m_witness_sign, m_unconditional, m_certified_word, m_validity_claim, m_improper_diverges, m_improper_computed, m_narrow_invalid,
+            m_false_proof, m_extreme_scale, m_near_zero]
 
 
-AREAS = ['trig', 'shapes', 'regions', 'adversarial', 'scale', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'checks']
+AREAS = ['trig', 'shapes', 'regions', 'adversarial', 'scale', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'checks', 'improper', 'validity', 'bernstein']
 
 
 def main():

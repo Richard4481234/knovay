@@ -1,6 +1,6 @@
 // Regions and their integrals for Calculo 3D (Milestone 3C): regions described by iterated bounds in Cartesian, polar,
 // cylindrical and spherical coordinates, checked, and integrated exactly where the integrand and the bounds are
-// polynomials, or numerically with an estimate and, where possible, a certified bound.
+// polynomials, or numerically with an estimate and, where possible, an interval bound.
 //
 // A region is a list of variables, innermost first, each with a lower and an upper bound that may use only the
 // variables outside it: 0 ≤ x ≤ 1, x² ≤ y ≤ x is { order: ['y', 'x'], bounds: { y: ['x^2', 'x'], x: ['0', '1'] } }.
@@ -15,13 +15,22 @@
 //   - an angle that runs over more than one full turn counts points more than once: allowed (it is the overlapping
 //     example), and said;
 //   - the integrand is defined at every point of the region. If it is undefined at a point of the region (inside or on
-//     its edge, such as 1/r at the centre of a disc), the integral is improper, or does not exist, and it is refused
-//     with the reason, not computed. Where a square root's or an inverse sine's argument reaches its limit exactly on
-//     the region's edge (√(1 − x² − y²) over the unit disc), rounding cannot decide the last thin margin; the
-//     integral is then computed with that stated.
+//     its edge, such as 1/r at the centre of a disc), the integral is improper, and it is not computed: an improper
+//     integral may converge or diverge, and evaluating it is outside this engine. Where a square root's or an inverse
+//     sine's argument reaches its limit exactly on the region's edge (√(1 − x² − y²) over the unit disc), rounding
+//     cannot decide the last thin margin; the integral is then computed with that stated.
+//
+// How each condition was established (3C.1), reported with every result as its validity:
+//   'exact'    proved in exact rational arithmetic (a polynomial's Bernstein coefficients, bernstein.js, or a rational
+//              constant);
+//   'interval' proved by interval arithmetic with outward rounding (enclose.js), under its numerical assumption;
+//   'sampled'  in thin cells where a condition holds with equality (the region's edge, a cusp), checked only at sample
+//              points. Then nothing that depends on it is called proved: an exact value is exact for the iterated
+//              integral as written, and an interval bound is conditional on the sampled cells.
 import * as S from './sym.js';
 import * as P from './poly.js';
 import { compileEnclosure } from './enclose.js';
+import { provedSign, polyOf } from './bernstein.js';
 import { cubatureSteps } from './cubature.js';
 import { sig } from './result.js';
 
@@ -149,7 +158,7 @@ export function mapper(region) {
 // conds: [{ rel, expr (in u), why }]. 'meets' gives a witness point u where a condition fails. 'edge': every condition
 // holds on the whole cube except in cells touching its boundary, where only conditions that may hold with equality
 // there (≥ 0, |·| ≤ 1) remain undecided, failing at most by rounding (10⁻⁹ of their size).
-const TOL = 1e-9;
+const TOL = 1e-12;   // a failure smaller than this, relative to the condition's size, is treated as rounding (3C.1: was 10⁻⁹)
 function verdictOf(rel, [lo, hi]) {
   switch (rel) {
     case '>0': return lo > 0 ? 'inside' : hi <= 0 ? 'meets' : 'mixed';
@@ -164,14 +173,19 @@ const tolerant = (rel) => rel === '>=0' || rel === '[-1,1]';
 export function decide(conds, d, { depth = d === 2 ? 9 : 6, budget = 60000 } = {}) {
   const us = Array.from({ length: d }, (_, i) => U(i));
   const live0 = [];
+  let how = 'exact';   // weakened to 'interval' and 'sampled' as conditions need those
   for (const c of conds) {
     // a condition that does not depend on the region's position is decided once, exactly for a rational number
     if (us.every((u) => S.freeOf(c.expr, u))) {
       const v = c.expr.t === 'n' ? c.expr.q.sign() : S.toFloat(c.expr, {});
       const ok = c.rel === '>0' ? v > 0 : c.rel === '>=0' ? v >= 0 : c.rel === '!=0' ? v !== 0 : c.rel === '[-1,1]' ? (c.expr.t === 'n' ? c.expr.q.abs().cmp(1) <= 0 : Math.abs(v) <= 1) : false;
       if (!ok) return { verdict: 'meets', witness: { u: us.map(() => 0.5), why: c.why } };
+      if (c.expr.t !== 'n') how = 'interval';
       continue;
     }
+    // a polynomial condition with rational coefficients: proved exactly, where its Bernstein coefficients allow
+    if (exactlyProved(c, us)) continue;
+    how = 'interval';
     const enc = compileEnclosure(c.expr, us);
     // the centred form g(c) + ∇g(box)·(box − c), where g is continuously differentiable: much tighter than the plain
     // enclosure for expressions that repeat a variable, such as 1 − u − (1 − u)·v; both hold, so they are intersected
@@ -214,7 +228,7 @@ export function decide(conds, d, { depth = d === 2 ? 9 : 6, budget = 60000 } = {
         if (a > 0 && !(tolerant(c.rel) && a <= TOL * size && onFace(p))) { witness = { u: p, why: c.why }; return; }
         if (g < 0) neg = true; else if (g > 0) pos = true;
       }
-      if (c.rel === '!=0' && neg && pos) { witness = { u: box.map(([a, b]) => (a + b) / 2), why: c.why }; return; }
+      if (c.rel === '!=0' && neg && pos) { witness = { u: zeroBetween(c, corners(box)), why: c.why }; return; }
     }
     if (k === 0 || used > budget) {
       // undecided at the finest level: accepted only for conditions that may hold with equality (≥ 0, |·| ≤ 1), and
@@ -227,6 +241,11 @@ export function decide(conds, d, { depth = d === 2 ? 9 : 6, budget = 60000 } = {
         for (const c of mixed) {
           let size = 1; const vals = pts.map((p) => c.val(p)); for (const g of vals) if (Number.isFinite(g)) size = Math.max(size, Math.abs(g));
           for (let j = 0; j < pts.length; j++) { const g = vals[j]; if (Number.isFinite(g) && amount(c.rel, g) > TOL * size) { witness = { u: pts[j], why: c.why }; return; } }
+          // 3C.1: a narrow place where the condition fails can fall between the samples (a dip of radius 10⁻⁵ inside a
+          // cell of side 2⁻⁹). Descend from the worst sample towards the condition's minimum inside the cell: a dip is
+          // found, and becomes a witness; a condition that only touches 0, as along an edge, stays at 0.
+          const dip = descend(c, box, pts[worstSample(c, vals)]);
+          if (dip && amount(c.rel, dip.g) > TOL * size) { witness = { u: dip.p, why: c.why }; return; }
         }
         let vol = 1; for (const [a, b] of box) vol *= b - a; edge += vol; edgeCells.push(box); if (!touches(box)) interior = true;
         return;
@@ -240,20 +259,78 @@ export function decide(conds, d, { depth = d === 2 ? 9 : 6, budget = 60000 } = {
   visit(us.map(() => [0, 1]), depth, cs);
   if (witness) return { verdict: 'meets', witness };
   if (unresolvedAt) return { verdict: 'unresolved', at: unresolvedAt, exhausted: used > budget };
-  return edge > 0 ? { verdict: 'edge', edgeMeasure: edge, edgeCells, interior } : { verdict: 'inside' };
+  return edge > 0 ? { verdict: 'edge', edgeMeasure: edge, edgeCells, interior, how: 'sampled' } : { verdict: 'inside', how };
 }
+// where a condition that must not be 0 is 0: bisection between two corners where it has opposite signs (3C.1: the
+// witness was the cell's centre, which can be far from the zero)
+function zeroBetween(c, pts) {
+  const vals = pts.map((p) => c.val(p));
+  const i = vals.findIndex((g) => g < 0), j = vals.findIndex((g) => g > 0);
+  let a = pts[i], b = pts[j], ga = vals[i];
+  for (let k = 0; k < 60; k++) {
+    const m = a.map((x, t) => (x + b[t]) / 2), g = c.val(m);
+    if (!Number.isFinite(g)) return m;   // undefined there: also a witness
+    if (g === 0) return m;
+    if ((g < 0) === (ga < 0)) { a = m; ga = g; } else b = m;
+  }
+  return a.map((x, t) => (x + b[t]) / 2);
+}
+// the sample where the condition is closest to failing: smallest g for ≥ 0, largest |g| for |g| ≤ 1
+function worstSample(c, vals) {
+  let k = 0, best = Infinity;
+  vals.forEach((g, j) => { if (!Number.isFinite(g)) return; const m = c.rel === '[-1,1]' ? 1 - Math.abs(g) : g; if (m < best) { best = m; k = j; } });
+  return k;
+}
+// projected gradient descent on the condition's margin (g for ≥ 0, 1 − |g| for |g| ≤ 1) inside a box, with central
+// differences and backtracking: a heuristic search that can only find failures, never prove their absence
+function descend(c, box, start) {
+  const margin = (p) => { const g = c.val(p); return Number.isFinite(g) ? (c.rel === '[-1,1]' ? 1 - Math.abs(g) : g) : NaN; };
+  const clamp = (p) => p.map((x, i) => Math.min(box[i][1], Math.max(box[i][0], x)));
+  const w = Math.max(...box.map(([a, b]) => b - a));
+  let p = start.slice(), m = margin(p);
+  if (!Number.isFinite(m)) return null;
+  let step = w / 4;
+  for (let it = 0; it < 30 && step > w * 1e-9; it++) {
+    const h = w * 1e-6, grad = p.map((x, i) => { const a = p.slice(), b = p.slice(); a[i] = x + h; b[i] = x - h; return (margin(a) - margin(b)) / (2 * h); });
+    const n = Math.hypot(...grad); if (!(n > 0) || !Number.isFinite(n)) break;
+    let moved = false;
+    while (step > w * 1e-9) { const q = clamp(p.map((x, i) => x - (step * grad[i]) / n)), mq = margin(q); if (mq < m) { p = q; m = mq; moved = true; step *= 1.5; break; } step /= 2; }
+    if (!moved) break;
+  }
+  const g = c.val(p);
+  return Number.isFinite(g) ? { p, g } : null;
+}
+function exactlyProved(c, us) {
+  if (!['>=0', '>0', '[-1,1]'].includes(c.rel)) return false;
+  let p;
+  try { p = polyOf(c.expr, us, P.fromSym); } catch (e) { return false; }
+  if (!p) return false;
+  if (c.rel === '[-1,1]') { const one = P.Poly.constant(us, P.ONEP); return provedSign(one.sub(p)) === true && provedSign(one.add(p)) === true; }
+  return provedSign(p, { strict: c.rel === '>0' }) === true;
+}
+const WEAKER = { exact: 0, interval: 1, sampled: 2 };
+const weaker = (a, b) => (WEAKER[b] > WEAKER[a] ? b : a);
 
 // ---------------------------------------------------------------- checking a region
-// Returns { ok, problems: [text], notes: [text], overlap, at } — problems make the bounds unusable as a region.
+// Returns { ok, problems: [text], notes: [text], overlap, validity } — problems make the bounds unusable as a region.
+// validity: { how: 'exact' | 'interval' | 'sampled', sampled: [{ what, measure, interior }] } — how the weakest of the
+// checks was established (see the head of this file).
 export function checkRegion(region) {
   const { env, jac } = compose(region), d = region.dims, problems = [], notes = [];
+  const validity = { how: 'exact', sampled: [] };
+  const record = (r, what) => {
+    if (r.verdict === 'edge') { validity.how = 'sampled'; validity.sampled.push({ what, measure: r.edgeMeasure, interior: r.interior }); }
+    else if (r.how) validity.how = weaker(validity.how, r.how);
+  };
   const conds = [];
   // the bounds' own domains, in the outer variables
   region.order.forEach((v) => { for (const k of ['lo', 'hi']) for (const c of region[k][v].conditions) conds.push({ rel: c.rel, expr: S.subst(c.expr, env), why: `the ${k === 'lo' ? 'lower' : 'upper'} bound for ${SYMBOL[v]} needs ${S.describeCondition(c)}` }); });
   if (conds.length) {
     const r = decide(conds, d);
-    if (r.verdict === 'meets') return { ok: false, problems: [`The bounds are not defined everywhere they are used: ${r.witness.why}, which fails ${at(region, r.witness.u)}.`], notes };
-    if (r.verdict === 'unresolved') return { ok: false, problems: ['It could not be decided whether the bounds are defined everywhere they are used.'], notes };
+    if (r.verdict === 'meets') return { ok: false, problems: [`The bounds are not defined everywhere they are used: ${r.witness.why}, which fails ${at(region, r.witness.u)}.`], notes, validity };
+    if (r.verdict === 'unresolved') return { ok: false, problems: ['It could not be decided whether the bounds are defined everywhere they are used.'], notes, validity };
+    record(r, 'that the bounds are defined');
+    if (r.verdict === 'edge') notes.push(`Where a bound's square root or inverse sine reaches the end of its domain (pieces totalling ${sig(r.edgeMeasure, 2)} of the region's coordinates), that the bound is defined was checked at sample points only.`);
   }
   // order: hi − lo ≥ 0 for every value of the outer variables
   for (let i = 0; i < d; i++) {
@@ -261,6 +338,8 @@ export function checkRegion(region) {
     if (r.verdict === 'meets') problems.push(`For some ${region.order.slice(i + 1).map((w) => SYMBOL[w]).join(' and ') || 'value'}, the lower bound for ${SYMBOL[v]} is above the upper bound (${at(region, r.witness.u)}), so these bounds do not describe a region. To integrate in the other direction, swap them.`);
     else if (r.verdict === 'unresolved') problems.push(`It could not be decided whether the lower bound for ${SYMBOL[v]} stays below the upper bound.`);
     else if (r.verdict === 'edge' && r.interior) notes.push(`The bounds for ${SYMBOL[v]} meet inside the region (as at a cusp); near there their order was checked at sample points only.`);
+    else if (r.verdict === 'edge') notes.push(`The bounds for ${SYMBOL[v]} meet at the region's edge; near there (pieces totalling ${sig(r.edgeMeasure, 2)} of the region's coordinates) their order was checked at sample points only.`);
+    if (r.verdict !== 'meets' && r.verdict !== 'unresolved') record(r, `that the lower bound for ${SYMBOL[v]} is below the upper one`);
   }
   // conventions
   const conv = [];
@@ -268,7 +347,12 @@ export function checkRegion(region) {
     if (v === 'r' || v === 'rho') conv.push({ rel: '>=0', expr: S.subst(region.lo[v].expr, env), why: `${SYMBOL[v]} ≥ 0: ${SYMBOL[v]} is a distance` });
     if (v === 'phi') { conv.push({ rel: '>=0', expr: S.subst(region.lo[v].expr, env), why: 'φ ≥ 0: φ is measured down from the positive z-axis, from 0 to π' }); conv.push({ rel: '>=0', expr: S.sub(S.constant('pi'), S.subst(region.hi[v].expr, env)), why: 'φ ≤ π: φ is measured down from the positive z-axis, from 0 to π' }); }
   }
-  for (const c of conv) { const r = decide([c], d); if (r.verdict === 'meets') problems.push(`The bounds need ${c.why}; this fails ${at(region, r.witness.u)}.`); else if (r.verdict === 'unresolved') problems.push(`It could not be decided whether ${c.why.split(':')[0]} holds throughout.`); }
+  for (const c of conv) {
+    const r = decide([c], d);
+    if (r.verdict === 'meets') problems.push(`The bounds need ${c.why}; this fails ${at(region, r.witness.u)}.`);
+    else if (r.verdict === 'unresolved') problems.push(`It could not be decided whether ${c.why.split(':')[0]} holds throughout.`);
+    else { record(r, `that ${c.why.split(':')[0]}`); if (r.verdict === 'edge') notes.push(`That ${c.why.split(':')[0]} was checked at sample points only where it holds with equality.`); }
+  }
   let overlap = false;
   for (const v of region.def.angles) {
     if (v !== 'theta') continue;
@@ -278,7 +362,7 @@ export function checkRegion(region) {
       if (span > 2 * Math.PI * (1 + 1e-12)) { overlap = true; notes.push(`θ runs over ${sig(span / (2 * Math.PI), 4)} turns, more than one, so some points are covered more than once and the integral counts them that many times.`); }
     }
   }
-  return { ok: !problems.length, problems, notes, overlap };
+  return { ok: !problems.length, problems, notes, overlap, validity };
 }
 // a parameter point u as a point of the region, in words
 function at(region, u) {
@@ -324,6 +408,7 @@ export function exactIntegral(region, expr, { factor = true } = {}) {
     return { kp: out };
   } catch (e) {
     if (e instanceof P.PolyError) return { reason: e.message };
+    if (e && e.name === 'LimitError') return { reason: `its numbers grew too large for exact arithmetic (${e.message.toLowerCase()})` };
     throw e;
   }
 }
@@ -345,19 +430,22 @@ export function composed(region, F, { factor = true } = {}) {
 function containsAbs(x) { return  (x.t === 'fn' ? x.f === 'abs' || containsAbs(x.x) : x.t === 'add' || x.t === 'mul' ? x.a.some(containsAbs) : x.t === 'pow' ? containsAbs(x.b) || containsAbs(x.e) : false); }
 
 // integrateSteps(region, F, options): a generator (progress for a worker or a sliced page), returning the result:
-//   { kind: 'exact', value, text, spoken, kp, method }
-//   { kind: 'approx', value, error: { kind: 'estimate', value }, certified: [lo, hi] | null, gap, pieces, evaluations,
-//     edge: { measure } | null, method }
-//   { kind: 'unresolved', reason, refused? }   refused: the integral is improper or the region is not one
+//   { kind: 'exact', value, text, spoken, kp, method, validity: { region } }
+//     exact for the iterated integral as written; validity.region says how the bounds were shown to describe a region
+//   { kind: 'approx', value, error: { kind: 'estimate', value }, bound: [lo, hi] | null, conditional, gap, pieces,
+//     evaluations, edge: { measure } | null, method, validity: { region, integrand } }
+//     bound: an interval bound (rigorous under enclose.js's numerical assumption); conditional: true when some
+//     condition it rests on was checked only at sample points
+//   { kind: 'unresolved', reason, refused?, improper? }   refused: the integral is improper or the region is not one
 // options: factor (default true), exact (try the exact computation first; default true), numeric (also compute
-// numerically when exact: default false), tol, maxEval, certify.
-export function* integrateSteps(region, F, { factor = true, exact: tryExact = true, numeric = false, tol = 1e-9, maxEval = null, certify = 30000, checked = null } = {}) {
+// numerically when exact: default false), tol, maxEval, boundBudget.
+export function* integrateSteps(region, F, { factor = true, exact: tryExact = true, numeric = false, tol = 1e-9, maxEval = null, boundBudget = 30000, checked = null } = {}) {
   const chk = checked || checkRegion(region);
   if (!chk.ok) return { kind: 'unresolved', refused: true, reason: chk.problems.join(' ') };
   let ex = null;
   if (tryExact) {
     const e = exactIntegral(region, F.expr, { factor });
-    if (e.kp) ex = { kind: 'exact', value: e.kp.toNumber(), text: e.kp.text(), spoken: P.kpSpoken(e.kp), kp: e.kp.toJSON(), method: 'exact: the integrand and the bounds are polynomials', overlap: chk.overlap };
+    if (e.kp) ex = { kind: 'exact', value: e.kp.toNumber(), text: e.kp.text(), spoken: P.kpSpoken(e.kp), kp: e.kp.toJSON(), method: 'exact: the integrand and the bounds are polynomials', overlap: chk.overlap, validity: { region: chk.validity || { how: 'interval', sampled: [] } } };
     else ex = { reason: e.reason };
     if (ex.kind && !numeric) return ex;
   }
@@ -365,12 +453,12 @@ export function* integrateSteps(region, F, { factor = true, exact: tryExact = tr
   let C;
   try { C = composed(region, F, { factor }); } catch (e) { return { kind: 'unresolved', reason: `the integrand could not be set up over the region (${e.message})` }; }
   const d = region.dims, D = decide(C.conds, d);
-  if (D.verdict === 'meets') { const w = mapper(region)(D.witness.u); return { kind: 'unresolved', refused: true, improper: true, witness: { u: D.witness.u, point: w.p, coords: w.v, why: D.witness.why }, reason: `The integrand is not defined ${at(region, D.witness.u)}, a point of the region (it needs ${D.witness.why}). So this is an improper integral, or none, and it is not computed as an ordinary one.` }; }
+  if (D.verdict === 'meets') { const w = mapper(region)(D.witness.u); return { kind: 'unresolved', refused: true, improper: true, witness: { u: D.witness.u, point: w.p, coords: w.v, why: D.witness.why }, reason: `The integrand is not defined ${at(region, D.witness.u)}, a point of the region (it needs ${D.witness.why}), so this is an improper integral. Improper integrals can converge or diverge; this page does not evaluate them, so no value is given. That says nothing about whether this one has a value.` }; }
   if (D.verdict === 'unresolved') return { kind: 'unresolved', reason: `it could not be decided whether the integrand is defined throughout the region${D.exhausted ? ' within the budget of checks' : ''} (undecided ${at(region, D.at)})` };
   let edge = null;
   const enclose = compileEnclosure(C.expr, C.us);
   if (D.verdict === 'edge') {
-    for (const b of D.edgeCells) { const E = enclose(b); if (!E || !Number.isFinite(E[0]) || !Number.isFinite(E[1])) return { kind: 'unresolved', reason: 'near the edge of the region the integrand may be unbounded, so the integral may be improper; it is not computed' }; }
+    for (const b of D.edgeCells) { const E = enclose(b); if (!E || !Number.isFinite(E[0]) || !Number.isFinite(E[1])) return { kind: 'unresolved', reason: 'near the edge of the region the integrand may be unbounded, so the integral may be improper (it might still converge); this page does not evaluate improper integrals, so it is not computed' }; }
     edge = { measure: D.edgeMeasure, interior: D.interior };
   }
   let grad = null;
@@ -378,9 +466,12 @@ export function* integrateSteps(region, F, { factor = true, exact: tryExact = tr
     try { const gs = C.us.map((u) => compileEnclosure(S.diff(C.expr, u), C.us)); grad = (b) => gs.map((e) => e(b)); } catch (e) { grad = null; }
   }
   const g = S.compileFloat({ expr: C.expr, conditions: [], variables: C.us }, C.us);
-  const r = yield* cubatureSteps(g, d, { tol, maxEval: maxEval || (d === 2 ? 1500000 : 3000000), enclose, encloseGrad: grad, certify });
+  const r = yield* cubatureSteps(g, d, { tol, maxEval: maxEval || (d === 2 ? 1500000 : 3000000), enclose, encloseGrad: grad, boundBudget });
   if (r.kind !== 'approx') return { kind: 'unresolved', reason: r.reason, ...(ex && ex.kind ? { exact: ex } : {}) };
-  const out = { kind: 'approx', value: r.value, error: r.error, certified: r.certified || null, gap: r.gap, pieces: r.pieces, evaluations: r.evaluations, edge, unsettled: r.unsettled || null, method: r.method, overlap: chk.overlap };
+  const regionValidity = chk.validity || { how: 'interval', sampled: [] };
+  const validity = { region: regionValidity, integrand: { how: D.verdict === 'edge' ? 'sampled' : D.how || 'interval', measure: edge ? edge.measure : 0 } };
+  const conditional = !!r.bound && (regionValidity.how === 'sampled' || D.verdict === 'edge');
+  const out = { kind: 'approx', value: r.value, error: r.error, bound: r.bound || null, conditional, gap: r.gap, pieces: r.pieces, evaluations: r.evaluations, edge, unsettled: r.unsettled || null, method: r.method, overlap: chk.overlap, validity };
   if (ex && ex.kind) return { ...ex, numeric: out };
   if (ex && ex.reason) out.notExact = ex.reason;
   return out;
@@ -393,13 +484,14 @@ export function describeIntegral(r, { digits = 8 } = {}) {
   if (r.kind === 'exact') return `${r.text}${/[π√/]/.test(r.text) ? ` ≈ ${sig(r.value, digits)}` : ''} (exact)`;
   if (r.kind === 'approx') {
     const parts = [`estimated error ${sig(r.error.value, 2)}`];
-    if (r.certified) parts.push(`certified to lie between ${sig(r.certified[0], digits)} and ${sig(r.certified[1], digits)}`);
+    if (r.bound) parts.push(`${r.conditional ? 'conditional interval bound' : 'interval bound'} ${sig(r.bound[0], digits)} to ${sig(r.bound[1], digits)}`);
     return `≈ ${sig(r.value, digits)} (numerical: ${parts.join('; ')})`;
   }
   return r.refused ? `not computed: ${r.reason}` : `could not be computed reliably: ${r.reason}`;
 }
-// The kind of a result in the page's three words: exact, certified bound, estimate (proposal §9.4)
-export const labelOf = (r) => (r.kind === 'exact' ? 'exact' : r.kind === 'approx' ? (r.certified ? 'estimate, with a certified bound' : 'estimate') : r.refused ? 'not computed' : 'unresolved');
+// The kind of a result in the page's words (proposal §9.4, terms corrected in 3C.1): exact; estimate, with an interval
+// bound (or a conditional one); estimate; not computed; unresolved
+export const labelOf = (r) => (r.kind === 'exact' ? 'exact' : r.kind === 'approx' ? (r.bound ? (r.conditional ? 'estimate, with a conditional interval bound' : 'estimate, with an interval bound') : 'estimate') : r.refused ? 'not computed' : 'unresolved');
 
 // ---------------------------------------------------------------- comparing two descriptions of a region
 // membership(region) → (point) → 1 (inside), 0 (outside) or null (within a hair of the edge, where rounding cannot

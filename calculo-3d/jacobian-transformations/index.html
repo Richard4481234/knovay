@@ -6,13 +6,13 @@
 <script>/*kv-dark*/(function(){try{var m=document.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/),v=m?decodeURIComponent(m[1]).split("-"):[],t=v[0],h=document.documentElement,q=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(t==="light"||t==="dark")h.setAttribute("data-theme",t);function f(){if(t==="dark"||(t!=="light"&&q&&q.matches))h.setAttribute("data-dark","");else h.removeAttribute("data-dark");}f();if(q&&q.addEventListener)q.addEventListener("change",f);var z=+v[1];if(z>100&&z<=150)h.style.zoom=z/100;}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Jacobian and changes of variables: interactive explorer | Calculo 3D | Knovay</title>
-<meta name="description" content="Map a grid and a small square through T(u, v), watch the square&#39;s area approach |det J| times its own, find where T folds or is singular, test whether T is one-to-one, and check the change of variables formula against a direct integral.">
+<meta name="description" content="Map a grid and a small square through T(u, v), watch the square&#39;s area approach |det J| times its own, find where det J changes sign or is 0, test whether T is one-to-one, and check the change of variables formula against a direct integral.">
 <link rel="canonical" href="https://knovay.com/calculo-3d/jacobian-transformations/">
 <meta name="theme-color" content="#12305A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Knovay">
 <meta property="og:title" content="The Jacobian and changes of variables: interactive explorer | Calculo 3D | Knovay">
-<meta property="og:description" content="Map a grid and a small square through T(u, v), watch the square&#39;s area approach |det J| times its own, find where T folds or is singular, test whether T is one-to-one, and check the change of variables formula against a direct integral.">
+<meta property="og:description" content="Map a grid and a small square through T(u, v), watch the square&#39;s area approach |det J| times its own, find where det J changes sign or is 0, test whether T is one-to-one, and check the change of variables formula against a direct integral.">
 <meta property="og:url" content="https://knovay.com/calculo-3d/jacobian-transformations/">
 <meta property="og:image" content="https://knovay.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -23,10 +23,10 @@
 <link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
 <link rel="stylesheet" href="/assets/kv/la/la.css?v=90a49b2adc">
 <link rel="stylesheet" href="/assets/kv/view3d/view3d.css?v=089b612b97">
-<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=b3bb30cf9a">
+<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=28c2020e03">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"Calculo 3D","item":"https://knovay.com/calculo-3d/"},{"@type":"ListItem","position":3,"name":"The Jacobian and changes of variables","item":"https://knovay.com/calculo-3d/jacobian-transformations/"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The Jacobian and changes of variables","description":"Map a grid and a small square through T(u, v), watch the square's area approach |det J| times its own, find where T folds or is singular, test whether T is one-to-one, and check the change of variables formula against a direct integral.","url":"https://knovay.com/calculo-3d/jacobian-transformations/","learningResourceType":"Interactive simulation","educationalLevel":"Intermediate","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Calculo 3D","url":"https://knovay.com/calculo-3d/"},"about":"Multivariable calculus"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The Jacobian and changes of variables","description":"Map a grid and a small square through T(u, v), watch the square's area approach |det J| times its own, find where det J changes sign or is 0, test whether T is one-to-one, and check the change of variables formula against a direct integral.","url":"https://knovay.com/calculo-3d/jacobian-transformations/","learningResourceType":"Interactive simulation","educationalLevel":"Intermediate","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Calculo 3D","url":"https://knovay.com/calculo-3d/"},"about":"Multivariable calculus"}</script>
 </head>
 <body>
 <a class="kv-skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
 <button class="kv-iconbtn kv-menubtn" type="button" aria-expanded="false" aria-controls="kv-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kv-visually-hidden">Menu</span></button>
 </div></div></header>
 <main id="main">
-<div class="la-page" data-explorer="jacobian-transformations" data-product="calculo"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/calculo-3d/">Calculo 3D</a></li><li><span aria-current="page">The Jacobian and changes of variables</span></li></ol></nav><p class="la-eyebrow">Calculo 3D, intermediate</p><h1>The Jacobian and changes of variables</h1><p class="kv-lede">Near any point, a map stretches small squares by the factor |det J|. See it happen, find the folds where det J changes sign, and see why the change of variables formula needs the absolute value and a one-to-one map.</p></div></div>
+<div class="la-page" data-explorer="jacobian-transformations" data-product="calculo"><div class="kv-pagehead"><div class="kv-wrap"><nav class="kv-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Knovay</a></li><li><a href="/calculo-3d/">Calculo 3D</a></li><li><span aria-current="page">The Jacobian and changes of variables</span></li></ol></nav><p class="la-eyebrow">Calculo 3D, intermediate</p><h1>The Jacobian and changes of variables</h1><p class="kv-lede">Near any point, a map stretches small squares by the factor |det J|. See it happen, find where det J changes sign, and see why the change of variables formula needs the absolute value and a one-to-one map.</p></div></div>
 <noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw maps and compute their Jacobians. The explanations below work without it.</p></div></noscript>
 <div class="kv-wrap la-layout">
   <section class="la-stagecol" aria-labelledby="c3-stage-h">
@@ -56,7 +56,7 @@
       </figure>
     </div>
     <p class="la-help" id="c3-notes" role="status"></p>
-    <p class="la-help c3-convention"><b>Conventions on this page.</b> T(u, v) = (x(u, v), y(u, v)) on the rectangle D on the left. Its Jacobian matrix is J = [[∂x/∂u, ∂x/∂v], [∂y/∂u, ∂y/∂v]]. On the right, the images of D's grid lines, of D's edge, and of the small orange square. Red curves: det J = 0 where it changes sign (T folds there); purple, dotted: det J = 0 without a change of sign.</p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> T(u, v) = (x(u, v), y(u, v)) on the rectangle D on the left. Its Jacobian matrix is J = [[∂x/∂u, ∂x/∂v], [∂y/∂u, ∂y/∂v]]. On the right, the images of D's grid lines, of D's edge, and of the small orange square. Solid red curves: det J = 0 where it changes sign (orientation reverses across them; T may fold there); dotted purple: det J = 0 without a change of sign.</p>
   </section>
   <section class="la-panelcol" aria-labelledby="c3-p-h">
     <h2 id="c3-p-h" class="la-h2">The map and its domain</h2>
@@ -115,8 +115,8 @@
   <p class="la-help" id="c3-inv-note" hidden></p>
   <ol class="la-inv-list">
     <li data-inv="flip"><b>Turn a square over.</b> Type a map whose Jacobian determinant is negative at (u₀, v₀). What happens to the orange square's corners? <span class="la-inv-status">Not done yet</span></li>
-    <li data-inv="fold"><b>Make a fold.</b> Type a map, other than the examples, whose det J changes sign on D. <span class="la-inv-status">Not done yet</span></li>
-    <li data-inv="singular"><b>Singular, but no fold.</b> Type a map, other than the examples, whose det J is 0 somewhere on D but never changes sign. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="fold"><b>Change the orientation.</b> Type a map, other than the examples, whose det J changes sign on D. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="singular"><b>Singular, without an orientation change.</b> Type a map, other than the examples, whose det J is 0 somewhere on D but never changes sign. <span class="la-inv-status">Not done yet</span></li>
   </ol>
 </div></section>
 
@@ -127,11 +127,12 @@
   <h3>Small squares become small parallelograms</h3>
   <p>Near a point, a differentiable map is close to its linearization: T(u₀ + a, v₀ + b) ≈ T(u₀, v₀) + J (a, b). So a small square of side h is mapped to nearly the parallelogram spanned by h·(∂x/∂u, ∂y/∂u) and h·(∂x/∂v, ∂y/∂v), whose area is |det J|·h². The table of smaller and smaller squares shows the ratio of the image's area to h² approaching |det J(u₀, v₀)|. For a linear map the image is exactly a parallelogram and the ratio is exactly |det| for every square: Linearia's determinants explorer shows the same idea with a unit cube.</p>
   <h3>The sign: orientation, and folds</h3>
-  <p>When det J &gt; 0, T keeps the order of a square's corners (counter-clockwise stays counter-clockwise); when det J &lt; 0 it reverses it. A <b>fold</b> is where the orientation changes: det J changes sign across a curve, and near it two points on either side map to the same point. But det J = 0 alone is not a fold: u ↦ u³ has derivative 0 at 0 and is still one-to-one. This page decides the sign of det J on D with interval arithmetic: positive throughout, negative throughout, zero somewhere without changing sign, or both signs (a fold).</p>
+  <p>When det J &gt; 0, T keeps the order of a square's corners (counter-clockwise stays counter-clockwise); when det J &lt; 0 it reverses it. If det J takes both signs on D, T is not one-to-one on D: a continuously differentiable one-to-one map of a rectangle keeps one orientation. The simplest way this happens is a <b>fold</b>, as for (u, v) ↦ (u, v²) along v = 0, where points on either side map to the same point; but a typed map can change orientation in other ways, so for those this page says "orientation change", not "fold". And det J = 0 alone changes nothing: u ↦ u³ has derivative 0 at 0 and is still one-to-one.</p>
+  <p>What the page says, and how it knows: "proved" when det J &gt; 0 or &lt; 0 (or ≥ 0) holds on all of D, shown exactly for polynomials (by their Bernstein coefficients) or by interval arithmetic; "orientation change detected" with two points where det J has opposite signs (computed exactly when det J is a polynomial with rational coefficients); "checked at sample points only" for thin cells near the zeros of det J that interval arithmetic cannot settle.</p>
   <h3>The change of variables formula</h3>
-  <p>If T is one-to-one on D (except on a set of zero area) and continuously differentiable, then ∬_{T(D)} f dA = ∬_D f(T(u, v)) |det J| du dv. Three details matter. The absolute value: without it, regions where T reverses orientation count negatively. The bounds: the right-hand side is over D, the domain, not over T(D). And the factor belongs to the area element dA, not to f. If T is not one-to-one, the right-hand side counts every point of T(D) once for each preimage: polar coordinates with θ from 0 to 4π give twice the disc's area. This page tests one-to-one-ness on a grid of cells: an overlap it finds is confirmed by solving T(u, v) = T(u₁, v₁) again near the other cell; finding none is evidence, not a proof.</p>
+  <p>If T is one-to-one on D (except on a set of zero area) and continuously differentiable, then ∬_{T(D)} f dA = ∬_D f(T(u, v)) |det J| du dv. Three details matter. The absolute value: without it, regions where T reverses orientation count negatively. The bounds: the right-hand side is over D, the domain, not over T(D). And the factor belongs to the area element dA, not to f. If T is not one-to-one, the right-hand side counts every point of T(D) once for each of its preimages (the area formula, for continuously differentiable T): polar coordinates with θ from 0 to 4π give twice the disc's area. This page looks for overlaps on a grid of cells and refines a candidate with Newton's method: a reported overlap is a numerical result, accurate to about 10⁻⁹, not a proof that the two preimages are distinct; finding none is evidence that T is one-to-one, not a proof. For the examples, whether T is one-to-one is proved in words instead.</p>
   <h3>Exact and numerical</h3>
-  <p>The Jacobian at an exact point is exact. The integrals over D are exact when f(T) and det J are polynomials and det J does not change sign (then |det J| is ±det J); otherwise numerical, with an estimate and, where possible, a certified bound. The area of T(D) counted once is measured from a picture of the images of the grid cells, so it is approximate; the image of a small square is measured from its outline.</p>
+  <p>The Jacobian at an exact point is exact. The integrals over D are exact when f(T) and det J are polynomials and det J does not change sign (then |det J| is ±det J); otherwise numerical, with an estimate and, where possible, an interval bound. The area of T(D) counted once is measured from a picture of the images of the grid cells, so it is approximate; the image of a small square is measured from its outline.</p>
   </details>
 </div></section>
 <section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
@@ -149,6 +150,6 @@
 <script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
 
-<script type="module" src="/assets/kv/calc3d/jacobian-transformations.js?v=e96803e9c0"></script>
+<script type="module" src="/assets/kv/calc3d/jacobian-transformations.js?v=14b572fa65"></script>
 </body>
 </html>

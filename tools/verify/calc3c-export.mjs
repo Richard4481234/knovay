@@ -8,7 +8,8 @@
 import * as S from '../../assets/kv/calc/sym.js';
 import * as P from '../../assets/kv/calc/poly.js';
 import { Q } from '../../assets/kv/la/rational.js';
-import { parseRegion, sameRegion, checkRegion, SYSTEMS, pythagoras } from '../../assets/kv/calc/regions.js';
+import { parseRegion, sameRegion, checkRegion, SYSTEMS, pythagoras, labelOf, decide } from '../../assets/kv/calc/regions.js';
+import { provedSign, polyOf as bernPoly } from '../../assets/kv/calc/bernstein.js';
 import { runIntegralJob } from '../../assets/kv/calc3d/integral-jobs.js';
 import { valueAt } from '../../assets/kv/calc/evaluate.js';
 import * as IC from '../../assets/kv/calc3d/intcalc.js';
@@ -25,7 +26,7 @@ const out = { meta: { seed: 20261214, generatedBy: 'tools/verify/calc3c-export.m
 const kp = (x) => (x instanceof P.KP ? x.toJSON() : null);
 // an integral through the pages' own job runner
 function job(items) { const it = runIntegralJob({ items }); for (;;) { const s = it.next(); if (s.done) return Object.fromEntries(s.value.items.map((r) => [r.key, r.result])); } }
-const R = (r) => (r ? { kind: r.kind, value: Number.isFinite(r.value) ? r.value : null, kp: r.kp || null, text: r.text || null, estimate: r.error ? r.error.value : null, certified: r.certified || null, refused: !!r.refused, improper: !!r.improper, witness: r.witness || null, reason: r.reason || null, edge: r.edge || null, unsettled: r.unsettled || null, overlap: !!r.overlap, numeric: r.numeric ? R(r.numeric) : null } : null);
+const R = (r) => (r ? { kind: r.kind, value: Number.isFinite(r.value) ? r.value : null, kp: r.kp || null, text: r.text || null, estimate: r.error ? r.error.value : null, bound: r.bound || null, conditional: !!r.conditional, validity: r.validity || null, label: r.kind ? labelOf(r) : null, refused: !!r.refused, improper: !!r.improper, witness: r.witness || null, reason: r.reason || null, edge: r.edge || null, unsettled: r.unsettled || null, overlap: !!r.overlap, numeric: r.numeric ? R(r.numeric) : null } : null);
 const one = (spec, f, opts = {}) => R(job([{ key: 'a', spec, f, opts }]).a);
 
 // random polynomials that both the engine and SymPy read
@@ -114,6 +115,78 @@ for (const [name, spec, f] of [
   ['cancellation', unit2, '1000*(x - 1/2)*(y + 1) + exp(x*y)/1000'],
   ['peak in a cube', unit3, 'exp(-1000*((x - 0.31)^2 + (y - 0.47)^2 + (z - 0.6)^2))'],
 ]) out.adversarial.push({ name, spec, f, result: one(spec, f, { tol: 1e-9, maxEval: 1500000 }) });
+
+// 3C.1: more adversarial integrands and regions — narrow singularities, narrow invalid regions, transcendental
+// enclosures, near-zero integrals, cancellation, extreme scales. Each must be covered by its estimate and bound, or
+// refused or unresolved; never a confident wrong number, never an unconditional bound on a condition only sampled.
+const sq = C2(['y', 'x'], { y: ['0', '1'], x: ['0', '1'] });
+for (const [name, spec, f, opts] of [
+  ['singular point inside, on a grid line', sq, '1/sqrt((x - 1/2)^2 + (y - 1/4)^2)'],
+  ['singular point inside, between samples', sq, '1/sqrt((x - 0.31415)^2 + (y - 0.27183)^2)'],
+  ['near-singular spike, defined everywhere', sq, '1/((x - 0.31415)^2 + (y - 0.27183)^2 + 0.000001)'],
+  ['log spike, defined everywhere', sq, 'ln((x - 0.31415)^2 + (y - 0.27183)^2 + 0.000000000001)'],
+  ['narrow invalid disc, radius 10^-3', sq, 'sqrt((x - 0.3)^2 + (y - 0.4)^2 - 0.000001)'],
+  ['narrow invalid disc, radius 10^-5', sq, 'sqrt((x - 0.31415)^2 + (y - 0.27183)^2 - 0.0000000001)'],
+  ['narrow invalid strip', sq, 'sqrt(abs(x - 0.6180339) + 0.0000001 - 0.0000002)'],
+  ['touches zero at an interior point', sq, 'sqrt((x - 0.31415)^2 + (y - 0.27183)^2)'],
+  ['asin at its limit on the edge', C2(['y', 'x'], { y: ['0', '1'], x: ['-1', '1'] }), 'asin(x)*y'],
+  ['transcendental: exp(sin(10x))cos(y)', sq, 'exp(sin(10x))*cos(y)'],
+  ['transcendental: atan(20(x - y))', sq, 'atan(20*(x - y))'],
+  ['transcendental: tan near its pole', C2(['y', 'x'], { y: ['0', '1'], x: ['0', '1.5'] }), 'tan(x)*y'],
+  ['tan across its pole', C2(['y', 'x'], { y: ['0', '1'], x: ['1', '2'] }), 'tan(x)'],
+  ['near-zero: sin(2πx)sin(2πy)', sq, 'sin(2*pi*x)*sin(2*pi*y)'],
+  ['near-zero: (x - 1/2)e^y', sq, '(x - 1/2)*exp(y)'],
+  ['cancellation: 10^8(x - 1/2) + 10^-8 e^(xy)', sq, '100000000*(x - 1/2) + exp(x*y)/100000000'],
+  ['cancellation: (1 + 10^-10 e^x) - 1', sq, '(1 + exp(x)/10000000000) - 1'],
+  ['extreme scale: 10^150 e^(x + y)', sq, '10^150*exp(x + y)'],
+  ['extreme scale: 10^-150 e^(x + y)', sq, '10^(-150)*exp(x + y)'],
+  ['extreme scale: a 10^-6 square', C2(['y', 'x'], { y: ['0', '1/1000000'], x: ['0', '1/1000000'] }), 'exp(1000000*(x + y))'],
+  ['extreme scale: a 10^6 square', C2(['y', 'x'], { y: ['0', '1000000'], x: ['0', '1000000'] }), 'exp(-(x + y)/1000000)'],
+  ['3D: narrow invalid ball', C3c(['z', 'y', 'x'], { z: ['0', '1'], y: ['0', '1'], x: ['0', '1'] }), 'sqrt((x - 0.3)^2 + (y - 0.4)^2 + (z - 0.5)^2 - 0.0001)'],
+]) out.adversarial.push({ name, spec, f, result: one(spec, f, { tol: 1e-9, maxEval: 1500000, ...(opts || {}) }) });
+
+// 3C.1: improper integrals are not evaluated, and their refusal must not claim divergence. The checker classifies each
+// with SymPy: some converge, some diverge, some have a removable gap.
+out.improper = [];
+for (const [name, kind, spec, f] of [
+  ['ln y on the square (converges to −1)', 'converges', sq, 'ln(y)'],
+  ['1/√x on the square (converges to 2)', 'converges', sq, '1/sqrt(x)'],
+  ['1/r on the unit disc (converges to 2π)', 'converges', PO({ r: ['0', '1'], theta: ['0', '2pi'] }), '1/sqrt(x^2 + y^2)'],
+  ['1/x² on the square (diverges)', 'diverges', sq, '1/x^2'],
+  ['1/(x² + y²) on the disc (diverges)', 'diverges', PO({ r: ['0', '1'], theta: ['0', '2pi'] }), '1/(x^2 + y^2)'],
+  ['sin(x)/x on the square (removable at x = 0)', 'removable', sq, 'sin(x)/x'],
+  ['(x² − y²)/(x − y) on the square (removable on the diagonal)', 'removable', sq, '(x^2 - y^2)/(x - y)'],
+]) out.improper.push({ name, kind, spec, f, result: one(spec, f) });
+
+// 3C.1: region validity — how each check was established, for regions of every kind
+out.validity = [];
+for (const [name, spec] of [
+  ['lens y from x² to x', C2(['y', 'x'], { y: ['x^2', 'x'], x: ['0', '1'] })], ['lens x from y to √y', C2(['x', 'y'], { x: ['y', 'sqrt(y)'], y: ['0', '1'] })],
+  ['quarter disc', C2(['y', 'x'], { y: ['0', 'sqrt(1 - x^2)'], x: ['0', '1'] })], ['disc', C2(['y', 'x'], { y: ['-sqrt(1 - x^2)', 'sqrt(1 - x^2)'], x: ['-1', '1'] })],
+  ['triangle', C2(['y', 'x'], { y: ['0', 'x'], x: ['0', '1'] })], ['tent', C2(['y', 'x'], { y: ['x^2', '2 - x'], x: ['0', '1'] })],
+  ['cardioid', PO({ r: ['0', '1 + cos(theta)'], theta: ['0', '2pi'] })], ['petal', PO({ r: ['0', 'sin(2theta)'], theta: ['0', 'pi/2'] })],
+  ['circle through the origin', PO({ r: ['0', '2cos(theta)'], theta: ['-pi/2', 'pi/2'] })], ['tetrahedron', C3c(['z', 'y', 'x'], { z: ['0', '1 - x - y'], y: ['0', '1 - x'], x: ['0', '1'] })],
+  ['ice-cream cone', CY({ z: ['sqrt(3)*r', 'sqrt(4 - r^2)'], r: ['0', '1'], theta: ['0', '2pi'] })], ['ball', SP({ rho: ['0', '1'], phi: ['0', 'pi'], theta: ['0', '2pi'] })],
+  ['cone in spherical', SP({ rho: ['0', '1/cos(phi)'], phi: ['0', 'pi/4'], theta: ['0', '2pi'] })], ['wedge 0 ≤ z ≤ y', C3c(['z', 'y', 'x'], { z: ['0', 'y'], y: ['0', '1'], x: ['0', '2'] })],
+  ['bounds crossing (not a region)', C2(['y', 'x'], { y: ['x^2', 'x'], x: ['0', '2'] })],
+]) { const c = checkRegion(parseRegion(spec).region); out.validity.push({ name, spec, ok: c.ok, validity: c.validity || null, notes: c.notes, results: { one: one(spec, '1'), exp: one(spec, spec.system === 'cartesian2' || spec.system === 'polar' ? 'exp(-(x^2 + y^2))' : 'exp(-(x^2 + y^2 + z^2))') } }); }
+
+// 3C.1: the exact sign proofs (bernstein.js) on random polynomials over the unit square: true must be right (the
+// checker proves it with SymPy), false comes with a negative corner value
+out.bernstein = [];
+{ // its own random numbers, so that the cases after it are those of 3C
+  const saved = seed; seed = 20261215;
+for (let k = 0; k < 40; k++) {
+  const deg = int(1, 4), t = polyText(['u0', 'u1'], deg, 0.6), shift = rat(-1, 3, [1, 2, 4, 8]), txt = `(${t})^2 + ${shift}*(u0 - u0^2)`;
+  const p = bernPoly(S.fromText(txt, ['u0', 'u1']).expr, ['u0', 'u1'], P.fromSym);
+  if (p) out.bernstein.push({ text: txt, proved: provedSign(p), strict: provedSign(p, { strict: true }) });
+}
+  seed = saved;
+}
+for (const txt of ['u0 - u0^2', '4u0*u1*(1 - u0)*(1 - u1)', '(u0 - 1/2)^2', '(u0 - 1/3)^2', '(u0 - 1/2)^2 + (u1 - 1/2)^2 - 1/1000000', 'u0^3 - u0^2/2 + u0/16', '1 + u0*u1 - u0 - u1']) {
+  const p = bernPoly(S.fromText(txt, ['u0', 'u1']).expr, ['u0', 'u1'], P.fromSym);
+  out.bernstein.push({ text: txt, proved: provedSign(p), strict: provedSign(p, { strict: true }) });
+}
 
 // ---------------------------------------------------------------- 5. scale: integrands times 10^±k, regions stretched by L
 out.scale = [];
@@ -212,7 +285,9 @@ for (const [name, xs, ys, d, p, image] of c6maps) {
   const sign = IC.jacobianSign(det, D), overlap = IC.overlapSearch({ tx, ty, dJ, D, N: 32 });
   const pv = [readNumber(p[0]).value, readNumber(p[1]).value], detAt = valueAt({ expr: det, conditions: [], variables: UV }, { u: p[0], v: p[1] });
   const shrink = [4, 16, 64].map((k) => ({ k, area: IC.squareImage({ tx, ty }, pv, 1 / k).signed }));
-  const absDet = sign.kind === 'positive' || sign.kind === 'singular+' || sign.kind === 'zero' ? det : sign.kind === 'negative' || sign.kind === 'singular-' ? S.neg(det) : S.fn('abs', det);
+  // as the page does: |det J| replaced by ±det J only where the sign is proved
+  const proved = ['positive', 'negative', 'zero'].includes(sign.kind) || sign.proved;
+  const absDet = proved && ['positive', 'singular+', 'zero'].includes(sign.kind) ? det : proved && ['negative', 'singular-'].includes(sign.kind) ? S.neg(det) : S.fn('abs', det);
   const ren = (e) => S.text(S.subst(e, { u: S.variable('x'), v: S.variable('y') }));
   const spec = { system: 'cartesian2', order: ['y', 'x'], bounds: { y: [d[2], d[3]], x: [d[0], d[1]] } };
   const f = 'x^2 + y';   // an integrand on T(D) for the change of variables (f(T) |det J|, with x and y renamed)

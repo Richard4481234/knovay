@@ -14,7 +14,7 @@
 // numerically and says so.
 //
 // This is exact integration of polynomials, not a computer algebra system: it never integrates anything else.
-import { Q } from '../la/rational.js';
+import { Q, LimitError } from '../la/rational.js';
 
 // ---------------------------------------------------------------- K = Q(√2, √3), basis 1, √2, √3, √6
 const RADS = [1, 2, 3, 6];
@@ -233,7 +233,12 @@ export function trigDefinite(m, n, a, b) {   // ∫_{aπ/12}^{bπ/12} cos^m sin^
 // { angle: [ic, is] } for an angle variable (θ in a bound such as r ≤ 1 + cos θ). Returns { poly } or { reason }.
 export function fromSym(expr, map, vars) {
   try { return { poly: conv(expr, map, vars) }; }
-  catch (e) { if (e instanceof NotPoly || e instanceof PolyError) return { reason: e.message }; throw e; }
+  catch (e) {
+    if (e instanceof NotPoly || e instanceof PolyError) return { reason: e.message };
+    // 3C.1: a number too large for exact arithmetic (10^150) is integrated numerically, not an error
+    if (e instanceof LimitError) return { reason: `its numbers are too large for exact arithmetic (${e.message.toLowerCase()})` };
+    throw e;
+  }
 }
 class NotPoly extends Error {}
 function conv(x, map, vars) {

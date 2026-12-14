@@ -1,5 +1,5 @@
 // Integration over the unit square and the unit cube for Calculo 3D (Milestone 3C): adaptive cubature with an error
-// estimate, a narrow-feature test and, where the integrand has interval enclosures, a certified bound.
+// estimate, a narrow-feature test and, where the integrand has interval enclosures, an interval bound.
 //
 // Every region of the 3C explorers is mapped onto [0, 1]² or [0, 1]³ by its own bounds (regions.js), so this module
 // only ever integrates over the unit square or cube.
@@ -14,10 +14,14 @@
 //      it. The tolerance is relative to the size of the integrand (the largest |f| sampled), never absolute, so
 //      multiplying the integrand or the region by a constant changes nothing but the scale.
 //   3. FEATURES AND BOUNDS. With an enclosure of the integrand (enclose.js), a piece whose enclosure goes far beyond
-//      its samples may hide a narrow peak between them, and is split further. After convergence the enclosures give a
-//      CERTIFIED BOUND: on every piece the integral lies between the piece's volume times the enclosure's ends, so the
-//      sums of those bound the whole integral, rounding included. Interval enclosures overestimate, so the certified
-//      bound is usually much wider than the estimate; it is refined within a budget and shown beside the estimate.
+//      its samples may hide a narrow peak between them, and is split further. After convergence the enclosures give an
+//      INTERVAL BOUND: on every piece the integral lies between the piece's volume times the enclosure's ends, so the
+//      sums of those bound the whole integral, rounding included. It is rigorous under the enclosures' one numerical
+//      assumption (enclose.js: the browser's built-in functions are within 64 units in the last place, which the
+//      JavaScript standard does not guarantee), and only where the integrand is defined; regions.js says when its
+//      conditions were checked only at sample points, and then calls the bound conditional (3C.1). Interval
+//      enclosures overestimate, so the bound is usually much wider than the estimate; it is refined within a budget
+//      and shown beside the estimate.
 // No finite method finds every narrow feature of every function: a result says how far apart its samples were.
 import { approx, estimate, unresolved } from './result.js';
 
@@ -105,9 +109,9 @@ function encloseCell(enc, box, d) {
 //   g: (point) → number on [0, 1]^d; d: 2 or 3
 //   tol: relative tolerance (default 1e−9): the estimate must fall below tol × S, where S is the largest |g| sampled
 //   maxEval: the evaluation budget; initial: pieces per side at the start
-//   enclose: (box) → [lo, hi] or null (an enclosure of g over a box), for the feature test and the certified bound
-//   certify: the budget of enclosure evaluations for the certified bound (0 for none)
-export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d === 2 ? 4 : 3, enclose = null, encloseGrad = null, certify = 20000 } = {}) {
+//   enclose: (box) → [lo, hi] or null (an enclosure of g over a box), for the feature test and the interval bound
+//   boundBudget: the budget of enclosure evaluations for the interval bound (0 for none)
+export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d === 2 ? 4 : 3, enclose = null, encloseGrad = null, boundBudget = 20000 } = {}) {
   if (d !== 2 && d !== 3) throw new Error('cubature: d must be 2 or 3');
   const W = WEIGHTS(d), per = POINTS[d];
   const tight = enclose ? tightEnclosure(enclose, encloseGrad) : null;
@@ -124,7 +128,7 @@ export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d
   let runT = 0, runE = 0, sus = [];
   // Pieces smaller than hmin are no longer split for the feature test: where the integrand is not smooth (a square
   // root reaching 0 on the edge), enclosures stay loose however small the pieces get, and splitting would never end.
-  // Such pieces are counted as unsettled; their possible contribution is inside the certified bound.
+  // Such pieces are counted as unsettled; their possible contribution is inside the interval bound.
   const hmin = d === 2 ? 2 ** -9 : 2 ** -4;
   // A piece is flagged when its enclosure exceeds its samples by more than four times their spread and by more than
   // 0.2% of the integrand's largest sampled size (below that, enclosures' own overestimation near a smooth maximum
@@ -212,18 +216,18 @@ export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d
     const un = items.filter(flagged);
     if (un.length) extra.unsettled = { pieces: un.length, possible: un.reduce((t, x) => t + x.vol * x.over, 0) };
   }
-  if (enclose && certify > 0) {
+  if (enclose && boundBudget > 0) {
     yield { phase: 'bounding', evaluations: evals, pieces: items.length };
-    const cert = yield* certifiedBound(enclose, encloseGrad, items, d, certify, err);
+    const cert = yield* intervalBound(enclose, encloseGrad, items, d, boundBudget, err);
     if (cert) {
-      if (value < cert[0] - err || value > cert[1] + err) return unresolved(`the cubature (≈ ${value.toPrecision(6)}) lies outside the certified interval [${cert[0].toPrecision(6)}, ${cert[1].toPrecision(6)}] from the enclosures, so neither can be trusted here`, extra);
-      extra.certified = cert;
-    } else extra.certified = null;
+      if (value < cert[0] - err || value > cert[1] + err) return unresolved(`the cubature (≈ ${value.toPrecision(6)}) lies outside the interval bound [${cert[0].toPrecision(6)}, ${cert[1].toPrecision(6)}] from the enclosures, so neither can be trusted here`, extra);
+      extra.bound = cert;
+    } else extra.bound = null;
   }
   return approx(value, `adaptive cubature (Genz–Malik degree-7 rule, ${items.length} pieces)`, estimate(err), extra);
 }
 
-// The certified bound. On a piece B (centre c, half-widths a, volume V), two enclosures of ∫_B g are combined:
+// The interval bound. On a piece B (centre c, half-widths a, volume V), two enclosures of ∫_B g are combined:
 //   - V × [min, max] of the enclosure of g over B (first order: its width shrinks like the piece);
 //   - the centred form, where g is continuously differentiable on B (encloseGrad gives enclosures G_i of ∂g/∂u_i
 //     over B): g(p) − g(c) = ∫₀¹ ∇g(c + t(p − c))·(p − c) dt, and ∫_B m_i (p_i − c_i) dp = 0 for the midpoint m_i of
@@ -231,7 +235,7 @@ export function* cubatureSteps(g, d, { tol = 1e-9, maxEval = 400000, initial = d
 //     piece, and it is exact for linear integrands.
 // Both hold, so their intersection does. The pieces contributing the most width are split (across their longest
 // side) until the width is within 1000 estimated errors or the budget of enclosure evaluations runs out.
-function* certifiedBound(enc, grad, items, d, budget, est) {
+function* intervalBound(enc, grad, items, d, budget, est) {
   const q = heap((x) => x.w);
   let used = 0;
   const point = (box) => enc(box.map(([a, b]) => { const m = (a + b) / 2; return [m, m]; }));

@@ -39,9 +39,11 @@ test('C2: both orders agree on the same region; the swapped letters do not; Fubi
   test.skip(info.project.name !== 'desktop', 'desktop');
   await page.goto(url('iterated-integrals')); await ready(page);
   await expect(page.locator('#c3-int')).toContainText('1/24', W);
-  await expect(page.locator('#c3-cmp')).toContainText('The same region', W);
+  await expect(page.locator('#c3-cmp')).toContainText('The same region, proved for this example', W);
+  await expect(page.locator('#c3-int2')).toContainText('conditional interval bound', W);   // √y − y ≥ 0 is only sampled at its ends
   await press(page, 'A mistake: swapping the letters');
-  await expect(page.locator('#c3-cmp')).toContainText(/not the same region|different region/i, W);
+  await expect(page.locator('#c3-cmp')).toContainText(/different regions/i, W);
+  await expect(page.locator('#c3-cmp')).toContainText('(1/2, 3/8)');
   await press(page, 'Fubini’s counterexample');
   await expect(page.locator('#c3-int')).toContainText('Not computed', W);
   await expect(page.locator('#c3-fubini')).toContainText('0.785398');
@@ -98,11 +100,13 @@ test('C6: the Jacobian, a fold that covers its image twice, and the link to Line
   await page.goto(url('jacobian-transformations'));   // two flat maps, no 3D view
   await expect(page.locator('#c3-det')).not.toBeEmpty(W);
   await expect(page.locator('#c3-det')).toContainText('1/2');
-  await expect(page.locator('#c3-sign')).toContainText('det J ≥ 0 on D (proved)');
+  await expect(page.locator('#c3-sign')).toContainText('det J ≥ 0 on D (proved exactly)');
   await expect(page.locator('#c3-absint')).toContainText('π', W);
   await press(page, 'A fold: (u, v²)');
-  await expect(page.locator('#c3-sign')).toContainText('takes both signs', W);
-  await expect(page.locator('#c3-inj')).toContainText('both map to', W);
+  await expect(page.locator('#c3-sign')).toContainText('Orientation change detected', W);
+  await expect(page.locator('#c3-sign')).toContainText('Here T folds the square along v = 0');   // established for this example
+  await expect(page.locator('#c3-inj')).toContainText('Not one-to-one, exactly', W);
+  await expect(page.locator('#c3-inj')).toContainText('Numerically detected overlap');
   await expect(page.locator('#c3-absint')).toContainText('4', W);
   await expect(page.locator('#c3-direct')).toContainText('a ratio of 2', W);   // ∬_{T(D)} 1 = 2, half of ∬_D |det J| = 4
   await press(page, 'A linear map');

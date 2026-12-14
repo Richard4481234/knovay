@@ -14,12 +14,12 @@ import { integrals, showResult, boundsForm, tabs, esc, outline, fillPath, planeF
 
 const ORDERS = { yx: ['y', 'x'], xy: ['x', 'y'] };
 const PRESETS = [
-  { name: 'Between y = x² and y = x', f: 'x*y', yx: [{ y: ['x^2', 'x'], x: ['0', '1'] }], xy: [{ x: ['y', 'sqrt(y)'], y: ['0', '1'] }], note: 'Both orders give 1/24: exactly with y inside, numerically with x inside (√y is not a polynomial).' },
-  { name: 'Easy one way: e^(x²)', f: 'exp(x^2)', yx: [{ y: ['0', 'x'], x: ['0', '1'] }], xy: [{ x: ['y', '1'], y: ['0', '1'] }], note: 'With y inside, the inner integral is x·e^(x²), and the outer one (e − 1)/2. With x inside, the inner integral of e^(x²) has no elementary formula. Here both are computed numerically.' },
-  { name: 'Quarter disc: x', f: 'x', yx: [{ y: ['0', 'sqrt(1 - x^2)'], x: ['0', '1'] }], xy: [{ x: ['0', 'sqrt(1 - y^2)'], y: ['0', '1'] }], note: 'Both orders give 1/3.' },
-  { name: 'Two pieces one way', f: '1', yx: [{ y: ['x^2', '2 - x'], x: ['0', '1'] }], xy: [{ x: ['0', 'sqrt(y)'], y: ['0', '1'] }, { x: ['0', '2 - y'], y: ['1', '2'] }], note: 'The area is 7/6. With x inside, the right edge is √y for y up to 1 and 2 − y above, so that order needs two pieces.' },
-  { name: 'A mistake: swapping the letters', f: 'x*y', yx: [{ y: ['x^2', 'x'], x: ['0', '1'] }], xy: [{ x: ['y^2', 'y'], y: ['0', '1'] }], note: 'Swapping x and y in the bounds describes the mirror image of the region, not the region itself. Here the values happen to agree (xy is symmetric), but the regions do not.' },
-  { name: 'Fubini’s counterexample', f: '(x^2 - y^2)/(x^2 + y^2)^2', yx: [{ y: ['0', '1'], x: ['0', '1'] }], xy: [{ x: ['0', '1'], y: ['0', '1'] }], fubini: true, note: 'The two iterated integrals are π/4 and −π/4. Neither Fubini’s nor Tonelli’s theorem applies.' },
+  { name: 'Between y = x² and y = x', f: 'x*y', yx: [{ y: ['x^2', 'x'], x: ['0', '1'] }], xy: [{ x: ['y', 'sqrt(y)'], y: ['0', '1'] }], note: 'Both orders give 1/24: exactly with y inside, numerically with x inside (√y is not a polynomial).', proof: 'If 0 ≤ x ≤ 1 and x² ≤ y ≤ x, then 0 ≤ y ≤ 1, and x² ≤ y with x ≥ 0 gives x ≤ √y; so y ≤ x ≤ √y. Conversely, if 0 ≤ y ≤ 1 and y ≤ x ≤ √y, then 0 ≤ x ≤ 1, and x ≤ √y gives x² ≤ y; so x² ≤ y ≤ x.' },
+  { name: 'Easy one way: e^(x²)', f: 'exp(x^2)', yx: [{ y: ['0', 'x'], x: ['0', '1'] }], xy: [{ x: ['y', '1'], y: ['0', '1'] }], proof: 'Both descriptions say 0 ≤ y ≤ x ≤ 1.', note: 'With y inside, the inner integral is x·e^(x²), and the outer one (e − 1)/2. With x inside, the inner integral of e^(x²) has no elementary formula. Here both are computed numerically.' },
+  { name: 'Quarter disc: x', f: 'x', yx: [{ y: ['0', 'sqrt(1 - x^2)'], x: ['0', '1'] }], xy: [{ x: ['0', 'sqrt(1 - y^2)'], y: ['0', '1'] }], note: 'Both orders give 1/3.', proof: 'Both describe x ≥ 0, y ≥ 0, x² + y² ≤ 1: for 0 ≤ x ≤ 1, 0 ≤ y ≤ √(1 − x²) means y ≥ 0 and x² + y² ≤ 1, and the same holds with x and y exchanged.' },
+  { name: 'Two pieces one way', f: '1', yx: [{ y: ['x^2', '2 - x'], x: ['0', '1'] }], xy: [{ x: ['0', 'sqrt(y)'], y: ['0', '1'] }, { x: ['0', '2 - y'], y: ['1', '2'] }], note: 'The area is 7/6. With x inside, the right edge is √y for y up to 1 and 2 − y above, so that order needs two pieces.', proof: 'The region is 0 ≤ x ≤ 1, x² ≤ y ≤ 2 − x. Where y ≤ 1: since x ≥ 0, x² ≤ y means x ≤ √y, and then x ≤ 1 and y ≤ 2 − x hold automatically. Where 1 ≤ y ≤ 2: y ≤ 2 − x means x ≤ 2 − y, and then x ≤ 1 and x² ≤ 1 ≤ y hold automatically. The two pieces meet only along y = 1, which has no area.' },
+  { name: 'A mistake: swapping the letters', f: 'x*y', yx: [{ y: ['x^2', 'x'], x: ['0', '1'] }], xy: [{ x: ['y^2', 'y'], y: ['0', '1'] }], note: 'Swapping x and y in the bounds describes the mirror image of the region, not the region itself. Here the values happen to agree (xy is symmetric), but the regions do not.', disproof: 'The point (1/2, 3/8) is in the region, since 1/4 ≤ 3/8 ≤ 1/2, but not in the swapped description, which needs y² ≤ x ≤ y and 1/2 > 3/8.' },
+  { name: 'Fubini’s counterexample', f: '(x^2 - y^2)/(x^2 + y^2)^2', yx: [{ y: ['0', '1'], x: ['0', '1'] }], xy: [{ x: ['0', '1'], y: ['0', '1'] }], fubini: true, proof: 'Both descriptions are the unit square.', note: 'The two iterated integrals are π/4 and −π/4. Neither Fubini’s nor Tonelli’s theorem applies.' },
 ];
 let F = null, f = null, fPoly = null, ord = 'yx', pieces = { yx: PRESETS[0].yx, xy: PRESETS[0].xy }, preset = PRESETS[0], fromPreset = true;
 let parsed = { yx: [], xy: [] }, results = { yx: null, xy: null }, areas = { yx: null, xy: null }, sliceK = 20, view = null, check = () => {}, lastByLearner = false, zScale = 1, zRange = [0, 1];
@@ -65,11 +65,20 @@ async function combine(list) {
   if (list.length === 1) return list[0];
   if (list.every((r) => r.kind === 'exact')) {
     let t = P.ZERO; for (const r of list) t = t.add(await kpFrom(r.kp));
-    return { kind: 'exact', value: t.toNumber(), text: t.text(), kp: t.toJSON(), method: list[0].method };
+    return { kind: 'exact', value: t.toNumber(), text: t.text(), kp: t.toJSON(), method: list[0].method, validity: { region: weakestRegion(list) } };
   }
-  const cert = list.every((r) => r.kind === 'exact' || r.certified) ? list.reduce((c, r) => [c[0] + (r.kind === 'exact' ? r.value : r.certified[0]), c[1] + (r.kind === 'exact' ? r.value : r.certified[1])], [0, 0]) : null;
+  // the pieces' interval bounds add up (an exact piece contributes its value; the decimal's rounding is far inside the
+  // other pieces' widening); the sum is conditional if any piece's bound is
+  const cert = list.every((r) => r.kind === 'exact' || r.bound) ? list.reduce((c, r) => [c[0] + (r.kind === 'exact' ? r.value : r.bound[0]), c[1] + (r.kind === 'exact' ? r.value : r.bound[1])], [0, 0]) : null;
   const ap = list.filter((r) => r.kind === 'approx');
-  return { kind: 'approx', value: list.reduce((s, r) => s + r.value, 0), error: { kind: 'estimate', value: ap.reduce((s, r) => s + r.error.value, 0) }, certified: cert, pieces: ap.reduce((s, r) => s + r.pieces, 0), evaluations: ap.reduce((s, r) => s + r.evaluations, 0), edge: ap.find((r) => r.edge) ? ap.find((r) => r.edge).edge : null, unsettled: ap.find((r) => r.unsettled) ? ap.find((r) => r.unsettled).unsettled : null, notExact: ap[0].notExact };
+  const regionV = weakestRegion(list), conditional = !!cert && (regionV.how === 'sampled' || ap.some((r) => r.edge));
+  return { kind: 'approx', value: list.reduce((s, r) => s + r.value, 0), error: { kind: 'estimate', value: ap.reduce((s, r) => s + r.error.value, 0) }, bound: cert, conditional, validity: { region: regionV, integrand: { how: ap.some((r) => r.edge) ? 'sampled' : 'interval' } }, pieces: ap.reduce((s, r) => s + r.pieces, 0), evaluations: ap.reduce((s, r) => s + r.evaluations, 0), edge: ap.find((r) => r.edge) ? ap.find((r) => r.edge).edge : null, unsettled: ap.find((r) => r.unsettled) ? ap.find((r) => r.unsettled).unsettled : null, notExact: ap[0].notExact };
+}
+// the weakest of the pieces' region checks (regions.js: validity)
+function weakestRegion(list) {
+  const rank = { exact: 0, interval: 1, sampled: 2 }; let how = 'exact'; const sampled = [];
+  for (const r of list) { const v = r.validity && r.validity.region; if (!v) { how = rank[how] < 1 ? 'interval' : how; continue; } if (rank[v.how] > rank[how]) how = v.how; sampled.push(...(v.sampled || [])); }
+  return { how, sampled };
 }
 async function recompute(byLearner) {
   lastByLearner = byLearner;
@@ -95,7 +104,7 @@ async function recompute(byLearner) {
     if (!parsed[o].length || parsed[o].length !== pieces[o].length) continue;
     pieces[o].forEach((b, i) => {
       items.push({ key: `${o}:${i}`, spec: { system: 'cartesian2', order: ORDERS[o], bounds: b }, f: $('#c3-f').value, opts: { tol: 1e-9 } });
-      items.push({ key: `a${o}:${i}`, spec: { system: 'cartesian2', order: ORDERS[o], bounds: b }, f: '1', opts: { tol: 1e-10, certify: 4000 } });
+      items.push({ key: `a${o}:${i}`, spec: { system: 'cartesian2', order: ORDERS[o], bounds: b }, f: '1', opts: { tol: 1e-10, boundBudget: 4000 } });
     });
   }
   if (items.length) jobs.run(items);
@@ -121,23 +130,34 @@ async function compare() {
   const same = sameFound;
   if (!same) { setText(el, ''); return; }
   lastSame = same;
-  if (!same.same) { setText(el, `Different regions: ${same.differ.toLocaleString('en-US')} of ${same.tested.toLocaleString('en-US')} test points are in one description and not the other. For example, (${sig(same.mismatch.point[0], 3)}, ${sig(same.mismatch.point[1], 3)}) is ${same.mismatch.inA ? `inside the dy dx description${same.mismatch.inA > 1 ? ` (${same.mismatch.inA} times)` : ''}` : 'outside the dy dx description'} but ${same.mismatch.inB ? `inside the dx dy one${same.mismatch.inB > 1 ? ` (${same.mismatch.inB} times)` : ''}` : 'outside the dx dy one'}. So the two integrals need not agree.`); return; }
+  // an example's two descriptions are compared in words, with a proof; typed ones on test points, as evidence
+  const ex = preset && fromPreset ? preset : null;
+  if (!same.same) {
+    setText(el, `Different regions. ${ex && ex.disproof ? `${ex.disproof} ` : ''}On the test points: ${same.differ.toLocaleString('en-US')} of ${same.tested.toLocaleString('en-US')} are in one description and not the other; for example (${sig(same.mismatch.point[0], 3)}, ${sig(same.mismatch.point[1], 3)}) is ${same.mismatch.inA ? `inside the dy dx description${same.mismatch.inA > 1 ? ` (${same.mismatch.inA} times)` : ''}` : 'outside the dy dx description'} but ${same.mismatch.inB ? `inside the dx dy one${same.mismatch.inB > 1 ? ` (${same.mismatch.inB} times)` : ''}` : 'outside the dx dy one'}, well away from both edges. One such point is enough to show the descriptions differ, so the two integrals need not agree.`);
+    return;
+  }
   const a1 = areas.yx, a2 = areas.xy;
   let areaText = '';
   if (a1 && a2 && (a1.kind === 'exact' || a1.kind === 'approx') && (a2.kind === 'exact' || a2.kind === 'approx')) {
     const tol = (a1.kind === 'approx' ? a1.error.value : 0) + (a2.kind === 'approx' ? a2.error.value : 0) + 1e-12 * Math.max(1, Math.abs(a1.value));
     areaText = Math.abs(a1.value - a2.value) <= 10 * tol ? ` and their areas agree (${a1.kind === 'exact' ? a1.text : `≈ ${sig(a1.value, 8)}`})` : `, but their areas differ (${sig(a1.value, 8)} and ${sig(a2.value, 8)}), so a sliver must differ between the test points`;
   }
-  let t = `The same region: each of ${same.tested.toLocaleString('en-US')} test points is in both descriptions or in neither${areaText}.`;
+  let t = ex && ex.proof
+    ? `The same region, proved for this example: ${ex.proof} The test points agree: each of ${same.tested.toLocaleString('en-US')} is in both descriptions or in neither${areaText}.`
+    : `No difference found: each of ${same.tested.toLocaleString('en-US')} test points is in both descriptions or in neither${areaText}. That is evidence that they describe the same region, not a proof: a sliver thinner than the spacing of the points could still differ.`;
   const r1 = results.yx, r2 = results.xy;
   if (r1 && r2 && (r1.kind === 'exact' || r1.kind === 'approx') && (r2.kind === 'exact' || r2.kind === 'approx')) {
-    if (r1.kind === 'exact' && r2.kind === 'exact') t += (await kpFrom(r1.kp)).sub(await kpFrom(r2.kp)).isZero() ? ' The two iterated integrals are exactly equal.' : ' The two iterated integrals differ exactly, so something is wrong with one of the descriptions.';
+    if (r1.kind === 'exact' && r2.kind === 'exact') t += (await kpFrom(r1.kp)).sub(await kpFrom(r2.kp)).isZero() ? ' The two iterated integrals are exactly equal.' : ' The two iterated integrals differ exactly, so the descriptions cannot be of the same region (or f is not integrable).';
     else {
       const tol = (r1.kind === 'approx' ? r1.error.value : 0) + (r2.kind === 'approx' ? r2.error.value : 0), d = Math.abs(r1.value - r2.value);
-      t += d <= 10 * tol + 1e-14 * Math.abs(r1.value) ? ` The two iterated integrals agree to within their estimated errors (difference ≈ ${sig(d, 2)}): evidence that they are equal, not a proof.` : ` The two iterated integrals differ by ≈ ${sig(d, 3)}, more than their estimated errors allow.`;
+      t += d <= 10 * tol + 1e-14 * Math.abs(r1.value) ? ` The two iterated integrals agree to within their estimated errors (difference ≈ ${sig(d, 2)}): numerical agreement, not a proof that they are equal.` : ` The two iterated integrals differ by ≈ ${sig(d, 3)}, more than their estimated errors allow.`;
     }
-    const proved = [r1, r2].every((r) => r.kind === 'exact' || !r.edge);
-    t += proved ? ' Fubini’s theorem applies here (f is continuous on this closed, bounded region: its conditions were proved to hold throughout), so they must be equal.' : ' Fubini’s theorem applies if f is continuous up to the edge; its conditions were proved inside and checked at sample points along the edge.';
+    // Fubini: the theorem, its hypothesis, and how far the hypothesis was established here
+    const sampled = [r1, r2].some((r) => r.kind === 'approx' && r.edge);
+    t += ' Fubini’s theorem: if f is continuous on a closed, bounded region (more generally, if ∬|f| is finite), both iterated integrals equal the double integral.';
+    t += sampled
+      ? ' Here f was shown to be defined, so continuous, inside the region, but only checked at sample points in thin pieces along its edge; if it holds there too, the theorem says the two integrals are equal.'
+      : ` Here f was shown to be defined, so continuous, on the whole closed region, so the theorem applies${ex && ex.proof ? ', and the two integrals are equal: the computed values illustrate it' : ' to each description; if they are the same region, the two integrals are equal'}.`;
   }
   setText(el, t);
 }
@@ -149,7 +169,7 @@ function fubiniBox() {
   if (!isFubini()) { box.hidden = true; return; }
   box.hidden = false;
   const num = (v) => (Number.isFinite(v) ? `≈ ${esc(sig(v, 6))}` : 'being computed…');
-  box.innerHTML = `<p><b>Fubini’s counterexample.</b> The engine refuses ∬ f dA here: f is not defined at (0, 0), a corner of the square, and is unbounded near it, so the double integral is improper (in fact ∬ |f| dA is infinite). One integral at a time, the two orders still give numbers, and they disagree:</p><ul><li>dy dx: the inner integral is 1/(1 + x²) for every x &gt; 0 (from ∂/∂y [y/(x² + y²)] = f), and ∫₀¹ dx/(1 + x²) = <b>π/4</b> ≈ 0.785398. Numerically, slice by slice: ${num(fubFound && fubFound.yx)}.</li><li>dx dy: by the same steps with x and y exchanged, <b>−π/4</b>. Numerically: ${num(fubFound && fubFound.xy)}.</li></ul><p class="la-help">The numerical values come from 800 slices, each integrated adaptively (each inner integral is proper for x &gt; 0); the outer integral is improper at 0, so they illustrate the exact values and do not replace them. Neither Fubini’s theorem (∬ |f| dA is infinite) nor Tonelli’s (f takes both signs) applies.</p>`;
+  box.innerHTML = `<p><b>Fubini’s counterexample.</b> The engine does not compute ∬ f dA here: f is not defined at (0, 0), a corner of the square, so the double integral is improper. Being improper alone would not settle anything (many improper integrals converge), but this one fails absolutely: in polar coordinates |f| = |cos 2θ|/r², so near the corner ∬ |f| dA = ∫ |cos 2θ| dθ · ∫ dr/r, which is infinite. One integral at a time, the two orders still give numbers, and they disagree:</p><ul><li>dy dx: the inner integral is 1/(1 + x²) for every x &gt; 0 (from ∂/∂y [y/(x² + y²)] = f), and ∫₀¹ dx/(1 + x²) = <b>π/4</b> ≈ 0.785398. Numerically, slice by slice: ${num(fubFound && fubFound.yx)}.</li><li>dx dy: by the same steps with x and y exchanged, <b>−π/4</b>. Numerically: ${num(fubFound && fubFound.xy)}.</li></ul><p class="la-help">The numerical values come from 800 slices, each integrated adaptively (each inner integral is proper for x &gt; 0); the outer integral is improper at 0, so they illustrate the exact values and do not replace them. Neither Fubini’s theorem (∬ |f| dA is infinite) nor Tonelli’s (f takes both signs) applies.</p>`;
 }
 
 // ---------------------------------------------------------------- one slice

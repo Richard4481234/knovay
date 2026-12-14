@@ -42,21 +42,50 @@ export function onUnit(expr, D) {
   return S.subst(expr, env);
 }
 export const inD = (D, s, t) => [D.u[0].value + (D.u[1].value - D.u[0].value) * s, D.v[0].value + (D.v[1].value - D.v[0].value) * t];
-// kind: 'positive' | 'negative' | 'fold' | 'singular+' | 'singular-' | 'zero' (det J is identically 0) | 'unresolved', with witness points (u, v) where the
-// decisions found them: neg/pos (where det J < 0 or > 0, for a fold), zero (where det J = 0 is not ruled out), and
-// edge (true when ≥ 0 or ≤ 0 holds except in small cells checked at sample points)
+// What is established about the sign of det J on D (3C.1: each kind says how it was shown):
+//   'positive' | 'negative'  det J > 0 (< 0) on all of D, proved: how is 'exact' (Bernstein coefficients) or
+//                            'interval' (interval arithmetic, under enclose.js's numerical assumption)
+//   'changes'                det J takes both signs: negative at neg, positive at pos. exact: true when det J was
+//                            evaluated exactly at rational points next to the witnesses and had those signs there;
+//                            otherwise negVal and posVal are floating-point values, far from 0. By continuity det J is 0
+//                            between them, and T reverses orientation there. Whether T folds there in the classical
+//                            sense is NOT established here for a typed map; the page says "orientation changes".
+//   'singular+' | 'singular-' det J ≥ 0 (≤ 0) and 0 somewhere (zero: a point where it is 0 to rounding). proved: false
+//                            when cells where det J is near 0 were checked at sample points only (edge: true)
+//   'zero'                   det J is identically 0, as an expression
+//   'unresolved'
 export function jacobianSign(detExpr, D) {
   if (detExpr.t === 'n' && detExpr.q.isZero()) return { kind: 'zero' };
   const g = onUnit(detExpr, D), ng = S.neg(g);
   const pos = decide([{ rel: '>0', expr: g, why: 'det J > 0' }], 2), neg = decide([{ rel: '>0', expr: ng, why: 'det J < 0' }], 2);
   const nn = decide([{ rel: '>=0', expr: g, why: 'det J ≥ 0' }], 2), np = decide([{ rel: '>=0', expr: ng, why: 'det J ≤ 0' }], 2);
   const at = (w) => inD(D, ...w.u);
-  if (pos.verdict === 'inside') return { kind: 'positive' };
-  if (neg.verdict === 'inside') return { kind: 'negative' };
-  if (nn.verdict === 'meets' && np.verdict === 'meets') return { kind: 'fold', neg: at(nn.witness), pos: at(np.witness) };
-  if (nn.verdict === 'inside' || nn.verdict === 'edge') return { kind: 'singular+', edge: nn.verdict === 'edge', zero: pos.verdict === 'meets' ? at(pos.witness) : null };
-  if (np.verdict === 'inside' || np.verdict === 'edge') return { kind: 'singular-', edge: np.verdict === 'edge', zero: neg.verdict === 'meets' ? at(neg.witness) : null };
+  if (pos.verdict === 'inside') return { kind: 'positive', how: pos.how || 'interval' };
+  if (neg.verdict === 'inside') return { kind: 'negative', how: neg.how || 'interval' };
+  if (nn.verdict === 'meets' && np.verdict === 'meets') {
+    const a = at(nn.witness), b = at(np.witness), sa = signAt(detExpr, D, a), sb = signAt(detExpr, D, b);
+    return { kind: 'changes', neg: a, pos: b, negVal: sa.value, posVal: sb.value, exact: sa.exact && sb.exact && sa.sign < 0 && sb.sign > 0 };
+  }
+  if (nn.verdict === 'inside' || nn.verdict === 'edge') return { kind: 'singular+', edge: nn.verdict === 'edge', proved: nn.verdict === 'inside', how: nn.how || 'interval', zero: pos.verdict === 'meets' ? at(pos.witness) : null };
+  if (np.verdict === 'inside' || np.verdict === 'edge') return { kind: 'singular-', edge: np.verdict === 'edge', proved: np.verdict === 'inside', how: np.how || 'interval', zero: neg.verdict === 'meets' ? at(neg.witness) : null };
   return { kind: 'unresolved' };
+}
+// det J at a rational point next to p (within 2⁻²⁰ of D's size), exactly when the expression allows: { sign, value,
+// exact }. Exact signs make an orientation change a fact at those two points, not a floating-point reading.
+export function signAt(detExpr, D, p) {
+  const ru = rationalNear(p[0], D.u), rv = rationalNear(p[1], D.v);
+  const fallback = () => { const f = S.toFloat(detExpr, { u: p[0], v: p[1] }); return { sign: Math.sign(f), value: f, exact: false }; };
+  if (!ru || !rv) return fallback();
+  try {
+    const e = S.subst(detExpr, { u: S.num(ru), v: S.num(rv) });   // sym folds rational arithmetic exactly
+    if (e.t === 'n') return { sign: e.q.sign(), value: e.q.toNumber(), exact: true, at: [ru.toNumber(), rv.toNumber()] };
+  } catch (err) { /* not exact */ }
+  return fallback();
+}
+function rationalNear(x, [lo, hi]) {
+  const w = hi.value - lo.value; if (!(w > 0) || !Number.isFinite(x)) return null;
+  const den = 2 ** 20, q = Q.of(Math.round(x * den), den);
+  const t = q.toNumber(); return t >= lo.value && t <= hi.value ? q : null;
 }
 // ---------------------------------------------------------------- C6: points covered twice
 // On an N × N grid of cells: is the image of one cell's centre inside the image quadrilateral of a cell that is not
