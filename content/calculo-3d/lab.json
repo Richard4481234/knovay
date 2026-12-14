@@ -435,6 +435,26 @@
       ],
       "script": "assets/kv/calc3d/cylindrical-spherical-integrals.js",
       "group": "Integration"
+    },
+    {
+      "slug": "jacobian-transformations",
+      "title": "The Jacobian and changes of variables",
+      "section": "Integration",
+      "level": "Intermediate",
+      "flagship": true,
+      "description": "Map a grid and a small square through T(u, v), watch the square's area approach |det J| times its own, find where T folds or is singular, test whether T is one-to-one, and check the change of variables formula against a direct integral.",
+      "lede": "Near any point, a map stretches small squares by the factor |det J|. See it happen, find the folds where det J changes sign, and see why the change of variables formula needs the absolute value and a one-to-one map.",
+      "keywords": [
+        "Jacobian",
+        "change of variables",
+        "determinant",
+        "area factor",
+        "fold",
+        "one-to-one",
+        "orientation"
+      ],
+      "script": "assets/kv/calc3d/jacobian-transformations.js",
+      "group": "Integration"
     }
   ],
   "groups": [
@@ -723,6 +743,20 @@
         "Describe cylinders, cones, balls and shells with cylindrical or spherical bounds.",
         "Explain the factors r and ρ² sin φ from the volume of one coordinate cell.",
         "Choose a coordinate system from the symmetry of the solid and of the integrand."
+      ]
+    },
+    {
+      "title": "The Jacobian",
+      "explorer": "jacobian-transformations",
+      "prerequisites": [
+        "Polar double integrals (step 18).",
+        "The multivariable chain rule (step 12): the Jacobian matrix.",
+        "Linearia's Determinants and volume: the determinant as an area factor (helpful)."
+      ],
+      "objectives": [
+        "Explain |det J| as the local area factor of a map, from the images of small squares.",
+        "Tell a fold (det J changes sign) from a singular point without one.",
+        "Apply the change of variables formula, with |det J| and bounds from the domain, and explain what goes wrong when the map is not one-to-one."
       ]
     }
   ]
