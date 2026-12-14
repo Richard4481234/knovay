@@ -24,7 +24,9 @@
       "helix",
       "uphill",
       "saddle",
-      "box"
+      "box",
+      "order2",
+      "unwrap"
     ],
     "hubModule": "assets/kv/calc3d/hub.js",
     "facts": [
