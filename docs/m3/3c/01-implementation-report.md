@@ -87,4 +87,6 @@ Changed existing modules: `calc3d/jobs.js` (progress and Cancel), `calc3d/explor
 - `tools/verify/calc3c-export.mjs`, `calc3c_check.py`, `calc3c_planted.py` and `npm run verify:calc3c`.
 - `tools/perf/integrals-bench.mjs`.
 - Updated for the new texts and pages: `tests/content/home-counts.test.mjs`, `tests/content/lessons.test.mjs`,
-  `tests/unit/search.test.mjs`, `tests/e2e/site.spec.mjs`.
+  `tests/unit/search.test.mjs`, `tests/e2e/site.spec.mjs`, and `tests/e2e/analytics.spec.mjs`. The analytics test
+  searched for "double integral sums" as an example of a planned topic; double integrals now exist, so it uses
+  "stokes theorem flux", which is still planned.
