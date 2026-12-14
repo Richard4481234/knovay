@@ -229,7 +229,7 @@
   ],
 
   "$site": "Switches for the whole site. ads: true puts the AdSense loader and the homepage ad unit back (the ad-free candidate sets false; see docs/m1.6/advertising-comparison.md). aboutPublished: true removes noindex from /about/ and lists it in the sitemap, once the owner has approved its wording.",
-  "site": { "ads": false, "aboutPublished": false },
+  "site": { "ads": false, "aboutPublished": false, "monthlyUsers": { "atLeast": 2000, "note": "Monthly active users counted in person, December 2026." } },
 
   "$flagships": "Homepage flagship simulations, introductory first. blurb and concepts are written for the card; behind = the case study on /about/technology/ (omit if none); preview = a picture taken from the simulation itself by tools/previews/capture.js.",
   "flagships": [
