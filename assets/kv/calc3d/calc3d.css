@@ -152,3 +152,65 @@ html[data-dark] .c3-map .c3-cand, html[data-dark] .c3-map .c3-sing { fill: #0f17
 .la-results { max-width: 70ch; margin: 0 0 var(--kv-s4); }
 .la-results dt { font-weight: 700; margin-top: var(--kv-s2); }
 .la-results dd { margin: 2px 0 0; }
+
+/* Milestone 3C: multiple integrals */
+.c3-brow { display: grid; grid-template-columns: 2.2rem 1fr 1fr; gap: 4px var(--kv-s2); align-items: end; margin: 0 0 var(--kv-s2); }
+.c3-brow label { display: flex; flex-direction: column; font-size: var(--kv-fs-sm); }
+.c3-bvar { font: 700 1.15rem var(--kv-serif, serif); padding-bottom: 10px; }
+.c3-buses { grid-column: 2 / 4; font-size: var(--kv-fs-sm); color: var(--kv-ink-2); margin-top: -2px; }
+/* 3C's selects only: the older explorers' selects keep their own width */
+.c3-iselect { min-height: 44px; width: 100%; }
+.c3-intreadouts dd { min-height: 1.5em; }
+.c3-rkind { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: var(--kv-fs-sm); font-weight: 700; background: var(--kv-paper-2); border: 1px solid var(--kv-line); }
+dd[data-kind="exact"] .c3-rkind { background: var(--kv-calc-tint); border-color: var(--kv-calc); color: var(--kv-calc-ink); }
+dd[data-kind="bound"] .c3-rkind, dd[data-kind="conditional"] .c3-rkind, dd[data-kind="estimate"] .c3-rkind { background: #fff7e6; border-color: #e7b547; color: #6b4200; }
+html[data-dark] dd[data-kind="exact"] .c3-rkind { background: #0F2A22; }
+html[data-dark] dd[data-kind="bound"] .c3-rkind, html[data-dark] dd[data-kind="conditional"] .c3-rkind, html[data-dark] dd[data-kind="estimate"] .c3-rkind { background: #2e2410; color: #f6d48a; border-color: #8a6a1f; }
+.c3-rval { font-weight: 700; }
+.c3-rdec { color: var(--kv-ink-2); }
+.c3-rnotes { display: block; margin-top: 4px; font-size: var(--kv-fs-sm); color: var(--kv-ink-2); }
+/* 3C.1: how a result was obtained, one point per line, each led by its term */
+ul.c3-rnotes { margin: 6px 0 0; padding-left: 1.1em; line-height: 1.45; }
+ul.c3-rnotes li { margin: 2px 0; }
+ul.c3-rnotes b { color: var(--kv-ink); }
+/* 3C.1: on a narrow screen, readouts that hold an integral's result and its notes put each value under its name, so
+   the explanation has the full width (browsers without :has() keep two columns) */
+@media (max-width: 600px) {
+  .c3-readouts:has(ul.c3-rnotes) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .c3-readouts:has(ul.c3-rnotes) dt:not(:first-child) { margin-top: var(--kv-s2, 10px); }
+}
+.c3-rval { font-weight: 700; font-variant-numeric: tabular-nums; }
+.c3-hint { display: block; margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--kv-calc); background: var(--kv-calc-tint); font-size: var(--kv-fs-sm); color: var(--kv-ink); }
+html[data-dark] .c3-hint { background: #0F2A22; }
+/* 3C.1: a scale that is not 1 is shown on the drawing itself */
+.c3-scale-badge { position: absolute; left: 8px; top: 8px; z-index: 2; padding: 2px 8px; border-radius: 4px; background: #fff7e6; border: 1px solid #e7b547; color: #6b4200; font: 600 13px/1.4 'Source Sans 3', 'Source Sans 3 Fallback', Arial, sans-serif; pointer-events: none; }
+/* 3C.1: C7's centre of mass and centroid, larger and in two colours */
+.v3d-label.c3-com-dot { font-size: 26px; fill: #C2410C; stroke: #fff; stroke-width: 4px; }
+.v3d-label.c3-cen-dot { font-size: 28px; fill: #1D4ED8; stroke: #fff; stroke-width: 4px; }
+.v3d-label.c3-com-text { fill: #9A3412; } .v3d-label.c3-cen-text { fill: #1E40AF; }
+/* 3C.1: C6's cells of D and their images, in one colour, so that overlaps show as darker areas */
+.c3-map .c3-imgcell { fill: #9fd8c2; fill-opacity: 0.5; stroke: none; }
+html[data-dark] .c3-map .c3-imgcell { fill: #1f5c47; }
+html[data-dark] .c3-map .c3-cellhalo { stroke: #0f1724; }
+html[data-dark] .c3-map .c3-cellsq { fill: #FB923C; stroke: #FDBA74; }
+.v3d-label.c3-com-text, .v3d-label.c3-cen-text { font-size: 15px; }
+.v3d-label.c3-cell-label { fill: #9A3412; font-size: 17px; font-style: italic; font-family: 'Source Serif 4', Georgia, serif; stroke-width: 4px; }
+.c3-status { min-height: 1.5em; }
+html[data-c3-busy] .c3-intreadouts { opacity: 0.85; }
+.c3-region-fill { fill: #9fd8c2; fill-opacity: 0.55; stroke: none; }
+.c3-region-edge { fill: none; stroke: #0b6b4f; stroke-width: 2.5; }
+.c3-strip { fill: #C2410C; fill-opacity: 0.25; stroke: #C2410C; stroke-width: 2; }
+.c3-map .c3-wrong { fill: none; stroke: #B42318; stroke-width: 2.5; stroke-dasharray: 6 4; }
+.c3-map .c3-img { fill: #f2c94c; fill-opacity: 0.5; stroke: #8a5a00; stroke-width: 1.5; }
+/* 3C.1: the selected cell stands out from the grid: a stronger fill, and a white halo under its outline */
+.c3-map .c3-cellsq { fill: #EA580C; fill-opacity: 0.62; stroke: #9A3412; stroke-width: 2.5; paint-order: stroke; }
+.c3-map .c3-cellhalo { fill: none; stroke: #fff; stroke-width: 6; }
+.c3-map .c3-fold { fill: none; stroke: #B42318; stroke-width: 3; }
+.c3-map .c3-jsing { fill: none; stroke: #6b21a8; stroke-width: 3; stroke-dasharray: 2 4; }
+.c3-map .c3-com { fill: #C2410C; stroke: #fff; stroke-width: 2; }
+.c3-maps2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--kv-s2); }
+@media (max-width: 560px) { .c3-maps2 { grid-template-columns: 1fr; } }
+.c3-maps2 figcaption { font-size: var(--kv-fs-sm); margin-top: 4px; }
+html[data-dark] .c3-region-fill { fill: #1f5c47; }
+html[data-dark] .c3-region-edge { stroke: #6FD3B0; }
+html[data-dark] .c3-map .c3-img { fill: #6b5214; stroke: #f6d48a; }

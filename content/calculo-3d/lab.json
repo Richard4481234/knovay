@@ -1,5 +1,5 @@
 {
-  "$comment": "Calculo 3D (Milestones 3A and 3B): the fifteen explorers of packages 3A and 3B, part of Calculo (product \"calculo\"), not a separate Knovay product. RELEASE CANDIDATE for the combined 3A + 3B public beta, with the 3B.1 release hardening (branch knovay-3/3b1-public-beta-rc, not merged, not deployed): pages.visibility is \"public\", so the build writes the lab to /calculo-3d/ and its activities to /learn/, and lists them in the registry, search and sitemap. The 3A.0 reference pages stay a separate development lab (content/calculo-3d-reference/).",
+  "$comment": "Calculo 3D (Milestones 3A, 3B and 3C): the twenty-two explorers of packages 3A, 3B and 3C, part of Calculo (product \"calculo\"), not a separate Knovay product. On the 3C branch (knovay-3/3c-integrals, not merged, not deployed) the seven 3C explorers and their two activities are public within the branch: pages.visibility is \"public\", so the build writes the lab to /calculo-3d/ and its activities to /learn/, and lists them in the registry, search and sitemap. The 3A.0 reference pages stay a separate development lab (content/calculo-3d-reference/).",
   "product": "calculo",
   "name": "Calculo 3D",
   "subtitle": "Interactive Multivariable and Vector Calculus",
@@ -7,8 +7,8 @@
   "tagline": "See space, surfaces and curves, and work with them exactly.",
   "path": "/calculo-3d/",
   "stage": "Public beta",
-  "note": "Calculo 3D is in public beta and is not complete: these fifteen explorers cover space, surfaces, curves, derivatives and optimization. Multiple integrals and vector calculus are planned and not available yet.",
-  "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, and optimization. Multiple integrals and vector calculus are planned for future releases.",
+  "note": "Calculo 3D is in public beta and is not complete: these twenty-two explorers cover space, surfaces, curves, derivatives, optimization and multiple integrals. Vector calculus is planned and not available yet.",
+  "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization, and multiple integrals. Vector calculus is planned for a future release.",
   "pages": {
     "$comment": "Public (release candidate): generated under /calculo-3d/, in the registry, search and sitemap.",
     "visibility": "public",
@@ -24,14 +24,16 @@
       "helix",
       "uphill",
       "saddle",
-      "box"
+      "box",
+      "order2",
+      "unwrap"
     ],
     "hubModule": "assets/kv/calc3d/hub.js",
     "facts": [
       "{explorers} explorers and {lessons} guided activities",
       "Exact where the method allows; approximations marked ≈ with how they were obtained",
       "Drawn with WebGL, with a simpler drawing for browsers without it",
-      "Public beta: multiple integrals and vector calculus come later"
+      "Public beta: vector calculus comes later"
     ],
     "pathwayIntro": "A suggested order. Nothing is locked: every explorer stays open, and each says what it builds on.",
     "allIntro": "Every explorer has examples, exact readouts, a description of its drawing in words, keyboard controls, and investigations that are checked from what you set.",
@@ -345,6 +347,134 @@
         "sensitivity"
       ],
       "script": "assets/kv/calc3d/lagrange-multipliers.js"
+    },
+    {
+      "slug": "double-integrals-volume",
+      "title": "Double integrals as volume",
+      "section": "Integration",
+      "level": "Introductory",
+      "description": "Build Riemann sums of columns over a rectangle, watch them approach the double integral as the grid gets finer, and see why the integral is a signed volume.",
+      "lede": "Stand columns on a grid under a surface and add their volumes. As the columns get thinner the sums settle on one number, the double integral, exact when the function is a polynomial.",
+      "keywords": [
+        "double integral",
+        "Riemann sum",
+        "volume",
+        "signed volume",
+        "midpoint rule",
+        "Monte Carlo"
+      ],
+      "script": "assets/kv/calc3d/double-integrals-volume.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "iterated-integrals",
+      "title": "Iterated integrals and the order of integration",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Describe a region with y inside or with x inside, compute the iterated integral both ways, check that two descriptions are the same region, and meet Fubini's counterexample, where the two orders disagree.",
+      "lede": "Slice a region, integrate each slice, then add the slices. The order can be turned around, but the bounds change completely, and the page checks that both descriptions are the same region.",
+      "keywords": [
+        "iterated integral",
+        "order of integration",
+        "type I and type II regions",
+        "Fubini's theorem",
+        "Tonelli's theorem",
+        "reversing the order"
+      ],
+      "script": "assets/kv/calc3d/iterated-integrals.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "polar-double-integrals",
+      "title": "Double integrals in polar coordinates",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Integrate over discs, annuli, cardioids and petals with dA = r dr dθ, see where the r comes from in one polar cell, unwrap the region into the (θ, r) plane, and compare with Cartesian coordinates.",
+      "lede": "A polar cell far from the origin is bigger than one near it, by the factor r. Integrate over round regions with dA = r dr dθ, exactly where the method allows, and see what forgetting the r does.",
+      "keywords": [
+        "polar coordinates",
+        "double integral",
+        "dA = r dr dθ",
+        "polar rectangle",
+        "cardioid",
+        "annulus"
+      ],
+      "script": "assets/kv/calc3d/polar-double-integrals.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "triple-integrals",
+      "title": "Triple integrals",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Describe solids by iterated bounds in any of the six orders, slice them, and compute triple integrals and volumes, exactly for polynomials and in the background otherwise, with every order of an example computed on its own.",
+      "lede": "A solid between two surfaces over a region of the plane: integrate innermost first. The same solid has six orders of integration, and the examples compute every one of them independently.",
+      "keywords": [
+        "triple integral",
+        "six orders of integration",
+        "volume",
+        "tetrahedron",
+        "iterated integral",
+        "solid"
+      ],
+      "script": "assets/kv/calc3d/triple-integrals.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "cylindrical-spherical-integrals",
+      "title": "Cylindrical and spherical integrals",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Integrate over cylinders, cones, bowls, balls and shells with dV = r dz dr dθ and dV = ρ² sin φ dρ dφ dθ, see where each factor comes from in one volume element, and compare the two systems on the same solid.",
+      "lede": "Choose coordinates by symmetry: a ball has three constant bounds in spherical coordinates. One volume element of the grid shows where r and ρ² sin φ come from.",
+      "keywords": [
+        "cylindrical coordinates",
+        "spherical coordinates",
+        "triple integral",
+        "volume element",
+        "dV = ρ² sin φ dρ dφ dθ",
+        "symmetry"
+      ],
+      "script": "assets/kv/calc3d/cylindrical-spherical-integrals.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "jacobian-transformations",
+      "title": "The Jacobian and changes of variables",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Map a grid and a small square through T(u, v), watch the square's area approach |det J| times its own, find where det J changes sign or is 0, test whether T is one-to-one, and check the change of variables formula against a direct integral.",
+      "lede": "Near any point, a map stretches small squares by the factor |det J|. See it happen, find where det J changes sign, and see why the change of variables formula needs the absolute value and a one-to-one map.",
+      "keywords": [
+        "Jacobian",
+        "change of variables",
+        "determinant",
+        "area factor",
+        "fold",
+        "one-to-one",
+        "orientation"
+      ],
+      "script": "assets/kv/calc3d/jacobian-transformations.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "mass-centre-of-mass",
+      "title": "Volume, mass and centre of mass",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Give a lamina or a solid a density, compute its mass and moments, find its centre of mass as an exact ratio where possible, compare it with the centroid, and use symmetry before computing.",
+      "lede": "A thin plate balances on a pin at its centre of mass. Compute it from the mass and the moments, exactly where the method allows (4/(3π) for the half disc), and let symmetry do half the work.",
+      "keywords": [
+        "mass",
+        "density",
+        "centre of mass",
+        "centroid",
+        "moments",
+        "symmetry"
+      ],
+      "script": "assets/kv/calc3d/mass-centre-of-mass.js",
+      "group": "Integration",
+      "application": "the mass and the balance point of a plate or a solid whose density varies"
     }
   ],
   "groups": [
@@ -367,6 +497,10 @@
     {
       "name": "Optimization",
       "blurb": "Critical points and the Hessian, extreme values on regions, and Lagrange multipliers."
+    },
+    {
+      "name": "Integration",
+      "blurb": "Double and triple integrals, iterated integrals, polar, cylindrical and spherical coordinates, the Jacobian, and mass."
     }
   ],
   "pathway": [
@@ -564,6 +698,97 @@
         "Solve ∇f = λ∇g, g = c, and check the solutions.",
         "Explain the method’s need for ∇g ≠ 0, and local against global extrema.",
         "Interpret λ as the rate of change of the optimum."
+      ]
+    },
+    {
+      "title": "Volume under a surface",
+      "explorer": "double-integrals-volume",
+      "prerequisites": [
+        "Riemann sums and the definite integral in one variable (Calculo's Riemann sums lab).",
+        "Graphs of functions of two variables (step 2)."
+      ],
+      "objectives": [
+        "Build a Riemann sum over a rectangle and explain each column's volume.",
+        "Explain why the double integral is a signed volume, and find a function whose integral is 0.",
+        "Compare corner and midpoint sums as the grid gets finer."
+      ]
+    },
+    {
+      "title": "One variable at a time",
+      "explorer": "iterated-integrals",
+      "prerequisites": [
+        "Double integrals as volume (step 16).",
+        "Definite integrals of one variable, and the fundamental theorem of calculus."
+      ],
+      "objectives": [
+        "Write a region between two graphs as an iterated integral with y inside or with x inside.",
+        "Reverse the order of integration with new bounds, splitting the region where needed.",
+        "State Fubini's and Tonelli's theorems, and explain why the counterexample's two orders disagree."
+      ]
+    },
+    {
+      "title": "Round regions",
+      "explorer": "polar-double-integrals",
+      "prerequisites": [
+        "Iterated integrals (step 17).",
+        "Cylindrical and spherical coordinates (step 8): polar coordinates in the plane."
+      ],
+      "objectives": [
+        "Describe discs, annuli, sectors, cardioids and petals with bounds in r and θ.",
+        "Explain from the area of a polar cell why dA = r dr dθ.",
+        "Compute an integral in polar coordinates and compare it with the Cartesian one."
+      ]
+    },
+    {
+      "title": "Solids and six orders",
+      "explorer": "triple-integrals",
+      "prerequisites": [
+        "Iterated integrals (step 17).",
+        "Functions of two variables and their graphs (step 2)."
+      ],
+      "objectives": [
+        "Describe a solid between two surfaces with iterated bounds.",
+        "Rewrite a triple integral in another order by projecting onto the plane of the outer variables.",
+        "Compute a volume as the triple integral of 1."
+      ]
+    },
+    {
+      "title": "Coordinates that fit the solid",
+      "explorer": "cylindrical-spherical-integrals",
+      "prerequisites": [
+        "Cylindrical and spherical coordinates (step 8).",
+        "Triple integrals (step 19) and polar double integrals (step 18)."
+      ],
+      "objectives": [
+        "Describe cylinders, cones, balls and shells with cylindrical or spherical bounds.",
+        "Explain the factors r and ρ² sin φ from the volume of one coordinate cell.",
+        "Choose a coordinate system from the symmetry of the solid and of the integrand."
+      ]
+    },
+    {
+      "title": "The Jacobian",
+      "explorer": "jacobian-transformations",
+      "prerequisites": [
+        "Polar double integrals (step 18).",
+        "The multivariable chain rule (step 12): the Jacobian matrix.",
+        "Linearia's Determinants and volume: the determinant as an area factor (helpful)."
+      ],
+      "objectives": [
+        "Explain |det J| as the local area factor of a map, from the images of small squares.",
+        "Tell a change of orientation (det J changes sign) from a singular point without one.",
+        "Apply the change of variables formula, with |det J| and bounds from the domain, and explain what goes wrong when the map is not one-to-one."
+      ]
+    },
+    {
+      "title": "Mass and balance",
+      "explorer": "mass-centre-of-mass",
+      "prerequisites": [
+        "Double and triple integrals (steps 16–21), in the coordinates that fit the body."
+      ],
+      "objectives": [
+        "Compute the mass of a lamina or a solid from its density.",
+        "Find the centre of mass from the first moments, and the centroid for a uniform density.",
+        "Use the symmetry of the body and the density to find a coordinate of the centre of mass without computing."
       ]
     }
   ]

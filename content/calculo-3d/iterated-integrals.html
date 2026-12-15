@@ -1,0 +1,74 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw regions and compute iterated integrals. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The region, a slice, and the solid above it</h2>
+    <figure class="c3-fig">
+      <svg id="c3-map" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-map-t" aria-describedby="c3-map-d"></svg>
+      <figcaption class="la-help" id="c3-map-d"></figcaption>
+    </figure>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> “dy dx” means y is the inner variable: its bounds may depend on x, and x runs between two numbers. “dx dy” is the other way round. The orange strip is one slice: the inner integral at one value of the outer variable.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-p-h">
+    <h2 id="c3-p-h" class="la-h2">The integrand and the region</h2>
+    <label class="c3-label" for="c3-f">f(x, y) =</label>
+    <input class="c3-input" id="c3-f" value="x*y" autocomplete="off" spellcheck="false" aria-describedby="c3-f-read c3-f-msg">
+    <p class="la-help" id="c3-f-read"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <div class="la-tabs" role="tablist" aria-label="Order of integration">
+      <button type="button" role="tab" id="c3-tab-yx" aria-selected="true" aria-controls="c3-order-panel">dy dx (y inside)</button>
+      <button type="button" role="tab" id="c3-tab-xy" aria-selected="false" aria-controls="c3-order-panel" tabindex="-1">dx dy (x inside)</button>
+    </div>
+    <div id="c3-order-panel" role="tabpanel" aria-labelledby="c3-tab-yx">
+      <div id="c3-pieces"></div>
+      <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-add">Add a piece</button> <span class="la-help">A region whose edge is not one curve in this order can be split into pieces; their integrals are added.</span></p>
+    </div>
+    <p class="la-msg" id="c3-r-msg" role="alert"></p>
+    <p class="la-help" id="c3-r-notes"></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt id="c3-int-name">∬ f dA, dy dx</dt><dd id="c3-int" aria-live="polite"></dd>
+      <dt id="c3-int2-name">The other order</dt><dd id="c3-int2"></dd>
+      <dt>The two orders</dt><dd id="c3-cmp"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <h2 class="la-h2">A slice</h2>
+    <label class="c3-label" for="c3-slice" id="c3-slice-label">x₀</label>
+    <input type="range" id="c3-slice" min="0" max="40" step="1" value="20" class="c3-range" aria-describedby="c3-A">
+    <dl class="c3-readouts">
+      <dt id="c3-A-name">Inner integral</dt><dd id="c3-A" aria-live="polite"></dd>
+    </dl>
+    <div id="c3-fubini" class="la-callout" hidden></div>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this integral</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="turn-triangle"><b>Turn a triangle around.</b> Describe the triangle with corners (0, 0), (1, 0) and (1, 1) with x inside (dx dy). <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="two-pieces"><b>Two pieces.</b> Describe the triangle with corners (0, 0), (2, 0) and (1, 1) with y inside (dy dx). One piece is not enough. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="fubini-slice"><b>A slice of the counterexample.</b> Open Fubini's counterexample and move the slice to x₀ = 1/2. What is the inner integral there, exactly? <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: one variable at a time</summary>
+  <h3>Slices</h3>
+  <p>Fix x = x₀. The part of the region above that value is a segment, from y = g(x₀) to y = h(x₀), and ∫_{g(x₀)}^{h(x₀)} f(x₀, y) dy is the area of the slice of the solid there: A(x₀). Adding the slices, ∫_a^b A(x) dx, gives the volume. That is the iterated integral ∫_a^b ∫_{g(x)}^{h(x)} f(x, y) dy dx. A region described this way, between two graphs over an interval of x, is often called type I; with x inside, between two graphs over an interval of y, type II.</p>
+  <h3>Turning the order around</h3>
+  <p>The same region can usually be described both ways, but the bounds change completely: 0 ≤ x ≤ 1, x² ≤ y ≤ x is also 0 ≤ y ≤ 1, y ≤ x ≤ √y. Find the new outer range from the whole region, then, for each value of the new outer variable, where the region starts and stops. Swapping dy and dx without new bounds is a different integral, usually over a different region or none at all. Sometimes one order needs pieces, because the region's edge is made of different curves for different values of the outer variable. This page does not reverse typed bounds for you (that needs inverse functions, which it does not guess); type the other order, and it checks that both describe the same region.</p>
+  <h3>Fubini's theorem, and Tonelli's</h3>
+  <p><b>Fubini's theorem</b>: if ∬ |f| dA is finite (for example, f continuous on a closed, bounded region), both iterated integrals exist and equal the double integral. <b>Tonelli's theorem</b>: if f ≥ 0, the two iterated integrals are equal, though both may be infinite. When neither applies, the orders can disagree. The classic example is f = (x² − y²)/(x² + y²)² on [0, 1] × [0, 1]: since ∂/∂y [y/(x² + y²)] = f, the inner integral in y is 1/(1 + x²), and integrating in x gives π/4; in the other order the same steps give −π/4. Near the corner (0, 0), f is unbounded, ∬ |f| dA is infinite, and neither theorem applies. This page does not compute a double integral for it: f is not defined at a point of the region, so the integral is improper.</p>
+  <h3>Exact and numerical</h3>
+  <p>When f and the bounds are polynomials, each integral is exact. Otherwise both orders are computed numerically, independently, each with its estimated error and, where possible, an interval bound. When two numerical values agree, that is <b>evidence</b> that they are equal, not a proof. Where f is continuous on the closed region (its conditions proved by interval arithmetic), Fubini's theorem is the proof.</p>
+  <h3>What the drawings can miss</h3>
+  <p>The region is drawn from a grid of its own coordinates and the comparison of two descriptions tests about 15,000 points: a sliver thinner than that grid could differ unseen. The areas are compared too.</p>
+  </details>
+</div></section>

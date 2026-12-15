@@ -40,8 +40,12 @@ export const pretty = (node) => S.pretty(node);
 // A typed expression: parsed on every change (debounced), errors beside it, the reading shown back, and the domain
 // conditions listed. onChange(F, { byLearner }) runs only for a valid expression.
 export function expressionInput(input, { variables, onChange, msg, readAs, conditions }) {
-  let timer = null, last = null;
+  let timer = null, last = null, ran = null;
+  // The browser also fires 'change' when the field loses focus after typing, for instance when the learner clicks
+  // Cancel: the same text is not read again, so a cancelled calculation is not started again by that click (3C).
+  const fresh = () => input.value !== ran;
   const run = (byLearner) => {
+    ran = input.value;
     try {
       const F = S.fromText(input.value, variables);
       input.removeAttribute('aria-invalid'); if (msg) msg.textContent = '';
@@ -50,8 +54,8 @@ export function expressionInput(input, { variables, onChange, msg, readAs, condi
       last = F; onChange(F, { byLearner });
     } catch (e) { input.setAttribute('aria-invalid', 'true'); if (msg) msg.textContent = e.message; }
   };
-  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => run(true), 300); });
-  input.addEventListener('change', () => { clearTimeout(timer); run(true); });
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { if (fresh()) run(true); }, 300); });
+  input.addEventListener('change', () => { clearTimeout(timer); if (fresh()) run(true); });
   run(false);
   return { get current() { return last; }, set(v, byLearner = false) { input.value = v; run(byLearner); } };
 }

@@ -74,7 +74,7 @@ test('the Calculo 3D card: counts from the data, the public beta stage, the agre
   assert.ok(card[0].includes(`${n} explorers and ${acts} guided activities`), `${n} explorers and ${acts} guided activities`);
   assert.ok(card[0].includes('href="https://knovay.com/calculo-3d/"'));
   assert.ok(card[0].includes('<span class="kv-labpanel-stage">Public beta</span>'));
-  assert.ok(card[0].includes('Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, and optimization. Multiple integrals and vector calculus are planned for future releases.'));
+  assert.ok(card[0].includes('Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization, and multiple integrals. Vector calculus is planned for a future release.'), 'the card says what the public beta covers (wording updated for 3C, to be approved)');
   assert.ok(card[0].includes(read(c3.pages.panel.icon).trim()), 'the Calculo 3D mark');
   const calc = h.match(/<li class="kv-labpanel" data-product="calculo">[\s\S]*?<\/ul><\/li>/)[0];
   const nc = reg.items.filter((i) => i.product === 'calculo' && ['simulation', 'game', 'practice'].includes(i.type) && i.url.startsWith(reg.products.calculo.home)).length;

@@ -1,0 +1,156 @@
+=== rapid before 22:02:54
+double-integrals-volume cpu4 t0 [ogl→ogl, none, cold]: first 2332 ms, LCP 388, CLS 0.0245, TBT 795 (longest 489); rapid: examples max event 176 ms, longest task 104; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 2.2/4.6; heap 3.9 MB; 698 KB
+double-integrals-volume cpu4 t1 [ogl→ogl, none, cold]: first 881 ms, LCP 212, CLS 0.0245, TBT 259 (longest 165); rapid: examples max event 160 ms, longest task 116; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 1.6/4.6; heap 3.9 MB; 698 KB
+iterated-integrals cpu4 t0 [ogl→ogl, none, cold]: first 1093 ms, LCP 300, CLS 0.066, TBT 301 (longest 179); rapid: examples max event 184 ms, longest task 141; slider max event 144, longest 71; typing max event 24, longest 91, shows "x*y + 1" (in link); frame js 1.6/3.4; heap 4.1 MB; 700 KB
+iterated-integrals cpu4 t1 [ogl→ogl, none, cold]: first 950 ms, LCP 312, CLS 0.066, TBT 190 (longest 154); rapid: examples max event 240 ms, longest task 196; slider max event 136, longest 96; typing max event 24, longest 99, shows "x*y + 1" (in link); frame js 2/3.8; heap 4.1 MB; 700 KB
+polar-double-integrals cpu4 t0 [ogl→ogl, none, cold]: first 845 ms, LCP 296, CLS 0.0456, TBT 174 (longest 156); rapid: examples max event 216 ms, longest task 149; typing max event 24, longest 55, shows "x*y + 1" (in link); frame js 1.9/3.3; heap 3.8 MB; 672 KB
+polar-double-integrals cpu4 t1 [ogl→ogl, none, cold]: first 979 ms, LCP 304, CLS 0.0456, TBT 145 (longest 134); rapid: examples max event 216 ms, longest task 170; typing max event 24, longest 102, shows "x*y + 1" (in link); frame js 1.8/3.4; heap 3.7 MB; 672 KB
+triple-integrals cpu4 t0 [ogl→ogl, none, cold]: first 801 ms, LCP 332, CLS 0.0635, TBT 144 (longest 126); rapid: examples max event 136 ms, longest task 82; slider max event 104, longest 0; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 1.6/3.2; heap 3.9 MB; 685 KB
+triple-integrals cpu4 t1 [ogl→ogl, none, cold]: first 1029 ms, LCP 292, CLS 0.0635, TBT 298 (longest 201); rapid: examples max event 104 ms, longest task 61; slider max event 128, longest 58; typing max event 16, longest 0, shows "x*y + 1" (in link); frame js 1.9/4.4; heap 3.9 MB; 685 KB
+cylindrical-spherical-integrals cpu4 t0 [ogl→ogl, none, cold]: first 805 ms, LCP 208, CLS 0.0648, TBT 157 (longest 171); rapid: examples max event 152 ms, longest task 100; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 1.9/4.2; heap 3.8 MB; 672 KB
+cylindrical-spherical-integrals cpu4 t1 [ogl→ogl, none, cold]: first 1026 ms, LCP 272, CLS 0.0648, TBT 254 (longest 222); rapid: examples max event 136 ms, longest task 88; typing max event 24, longest 50, shows "x*y + 1" (in link); frame js 1.7/3.4; heap 3.8 MB; 672 KB
+jacobian-transformations cpu4 t0 [ogl, none, cold]: first 665 ms, LCP 656, CLS 0.0691, TBT 147 (longest 197); rapid: examples max event 208 ms, longest task 167; typing max event 48, longest 121, shows "x*y + 1" (in link); frame js –; heap 3.7 MB; 668 KB
+jacobian-transformations cpu4 t1 [ogl, none, cold]: first 820 ms, LCP 804, CLS 0.0691, TBT 179 (longest 222); rapid: examples max event 272 ms, longest task 228; typing max event 32, longest 129, shows "x*y + 1" (in link); frame js –; heap 3.7 MB; 668 KB
+mass-centre-of-mass cpu4 t0 [ogl→ogl, none, cold]: first 747 ms, LCP 252, CLS 0.044, TBT 114 (longest 135); rapid: examples max event 136 ms, longest task 97; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 2.1/4.7; heap 3.8 MB; 670 KB
+mass-centre-of-mass cpu4 t1 [ogl→ogl, none, cold]: first 895 ms, LCP 264, CLS 0.044, TBT 127 (longest 125); rapid: examples max event 136 ms, longest task 91; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 2.2/4.7; heap 3.8 MB; 670 KB
+wrote /home/claude/work/3c1/perf/rapid-before.json
+=== rapid after 22:05:10
+double-integrals-volume cpu4 t0 [ogl→ogl, none, cold]: first 1161 ms, LCP 348, CLS 0.0245, TBT 207 (longest 156); rapid: examples max event 104 ms, longest task 71; typing max event 32, longest 0, shows "x*y + 1" (in link); frame js 1.8/4.5; heap 3.9 MB; 702 KB
+double-integrals-volume cpu4 t1 [ogl→ogl, none, cold]: first 1001 ms, LCP 300, CLS 0.0245, TBT 139 (longest 137); rapid: examples max event 144 ms, longest task 84; typing max event 32, longest 0, shows "x*y + 1" (in link); frame js 1.8/4.1; heap 3.9 MB; 702 KB
+iterated-integrals cpu4 t0 [ogl→ogl, none, cold]: first 995 ms, LCP 328, CLS 0.066, TBT 112 (longest 112); rapid: examples max event 104 ms, longest task 71; slider max event 112, longest 50; typing max event 24, longest 57, shows "x*y + 1" (in link); frame js 1.8/3.6; heap 4.2 MB; 704 KB
+iterated-integrals cpu4 t1 [ogl→ogl, none, cold]: first 1007 ms, LCP 268, CLS 0.066, TBT 132 (longest 116); rapid: examples max event 112 ms, longest task 85; slider max event 120, longest 72; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 1.9/3.3; heap 4.2 MB; 704 KB
+polar-double-integrals cpu4 t0 [ogl→ogl, none, cold]: first 761 ms, LCP 228, CLS 0.0456, TBT 88 (longest 102); rapid: examples max event 104 ms, longest task 73; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 1.6/4; heap 3.8 MB; 675 KB
+polar-double-integrals cpu4 t1 [ogl→ogl, none, cold]: first 906 ms, LCP 328, CLS 0.0456, TBT 47 (longest 85); rapid: examples max event 120 ms, longest task 96; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 1.5/2.3; heap 3.8 MB; 675 KB
+triple-integrals cpu4 t0 [ogl→ogl, none, cold]: first 689 ms, LCP 256, CLS 0.0635, TBT 82 (longest 109); rapid: examples max event 128 ms, longest task 86; slider max event 136, longest 65; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 1.3/3.3; heap 3.9 MB; 689 KB
+triple-integrals cpu4 t1 [ogl→ogl, none, cold]: first 876 ms, LCP 280, CLS 0.0635, TBT 115 (longest 125); rapid: examples max event 136 ms, longest task 86; slider max event 104, longest 53; typing max event 24, longest 0, shows "x*y + 1" (in link); frame js 2.2/4.6; heap 3.9 MB; 689 KB
+cylindrical-spherical-integrals cpu4 t0 [ogl→ogl, none, cold]: first 985 ms, LCP 248, CLS 0.0648, TBT 154 (longest 117); rapid: examples max event 112 ms, longest task 79; typing max event 32, longest 0, shows "x*y + 1" (in link); frame js 2/4.6; heap 3.9 MB; 675 KB
+cylindrical-spherical-integrals cpu4 t1 [ogl→ogl, none, cold]: first 897 ms, LCP 240, CLS 0.0648, TBT 161 (longest 141); rapid: examples max event 160 ms, longest task 150; typing max event 32, longest 0, shows "x*y + 1" (in link); frame js 2.3/7.2; heap 3.8 MB; 675 KB
+jacobian-transformations cpu4 t0 [ogl, none, cold]: first 819 ms, LCP 800, CLS 0.0691, TBT 155 (longest 205); rapid: examples max event 200 ms, longest task 171; typing max event 40, longest 89, shows "x*y + 1" (in link); frame js –; heap 3.6 MB; 673 KB
+jacobian-transformations cpu4 t1 [ogl, none, cold]: first 740 ms, LCP 740, CLS 0.0691, TBT 128 (longest 178); rapid: examples max event 176 ms, longest task 153; typing max event 64, longest 72, shows "x*y + 1" (in link); frame js –; heap 3.6 MB; 673 KB
+mass-centre-of-mass cpu4 t0 [ogl→ogl, none, cold]: first 1081 ms, LCP 288, CLS 0.044, TBT 188 (longest 133); rapid: examples max event 80 ms, longest task 0; typing max event 16, longest 0, shows "x*y + 1" (in link); frame js 1.9/3.1; heap 3.8 MB; 674 KB
+mass-centre-of-mass cpu4 t1 [ogl→ogl, none, cold]: first 947 ms, LCP 328, CLS 0.044, TBT 99 (longest 97); rapid: examples max event 184 ms, longest task 122; typing max event 24, longest 65, shows "x*y + 1" (in link); frame js 2.1/3.1; heap 3.8 MB; 674 KB
+wrote /home/claude/work/3c1/perf/rapid-after.json
+=== canvas before 22:07:23
+double-integrals-volume cpu1 t0 [canvas→canvas, none, cold]: first 259 ms, LCP 128, CLS 0.0247, TBT 0 (longest 0); frame js 1.7/4.8; heap 2.8 MB; 652 KB
+double-integrals-volume cpu1 t1 [canvas→canvas, none, cold]: first 280 ms, LCP 104, CLS 0.0247, TBT 0 (longest 0); frame js 1.4/4.5; heap 2.8 MB; 652 KB
+double-integrals-volume cpu4 t0 [canvas→canvas, none, cold]: first 738 ms, LCP 204, CLS 0.0247, TBT 95 (longest 133); frame js 5/13.8; heap 2.8 MB; 652 KB
+double-integrals-volume cpu4 t1 [canvas→canvas, none, cold]: first 842 ms, LCP 280, CLS 0.0248, TBT 111 (longest 122); frame js 2.6/8.8; heap 2.8 MB; 652 KB
+iterated-integrals cpu1 t0 [canvas→canvas, none, cold]: first 382 ms, LCP 148, CLS 0.066, TBT 11 (longest 61); frame js 2.3/3.4; heap 3.1 MB; 640 KB
+iterated-integrals cpu1 t1 [canvas→canvas, none, cold]: first 375 ms, LCP 164, CLS 0.066, TBT 9 (longest 59); frame js 2.3/3.4; heap 3.2 MB; 640 KB
+iterated-integrals cpu4 t0 [canvas→canvas, none, cold]: first 840 ms, LCP 256, CLS 0.066, TBT 178 (longest 165); frame js 11.6/19.4; heap 3.2 MB; 640 KB
+iterated-integrals cpu4 t1 [canvas→canvas, none, cold]: first 1120 ms, LCP 292, CLS 0.066, TBT 316 (longest 184); frame js 10.9/17.6; heap 3.1 MB; 640 KB
+polar-double-integrals cpu1 t0 [canvas→canvas, none, cold]: first 388 ms, LCP 160, CLS 0.0456, TBT 0 (longest 0); frame js 2.1/4.7; heap 2.5 MB; 626 KB
+polar-double-integrals cpu1 t1 [canvas→canvas, none, cold]: first 338 ms, LCP 128, CLS 0.0456, TBT 11 (longest 61); frame js 1.6/2.5; heap 2.5 MB; 626 KB
+polar-double-integrals cpu4 t0 [canvas→canvas, none, cold]: first 1053 ms, LCP 248, CLS 0.0456, TBT 244 (longest 174); frame js 9/13.7; heap 2.5 MB; 626 KB
+polar-double-integrals cpu4 t1 [canvas→canvas, none, cold]: first 1067 ms, LCP 288, CLS 0.0456, TBT 221 (longest 189); frame js 8.7/12.9; heap 2.5 MB; 626 KB
+triple-integrals cpu1 t0 [canvas→canvas, none, cold]: first 268 ms, LCP 136, CLS 0.0637, TBT 0 (longest 0); frame js 4.2/7.2; heap 2.8 MB; 625 KB
+triple-integrals cpu1 t1 [canvas→canvas, none, cold]: first 239 ms, LCP 88, CLS 0.0637, TBT 0 (longest 0); frame js 4.8/9; heap 2.8 MB; 625 KB
+triple-integrals cpu4 t0 [canvas→canvas, none, cold]: first 755 ms, LCP 276, CLS 0.0637, TBT 121 (longest 124); frame js 15.7/31.4; heap 2.8 MB; 625 KB
+triple-integrals cpu4 t1 [canvas→canvas, none, cold]: first 821 ms, LCP 276, CLS 0.0637, TBT 138 (longest 123); frame js 15.4/33.5; heap 2.8 MB; 625 KB
+cylindrical-spherical-integrals cpu1 t0 [canvas→canvas, none, cold]: first 308 ms, LCP 132, CLS 0.065, TBT 0 (longest 50); frame js 5/8.1; heap 2.6 MB; 625 KB
+cylindrical-spherical-integrals cpu1 t1 [canvas→canvas, none, cold]: first 393 ms, LCP 164, CLS 0.065, TBT 14 (longest 64); frame js 6.7/9.2; heap 2.6 MB; 625 KB
+cylindrical-spherical-integrals cpu4 t0 [canvas→canvas, none, cold]: first 1106 ms, LCP 312, CLS 0.065, TBT 243 (longest 146); frame js 26.7/34.3; heap 2.6 MB; 625 KB
+cylindrical-spherical-integrals cpu4 t1 [canvas→canvas, none, cold]: first 918 ms, LCP 332, CLS 0.065, TBT 156 (longest 120); frame js 24.2/41; heap 2.6 MB; 625 KB
+jacobian-transformations cpu1 t0 [canvas, none, cold]: first 271 ms, LCP 296, CLS 0.0691, TBT 22 (longest 72); frame js –; heap 2.5 MB; 663 KB
+jacobian-transformations cpu1 t1 [canvas, none, cold]: first 279 ms, LCP 268, CLS 0.0691, TBT 16 (longest 66); frame js –; heap 2.5 MB; 663 KB
+jacobian-transformations cpu4 t0 [canvas, none, cold]: first 781 ms, LCP 760, CLS 0.0691, TBT 145 (longest 195); frame js –; heap 2.5 MB; 663 KB
+jacobian-transformations cpu4 t1 [canvas, none, cold]: first 830 ms, LCP 832, CLS 0.0691, TBT 179 (longest 229); frame js –; heap 2.5 MB; 663 KB
+mass-centre-of-mass cpu1 t0 [canvas→canvas, none, cold]: first 371 ms, LCP 112, CLS 0.0442, TBT 30 (longest 80); frame js 8.1/12.4; heap 2.4 MB; 624 KB
+mass-centre-of-mass cpu1 t1 [canvas→canvas, none, cold]: first 362 ms, LCP 124, CLS 0.0442, TBT 10 (longest 60); frame js 9/13.3; heap 2.4 MB; 624 KB
+mass-centre-of-mass cpu4 t0 [canvas→canvas, none, cold]: first 1039 ms, LCP 316, CLS 0.0442, TBT 235 (longest 149); frame js 26.2/41.5; heap 2.4 MB; 624 KB
+mass-centre-of-mass cpu4 t1 [canvas→canvas, none, cold]: first 776 ms, LCP 240, CLS 0.0442, TBT 131 (longest 102); frame js 27.9/41.5; heap 2.4 MB; 624 KB
+wrote /home/claude/work/3c1/perf/canvas-before.json
+=== canvas after 22:09:53
+double-integrals-volume cpu1 t0 [canvas→canvas, none, cold]: first 421 ms, LCP 208, CLS 0.0247, TBT 0 (longest 0); frame js 1.8/2.6; heap 2.8 MB; 656 KB
+double-integrals-volume cpu1 t1 [canvas→canvas, none, cold]: first 258 ms, LCP 124, CLS 0.0247, TBT 0 (longest 0); frame js 2.1/5.3; heap 2.8 MB; 656 KB
+double-integrals-volume cpu4 t0 [canvas→canvas, none, cold]: first 829 ms, LCP 256, CLS 0.0248, TBT 116 (longest 166); frame js 6.3/13.7; heap 2.8 MB; 656 KB
+double-integrals-volume cpu4 t1 [canvas→canvas, none, cold]: first 678 ms, LCP 196, CLS 0.0247, TBT 89 (longest 137); frame js 1.9/7; heap 2.8 MB; 656 KB
+iterated-integrals cpu1 t0 [canvas→canvas, none, cold]: first 407 ms, LCP 152, CLS 0.066, TBT 0 (longest 0); frame js 2.5/4.8; heap 3.1 MB; 644 KB
+iterated-integrals cpu1 t1 [canvas→canvas, none, cold]: first 339 ms, LCP 120, CLS 0.066, TBT 0 (longest 0); frame js 2.6/4.2; heap 3.1 MB; 644 KB
+iterated-integrals cpu4 t0 [canvas→canvas, none, cold]: first 893 ms, LCP 216, CLS 0.066, TBT 160 (longest 122); frame js 10.1/17.8; heap 3.1 MB; 644 KB
+iterated-integrals cpu4 t1 [canvas→canvas, none, cold]: first 917 ms, LCP 280, CLS 0.066, TBT 148 (longest 112); frame js 11.3/21.6; heap 3.1 MB; 644 KB
+polar-double-integrals cpu1 t0 [canvas→canvas, none, cold]: first 317 ms, LCP 120, CLS 0.0456, TBT 0 (longest 0); frame js 1.8/3; heap 2.5 MB; 630 KB
+polar-double-integrals cpu1 t1 [canvas→canvas, none, cold]: first 264 ms, LCP 132, CLS 0.0456, TBT 0 (longest 0); frame js 2.1/3.9; heap 2.5 MB; 630 KB
+polar-double-integrals cpu4 t0 [canvas→canvas, none, cold]: first 1039 ms, LCP 244, CLS 0.0456, TBT 267 (longest 186); frame js 7.9/12.2; heap 2.5 MB; 630 KB
+polar-double-integrals cpu4 t1 [canvas→canvas, none, cold]: first 920 ms, LCP 352, CLS 0.0456, TBT 105 (longest 102); frame js 8.1/12.1; heap 2.5 MB; 630 KB
+triple-integrals cpu1 t0 [canvas→canvas, none, cold]: first 339 ms, LCP 132, CLS 0.0637, TBT 0 (longest 0); frame js 5.6/8.6; heap 2.8 MB; 629 KB
+triple-integrals cpu1 t1 [canvas→canvas, none, cold]: first 312 ms, LCP 132, CLS 0.0637, TBT 0 (longest 0); frame js 3.5/5.8; heap 2.8 MB; 629 KB
+triple-integrals cpu4 t0 [canvas→canvas, none, cold]: first 838 ms, LCP 316, CLS 0.0637, TBT 123 (longest 130); frame js 16.1/21.5; heap 2.8 MB; 629 KB
+triple-integrals cpu4 t1 [canvas→canvas, none, cold]: first 661 ms, LCP 220, CLS 0.0637, TBT 100 (longest 115); frame js 15.9/27.9; heap 2.8 MB; 629 KB
+cylindrical-spherical-integrals cpu1 t0 [canvas→canvas, none, cold]: first 326 ms, LCP 128, CLS 0.065, TBT 0 (longest 0); frame js 5.3/10.4; heap 2.6 MB; 629 KB
+cylindrical-spherical-integrals cpu1 t1 [canvas→canvas, none, cold]: first 287 ms, LCP 112, CLS 0.065, TBT 0 (longest 0); frame js 7.5/9.5; heap 2.6 MB; 629 KB
+cylindrical-spherical-integrals cpu4 t0 [canvas→canvas, none, cold]: first 945 ms, LCP 280, CLS 0.065, TBT 267 (longest 185); frame js 26.9/72.9; heap 2.6 MB; 629 KB
+cylindrical-spherical-integrals cpu4 t1 [canvas→canvas, none, cold]: first 1114 ms, LCP 356, CLS 0.065, TBT 285 (longest 147); frame js 24.8/30.7; heap 2.6 MB; 629 KB
+jacobian-transformations cpu1 t0 [canvas, none, cold]: first 218 ms, LCP 232, CLS 0.0691, TBT 0 (longest 0); frame js –; heap 2.5 MB; 668 KB
+jacobian-transformations cpu1 t1 [canvas, none, cold]: first 229 ms, LCP 240, CLS 0.0691, TBT 0 (longest 0); frame js –; heap 2.5 MB; 668 KB
+jacobian-transformations cpu4 t0 [canvas, none, cold]: first 729 ms, LCP 708, CLS 0.0691, TBT 152 (longest 202); frame js –; heap 2.5 MB; 668 KB
+jacobian-transformations cpu4 t1 [canvas, none, cold]: first 940 ms, LCP 932, CLS 0.0691, TBT 103 (longest 153); frame js –; heap 2.5 MB; 668 KB
+mass-centre-of-mass cpu1 t0 [canvas→canvas, none, cold]: first 431 ms, LCP 164, CLS 0.0442, TBT 0 (longest 0); frame js 8/14; heap 2.4 MB; 628 KB
+mass-centre-of-mass cpu1 t1 [canvas→canvas, none, cold]: first 433 ms, LCP 132, CLS 0.0442, TBT 13 (longest 63); frame js 7.8/11.4; heap 2.4 MB; 628 KB
+mass-centre-of-mass cpu4 t0 [canvas→canvas, none, cold]: first 887 ms, LCP 268, CLS 0.0442, TBT 221 (longest 151); frame js 29.2/43.8; heap 2.4 MB; 628 KB
+mass-centre-of-mass cpu4 t1 [canvas→canvas, none, cold]: first 789 ms, LCP 252, CLS 0.0442, TBT 198 (longest 118); frame js 25.2/39.3; heap 2.4 MB; 628 KB
+wrote /home/claude/work/3c1/perf/canvas-after.json
+=== slow4g-cold before 22:12:24
+double-integrals-volume cpu4 t0 [ogl→ogl, slow4g, cold]: first 4356 ms, LCP 1540, CLS 0.0245, TBT 219 (longest 155); frame js 2.1/6.6; heap 2.7 MB; 692 KB
+double-integrals-volume cpu4 t1 [ogl→ogl, slow4g, cold]: first 4351 ms, LCP 1600, CLS 0.0245, TBT 204 (longest 145); frame js 2.2/5.1; heap 2.7 MB; 692 KB
+iterated-integrals cpu4 t0 [ogl→ogl, slow4g, cold]: first 4247 ms, LCP 1536, CLS 0.066, TBT 348 (longest 181); frame js 1.2/4.1; heap 2.8 MB; 680 KB
+iterated-integrals cpu4 t1 [ogl→ogl, slow4g, cold]: first 4239 ms, LCP 1540, CLS 0.066, TBT 256 (longest 188); frame js 2.5/4.6; heap 2.8 MB; 680 KB
+polar-double-integrals cpu4 t0 [ogl→ogl, slow4g, cold]: first 4202 ms, LCP 1532, CLS 0.0456, TBT 168 (longest 152); frame js 1.9/3.8; heap 2.7 MB; 666 KB
+polar-double-integrals cpu4 t1 [ogl→ogl, slow4g, cold]: first 4169 ms, LCP 1512, CLS 0.0456, TBT 215 (longest 200); frame js 2.1/4.8; heap 2.7 MB; 666 KB
+triple-integrals cpu4 t0 [ogl→ogl, slow4g, cold]: first 4134 ms, LCP 1572, CLS 0.0636, TBT 139 (longest 128); frame js 2.1/5.3; heap 2.7 MB; 665 KB
+triple-integrals cpu4 t1 [ogl→ogl, slow4g, cold]: first 4208 ms, LCP 1536, CLS 0.0636, TBT 171 (longest 163); frame js 2/6.9; heap 2.7 MB; 665 KB
+cylindrical-spherical-integrals cpu4 t0 [ogl→ogl, slow4g, cold]: first 4248 ms, LCP 1616, CLS 0.0648, TBT 250 (longest 195); frame js 2.9/7.4; heap 2.8 MB; 665 KB
+cylindrical-spherical-integrals cpu4 t1 [ogl→ogl, slow4g, cold]: first 4451 ms, LCP 1552, CLS 0.0648, TBT 405 (longest 348); frame js 2.5/7.3; heap 2.8 MB; 665 KB
+jacobian-transformations cpu4 t0 [ogl, slow4g, cold]: first 3940 ms, LCP 3992, CLS 0.0691, TBT 185 (longest 235); frame js –; heap 2.5 MB; 663 KB
+jacobian-transformations cpu4 t1 [ogl, slow4g, cold]: first 3937 ms, LCP 3960, CLS 0.0691, TBT 167 (longest 213); frame js –; heap 2.5 MB; 663 KB
+mass-centre-of-mass cpu4 t0 [ogl→ogl, slow4g, cold]: first 4120 ms, LCP 1524, CLS 0.044, TBT 121 (longest 138); frame js 1.3/3.2; heap 2.6 MB; 664 KB
+mass-centre-of-mass cpu4 t1 [ogl→ogl, slow4g, cold]: first 4202 ms, LCP 1536, CLS 0.044, TBT 122 (longest 157); frame js 1.8/2.8; heap 2.6 MB; 664 KB
+wrote /home/claude/work/3c1/perf/slow4g-cold-before.json
+=== slow4g-cold after 22:14:28
+double-integrals-volume cpu4 t0 [ogl→ogl, slow4g, cold]: first 4410 ms, LCP 1548, CLS 0.0245, TBT 191 (longest 111); frame js 2.1/5.3; heap 2.7 MB; 696 KB
+double-integrals-volume cpu4 t1 [ogl→ogl, slow4g, cold]: first 4383 ms, LCP 1556, CLS 0.0245, TBT 180 (longest 130); frame js 2.2/5.6; heap 2.8 MB; 696 KB
+iterated-integrals cpu4 t0 [ogl→ogl, slow4g, cold]: first 4471 ms, LCP 1664, CLS 0.066, TBT 216 (longest 147); frame js 2.3/5.7; heap 2.8 MB; 684 KB
+iterated-integrals cpu4 t1 [ogl→ogl, slow4g, cold]: first 4365 ms, LCP 1624, CLS 0.066, TBT 221 (longest 130); frame js 2.1/4.8; heap 2.8 MB; 684 KB
+polar-double-integrals cpu4 t0 [ogl→ogl, slow4g, cold]: first 4273 ms, LCP 1500, CLS 0.0456, TBT 98 (longest 119); frame js 1.2/2.7; heap 2.7 MB; 670 KB
+polar-double-integrals cpu4 t1 [ogl→ogl, slow4g, cold]: first 4314 ms, LCP 1504, CLS 0.0456, TBT 87 (longest 87); frame js 1.4/4.5; heap 2.7 MB; 670 KB
+triple-integrals cpu4 t0 [ogl→ogl, slow4g, cold]: first 4162 ms, LCP 1572, CLS 0.0636, TBT 121 (longest 161); frame js 1.6/3.8; heap 2.7 MB; 669 KB
+triple-integrals cpu4 t1 [ogl→ogl, slow4g, cold]: first 4078 ms, LCP 1524, CLS 0.0636, TBT 44 (longest 88); frame js 2.1/5.4; heap 2.7 MB; 669 KB
+cylindrical-spherical-integrals cpu4 t0 [ogl→ogl, slow4g, cold]: first 4199 ms, LCP 1640, CLS 0.0648, TBT 175 (longest 145); frame js 2.4/7.6; heap 2.8 MB; 669 KB
+cylindrical-spherical-integrals cpu4 t1 [ogl→ogl, slow4g, cold]: first 4249 ms, LCP 1536, CLS 0.0648, TBT 184 (longest 155); frame js 2.4/6; heap 2.8 MB; 669 KB
+jacobian-transformations cpu4 t0 [ogl, slow4g, cold]: first 4048 ms, LCP 4084, CLS 0.0691, TBT 117 (longest 167); frame js –; heap 2.5 MB; 668 KB
+jacobian-transformations cpu4 t1 [ogl, slow4g, cold]: first 4018 ms, LCP 4040, CLS 0.0691, TBT 120 (longest 170); frame js –; heap 2.5 MB; 668 KB
+mass-centre-of-mass cpu4 t0 [ogl→ogl, slow4g, cold]: first 4161 ms, LCP 1600, CLS 0.044, TBT 136 (longest 129); frame js 1.1/3.1; heap 2.6 MB; 668 KB
+mass-centre-of-mass cpu4 t1 [ogl→ogl, slow4g, cold]: first 4159 ms, LCP 1528, CLS 0.044, TBT 93 (longest 105); frame js 1.2/3.7; heap 2.6 MB; 668 KB
+wrote /home/claude/work/3c1/perf/slow4g-cold-after.json
+=== slow4g-warm before 22:16:32
+double-integrals-volume cpu4 t0 [ogl→ogl, slow4g, warm]: first 420 ms, LCP 144, CLS 0.0245, TBT 34 (longest 84); frame js 2.2/5.8; heap 2.7 MB; 0 KB
+double-integrals-volume cpu4 t1 [ogl→ogl, slow4g, warm]: first 758 ms, LCP 292, CLS 0.0245, TBT 102 (longest 144); frame js 2.1/4.5; heap 2.7 MB; 0 KB
+iterated-integrals cpu4 t0 [ogl→ogl, slow4g, warm]: first 685 ms, LCP 184, CLS 0.066, TBT 108 (longest 97); frame js 1.7/4.5; heap 2.8 MB; 0 KB
+iterated-integrals cpu4 t1 [ogl→ogl, slow4g, warm]: first 730 ms, LCP 160, CLS 0.066, TBT 210 (longest 167); frame js 2.1/3.7; heap 2.8 MB; 0 KB
+polar-double-integrals cpu4 t0 [ogl→ogl, slow4g, warm]: first 572 ms, LCP 196, CLS 0.0456, TBT 65 (longest 97); frame js 0.8/2.3; heap 2.7 MB; 0 KB
+polar-double-integrals cpu4 t1 [ogl→ogl, slow4g, warm]: first 514 ms, LCP 148, CLS 0.0456, TBT 60 (longest 96); frame js 1.4/4.5; heap 2.7 MB; 0 KB
+triple-integrals cpu4 t0 [ogl→ogl, slow4g, warm]: first 498 ms, LCP 188, CLS 0.0635, TBT 33 (longest 81); frame js 1.2/6.3; heap 2.7 MB; 0 KB
+triple-integrals cpu4 t1 [ogl→ogl, slow4g, warm]: first 624 ms, LCP 256, CLS 0.0635, TBT 86 (longest 122); frame js 1.2/3.2; heap 2.7 MB; 0 KB
+cylindrical-spherical-integrals cpu4 t0 [ogl→ogl, slow4g, warm]: first 555 ms, LCP 172, CLS 0.0648, TBT 47 (longest 97); frame js 2.8/6.5; heap 2.8 MB; 0 KB
+cylindrical-spherical-integrals cpu4 t1 [ogl→ogl, slow4g, warm]: first 586 ms, LCP 164, CLS 0.0648, TBT 106 (longest 119); frame js 2.4/4.8; heap 2.8 MB; 0 KB
+jacobian-transformations cpu4 t0 [ogl, slow4g, warm]: first 396 ms, LCP 372, CLS 0.0691, TBT 51 (longest 101); frame js –; heap 2.5 MB; 0 KB
+jacobian-transformations cpu4 t1 [ogl, slow4g, warm]: first 530 ms, LCP 476, CLS 0.0691, TBT 101 (longest 151); frame js –; heap 2.5 MB; 0 KB
+mass-centre-of-mass cpu4 t0 [ogl→ogl, slow4g, warm]: first 470 ms, LCP 160, CLS 0.044, TBT 26 (longest 76); frame js 1.6/3.3; heap 2.6 MB; 0 KB
+mass-centre-of-mass cpu4 t1 [ogl→ogl, slow4g, warm]: first 493 ms, LCP 188, CLS 0.044, TBT 35 (longest 85); frame js 1.6/4.6; heap 2.6 MB; 0 KB
+wrote /home/claude/work/3c1/perf/slow4g-warm-before.json
+=== slow4g-warm after 22:18:06
+double-integrals-volume cpu4 t0 [ogl→ogl, slow4g, warm]: first 617 ms, LCP 172, CLS 0.0245, TBT 34 (longest 69); frame js 1.8/4.1; heap 2.7 MB; 0 KB
+double-integrals-volume cpu4 t1 [ogl→ogl, slow4g, warm]: first 567 ms, LCP 180, CLS 0.0245, TBT 54 (longest 72); frame js 1.4/3.7; heap 2.7 MB; 0 KB
+iterated-integrals cpu4 t0 [ogl→ogl, slow4g, warm]: first 840 ms, LCP 220, CLS 0.066, TBT 105 (longest 155); frame js 1.8/3.2; heap 2.8 MB; 0 KB
+iterated-integrals cpu4 t1 [ogl→ogl, slow4g, warm]: first 681 ms, LCP 184, CLS 0.066, TBT 33 (longest 78); frame js 1.9/4.6; heap 2.8 MB; 0 KB
+polar-double-integrals cpu4 t0 [ogl→ogl, slow4g, warm]: first 593 ms, LCP 224, CLS 0.0456, TBT 19 (longest 65); frame js 1.3/3; heap 2.7 MB; 0 KB
+polar-double-integrals cpu4 t1 [ogl→ogl, slow4g, warm]: first 506 ms, LCP 188, CLS 0.0456, TBT 1 (longest 51); frame js 1.1/3.1; heap 2.7 MB; 0 KB
+triple-integrals cpu4 t0 [ogl→ogl, slow4g, warm]: first 432 ms, LCP 180, CLS 0.0635, TBT 0 (longest 0); frame js 1.3/4; heap 2.7 MB; 0 KB
+triple-integrals cpu4 t1 [ogl→ogl, slow4g, warm]: first 545 ms, LCP 196, CLS 0.0635, TBT 19 (longest 69); frame js 1.3/3.8; heap 2.7 MB; 0 KB
+cylindrical-spherical-integrals cpu4 t0 [ogl→ogl, slow4g, warm]: first 650 ms, LCP 212, CLS 0.0648, TBT 23 (longest 72); frame js 1.7/5.4; heap 2.8 MB; 0 KB
+cylindrical-spherical-integrals cpu4 t1 [ogl→ogl, slow4g, warm]: first 700 ms, LCP 160, CLS 0.0648, TBT 105 (longest 87); frame js 1.4/3.7; heap 2.8 MB; 0 KB
+jacobian-transformations cpu4 t0 [ogl, slow4g, warm]: first 553 ms, LCP 520, CLS 0.0691, TBT 60 (longest 110); frame js –; heap 2.5 MB; 0 KB
+jacobian-transformations cpu4 t1 [ogl, slow4g, warm]: first 483 ms, LCP 396, CLS 0.0581, TBT 91 (longest 139); frame js –; heap 2.5 MB; 0 KB
+mass-centre-of-mass cpu4 t0 [ogl→ogl, slow4g, warm]: first 571 ms, LCP 144, CLS 0.044, TBT 14 (longest 57); frame js 1/2.1; heap 2.6 MB; 0 KB
+mass-centre-of-mass cpu4 t1 [ogl→ogl, slow4g, warm]: first 668 ms, LCP 196, CLS 0.044, TBT 16 (longest 61); frame js 1.7/4.7; heap 2.6 MB; 0 KB
+wrote /home/claude/work/3c1/perf/slow4g-warm-after.json

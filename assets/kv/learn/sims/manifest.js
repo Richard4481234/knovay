@@ -183,6 +183,26 @@ export const SIMS = {
     },
     state: { surf: 'choice', k: 'number', which: 'choice', px: 'number', py: 'number', z: 'number', fxx: 'number', fxy: 'number', fyy: 'number', D: 'number', l1: 'number', l2: 'number', test: 'number', verdict: 'choice', right: 'number', line: 'number', changes: 'number' },
   },
+  order2: {
+    title: 'One region, two orders of integration',
+    controls: {
+      order: { type: 'choice', values: ['yx', 'xy'], label: 'Slices' },
+      lo: { type: 'choice', values: ['0', 'y', 'y2', 'sqrty'], label: 'Each horizontal slice starts at x =' },
+      hi: { type: 'choice', values: ['y', 'y2', 'sqrty', '1'], label: 'and ends at x =' },
+      s: { type: 'number', min: 0, max: 1, step: 0.05, label: 'Slice at', unit: '' },
+    },
+    state: { order: 'choice', lo: 'choice', hi: 'choice', s: 'number', sliceT: 'number', sliceC: 'number', match: 'number', mirror: 'number', reversed: 'number', areaC: 'number', areaT: 'number', valueC: 'number', valueT: 'number', changes: 'number' },
+  },
+  unwrap: {
+    title: 'A disc cut into rings, unwrapped into strips',
+    controls: {
+      R: { type: 'number', min: 0.5, max: 3, step: 0.5, label: 'Radius R', unit: '' },
+      n: { type: 'number', min: 1, max: 40, step: 1, label: 'Number of rings n', unit: '' },
+      rule: { type: 'choice', values: ['inner', 'middle', 'outer'], label: 'Each strip is as long as the ring’s' },
+      k: { type: 'number', min: 1, max: 40, step: 1, label: 'Highlighted ring', unit: '' },
+    },
+    state: { R: 'number', n: 'number', rule: 'choice', k: 'number', dr: 'number', area: 'number', strips: 'number', err: 'number', relerr: 'number', ring: 'number', ringApprox: 'number', ringRatio: 'number', first: 'number', noR: 'number', changes: 'number' },
+  },
   box: {
     title: 'An open box made from a fixed amount of material',
     controls: {

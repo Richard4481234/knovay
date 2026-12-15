@@ -1,0 +1,727 @@
+{
+ "ranOn": "2026-12-14T22:12:22.830Z",
+ "note": "Headless Chrome in a cloud workspace (2 CPU cores), software-rendered WebGL (no GPU), served locally without compression. Not a device measurement.",
+ "mode": "load",
+ "renderer": "canvas",
+ "net": "none",
+ "cache": "cold",
+ "trials": 2,
+ "rows": [
+  {
+   "slug": "double-integrals-volume",
+   "cpu": 1,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 421,
+   "load": {
+    "lcp": 208,
+    "cls": 0.0247,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 1.8,
+    "p95": 2.6
+   },
+   "heapMB": 2.8,
+   "transferKB": 656,
+   "errors": []
+  },
+  {
+   "slug": "double-integrals-volume",
+   "cpu": 1,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 258,
+   "load": {
+    "lcp": 124,
+    "cls": 0.0247,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 2.1,
+    "p95": 5.3
+   },
+   "heapMB": 2.8,
+   "transferKB": 656,
+   "errors": []
+  },
+  {
+   "slug": "double-integrals-volume",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 829,
+   "load": {
+    "lcp": 256,
+    "cls": 0.0248,
+    "tbt": 116,
+    "longest": 166
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 6.3,
+    "p95": 13.7
+   },
+   "heapMB": 2.8,
+   "transferKB": 656,
+   "errors": []
+  },
+  {
+   "slug": "double-integrals-volume",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 678,
+   "load": {
+    "lcp": 196,
+    "cls": 0.0247,
+    "tbt": 89,
+    "longest": 137
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 1.9,
+    "p95": 7
+   },
+   "heapMB": 2.8,
+   "transferKB": 656,
+   "errors": []
+  },
+  {
+   "slug": "iterated-integrals",
+   "cpu": 1,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 407,
+   "load": {
+    "lcp": 152,
+    "cls": 0.066,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 2.5,
+    "p95": 4.8
+   },
+   "heapMB": 3.1,
+   "transferKB": 644,
+   "errors": []
+  },
+  {
+   "slug": "iterated-integrals",
+   "cpu": 1,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 339,
+   "load": {
+    "lcp": 120,
+    "cls": 0.066,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 2.6,
+    "p95": 4.2
+   },
+   "heapMB": 3.1,
+   "transferKB": 644,
+   "errors": []
+  },
+  {
+   "slug": "iterated-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 893,
+   "load": {
+    "lcp": 216,
+    "cls": 0.066,
+    "tbt": 160,
+    "longest": 122
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 10.1,
+    "p95": 17.8
+   },
+   "heapMB": 3.1,
+   "transferKB": 644,
+   "errors": []
+  },
+  {
+   "slug": "iterated-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 917,
+   "load": {
+    "lcp": 280,
+    "cls": 0.066,
+    "tbt": 148,
+    "longest": 112
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 11.3,
+    "p95": 21.6
+   },
+   "heapMB": 3.1,
+   "transferKB": 644,
+   "errors": []
+  },
+  {
+   "slug": "polar-double-integrals",
+   "cpu": 1,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 317,
+   "load": {
+    "lcp": 120,
+    "cls": 0.0456,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 1.8,
+    "p95": 3
+   },
+   "heapMB": 2.5,
+   "transferKB": 630,
+   "errors": []
+  },
+  {
+   "slug": "polar-double-integrals",
+   "cpu": 1,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 264,
+   "load": {
+    "lcp": 132,
+    "cls": 0.0456,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 2.1,
+    "p95": 3.9
+   },
+   "heapMB": 2.5,
+   "transferKB": 630,
+   "errors": []
+  },
+  {
+   "slug": "polar-double-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 1039,
+   "load": {
+    "lcp": 244,
+    "cls": 0.0456,
+    "tbt": 267,
+    "longest": 186
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 7.9,
+    "p95": 12.2
+   },
+   "heapMB": 2.5,
+   "transferKB": 630,
+   "errors": []
+  },
+  {
+   "slug": "polar-double-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 920,
+   "load": {
+    "lcp": 352,
+    "cls": 0.0456,
+    "tbt": 105,
+    "longest": 102
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 8.1,
+    "p95": 12.1
+   },
+   "heapMB": 2.5,
+   "transferKB": 630,
+   "errors": []
+  },
+  {
+   "slug": "triple-integrals",
+   "cpu": 1,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 339,
+   "load": {
+    "lcp": 132,
+    "cls": 0.0637,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 5.6,
+    "p95": 8.6
+   },
+   "heapMB": 2.8,
+   "transferKB": 629,
+   "errors": []
+  },
+  {
+   "slug": "triple-integrals",
+   "cpu": 1,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 312,
+   "load": {
+    "lcp": 132,
+    "cls": 0.0637,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 3.5,
+    "p95": 5.8
+   },
+   "heapMB": 2.8,
+   "transferKB": 629,
+   "errors": []
+  },
+  {
+   "slug": "triple-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 838,
+   "load": {
+    "lcp": 316,
+    "cls": 0.0637,
+    "tbt": 123,
+    "longest": 130
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 16.1,
+    "p95": 21.5
+   },
+   "heapMB": 2.8,
+   "transferKB": 629,
+   "errors": []
+  },
+  {
+   "slug": "triple-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 661,
+   "load": {
+    "lcp": 220,
+    "cls": 0.0637,
+    "tbt": 100,
+    "longest": 115
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 15.9,
+    "p95": 27.9
+   },
+   "heapMB": 2.8,
+   "transferKB": 629,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 1,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 326,
+   "load": {
+    "lcp": 128,
+    "cls": 0.065,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 5.3,
+    "p95": 10.4
+   },
+   "heapMB": 2.6,
+   "transferKB": 629,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 1,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 287,
+   "load": {
+    "lcp": 112,
+    "cls": 0.065,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 7.5,
+    "p95": 9.5
+   },
+   "heapMB": 2.6,
+   "transferKB": 629,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 945,
+   "load": {
+    "lcp": 280,
+    "cls": 0.065,
+    "tbt": 267,
+    "longest": 185
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 26.9,
+    "p95": 72.9
+   },
+   "heapMB": 2.6,
+   "transferKB": 629,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 1114,
+   "load": {
+    "lcp": 356,
+    "cls": 0.065,
+    "tbt": 285,
+    "longest": 147
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 24.8,
+    "p95": 30.7
+   },
+   "heapMB": 2.6,
+   "transferKB": 629,
+   "errors": []
+  },
+  {
+   "slug": "jacobian-transformations",
+   "cpu": 1,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": null,
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 218,
+   "load": {
+    "lcp": 232,
+    "cls": 0.0691,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": null,
+   "heapMB": 2.5,
+   "transferKB": 668,
+   "errors": []
+  },
+  {
+   "slug": "jacobian-transformations",
+   "cpu": 1,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": null,
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 229,
+   "load": {
+    "lcp": 240,
+    "cls": 0.0691,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": null,
+   "heapMB": 2.5,
+   "transferKB": 668,
+   "errors": []
+  },
+  {
+   "slug": "jacobian-transformations",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": null,
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 729,
+   "load": {
+    "lcp": 708,
+    "cls": 0.0691,
+    "tbt": 152,
+    "longest": 202
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": null,
+   "heapMB": 2.5,
+   "transferKB": 668,
+   "errors": []
+  },
+  {
+   "slug": "jacobian-transformations",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": null,
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 940,
+   "load": {
+    "lcp": 932,
+    "cls": 0.0691,
+    "tbt": 103,
+    "longest": 153
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": null,
+   "heapMB": 2.5,
+   "transferKB": 668,
+   "errors": []
+  },
+  {
+   "slug": "mass-centre-of-mass",
+   "cpu": 1,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 431,
+   "load": {
+    "lcp": 164,
+    "cls": 0.0442,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 8,
+    "p95": 14
+   },
+   "heapMB": 2.4,
+   "transferKB": 628,
+   "errors": []
+  },
+  {
+   "slug": "mass-centre-of-mass",
+   "cpu": 1,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 433,
+   "load": {
+    "lcp": 132,
+    "cls": 0.0442,
+    "tbt": 13,
+    "longest": 63
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 7.8,
+    "p95": 11.4
+   },
+   "heapMB": 2.4,
+   "transferKB": 628,
+   "errors": []
+  },
+  {
+   "slug": "mass-centre-of-mass",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 887,
+   "load": {
+    "lcp": 268,
+    "cls": 0.0442,
+    "tbt": 221,
+    "longest": 151
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 29.2,
+    "p95": 43.8
+   },
+   "heapMB": 2.4,
+   "transferKB": 628,
+   "errors": []
+  },
+  {
+   "slug": "mass-centre-of-mass",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "canvas",
+   "backend": "canvas",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 789,
+   "load": {
+    "lcp": 252,
+    "cls": 0.0442,
+    "tbt": 198,
+    "longest": 118
+   },
+   "examples": null,
+   "rapid": null,
+   "frameJs": {
+    "median": 25.2,
+    "p95": 39.3
+   },
+   "heapMB": 2.4,
+   "transferKB": 628,
+   "errors": []
+  }
+ ]
+}
