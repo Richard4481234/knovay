@@ -44,7 +44,7 @@ Three results looked wrong:
   finishing afterwards. It never happened in 56 pairs here, but now each page builds those results into new objects and
   stops if newer inputs arrived meanwhile.
 - **The device check** now records when its tab is hidden, or the browser holds back its timers, and marks every page
-  checked during such a time as not valid, naming the pages to repeat (`?only=C6,C7`). It also asks the tester to keep
+  checked during such a time as not valid, naming the pages to repeat (`#only-c6-c7` at the end of the address). It also asks the tester to keep
   the tab in front.
 
 ## Checks on this branch
