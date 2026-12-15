@@ -58,7 +58,7 @@ export function boundsForm(el, { order, bounds, onChange, prefix = 'c3-b' }) {
 // a calculation still running after 1.5 s (once), its cancellation, and its failure. Results are announced by their
 // own live readouts when they arrive; input errors by their alerts.
 export function integrals({ status, cancel, onDone }) {
-  let started = 0, slowTimer = 0;
+  let started = 0, slowTimer = 0, req = 0;
   // 3C.1: when the Cancel button disappears while it has the focus (pressed, or the calculation ended), the focus moves
   // to the status line, which says what happened, instead of being lost
   const busy = (on) => {
@@ -69,7 +69,15 @@ export function integrals({ status, cancel, onDone }) {
     document.documentElement.toggleAttribute('data-c3-busy', on); if (!on) clearTimeout(slowTimer);
   };
   const runner = jobRunner(new URL('./integral-worker.js', import.meta.url), runIntegralJob, {
-    onDone: (out) => { busy(false); setText(status, ''); const by = {}; for (const it of out.items) by[it.key] = it.result; onDone(by, { cancelled: false }); },
+    // 3C.2: a page whose onDone is asynchronous (C2 and C7 add exact sums and centres after the worker's results) stays
+    // marked busy until that has finished and the results are shown, so that "not busy" always means "showing the
+    // results of the latest inputs". A newer request or a cancellation takes over the mark.
+    onDone: (out) => {
+      const id = req; busy(false); setText(status, '');
+      const by = {}; for (const it of out.items) by[it.key] = it.result;
+      const p = onDone(by, { cancelled: false });
+      if (p && typeof p.then === 'function') { document.documentElement.setAttribute('data-c3-busy', ''); p.finally(() => { if (id === req) document.documentElement.removeAttribute('data-c3-busy'); }); }
+    },
     onError: (m) => { busy(false); setText(status, `The calculation failed: ${m}`); announce(`The calculation failed: ${m}`); onDone({}, { failed: m }); },
     onProgress: (p) => {
       const secs = ((performance.now() - started) / 1000).toFixed(1);
@@ -77,15 +85,15 @@ export function integrals({ status, cancel, onDone }) {
       setText(status, `Calculating${p.of > 1 ? ` (${p.item + 1} of ${p.of})` : ''}: ${what}${p.evaluations ? `, ${grouped(p.evaluations)} evaluations` : ''}${p.pieces ? ` on ${grouped(p.pieces)} pieces` : ''} (${secs} s).`);
     },
   });
-  if (cancel) cancel.addEventListener('click', () => { runner.cancel(); busy(false); const t = 'Cancelled. Nothing was computed for these settings; change a setting or choose an example to start again.'; setText(status, t); announce(t); onDone({}, { cancelled: true }); });
+  if (cancel) cancel.addEventListener('click', () => { req++; runner.cancel(); busy(false); const t = 'Cancelled. Nothing was computed for these settings; change a setting or choose an example to start again.'; setText(status, t); announce(t); onDone({}, { cancelled: true }); });
   return {
     run(items) {
-      started = performance.now(); busy(true); setText(status, 'Calculating…'); runner.request({ items });
+      req++; started = performance.now(); busy(true); setText(status, 'Calculating…'); runner.request({ items });
       clearTimeout(slowTimer);
       slowTimer = setTimeout(() => { if (document.documentElement.hasAttribute('data-c3-busy')) announce('Still calculating. The Cancel button stops the calculation.'); }, 1500);
     },
     get usingWorker() { return runner.usingWorker; },
-    cancel() { runner.cancel(); busy(false); },
+    cancel() { req++; runner.cancel(); busy(false); },
   };
 }
 

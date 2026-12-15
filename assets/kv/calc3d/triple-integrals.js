@@ -62,8 +62,9 @@ function readouts() {
   if (res.V) showResult($('#c3-vol'), res.V, { name: 'The volume', digits: 6, hint: res.I && res.I.kind === 'unresolved' ? '' : roundRegionHint(res.V, 'cartesian3', JSON.stringify(bounds)) }); else showResult($('#c3-vol'), null);
   ordersTable();
 }
+let tableFor = 0;   // 3C.2: the newest call; an older one that resumes after its exact comparison stops
 async function ordersTable() {
-  const el = $('#c3-orders'); if (!preset || !fromPreset) { el.innerHTML = ''; return; }
+  const mine = ++tableFor, el = $('#c3-orders'); if (!preset || !fromPreset) { el.innerHTML = ''; return; }
   const rows = [], vals = [];
   for (const o of Object.keys(preset.orders)) {
     const r = o === ord ? res.I : res[`o:${o}`];
@@ -73,6 +74,7 @@ async function ordersTable() {
   let verdict = '';
   if (vals.length === Object.keys(preset.orders).length && vals.every((r) => r.kind === 'exact')) {
     const ks = await Promise.all(vals.map((r) => kpFrom(r.kp)));
+    if (mine !== tableFor) return;
     verdict = ks.every((k) => k.sub(ks[0]).isZero()) ? `All ${vals.length} orders give exactly ${vals[0].text}.` : 'The orders do not all agree exactly: one description must be wrong.';
   } else if (vals.length === Object.keys(preset.orders).length && vals.every((r) => r.kind === 'exact' || r.kind === 'approx')) {
     const tol = vals.reduce((s, r) => s + (r.kind === 'approx' ? r.error.value : 0), 0), spread = Math.max(...vals.map((r) => r.value)) - Math.min(...vals.map((r) => r.value));

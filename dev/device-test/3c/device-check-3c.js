@@ -120,6 +120,26 @@ addEventListener('resize', () => {
 });
 
 // ---------------------------------------------------------------- measuring
+// 3C.2: when this tab is hidden (another tab in front, the window minimized or covered), browsers stop drawing and slow
+// timers to about once a second, so frame rates, first pictures and "settled" times measured then are not the page's.
+// Such periods are recorded in two ways: the page's visibility, and a timer that should fire every 250 ms (a gap of
+// 0.9 s or more means the browser held it back, or the page could not respond). A page checked during one is marked in
+// the table and the summary.
+const hiddenSpans = [];
+let lastTick = performance.now();
+setInterval(() => { const now = performance.now(); if (now - lastTick > 900) hiddenSpans.push([lastTick, now]); lastTick = now; }, 250);
+let hiddenSince = document.hidden ? performance.now() : null;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenSince = performance.now();
+  else if (hiddenSince != null) { hiddenSpans.push([hiddenSince, performance.now()]); hiddenSince = null; }
+});
+// the time in [a, b] covered by any recorded span (the spans can overlap: merged first)
+const hiddenDuring = (a, b) => {
+  const spans = [...hiddenSpans, ...(hiddenSince != null ? [[hiddenSince, b]] : [])].map(([x, y]) => [Math.max(x, a), Math.min(y, b)]).filter(([x, y]) => y > x).sort((u, v) => u[0] - v[0]);
+  let total = 0, end = -Infinity;
+  for (const [x, y] of spans) { if (y <= end) continue; total += y - Math.max(x, end); end = y; }
+  return r0(total);
+};
 // Long tasks of a same-origin frame are reported to this page too (where the browser reports long tasks at all)
 const tasks = [];
 if (LONGTASKS) { try { new PerformanceObserver((l) => { for (const e of l.getEntries()) tasks.push([e.startTime, e.duration]); }).observe({ type: 'longtask' }); } catch (e) { /* not available */ } }
@@ -167,7 +187,12 @@ async function turnAndZoom(w) {
   return { fps: +(160 / secs).toFixed(1), jsMedian: q(0.5), jsP95: q(0.95), longTasks: LONGTASKS ? tasks.length - t : null };
 }
 function snapshot(doc) { return { hash: doc.defaultView.location.hash, result: ['#c3-int', '#c3-M', '#c3-fint', '#c3-sign'].map((s) => (doc.querySelector(s) || {}).textContent || '').join('|') }; }
-async function checkPage(p, { canvas = false } = {}) {
+async function checkPage(p, opts = {}) {
+  const t0 = performance.now(), r = await checkPageInner(p, opts);
+  r.hiddenMs = hiddenDuring(t0, performance.now());
+  return r;
+}
+async function checkPageInner(p, { canvas = false } = {}) {
   const r = { page: p.id, title: p.title, url: urlOf(p, canvas), canvas };
   const errs = [];
   const watch = (w) => { try { w.addEventListener('error', (e) => errs.push(String(e.message || e))); w.addEventListener('unhandledrejection', (e) => errs.push(String(e.reason && e.reason.message || e.reason))); } catch (e) { /* cross-origin */ } };
@@ -249,8 +274,8 @@ const ms = (x) => (x == null ? '—' : x < 16 ? 'under 16 ms' : `${x} ms`);
 function render() {
   $('#auto').innerHTML = results.map((r) => {
     if (r.error) return `<tr><th scope="row">${esc(r.page)}${r.canvas ? ' (Canvas)' : ''}</th><td colspan="9" class="fail">${esc(r.error)}</td></tr>`;
-    const t = r.turn;
-    return `<tr><th scope="row">${esc(r.page)}${r.canvas ? ' (Canvas)' : ''}</th><td>${esc(r.drawnWith)}</td>${cell(ms(r.firstPictureMs), r.firstPictureMs == null ? false : r.firstPictureMs <= TARGET.firstMs)}`
+    const t = r.turn, hid = r.hiddenMs > 0 ? `<br><span class="fail">checked while this tab was hidden or held back for ${(r.hiddenMs / 1000).toFixed(1)} s: not valid</span>` : '';
+    return `<tr><th scope="row">${esc(r.page)}${r.canvas ? ' (Canvas)' : ''}${hid}</th><td>${esc(r.drawnWith)}</td>${cell(ms(r.firstPictureMs), r.firstPictureMs == null ? false : r.firstPictureMs <= TARGET.firstMs)}`
       + `${cell(t ? `${t.fps} fps, ${t.jsMedian} ms JS` : '—', t ? t.fps >= TARGET.fps : null)}`
       + `${cell(r.canvas ? '—' : ms(r.tapMedianMs), r.tapMedianMs == null ? null : r.tapMedianMs <= TARGET.tapMs)}`
       + `${cell(r.canvas ? '—' : r.calcMaxMs == null ? '—' : `${r.calcMaxMs} ms (${r.slowestExample})`, null)}`
@@ -277,7 +302,8 @@ $('#run').addEventListener('click', async () => {
     render(); save(); summary();
   }
   frameEl().src = 'about:blank'; $('#frame-box').hidden = true;
-  status.textContent = `Done: ${all.length} checks (${BASE.config}). Now try the pages yourself (step 4).`; btn.disabled = false;
+  const hidden = results.filter((r) => r.hiddenMs > 0).map((r) => `${r.page}${r.canvas ? ' (Canvas)' : ''}`);
+  status.textContent = `Done: ${all.length} checks (${BASE.config}).${hidden.length ? ` This tab was hidden or held back during ${hidden.join(', ')}: please run those again with the tab in front (add ?only=${[...new Set(hidden.map((h) => h.split(' ')[0]))].join(',')} to this page's address).` : ''} Now try the pages yourself (step 4).`; btn.disabled = false;
 });
 
 // ---------------------------------------------------------------- by hand
@@ -345,6 +371,7 @@ function summary() {
   if (!results.length) L.push('  not run');
   for (const r of results) {
     if (r.error) { L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: ${r.error}`); continue; }
+    if (r.hiddenMs > 0) L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: CHECKED WHILE THIS TAB WAS HIDDEN OR HELD BACK for ${(r.hiddenMs / 1000).toFixed(1)} s (another tab or window in front, or the browser slowed it): its timings, frame rate and rapid-tap result are not valid; check it again with the tab in front`);
     L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: ${r.drawnWith}; first picture ${ms(r.firstPictureMs)}${r.secondVisitMs != null ? `, second visit ${ms(r.secondVisitMs)}` : ''}; at load: ${lt(r.loadTasks)}`);
     if (r.turn) L.push(`    turning and zooming: ${r.turn.fps} frames/s, JavaScript ${r.turn.jsMedian} ms per frame (95%: ${r.turn.jsP95} ms)${r.turn.longTasks != null ? `, ${r.turn.longTasks} long tasks` : ''}`);
     if (r.examples) L.push(`    examples: picture after a tap ${ms(r.tapMedianMs)} (median); slowest calculation ${ms(r.calcMaxMs)}${r.slowestExample ? ` (${r.slowestExample})` : ''}; longest task during an example ${LONGTASKS ? `${Math.max(0, ...r.examples.map((e) => (e.tasks ? e.tasks.longest : 0)))} ms` : 'not reported'}`);

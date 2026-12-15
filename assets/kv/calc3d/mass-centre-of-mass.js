@@ -27,10 +27,19 @@ const dims = () => SYSTEMS[sys].dims, coords = () => (dims() === 2 ? ['x', 'y'] 
 
 let form = boundsForm($('#c3-bounds'), { order: ORD[sys], bounds, onChange: onBounds });
 function onBounds(spec, { byLearner }) { bounds = spec.bounds; if (byLearner) { fromPreset = false; recompute(true); } }
-const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: async (by, st) => { res = st.cancelled || st.failed ? {} : by; regionNotes(res.chk); symmetry(res.sym); await centres(); readouts(); runCheck(); drawMarks(); } });
+// 3C.2: the centres are computed after an await (exact ratios), so a completion that resumes after the inputs have
+// changed stops there: it never shows an older example's centre, nor mixes one example's mass with another's moments
+let shown = 0;
+const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: async (by, st) => {
+  const mine = ++shown, r = st.cancelled || st.failed ? {} : by;
+  res = r; regionNotes(r.chk); symmetry(r.sym);
+  const c = await centresOf(r);
+  if (mine !== shown) return;
+  centre = c.centre; centroid = c.centroid; readouts(); runCheck(); drawMarks();
+} });
 
 function recompute(byLearner) {
-  lastByLearner = byLearner;
+  lastByLearner = byLearner; shown++;   // a completion still on its way is for older inputs
   if (!F) return;
   const own = SYSTEMS[sys].integrand, stray = ALL.filter((v) => !own.includes(v) && !S.freeOf(F.expr, v));
   setText($('#c3-f-msg'), stray.length ? `With these coordinates the density may use ${own.map(sym).join(', ')}; not ${stray.map(sym).join(', ')}.` : '');
@@ -55,7 +64,7 @@ function recompute(byLearner) {
 const sym = (v) => ({ theta: 'θ', rho: 'ρ', phi: 'φ' }[v] || v);
 const num = (r) => r && (r.kind === 'exact' || r.kind === 'approx');
 // the centre of mass and the centroid: exact ratios where the integrals are exact and the mass is a single power of π
-async function centres() {
+async function centresOf(res) {   // from one completion's results only
   const one = async (mass, pre) => {
     if (!num(mass) || !(Math.abs(mass.value) > 0)) return null;
     const out = [];
@@ -67,7 +76,7 @@ async function centres() {
     }
     return out;
   };
-  centre = await one(res.M, 'm'); centroid = await one(res.V, 'v');
+  return { centre: await one(res.M, 'm'), centroid: await one(res.V, 'v') };
 }
 function readouts() {
   const two = dims() === 2;
