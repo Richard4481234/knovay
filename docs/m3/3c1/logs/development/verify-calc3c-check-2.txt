@@ -1,0 +1,158 @@
+calc3c: 1680 exact checks, 1276 floating-point checks, 22 heuristic checks, 18 unresolved by the engine, 10 failure(s)
+  exact activities order2: 395
+  exact activities unwrap: 1
+  exact adversarial (bound labelled honestly): 21
+  exact adversarial (estimate covers the error): 21
+  exact adversarial (interval bound): 21
+  exact adversarial (no "certified"): 21
+  exact adversarial (no number): 1
+  exact adversarial (refusal witness): 6
+  exact adversarial (refused): 6
+  exact c1 claims: 4
+  exact c1 integral: 10
+  exact c1 integral (bound labelled honestly): 3
+  exact c1 integral (estimate covers the error): 3
+  exact c1 integral (exact: region validity reported): 10
+  exact c1 integral (interval bound): 3
+  exact c1 integral (no "certified"): 3
+  exact c1 sums (exact): 119
+  exact c2 Fubini: 3
+  exact c2 Fubini (∬|f| infinite): 1
+  exact c2 orders: 13
+  exact c2 orders (bound labelled honestly): 6
+  exact c2 orders (estimate covers the error): 6
+  exact c2 orders (exact: region validity reported): 13
+  exact c2 orders (interval bound): 6
+  exact c2 orders (no "certified"): 6
+  exact c2 same region: 7
+  exact c2 written counterexample: 1
+  exact c3 Cartesian (bound labelled honestly): 3
+  exact c3 Cartesian (estimate covers the error): 3
+  exact c3 Cartesian (interval bound): 3
+  exact c3 Cartesian (no "certified"): 3
+  exact c3 claims: 6
+  exact c3 with r: 6
+  exact c3 with r (bound labelled honestly): 2
+  exact c3 with r (estimate covers the error): 2
+  exact c3 with r (exact: region validity reported): 6
+  exact c3 with r (interval bound): 2
+  exact c3 with r (no "certified"): 2
+  exact c3 without r: 6
+  exact c3 without r (bound labelled honestly): 2
+  exact c3 without r (estimate covers the error): 2
+  exact c3 without r (exact: region validity reported): 6
+  exact c3 without r (interval bound): 2
+  exact c3 without r (no "certified"): 2
+  exact c4 orders: 17
+  exact c4 orders (bound labelled honestly): 2
+  exact c4 orders (estimate covers the error): 2
+  exact c4 orders (exact: region validity reported): 17
+  exact c4 orders (interval bound): 2
+  exact c4 orders (no "certified"): 2
+  exact c5 the other system (bound labelled honestly): 4
+  exact c5 the other system (estimate covers the error): 4
+  exact c5 the other system (interval bound): 4
+  exact c5 the other system (no "certified"): 4
+  exact c5 volume element: 2
+  exact c5 with the factor: 6
+  exact c5 with the factor (bound labelled honestly): 2
+  exact c5 with the factor (estimate covers the error): 2
+  exact c5 with the factor (exact: region validity reported): 6
+  exact c5 with the factor (interval bound): 2
+  exact c5 with the factor (no "certified"): 2
+  exact c5 without the factor: 6
+  exact c5 without the factor (bound labelled honestly): 2
+  exact c5 without the factor (estimate covers the error): 2
+  exact c5 without the factor (exact: region validity reported): 6
+  exact c5 without the factor (interval bound): 2
+  exact c5 without the factor (no "certified"): 2
+  exact c6 change of variables: 8
+  exact c6 change of variables (bound labelled honestly): 6
+  exact c6 change of variables (estimate covers the error): 6
+  exact c6 change of variables (exact: region validity reported): 8
+  exact c6 change of variables (interval bound): 6
+  exact c6 change of variables (no "certified"): 6
+  exact c6 det J: 15
+  exact c6 det at the point: 15
+  exact c6 direct: 2
+  exact c6 direct (bound labelled honestly): 2
+  exact c6 direct (estimate covers the error): 2
+  exact c6 direct (exact: region validity reported): 2
+  exact c6 direct (interval bound): 2
+  exact c6 direct (no "certified"): 2
+  exact c6 integral of |det J|: 10
+  exact c6 integral of |det J| (bound labelled honestly): 4
+  exact c6 integral of |det J| (estimate covers the error): 4
+  exact c6 integral of |det J| (exact: region validity reported): 10
+  exact c6 integral of |det J| (interval bound): 4
+  exact c6 integral of |det J| (no "certified"): 4
+  exact c6 overlap: 5
+  exact c6 sign: 15
+  exact c6 sign (exact proof, independently): 3
+  exact c6 sign (exact witnesses are polynomial): 4
+  exact c6 sign (witnesses): 5
+  exact c6 signed integral: 15
+  exact c6 signed integral (exact: region validity reported): 15
+  exact c7 centre (exact): 24
+  exact c7 mass: 10
+  exact c7 mass (exact: region validity reported): 10
+  exact c7 moments: 24
+  exact c7 moments (exact: region validity reported): 24
+  exact c7 symmetry: 20
+  exact checks: 5
+  exact improper (kind, SymPy): 7
+  exact improper (neutral wording): 7
+  exact improper (not computed): 7
+  exact improper (witness): 7
+  exact regions numeric (bound labelled honestly): 20
+  exact regions numeric (estimate covers the error): 20
+  exact regions numeric (interval bound): 20
+  exact regions numeric (no "certified"): 20
+  exact regions random: 46
+  exact regions random (exact: region validity reported): 46
+  exact regions refusal: 7
+  exact regions refusal (bounds): 3
+  exact regions refusal (witness): 4
+  exact scale (exact): 4
+  exact scale (numerical): 14
+  exact shapes box2: 14
+  exact shapes box3: 8
+  exact shapes polygon: 10
+  exact shapes polytope: 4
+  exact shapes tetra: 8
+  exact shapes triangle: 14
+  exact sign proofs (a proof is right: no negative value on an exact 17 × 17 grid): 27
+  exact sign proofs (a refutation is right: a negative value at an exact dyadic point): 6
+  exact sign proofs (an independent Bernstein test agrees): 27
+  exact sign proofs (strict: no zero or negative value on the grid): 13
+  exact trig: 70
+  exact validity (a non-region is not computed): 1
+  exact validity (bound labelled honestly): 19
+  exact validity (exact claims are polynomial): 3
+  exact validity (exact: region validity reported): 9
+  exact validity (no "certified"): 19
+  exact validity (order, decided exactly by SymPy): 3
+  exact validity (results report the region check): 28
+  float activities order2: 512
+  float activities unwrap: 720
+  float c1 sums (exact) (symbolic undecided): 1
+  float c1 sums (float): 36
+  float c2 Fubini illustration: 2
+  float c2 same region (25 digits): 1
+  float c6 multiplicity: 4
+  heuristic c6 area counted once: 7
+  heuristic c6 squares: 15
+  unresolved adversarial: 2
+  unresolved c6 change of variables: 1
+  unresolved c6 integral of |det J|: 1
+  unresolved sign proofs: 14
+  FAIL {"area": "adversarial (refusal witness)", "kind": "exact", "detail": "tan across its pole: defined at {'u': [0.5, 0.5], 'point': [1.5, 0.5], 'coords': {'x': 1.5, 'y': 0.5}, 'why': 'cos(x) \u2260 0 (tangent)'}"}
+  FAIL {"area": "c1 sums (exact)", "kind": "float", "detail": "4 + 4*y^2 + 1*y^3 + 1*y^4 + -3*x + 4*x*y^3 + -3*x^2 + -1*x^2*y + 3*x^2*y^2 + -2*x^3*y + 1*x^4 8x8 ur: 7451633/262144 vs 7*2**(445/598)*3**(287/598)*5**(123/598)*7**(173/299)/3 (28.425724029541015625 vs 28.4257240295410154876804652154) at 40 digits"}
+  FAIL {"area": "checks", "kind": "exact", "detail": "cardioid pinch: {'name': 'cardioid pinch', 'spec': {'system': 'polar', 'order': ['r', 'theta'], 'bounds': {'r': ['0', '1 + cos(theta)'], 'theta': ['0', '2pi']}}, 'ok': True, 'problems': [], 'notes': [], 'overlap': False}"}
+  FAIL {"area": "improper (neutral wording)", "kind": "exact", "detail": "ln y on the square (converges to \u22121): The integrand is not defined at x \u2248 0, y \u2248 0, a point of the region (it needs y > 0 (logarithm)), so this is an improper integral. Improper integrals can converge or diverge; this page does not evaluate them, so no value is given. That says nothing about whether this one has a va
+  FAIL {"area": "improper (neutral wording)", "kind": "exact", "detail": "1/\u221ax on the square (converges to 2): The integrand is not defined at x \u2248 0, y \u2248 0, a point of the region (it needs x > 0 (square root, division)), so this is an improper integral. Improper integrals can converge or diverge; this page does not evaluate them, so no value is given. That says nothing about whether this o
+  FAIL {"area": "improper (neutral wording)", "kind": "exact", "detail": "1/r on the unit disc (converges to 2\u03c0): The integrand is not defined at r \u2248 0, \u03b8 \u2248 0, a point of the region (it needs x\u00b2 + y\u00b2 \u2260 0 (division)), so this is an improper integral. Improper integrals can converge or diverge; this page does not evaluate them, so no value is given. That says nothing abou
+  FAIL {"area": "improper (neutral wording)", "kind": "exact", "detail": "1/x\u00b2 on the square (diverges): The integrand is not defined at x \u2248 0, y \u2248 0, a point of the region (it needs x \u2260 0 (division)), so this is an improper integral. Improper integrals can converge or diverge; this page does not evaluate them, so no value is given. That says nothing about whether this one has a value
+  FAIL {"area": "improper (neutral wording)", "kind": "exact", "detail": "1/(x\u00b2 + y\u00b2) on the disc (diverges): The integrand is not defined at r \u2248 0, \u03b8 \u2248 0, a point of the region (it needs x\u00b2 + y\u00b2 \u2260 0 (division)), so this is an improper integral. Improper integrals can converge or diverge; this page does not evaluate them, so no value is given. That says nothing abo
+  FAIL {"area": "improper (neutral wording)", "kind": "exact", "detail": "sin(x)/x on the square (removable at x = 0): The integrand is not defined at x \u2248 0, y \u2248 0, a point of the region (it needs x \u2260 0 (division)), so this is an improper integral. Improper integrals can converge or diverge; this page does not evaluate them, so no value is given. That says nothing about whether this one ha
+  FAIL {"area": "improper (neutral wording)", "kind": "exact", "detail": "(x\u00b2 \u2212 y\u00b2)/(x \u2212 y) on the square (removable on the diagonal): The integrand is not defined at x \u2248 0, y \u2248 0, a point of the region (it needs x \u2212 y \u2260 0 (division)), so this is an improper integral. Improper integrals can converge or diverge; this page does not evaluate them, so no value is given

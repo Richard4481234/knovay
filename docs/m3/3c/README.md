@@ -1,5 +1,10 @@
 # Milestone 3C: multiple integrals — review package
 
+> **Superseded in part by Milestone 3C.1 (`docs/m3/3c1/`).** This package is kept as the record of 3C. Where they
+> differ, 3C.1 is current: "certified bound" is now "interval bound" (conditional where a check was only sampled); the
+> Linearia link is applied, with your wording; C6 says "orientation change detected" for typed maps; and the slowest
+> example's timing is reconciled (`docs/m3/3c1/02-guarantees-and-limitations.md` §2.4).
+
 **Status: implemented on a branch, not merged, not deployed.** Nothing here is live on knovay.com. Merging and
 deploying need your approval (§7 of `08-decisions.md`).
 

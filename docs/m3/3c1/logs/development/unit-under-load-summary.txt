@@ -1,0 +1,18 @@
+# npm test with four busy-loop processes competing for the two CPU cores (each ran for 300-400 s; the command meant
+# to stop them early did not match them, so the run labelled "unloaded" below was in fact still under load).
+# run-*: before the fix (wall-clock budget); after-fix-*: with the search test measuring CPU time.
+run-1.txt: # fail 0 # duration_ms 31556.317969 
+run-2.txt: # fail 1 # duration_ms 32252.323271 took 1131 ms
+run-3.txt: # fail 1 # duration_ms 31651.779985 took 1202 ms
+run-4.txt: # fail 1 # duration_ms 31210.509699 took 1127 ms
+run-5.txt: # fail 1 # duration_ms 31774.725375 took 1109 ms
+run-6.txt: # fail 1 # duration_ms 31199.802013 took 1227 ms
+run-7.txt: # fail 1 # duration_ms 29911.510954 took 1140 ms
+run-8.txt: # fail 1 # duration_ms 32934.379969 took 1104 ms
+after-fix-run-1.txt: # fail 0 # duration_ms 72988.39009
+after-fix-run-2.txt: # fail 0 # duration_ms 51775.999191
+after-fix-run-3.txt: # fail 0 # duration_ms 33053.257572
+after-fix-run-4.txt: # fail 0 # duration_ms 32046.827059
+after-fix-run-5.txt: # fail 0 # duration_ms 31868.02009
+after-fix-run-6.txt: # fail 0 # duration_ms 32053.62517
+after-fix-unloaded.txt: # fail 0 # duration_ms 29931.013545

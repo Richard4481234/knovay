@@ -1,0 +1,1910 @@
+
+> test
+> node --test "tests/unit/*.test.mjs" "tests/content/*.test.mjs"
+
+TAP version 13
+# Subtest: the Linearia panel on the homepage links to exactly its flagship explorers
+ok 1 - the Linearia panel on the homepage links to exactly its flagship explorers
+  ---
+  duration_ms: 2.423779
+  type: 'test'
+  ...
+# Subtest: the three Linearia flagships are among the homepage flagships, each with a preview taken from the explorer
+ok 2 - the three Linearia flagships are among the homepage flagships, each with a preview taken from the explorer
+  ---
+  duration_ms: 1.715491
+  type: 'test'
+  ...
+# Subtest: the homepage links to Linearia's pathway and guided activities, with counts from the data
+ok 3 - the homepage links to Linearia's pathway and guided activities, with counts from the data
+  ---
+  duration_ms: 1.1211
+  type: 'test'
+  ...
+# Subtest: the group counts written on the GeoProof and Calculo home pages match their cards and the registry
+ok 4 - the group counts written on the GeoProof and Calculo home pages match their cards and the registry
+  ---
+  duration_ms: 2.41458
+  type: 'test'
+  ...
+# Subtest: the Calculo 3D card: counts from the data, the public beta stage, the agreed wording, its own mark
+ok 5 - the Calculo 3D card: counts from the data, the public beta stage, the agreed wording, its own mark
+  ---
+  duration_ms: 1.954704
+  type: 'test'
+  ...
+# Subtest: the badge and its note come from data/curation.json, together
+ok 6 - the badge and its note come from data/curation.json, together
+  ---
+  duration_ms: 21.159826
+  type: 'test'
+  ...
+# Subtest: the badge sits above the headline; the note under the numbers; the icon is hidden from screen readers
+ok 7 - the badge sits above the headline; the note under the numbers; the icon is hidden from screen readers
+  ---
+  duration_ms: 0.416821
+  type: 'test'
+  ...
+# Subtest: the homepage has the video section, after the hero and before the labs
+ok 8 - the homepage has the video section, after the hero and before the labs
+  ---
+  duration_ms: 0.732027
+  type: 'test'
+  ...
+# Subtest: the player waits to be asked: controls, no autoplay, nothing preloaded but the poster, a fixed shape
+ok 9 - the player waits to be asked: controls, no autoplay, nothing preloaded but the poster, a fixed shape
+  ---
+  duration_ms: 0.241835
+  type: 'test'
+  ...
+# Subtest: every file it names is on knovay.com and exists: poster, video, captions
+ok 10 - every file it names is on knovay.com and exists: poster, video, captions
+  ---
+  duration_ms: 1.457849
+  type: 'test'
+  ...
+# Subtest: the video is web-ready and small: H.264 MP4 with its index first, under 8 MB; the poster under 60 KB
+ok 11 - the video is web-ready and small: H.264 MP4 with its index first, under 8 MB; the poster under 60 KB
+  ---
+  duration_ms: 6.541544
+  type: 'test'
+  ...
+# Subtest: captions and a description in words
+ok 12 - captions and a description in words
+  ---
+  duration_ms: 0.566999
+  type: 'test'
+  ...
+# Subtest: the numbers the video shows are right (ideal projectile, g = 9.81 m/s²; the homepage cubic f on [0, 4])
+ok 13 - the numbers the video shows are right (ideal projectile, g = 9.81 m/s²; the homepage cubic f on [0, 4])
+  ---
+  duration_ms: 0.393442
+  type: 'test'
+  ...
+# Subtest: the Content Security Policy allows the video from knovay.com only
+ok 14 - the Content Security Policy allows the video from knovay.com only
+  ---
+  duration_ms: 0.470112
+  type: 'test'
+  ...
+# Subtest: every explorer is in the registry, under the available linear algebra subject, counted like other simulations
+ok 15 - every explorer is in the registry, under the available linear algebra subject, counted like other simulations
+  ---
+  duration_ms: 2.219445
+  type: 'test'
+  ...
+# Subtest: the lab says plainly that it is not complete
+ok 16 - the lab says plainly that it is not complete
+  ---
+  duration_ms: 0.75886
+  type: 'test'
+  ...
+# Subtest: pages: hub and explorers have canonical URLs, structured data, the lab script as a module, and no inline scripts
+ok 17 - pages: hub and explorers have canonical URLs, structured data, the lab script as a module, and no inline scripts
+  ---
+  duration_ms: 6.492623
+  type: 'test'
+  ...
+# Subtest: navigation, homepage, sitemap and the lesson link the lab
+ok 18 - navigation, homepage, sitemap and the lesson link the lab
+  ---
+  duration_ms: 4.561117
+  type: 'test'
+  ...
+# Subtest: the shared lab strip lists Linearia once, after Calculo, in the same order as the site menu (public beta candidate)
+ok 19 - the shared lab strip lists Linearia once, after Calculo, in the same order as the site menu (public beta candidate)
+  ---
+  duration_ms: 0.61536
+  type: 'test'
+  ...
+# Subtest: Linearia’s pages are byte-identical to Knovay 2.2 (lesson pages: apart from the runtime’s version token)
+ok 20 - Linearia’s pages are byte-identical to Knovay 2.2 (lesson pages: apart from the runtime’s version token)
+  ---
+  duration_ms: 8.061974
+  type: 'test'
+  ...
+# Subtest: release candidate: Calculo 3D is public, its activities are public lessons, the reference pages stay in dev/
+ok 21 - release candidate: Calculo 3D is public, its activities are public lessons, the reference pages stay in dev/
+  ---
+  duration_ms: 18.239962
+  type: 'test'
+  ...
+# Subtest: the vendored WebGL libraries match their recorded hashes and carry their licences
+ok 22 - the vendored WebGL libraries match their recorded hashes and carry their licences
+  ---
+  duration_ms: 10.829536
+  type: 'test'
+  ...
+# Subtest: every slider and number input on lab pages has an accessible name
+ok 23 - every slider and number input on lab pages has an accessible name
+  ---
+  duration_ms: 6.630448
+  type: 'test'
+  ...
+# Subtest: slider units are spoken words, not symbols
+ok 24 - slider units are spoken words, not symbols
+  ---
+  duration_ms: 4.021181
+  type: 'test'
+  ...
+# Subtest: no lab page loads a script from a CDN
+ok 25 - no lab page loads a script from a CDN
+  ---
+  duration_ms: 3.445085
+  type: 'test'
+  ...
+# Subtest: the vendored three.js is the recorded r128 build
+ok 26 - the vendored three.js is the recorded r128 build
+  ---
+  duration_ms: 4.867122
+  type: 'test'
+  ...
+# (node:5723) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/view3d/view3d.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the lessons are the eight from 2A to 2C plus the Milestone 2D activities, and each validates
+ok 27 - the lessons are the eight from 2A to 2C plus the Milestone 2D activities, and each validates
+  ---
+  duration_ms: 14.464063
+  type: 'test'
+  ...
+# Subtest: each lesson meets the quality bar: objectives, prerequisites, misconceptions, experiments, explanation, practice of both kinds, final assessment
+ok 28 - each lesson meets the quality bar: objectives, prerequisites, misconceptions, experiments, explanation, practice of both kinds, final assessment
+  ---
+  duration_ms: 0.578308
+  type: 'test'
+  ...
+# Subtest: generated questions: answers are finite, templates fill completely, misconceptions are distinguishable
+ok 29 - generated questions: answers are finite, templates fill completely, misconceptions are distinguishable
+  ---
+  duration_ms: 442.902389
+  type: 'test'
+  ...
+# Subtest: choice questions name a correct option and give feedback for every option in practice
+ok 30 - choice questions name a correct option and give feedback for every option in practice
+  ---
+  duration_ms: 0.410816
+  type: 'test'
+  ...
+# Subtest: no experiment task is already complete when its simulation is set up (each needs the learner to act)
+ok 31 - no experiment task is already complete when its simulation is set up (each needs the learner to act)
+  ---
+  duration_ms: 346.781078
+  type: 'test'
+  ...
+# Subtest: every simulation control a lesson sets exists, and the lesson pages are generated with the lesson data
+ok 32 - every simulation control a lesson sets exists, and the lesson pages are generated with the lesson data
+  ---
+  duration_ms: 5.025173
+  type: 'test'
+  ...
+# Subtest: every new page has one h1, a unique title and description, a canonical URL and Open Graph tags
+ok 33 - every new page has one h1, a unique title and description, a canonical URL and Open Graph tags
+  ---
+  duration_ms: 3.63172
+  type: 'test'
+  ...
+# Subtest: structured data parses as JSON
+ok 34 - structured data parses as JSON
+  ---
+  duration_ms: 2.298922
+  type: 'test'
+  ...
+# Subtest: no placeholder links, and every internal link resolves
+ok 35 - no placeholder links, and every internal link resolves
+  ---
+  duration_ms: 16.624187
+  type: 'test'
+  ...
+# Subtest: anchors that old links point to still exist on the homepage
+ok 36 - anchors that old links point to still exist on the homepage
+  ---
+  duration_ms: 0.443959
+  type: 'test'
+  ...
+# Subtest: Proposal C homepage: sections in the agreed order, every flagship has a preview taken from the simulation
+ok 37 - Proposal C homepage: sections in the agreed order, every flagship has a preview taken from the simulation
+  ---
+  duration_ms: 1.130687
+  type: 'test'
+  ...
+# Subtest: ads follow the site switch (site.ads in data/curation.json)
+ok 38 - ads follow the site switch (site.ads in data/curation.json)
+  ---
+  duration_ms: 1.67992
+  type: 'test'
+  ...
+# Subtest: the advertising decision stays reversible: the restore patch for the privacy page still applies
+ok 39 - the advertising decision stays reversible: the restore patch for the privacy page still applies
+  ---
+  duration_ms: 5.319154
+  type: 'test'
+  ...
+# Subtest: /about/ stays unindexed and out of the sitemap until the owner approves it; it names no one
+ok 40 - /about/ stays unindexed and out of the sitemap until the owner approves it; it names no one
+  ---
+  duration_ms: 1.272133
+  type: 'test'
+  ...
+# Subtest: content counts on pages come from the registry, not hand-typed numbers
+ok 41 - content counts on pages come from the registry, not hand-typed numbers
+  ---
+  duration_ms: 14.105086
+  type: 'test'
+  ...
+# Subtest: sitemap lists every public page and only real files
+ok 42 - sitemap lists every public page and only real files
+  ---
+  duration_ms: 0.603732
+  type: 'test'
+  ...
+# Subtest: robots.txt still allows crawling and points at the sitemap
+ok 43 - robots.txt still allows crawling and points at the sitemap
+  ---
+  duration_ms: 0.255917
+  type: 'test'
+  ...
+# Subtest: no secrets beyond the public Firebase web config
+ok 44 - no secrets beyond the public Firebase web config
+  ---
+  duration_ms: 0.945752
+  type: 'test'
+  ...
+# Subtest: no published file is one that GitHub Pages (Jekyll) would leave out
+ok 45 - no published file is one that GitHub Pages (Jekyll) would leave out
+  ---
+  duration_ms: 30.357129
+  type: 'test'
+  ...
+# Subtest: double pendulum: RK4, 8 steps per frame, frames of at most 0.03 s, g = 9.8, damping as described
+ok 46 - double pendulum: RK4, 8 steps per frame, frames of at most 0.03 s, g = 9.8, damping as described
+  ---
+  duration_ms: 3.730487
+  type: 'test'
+  ...
+# Subtest: orbital: velocity Verlet, softening 3 units, G = 1, 80 steps per frame, warning within 4ε
+ok 47 - orbital: velocity Verlet, softening 3 units, G = 1, 80 steps per frame, warning within 4ε
+  ---
+  duration_ms: 0.571885
+  type: 'test'
+  ...
+# Subtest: Morley: trisection by a third of the signed angle, 2×2 line intersection, 10⁻¹² guard
+ok 48 - Morley: trisection by a third of the signed angle, 2×2 line intersection, 10⁻¹² guard
+  ---
+  duration_ms: 0.173498
+  type: 'test'
+  ...
+# Subtest: epsilon–delta: 400 samples by integer steps, δ searched in steps of 0.005 up to 2, L from c ± 10⁻⁶
+ok 49 - epsilon–delta: 400 samples by integer steps, δ searched in steps of 0.005 up to 2, L from c ± 10⁻⁶
+  ---
+  duration_ms: 0.267689
+  type: 'test'
+  ...
+# Subtest: Taylor: closed-form coefficients as quoted, degree up to 14, radii as described
+ok 50 - Taylor: closed-form coefficients as quoted, degree up to 14, radii as described
+  ---
+  duration_ms: 0.233809
+  type: 'test'
+  ...
+# Subtest: the verification results quoted on the page are the latest run, and every check passed
+ok 51 - the verification results quoted on the page are the latest run, and every check passed
+  ---
+  duration_ms: 0.70421
+  type: 'test'
+  ...
+# Subtest: UIL Practice still has every post-generation change (run tools/uil/postgen.mjs after regenerating)
+ok 52 - UIL Practice still has every post-generation change (run tools/uil/postgen.mjs after regenerating)
+  ---
+  duration_ms: 72.990194
+  type: 'test'
+  ...
+# Subtest: the post-generation script is idempotent and changes nothing on the current pages
+ok 53 - the post-generation script is idempotent and changes nothing on the current pages
+  ---
+  duration_ms: 36.686261
+  type: 'test'
+  ...
+# Subtest: off by default: events are validated but nothing is recorded
+ok 54 - off by default: events are validated but nothing is recorded
+  ---
+  duration_ms: 2.054441
+  type: 'test'
+  ...
+# Subtest: debug sink records cleaned, bucketed events with a day, not a time
+ok 55 - debug sink records cleaned, bucketed events with a day, not a time
+  ---
+  duration_ms: 2.139471
+  type: 'test'
+  ...
+# Subtest: free text, personal data and unknown fields are rejected
+ok 56 - free text, personal data and unknown fields are rejected
+  ---
+  duration_ms: 0.641346
+  type: 'test'
+  ...
+# Subtest: every event in the schema has only coarse, enumerable properties
+ok 57 - every event in the schema has only coarse, enumerable properties
+  ---
+  duration_ms: 0.698311
+  type: 'test'
+  ...
+# (node:5785) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the three cases of the brief: √(x⁴), |x| and |x|^(3/2) at 0
+ok 58 - the three cases of the brief: √(x⁴), |x| and |x|^(3/2) at 0
+  ---
+  duration_ms: 5.434764
+  type: 'test'
+  ...
+# Subtest: five different answers, never "does not exist" from a formula that fails
+ok 59 - five different answers, never "does not exist" from a formula that fails
+  ---
+  duration_ms: 1.88111
+  type: 'test'
+  ...
+# Subtest: identities keep the domain; rules use u′ at a zero of u
+ok 60 - identities keep the domain; rules use u′ at a zero of u
+  ---
+  duration_ms: 2.484723
+  type: 'test'
+  ...
+# Subtest: partial derivatives: the other variables are held fixed
+ok 61 - partial derivatives: the other variables are held fixed
+  ---
+  duration_ms: 1.68018
+  type: 'test'
+  ...
+# Subtest: sums term by term: one term without a derivative makes the sum have none; two such terms are not decided
+ok 62 - sums term by term: one term without a derivative makes the sum have none; two such terms are not decided
+  ---
+  duration_ms: 2.360581
+  type: 'test'
+  ...
+# Subtest: the domain along the line of differentiation: two-sided on an edge, and isolated points
+ok 63 - the domain along the line of differentiation: two-sided on an edge, and isolated points
+  ---
+  duration_ms: 1.352717
+  type: 'test'
+  ...
+# (node:5792) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: expression trees: implicit products split into variables before powers bind
+ok 64 - expression trees: implicit products split into variables before powers bind
+  ---
+  duration_ms: 1.847667
+  type: 'test'
+  ...
+# Subtest: expression trees: limits and hostile input are refused, never evaluated
+ok 65 - expression trees: limits and hostile input are refused, never evaluated
+  ---
+  duration_ms: 0.332044
+  type: 'test'
+  ...
+# Subtest: compile() and readNumber() are unchanged for lessons (behavioural regression)
+ok 66 - compile() and readNumber() are unchanged for lessons (behavioural regression)
+  ---
+  duration_ms: 0.534494
+  type: 'test'
+  ...
+# Subtest: simplification keeps the domain of what was typed
+ok 67 - simplification keeps the domain of what was typed
+  ---
+  duration_ms: 4.814668
+  type: 'test'
+  ...
+# Subtest: exact constants: radicals, multiples of π/6 and π/4, cube roots of negatives
+ok 68 - exact constants: radicals, multiples of π/6 and π/4, cube roots of negatives
+  ---
+  duration_ms: 2.192609
+  type: 'test'
+  ...
+# Subtest: symbolic derivatives agree with difference quotients
+ok 69 - symbolic derivatives agree with difference quotients
+  ---
+  duration_ms: 6.830484
+  type: 'test'
+  ...
+# Subtest: derivative formulas and where they hold
+ok 70 - derivative formulas and where they hold
+  ---
+  duration_ms: 1.11191
+  type: 'test'
+  ...
+# Subtest: kinds of result: exact, approx, undefined, indeterminate, unresolved
+ok 71 - kinds of result: exact, approx, undefined, indeterminate, unresolved
+  ---
+  duration_ms: 1.739066
+  type: 'test'
+  ...
+# Subtest: floating-point extremes and invalid points never give a misleading number
+ok 72 - floating-point extremes and invalid points never give a misleading number
+  ---
+  duration_ms: 0.378248
+  type: 'test'
+  ...
+# Subtest: describe() never shows an approximation as exact, nor a failure as a number
+ok 73 - describe() never shows an approximation as exact, nor a failure as a number
+  ---
+  duration_ms: 0.513453
+  type: 'test'
+  ...
+# Subtest: unsupported functions and oversized expressions are refused with a message
+ok 74 - unsupported functions and oversized expressions are refused with a message
+  ---
+  duration_ms: 81.389353
+  type: 'test'
+  ...
+# Subtest: spoken forms for screen readers
+ok 75 - spoken forms for screen readers
+  ---
+  duration_ms: 0.3344
+  type: 'test'
+  ...
+# (node:5799) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: surfaces by sampling (no conditions): jumps, asymptotes and holes found; continuous steep functions drawn
+ok 76 - surfaces by sampling (no conditions): jumps, asymptotes and holes found; continuous steep functions drawn
+  ---
+  duration_ms: 204.06909
+  type: 'test'
+  ...
+# Subtest: contours: crossings refined on f, piece counts, saddle cells
+ok 77 - contours: crossings refined on f, piece counts, saddle cells
+  ---
+  duration_ms: 46.66577
+  type: 'test'
+  ...
+# Subtest: curves: pieces at undefined points, jumps and the window
+ok 78 - curves: pieces at undefined points, jumps and the window
+  ---
+  duration_ms: 29.575428
+  type: 'test'
+  ...
+# Subtest: fields: no arrow where undefined; the scale is reported
+ok 79 - fields: no arrow where undefined; the scale is reported
+  ---
+  duration_ms: 0.60601
+  type: 'test'
+  ...
+# Subtest: quadrature: estimates, and no number when it cannot be trusted
+ok 80 - quadrature: estimates, and no number when it cannot be trusted
+  ---
+  duration_ms: 10.410875
+  type: 'test'
+  ...
+# Subtest: exact power integrals: convergent and divergent improper integrals told apart
+ok 81 - exact power integrals: convergent and divergent improper integrals told apart
+  ---
+  duration_ms: 1.128961
+  type: 'test'
+  ...
+# Subtest: curves: exact invariants, frames, length with estimate and guaranteed lower bound
+ok 82 - curves: exact invariants, frames, length with estimate and guaranteed lower bound
+  ---
+  duration_ms: 9.766076
+  type: 'test'
+  ...
+# (node:5806) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: §6: the narrow peak is missed by plain sampling, and the result says what it could have missed
+ok 83 - §6: the narrow peak is missed by plain sampling, and the result says what it could have missed
+  ---
+  duration_ms: 1.478378
+  type: 'test'
+  ...
+# Subtest: §6: supported ways to resolve it — a breakpoint at the feature, enough initial pieces, or a typed expression
+ok 84 - §6: supported ways to resolve it — a breakpoint at the feature, enough initial pieces, or a typed expression
+  ---
+  duration_ms: 8.838732
+  type: 'test'
+  ...
+# Subtest: §6: estimates and bounds are told apart; improper integrals are never computed as ordinary ones
+ok 85 - §6: estimates and bounds are told apart; improper integrals are never computed as ordinary ones
+  ---
+  duration_ms: 2.456582
+  type: 'test'
+  ...
+# Subtest: §7: reversed bounds give the opposite sign, for every kind of integrand
+ok 86 - §7: reversed bounds give the opposite sign, for every kind of integrand
+  ---
+  duration_ms: 0.660688
+  type: 'test'
+  ...
+# Subtest: §7: exact power integrals are oriented too
+ok 87 - §7: exact power integrals are oriented too
+  ---
+  duration_ms: 0.60321
+  type: 'test'
+  ...
+# Subtest: §7: a length is not oriented
+ok 88 - §7: a length is not oriented
+  ---
+  duration_ms: 5.242998
+  type: 'test'
+  ...
+# Subtest: §6: enclosures look for gross misses only; small features remain a stated limit
+ok 89 - §6: enclosures look for gross misses only; small features remain a stated limit
+  ---
+  duration_ms: 19.077075
+  type: 'test'
+  ...
+# (node:5813) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the reported cases: (x − 0.5)/(x − 0.5) and (x − 0.25)/(x − 0.25) are not drawn across their excluded line on any tested grid
+ok 90 - the reported cases: (x − 0.5)/(x − 0.5) and (x − 0.25)/(x − 0.25) are not drawn across their excluded line on any tested grid
+  ---
+  duration_ms: 116.877869
+  type: 'test'
+  ...
+# Subtest: poles with equal values at both ends of an edge are found by sampling too
+ok 91 - poles with equal values at both ends of an edge are found by sampling too
+  ---
+  duration_ms: 11.26382
+  type: 'test'
+  ...
+# Subtest: domains as typed: x²/x², 1/(x − a), tan x, ln(x − y), √(x² + y² − 1)
+ok 92 - domains as typed: x²/x², 1/(x − a), tan x, ln(x − y), √(x² + y² − 1)
+  ---
+  duration_ms: 136.360425
+  type: 'test'
+  ...
+# Subtest: excluded interior curves: a circle and a parabola
+ok 93 - excluded interior curves: a circle and a parabola
+  ---
+  duration_ms: 78.816956
+  type: 'test'
+  ...
+# Subtest: small and disconnected domain components
+ok 94 - small and disconnected domain components
+  ---
+  duration_ms: 27.974544
+  type: 'test'
+  ...
+# Subtest: steep but continuous functions are drawn in full, with or without conditions
+ok 95 - steep but continuous functions are drawn in full, with or without conditions
+  ---
+  duration_ms: 81.105048
+  type: 'test'
+  ...
+# Subtest: narrow peaks and fast oscillation: drawn, and reported as possibly missing detail
+ok 96 - narrow peaks and fast oscillation: drawn, and reported as possibly missing detail
+  ---
+  duration_ms: 14.717896
+  type: 'test'
+  ...
+# Subtest: the categories are kept apart: excluded, unresolved, clipped, drawn
+ok 97 - the categories are kept apart: excluded, unresolved, clipped, drawn
+  ---
+  duration_ms: 9.36083
+  type: 'test'
+  ...
+# Subtest: enclosures contain the values; the decider never calls a box inside when it is not
+ok 98 - enclosures contain the values; the decider never calls a box inside when it is not
+  ---
+  duration_ms: 48.476122
+  type: 'test'
+  ...
+# Subtest: contour crossings are checked: x³⁰ on [0, 1]², every grid, every level
+ok 99 - contour crossings are checked: x³⁰ on [0, 1]², every grid, every level
+  ---
+  duration_ms: 15.797792
+  type: 'test'
+  ...
+# Subtest: contours are drawn only on drawn cells: never along an excluded line
+ok 100 - contours are drawn only on drawn cells: never along an excluded line
+  ---
+  duration_ms: 11.227348
+  type: 'test'
+  ...
+# Subtest: curves: chords across excluded parameters are left out, and pieces reach close to them
+ok 101 - curves: chords across excluded parameters are left out, and pieces reach close to them
+  ---
+  duration_ms: 8.910429
+  type: 'test'
+  ...
+# Subtest: §5, the original regression: x³⁰ on one cell over [0, 1]², level 0.01
+ok 102 - §5, the original regression: x³⁰ on one cell over [0, 1]², level 0.01
+  ---
+  duration_ms: 0.273213
+  type: 'test'
+  ...
+# Subtest: §5: residual and bracket acceptance are different guarantees
+ok 103 - §5: residual and bracket acceptance are different guarantees
+  ---
+  duration_ms: 0.348196
+  type: 'test'
+  ...
+# Subtest: §5: unresolved edges counted once, degenerate segments dropped, plateaus reported, saddles resolved
+ok 104 - §5: unresolved edges counted once, degenerate segments dropped, plateaus reported, saddles resolved
+  ---
+  duration_ms: 0.749889
+  type: 'test'
+  ...
+# Subtest: §5: the rendered gap around an excluded line is whole cells wide, and float32 does not close it
+ok 105 - §5: the rendered gap around an excluded line is whole cells wide, and float32 does not close it
+  ---
+  duration_ms: 12.954999
+  type: 'test'
+  ...
+# (node:5820) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: A1: the preset distances, octants and sphere are exact
+ok 106 - A1: the preset distances, octants and sphere are exact
+  ---
+  duration_ms: 17.697995
+  type: 'test'
+  ...
+# Subtest: A3: the preset traces are classified exactly, with their standard forms
+ok 107 - A3: the preset traces are classified exactly, with their standard forms
+  ---
+  duration_ms: 3.871975
+  type: 'test'
+  ...
+# Subtest: A8: the preset conversions are exact, undefined angles are undefined, refusals are explained
+ok 108 - A8: the preset conversions are exact, undefined angles are undefined, refusals are explained
+  ---
+  duration_ms: 210.357408
+  type: 'test'
+  ...
+# Subtest: level surfaces: residuals, pieces, empty sets, a cone, no false sheet at a pole, and the caps
+ok 109 - level surfaces: residuals, pieces, empty sets, a cone, no false sheet at a pole, and the caps
+  ---
+  duration_ms: 378.213764
+  type: 'test'
+  ...
+# Subtest: critical points: the mountain's saddle is exactly where the formula puts it; crossings are found at a saddle's level
+ok 110 - critical points: the mountain's saddle is exactly where the formula puts it; crossings are found at a saddle's level
+  ---
+  duration_ms: 118.040933
+  type: 'test'
+  ...
+# Subtest: curves: a_T and a_N exact for the presets, κ by both formulas, and the examples' exact lengths
+ok 111 - curves: a_T and a_N exact for the presets, κ by both formulas, and the examples' exact lengths
+  ---
+  duration_ms: 13.721782
+  type: 'test'
+  ...
+# Subtest: the helix activity's closed forms agree with the general formulas
+ok 112 - the helix activity's closed forms agree with the general formulas
+  ---
+  duration_ms: 49.428338
+  type: 'test'
+  ...
+# Subtest: activity progress lives in Calculo 3D's own store, never in kv-learn, and travels in the progress file
+ok 113 - activity progress lives in Calculo 3D's own store, never in kv-learn, and travels in the progress file
+  ---
+  duration_ms: 2.31474
+  type: 'test'
+  ...
+# (node:5827) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: A: the minimum of 0.00000001(x² + y²) over [−1, 1]² is found, and is a minimum
+ok 114 - A: the minimum of 0.00000001(x² + y²) over [−1, 1]² is found, and is a minimum
+  ---
+  duration_ms: 11.370871
+  type: 'test'
+  ...
+# Subtest: A: x⁴ + y⁴ has a critical point at the origin, where the second-derivative test is inconclusive
+ok 115 - A: x⁴ + y⁴ has a critical point at the origin, where the second-derivative test is inconclusive
+  ---
+  duration_ms: 79.863822
+  type: 'test'
+  ...
+# Subtest: A: scaling f by any positive constant changes nothing (no absolute threshold on H or ∇f)
+ok 116 - A: scaling f by any positive constant changes nothing (no absolute threshold on H or ∇f)
+  ---
+  duration_ms: 116.417046
+  type: 'test'
+  ...
+# Subtest: A: rescaling x and y together with the window changes nothing
+ok 117 - A: rescaling x and y together with the window changes nothing
+  ---
+  duration_ms: 18.021037
+  type: 'test'
+  ...
+# Subtest: A: degenerate cases are told apart: a curve of critical points, none at all, a constant function
+ok 118 - A: degenerate cases are told apart: a curve of critical points, none at all, a constant function
+  ---
+  duration_ms: 10.995711
+  type: 'test'
+  ...
+# Subtest: B: −10⁻¹² and 2π − 10⁻¹² both normalise to 2π − 10⁻¹², never a negative angle
+ok 119 - B: −10⁻¹² and 2π − 10⁻¹² both normalise to 2π − 10⁻¹², never a negative angle
+  ---
+  duration_ms: 1.720583
+  type: 'test'
+  ...
+# Subtest: B: exact multiples of 2π give exactly 0; values just beside them stay on their side
+ok 120 - B: exact multiples of 2π give exactly 0; values just beside them stay on their side
+  ---
+  duration_ms: 1.07308
+  type: 'test'
+  ...
+# Subtest: B: negative angles and large inputs
+ok 121 - B: negative angles and large inputs
+  ---
+  duration_ms: 32.102331
+  type: 'test'
+  ...
+# Subtest: C: (t, |t|³, 0) at t = 0: speed 1, curvature 0, no third derivative
+ok 122 - C: (t, |t|³, 0) at t = 0: speed 1, curvature 0, no third derivative
+  ---
+  duration_ms: 7.433842
+  type: 'test'
+  ...
+# Subtest: C: (t, 10⁻¹³t², 0) at t = 0: curvature 2·10⁻¹³, small but not zero, with a normal and a normal acceleration
+ok 123 - C: (t, 10⁻¹³t², 0) at t = 0: curvature 2·10⁻¹³, small but not zero, with a normal and a normal acceleration
+  ---
+  duration_ms: 1.16908
+  type: 'test'
+  ...
+# Subtest: C: where r itself is undefined, so are its derivatives and every curve quantity (t, ln t, 0) at 0
+ok 124 - C: where r itself is undefined, so are its derivatives and every curve quantity (t, ln t, 0) at 0
+  ---
+  duration_ms: 1.454169
+  type: 'test'
+  ...
+# (node:5834) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the review case: x on the unit circle written as 10⁻¹⁴x on 10⁻¹⁴(x² + y²) = 10⁻¹⁴
+ok 125 - the review case: x on the unit circle written as 10⁻¹⁴x on 10⁻¹⁴(x² + y²) = 10⁻¹⁴
+  ---
+  duration_ms: 69.88122
+  type: 'test'
+  ...
+# Subtest: λ is multiplied by a/b when f is multiplied by a and g, c by b (both signs, 10⁻¹⁴ to 10¹⁴)
+ok 126 - λ is multiplied by a/b when f is multiplied by a and g, c by b (both signs, 10⁻¹⁴ to 10¹⁴)
+  ---
+  duration_ms: 251.874049
+  type: 'test'
+  ...
+# Subtest: the cusp y² = x³ keeps its singular point at every scale of g and c
+ok 127 - the cusp y² = x³ keeps its singular point at every scale of g and c
+  ---
+  duration_ms: 89.850939
+  type: 'test'
+  ...
+# Subtest: the origin is not a point of x² + y² = 10⁻¹³, and the two close solutions are kept apart
+ok 128 - the origin is not a point of x² + y² = 10⁻¹³, and the two close solutions are kept apart
+  ---
+  duration_ms: 14.455703
+  type: 'test'
+  ...
+# Subtest: a curve of solutions is reported once and never as confirmed
+ok 129 - a curve of solutions is reported once and never as confirmed
+  ---
+  duration_ms: 16.578755
+  type: 'test'
+  ...
+# Subtest: λ as the rate of the optimum survives scaling (followSolution moved by an absolute 10⁻¹⁴ in 3B)
+ok 130 - λ as the rate of the optimum survives scaling (followSolution moved by an absolute 10⁻¹⁴ in 3B)
+  ---
+  duration_ms: 53.078529
+  type: 'test'
+  ...
+# Subtest: B6: ties and verdicts are the same for every scale of f
+ok 131 - B6: ties and verdicts are the same for every scale of f
+  ---
+  duration_ms: 72.950036
+  type: 'test'
+  ...
+# Subtest: B5: 10⁻¹⁴(x² − y²) is a saddle, x⁴ + y⁴ stays inconclusive at a numerically found point
+ok 132 - B5: 10⁻¹⁴(x² − y²) is a saddle, x⁴ + y⁴ stays inconclusive at a numerically found point
+  ---
+  duration_ms: 21.761126
+  type: 'test'
+  ...
+# Subtest: B4 and B3: agreement is judged against the sizes of the terms (agreeRel)
+ok 133 - B4 and B3: agreement is judged against the sizes of the terms (agreeRel)
+  ---
+  duration_ms: 2.67549
+  type: 'test'
+  ...
+# Subtest: B1: the cancellation flag counts the digits the two values share, at any scale
+ok 134 - B1: the cancellation flag counts the digits the two values share, at any scale
+  ---
+  duration_ms: 2.450598
+  type: 'test'
+  ...
+# Subtest: the evaluator decides 10⁻¹⁴√2 and 1/(10⁻¹⁴x), and still declines sin(πx) near x = 1
+ok 135 - the evaluator decides 10⁻¹⁴√2 and 1/(10⁻¹⁴x), and still declines sin(πx) near x = 1
+  ---
+  duration_ms: 1.819083
+  type: 'test'
+  ...
+# Subtest: jobs: without workers the newest request wins and older results are never delivered
+ok 136 - jobs: without workers the newest request wins and older results are never delivered
+  ---
+  duration_ms: 20.486641
+  type: 'test'
+  ...
+# Subtest: runOptJob returns plain data for both pages (what the worker sends)
+ok 137 - runOptJob returns plain data for both pages (what the worker sends)
+  ---
+  duration_ms: 31.28224
+  type: 'test'
+  ...
+# (node:5841) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: poly: exact trig integrals at multiples of π/12
+ok 138 - poly: exact trig integrals at multiples of π/12
+  ---
+  duration_ms: 2.728967
+  type: 'test'
+  ...
+# Subtest: poly: boxes, triangles, polygons, tetrahedra and polytopes, exactly
+ok 139 - poly: boxes, triangles, polygons, tetrahedra and polytopes, exactly
+  ---
+  duration_ms: 4.927979
+  type: 'test'
+  ...
+# Subtest: poly: exact ratios for centres of mass, with π in the denominator
+ok 140 - poly: exact ratios for centres of mass, with π in the denominator
+  ---
+  duration_ms: 0.692646
+  type: 'test'
+  ...
+# Subtest: cubature: a narrow peak between the first samples is found, and the estimate and the interval bound cover it
+ok 141 - cubature: a narrow peak between the first samples is found, and the estimate and the interval bound cover it
+  ---
+  duration_ms: 103.509502
+  type: 'test'
+  ...
+# Subtest: cubature: scale invariance at 10^±14
+ok 142 - cubature: scale invariance at 10^±14
+  ---
+  duration_ms: 8.659551
+  type: 'test'
+  ...
+# Subtest: regions: exact integrals in all five systems
+ok 143 - regions: exact integrals in all five systems
+  ---
+  duration_ms: 205.475599
+  type: 'test'
+  ...
+# Subtest: regions: the factor r matters, and leaving it out is reported as a different integral
+ok 144 - regions: the factor r matters, and leaving it out is reported as a different integral
+  ---
+  duration_ms: 6.789985
+  type: 'test'
+  ...
+# Subtest: regions: numerical integrals cover the truth with their estimates and interval bounds
+ok 145 - regions: numerical integrals cover the truth with their estimates and interval bounds
+  ---
+  duration_ms: 108.470701
+  type: 'test'
+  ...
+# Subtest: regions: improper integrals are refused with a witness, not computed
+ok 146 - regions: improper integrals are refused with a witness, not computed
+  ---
+  duration_ms: 3.073704
+  type: 'test'
+  ...
+# Subtest: regions: crossing bounds, negative r and φ beyond π are caught
+ok 147 - regions: crossing bounds, negative r and φ beyond π are caught
+  ---
+  duration_ms: 1.528662
+  type: 'test'
+  ...
+# Subtest: regions: same region in both orders, and the swapped-letters mistake
+ok 148 - regions: same region in both orders, and the swapped-letters mistake
+  ---
+  duration_ms: 55.164987
+  type: 'test'
+  ...
+# Subtest: regions: cos² + sin² is rewritten as 1 (polar x² + y² becomes r²)
+ok 149 - regions: cos² + sin² is rewritten as 1 (polar x² + y² becomes r²)
+  ---
+  duration_ms: 1.053206
+  type: 'test'
+  ...
+# Subtest: intcalc: Riemann sums, exactly for polynomials
+ok 150 - intcalc: Riemann sums, exactly for polynomials
+  ---
+  duration_ms: 1.655512
+  type: 'test'
+  ...
+# Subtest: intcalc: the sign of det J — positive, negative, an orientation change, singular without one, and zero
+ok 151 - intcalc: the sign of det J — positive, negative, an orientation change, singular without one, and zero
+  ---
+  duration_ms: 2.719358
+  type: 'test'
+  ...
+# Subtest: intcalc: overlaps are found for the fold and twice around, not for a one-to-one map
+ok 152 - intcalc: overlaps are found for the fold and twice around, not for a one-to-one map
+  ---
+  duration_ms: 102.44958
+  type: 'test'
+  ...
+# Subtest: intcalc: symmetry findings for C7
+ok 153 - intcalc: symmetry findings for C7
+  ---
+  duration_ms: 97.941213
+  type: 'test'
+  ...
+# Subtest: activities: turn the order around, and unwrap the disc
+ok 154 - activities: turn the order around, and unwrap the disc
+  ---
+  duration_ms: 0.483717
+  type: 'test'
+  ...
+# Subtest: integral jobs: region checks, symmetry, the counted-once area and same-region comparisons run in the job
+ok 155 - integral jobs: region checks, symmetry, the counted-once area and same-region comparisons run in the job
+  ---
+  duration_ms: 92.751197
+  type: 'test'
+  ...
+# Subtest: 3C.1: exact sign proofs from Bernstein coefficients, and their limits
+ok 156 - 3C.1: exact sign proofs from Bernstein coefficients, and their limits
+  ---
+  duration_ms: 0.920407
+  type: 'test'
+  ...
+# Subtest: 3C.1: a bound is called conditional exactly when a condition was only sampled
+ok 157 - 3C.1: a bound is called conditional exactly when a condition was only sampled
+  ---
+  duration_ms: 611.318899
+  type: 'test'
+  ...
+# Subtest: 3C.1: narrow invalid regions are refused, not given a conditional value
+ok 158 - 3C.1: narrow invalid regions are refused, not given a conditional value
+  ---
+  duration_ms: 9.847827
+  type: 'test'
+  ...
+# Subtest: 3C.1: improper integrals are not computed, and the reason does not claim divergence
+ok 159 - 3C.1: improper integrals are not computed, and the reason does not claim divergence
+  ---
+  duration_ms: 3.224518
+  type: 'test'
+  ...
+# Subtest: 3C.1: numbers too large for exact arithmetic are integrated numerically, not an error
+ok 160 - 3C.1: numbers too large for exact arithmetic are integrated numerically, not an error
+  ---
+  duration_ms: 32.00186
+  type: 'test'
+  ...
+# Subtest: 3C.1: enclosures keep exact zeros exact, so touching conditions can be proved
+ok 161 - 3C.1: enclosures keep exact zeros exact, so touching conditions can be proved
+  ---
+  duration_ms: 0.82176
+  type: 'test'
+  ...
+# Subtest: an issue report needs a message; email is optional but must look like one
+ok 162 - an issue report needs a message; email is optional but must look like one
+  ---
+  duration_ms: 1.823485
+  type: 'test'
+  ...
+# Subtest: lengths are limited before anything is sent
+ok 163 - lengths are limited before anything is sent
+  ---
+  duration_ms: 0.695088
+  type: 'test'
+  ...
+# Subtest: a survey needs a whole-number rating from 1 to 5
+ok 164 - a survey needs a whole-number rating from 1 to 5
+  ---
+  duration_ms: 0.335222
+  type: 'test'
+  ...
+# Subtest: every failure has a specific, actionable message
+ok 165 - every failure has a specific, actionable message
+  ---
+  duration_ms: 0.301924
+  type: 'test'
+  ...
+# Subtest: the environment flag is read from the page
+ok 166 - the environment flag is read from the page
+  ---
+  duration_ms: 0.691482
+  type: 'test'
+  ...
+# Subtest: four subspaces: dimensions, rank–nullity both ways, and orthogonal complements
+ok 167 - four subspaces: dimensions, rank–nullity both ways, and orthogonal complements
+  ---
+  duration_ms: 123.261897
+  type: 'test'
+  ...
+# Subtest: four subspaces: known examples and degenerate cases
+ok 168 - four subspaces: known examples and degenerate cases
+  ---
+  duration_ms: 1.192745
+  type: 'test'
+  ...
+# Subtest: change of basis: coordinates reconstruct the vector, similarity keeps the map, dependent bases are refused
+ok 169 - change of basis: coordinates reconstruct the vector, similarity keeps the map, dependent bases are refused
+  ---
+  duration_ms: 27.074107
+  type: 'test'
+  ...
+# Subtest: characteristic polynomial, trace and determinant, exact roots
+ok 170 - characteristic polynomial, trace and determinant, exact roots
+  ---
+  duration_ms: 23.948528
+  type: 'test'
+  ...
+# Subtest: eigenvalues planted in P·diag(λ1, λ2)·P⁻¹ are recovered exactly, with their eigenvectors
+ok 171 - eigenvalues planted in P·diag(λ1, λ2)·P⁻¹ are recovered exactly, with their eigenvectors
+  ---
+  duration_ms: 13.934883
+  type: 'test'
+  ...
+# Subtest: repeated, defective, complex, zero, identity and symbolic cases
+ok 172 - repeated, defective, complex, zero, identity and symbolic cases
+  ---
+  duration_ms: 11.961931
+  type: 'test'
+  ...
+# Subtest: nearly repeated and cancellation-sensitive eigenvalues, and approximate residuals
+ok 173 - nearly repeated and cancellation-sensitive eigenvalues, and approximate residuals
+  ---
+  duration_ms: 5.323989
+  type: 'test'
+  ...
+# Subtest: diagonalization: A = P·D·P⁻¹ exactly, matrix powers, and the refusals
+ok 174 - diagonalization: A = P·D·P⁻¹ exactly, matrix powers, and the refusals
+  ---
+  duration_ms: 21.780015
+  type: 'test'
+  ...
+# Subtest: isqrt is exact and fast for very large numbers (regression: a float start below the root froze the page)
+ok 175 - isqrt is exact and fast for very large numbers (regression: a float start below the root froze the page)
+  ---
+  duration_ms: 15.657262
+  type: 'test'
+  ...
+# Subtest: exact rationals: field laws, agreement with a separate fraction implementation, and floats
+ok 176 - exact rationals: field laws, agreement with a separate fraction implementation, and floats
+  ---
+  duration_ms: 39.63678
+  type: 'test'
+  ...
+# Subtest: reading typed numbers and exact expressions; refusing what is not rational or is too big
+ok 177 - reading typed numbers and exact expressions; refusing what is not rational or is too big
+  ---
+  duration_ms: 2.074366
+  type: 'test'
+  ...
+# Subtest: vectors and matrix products: identities, against a direct triple loop
+ok 178 - vectors and matrix products: identities, against a direct triple loop
+  ---
+  duration_ms: 55.327655
+  type: 'test'
+  ...
+# Subtest: determinants: elimination agrees with the Leibniz formula, and the product and transpose rules hold
+ok 179 - determinants: elimination agrees with the Leibniz formula, and the product and transpose rules hold
+  ---
+  duration_ms: 126.380055
+  type: 'test'
+  ...
+# Subtest: rank: elimination agrees with the largest nonzero minor; rank A = rank Aᵀ; rank–nullity
+ok 180 - rank: elimination agrees with the largest nonzero minor; rank A = rank Aᵀ; rank–nullity
+  ---
+  duration_ms: 17.095469
+  type: 'test'
+  ...
+# Subtest: reduced row echelon form: the right shape, reached by the recorded row operations, and unique
+ok 181 - reduced row echelon form: the right shape, reached by the recorded row operations, and unique
+  ---
+  duration_ms: 130.692113
+  type: 'test'
+  ...
+# Subtest: inverses and invertibility: A·A⁻¹ = I exactly, and A⁻¹ exists exactly when det A ≠ 0
+ok 182 - inverses and invertibility: A·A⁻¹ = I exactly, and A⁻¹ exists exactly when det A ≠ 0
+  ---
+  duration_ms: 33.483911
+  type: 'test'
+  ...
+# Subtest: null, column and row spaces; independence and bases
+ok 183 - null, column and row spaces; independence and bases
+  ---
+  duration_ms: 39.208015
+  type: 'test'
+  ...
+# Subtest: systems: the engine agrees with Cramer's rule and with rank tests for consistency
+ok 184 - systems: the engine agrees with Cramer's rule and with rank tests for consistency
+  ---
+  duration_ms: 21.967794
+  type: 'test'
+  ...
+# Subtest: augmented matrices: the RREF of [A | b] has a pivot in the last column exactly when A·x = b has no solution
+ok 185 - augmented matrices: the RREF of [A | b] has a pivot in the last column exactly when A·x = b has no solution
+  ---
+  duration_ms: 22.754274
+  type: 'test'
+  ...
+# Subtest: 2×2 transformations: area scaling and orientation by the shoelace formula; kernel and image
+ok 186 - 2×2 transformations: area scaling and orientation by the shoelace formula; kernel and image
+  ---
+  duration_ms: 27.924128
+  type: 'test'
+  ...
+# Subtest: approximate arithmetic agrees with exact arithmetic, and is labelled as approximate
+ok 187 - approximate arithmetic agrees with exact arithmetic, and is labelled as approximate
+  ---
+  duration_ms: 19.314023
+  type: 'test'
+  ...
+# Subtest: degenerate and limit cases
+ok 188 - degenerate and limit cases
+  ---
+  duration_ms: 5.482765
+  type: 'test'
+  ...
+# Subtest: exact to floating point: huge numerators and denominators, subnormals, overflow and underflow
+ok 189 - exact to floating point: huge numerators and denominators, subnormals, overflow and underflow
+  ---
+  duration_ms: 6.252768
+  type: 'test'
+  ...
+# Subtest: size limits: inverses use an internal [A | I], and the limits agree
+ok 190 - size limits: inverses use an internal [A | I], and the limits agree
+  ---
+  duration_ms: 8.562933
+  type: 'test'
+  ...
+# Subtest: singular values: two independent methods agree, and match |det| and the Frobenius norm
+ok 191 - singular values: two independent methods agree, and match |det| and the Frobenius norm
+  ---
+  duration_ms: 6.725668
+  type: 'test'
+  ...
+# Subtest: numerical rank and conditioning: the brief's examples, scale invariance, known condition numbers
+ok 192 - numerical rank and conditioning: the brief's examples, scale invariance, known condition numbers
+  ---
+  duration_ms: 29.768191
+  type: 'test'
+  ...
+# Subtest: approximate elimination is scale-invariant and never refuses its own steps (2C fix)
+ok 193 - approximate elimination is scale-invariant and never refuses its own steps (2C fix)
+  ---
+  duration_ms: 66.828732
+  type: 'test'
+  ...
+# Subtest: squareSplit: s²·f = N always; complete and square-free in the supported range, including large prime squares
+ok 194 - squareSplit: s²·f = N always; complete and square-free in the supported range, including large prime squares
+  ---
+  duration_ms: 100.430668
+  type: 'test'
+  ...
+# Subtest: sqrtQ: (coef·√f)² = x exactly for random rationals; spoken forms of symbolic values
+ok 195 - sqrtQ: (coef·√f)² = x exactly for random rationals; spoken forms of symbolic values
+  ---
+  duration_ms: 10.674799
+  type: 'test'
+  ...
+# Subtest: SVD with vectors: A = UΣVᵀ, orthogonal U and V, ordered nonnegative σ, for square, tall, wide, deficient, repeated and extreme matrices
+ok 196 - SVD with vectors: A = UΣVᵀ, orthogonal U and V, ordered nonnegative σ, for square, tall, wide, deficient, repeated and extreme matrices
+  ---
+  duration_ms: 21.330373
+  type: 'test'
+  ...
+# Subtest: one rank rule for approximate matrices: SVD rank = describe2x2 rank = subspaces = nullity, near the threshold and at every scale
+ok 197 - one rank rule for approximate matrices: SVD rank = describe2x2 rank = subspaces = nullity, near the threshold and at every scale
+  ---
+  duration_ms: 30.910208
+  type: 'test'
+  ...
+# Subtest: exact projections: p in the span, r ⟂ every spanning vector, P² = P = Pᵀ; zero, full and dependent spans
+ok 198 - exact projections: p in the span, r ⟂ every spanning vector, P² = P = Pᵀ; zero, full and dependent spans
+  ---
+  duration_ms: 85.844758
+  type: 'test'
+  ...
+# Subtest: exact Gram–Schmidt and QR: orthogonal W, A = W·R̃ exactly, Q orthonormal and A = QR numerically; rank deficiency
+ok 199 - exact Gram–Schmidt and QR: orthogonal W, A = W·R̃ exactly, Q orthonormal and A = QR numerically; rank deficiency
+  ---
+  duration_ms: 19.673266
+  type: 'test'
+  ...
+# Subtest: floating-point QR: on nearly dependent columns classical Gram–Schmidt loses orthogonality, modified less, Householder not
+ok 200 - floating-point QR: on nearly dependent columns classical Gram–Schmidt loses orthogonality, modified less, Householder not
+  ---
+  duration_ms: 1.654039
+  type: 'test'
+  ...
+# Subtest: least squares: exact and approximate agree; Aᵀr = 0 exactly; rank-deficient gives the minimum-norm solution, never a singular inverse
+ok 201 - least squares: exact and approximate agree; Aᵀr = 0 exactly; rank-deficient gives the minimum-norm solution, never a singular inverse
+  ---
+  duration_ms: 41.032059
+  type: 'test'
+  ...
+# Subtest: exact least squares with more rows than exact elimination allows (12 data points), full rank and rank-deficient
+ok 202 - exact least squares with more rows than exact elimination allows (12 data points), full rank and rank-deficient
+  ---
+  duration_ms: 1.47962
+  type: 'test'
+  ...
+# Subtest: SVD reliability (release review): bounded sweeps, convergence reported, no underflow stall, overflow reported
+ok 203 - SVD reliability (release review): bounded sweeps, convergence reported, no underflow stall, overflow reported
+  ---
+  duration_ms: 1.117022
+  type: 'test'
+  ...
+# Subtest: condition numbers are named for what they measure: diag(2, 0) has κ₂ = ∞ for inversion but σ₁/σᵣ = 1
+ok 204 - condition numbers are named for what they measure: diag(2, 0) has κ₂ = ∞ for inversion but σ₁/σᵣ = 1
+  ---
+  duration_ms: 1.828103
+  type: 'test'
+  ...
+# Subtest: the image of the unit cube under a rank-2 map is a zonogon: a hexagon for three directions, else a parallelogram
+ok 205 - the image of the unit cube under a rank-2 map is a zonogon: a hexagon for three directions, else a parallelogram
+  ---
+  duration_ms: 2.536218
+  type: 'test'
+  ...
+# Subtest: exact-to-double conversion rounds to nearest (ties to even), also below the smallest normal double
+ok 206 - exact-to-double conversion rounds to nearest (ties to even), also below the smallest normal double
+  ---
+  duration_ms: 0.263574
+  type: 'test'
+  ...
+# Subtest: typed entries: rational input is exact; functions are approximate only where allowed
+ok 207 - typed entries: rational input is exact; functions are approximate only where allowed
+  ---
+  duration_ms: 2.845973
+  type: 'test'
+  ...
+# Subtest: printing: exact values exactly, approximate values always with ≈ (even when they look whole)
+ok 208 - printing: exact values exactly, approximate values always with ≈ (even when they look whole)
+  ---
+  duration_ms: 0.765955
+  type: 'test'
+  ...
+# Subtest: progress.js is the code released in Knovay 2.2 (unchanged by Milestone 3A.0)
+ok 209 - progress.js is the code released in Knovay 2.2 (unchanged by Milestone 3A.0)
+  ---
+  duration_ms: 1.180531
+  type: 'test'
+  ...
+# Subtest: a 2.2 browser record (lessons + 13 Linearia explorers) loads unchanged, and the new code never rewrites it
+ok 210 - a 2.2 browser record (lessons + 13 Linearia explorers) loads unchanged, and the new code never rewrites it
+  ---
+  duration_ms: 1.902757
+  type: 'test'
+  ...
+# Subtest: old-format download files import as before; new-format files load in 2.2 code and in the new code
+ok 211 - old-format download files import as before; new-format files load in 2.2 code and in the new code
+  ---
+  duration_ms: 3.451687
+  type: 'test'
+  ...
+# Subtest: upgrade and rollback: lab entries survive a return to 2.2 code and are found again after upgrading
+ok 212 - upgrade and rollback: lab entries survive a return to 2.2 code and are found again after upgrading
+  ---
+  duration_ms: 0.499439
+  type: 'test'
+  ...
+# Subtest: a full or blocked storage: progress is kept in memory for the visit and the store says so
+ok 213 - a full or blocked storage: progress is kept in memory for the visit and the store says so
+  ---
+  duration_ms: 0.411504
+  type: 'test'
+  ...
+# Subtest: damaged, foreign, newer or oversized records are set aside, never crash a page, and are reported
+ok 214 - damaged, foreign, newer or oversized records are set aside, never crash a page, and are reported
+  ---
+  duration_ms: 0.614297
+  type: 'test'
+  ...
+# Subtest: malicious or oversized import files are refused; ids, sizes and counts are capped
+ok 215 - malicious or oversized import files are refused; ids, sizes and counts are capped
+  ---
+  duration_ms: 24.467391
+  type: 'test'
+  ...
+# Subtest: labs are kept apart: one lab cannot read, change or erase another
+ok 216 - labs are kept apart: one lab cannot read, change or erase another
+  ---
+  duration_ms: 1.07143
+  type: 'test'
+  ...
+# Subtest: expressions: arithmetic, precedence, functions, implicit multiplication, degrees
+ok 217 - expressions: arithmetic, precedence, functions, implicit multiplication, degrees
+  ---
+  duration_ms: 3.855529
+  type: 'test'
+  ...
+# Subtest: expressions: nothing outside the language is reachable
+ok 218 - expressions: nothing outside the language is reachable
+  ---
+  duration_ms: 0.770406
+  type: 'test'
+  ...
+# Subtest: reading a student’s typed number
+ok 219 - reading a student’s typed number
+  ---
+  duration_ms: 0.3477
+  type: 'test'
+  ...
+# Subtest: answer checking: tolerance, misconceptions, choices
+ok 220 - answer checking: tolerance, misconceptions, choices
+  ---
+  duration_ms: 0.346101
+  type: 'test'
+  ...
+# Subtest: parameters are reproducible from a seed, respect "reject", and fill templates
+ok 221 - parameters are reproducible from a seed, respect "reject", and fill templates
+  ---
+  duration_ms: 5.084411
+  type: 'test'
+  ...
+# Subtest: lesson text: escaped, math rendered, only Knovay links
+ok 222 - lesson text: escaped, math rendered, only Knovay links
+  ---
+  duration_ms: 1.185355
+  type: 'test'
+  ...
+# Subtest: schema: a minimal complete lesson is valid
+ok 223 - schema: a minimal complete lesson is valid
+  ---
+  duration_ms: 1.732966
+  type: 'test'
+  ...
+# Subtest: schema: unsafe or broken lessons are refused
+ok 224 - schema: unsafe or broken lessons are refused
+  ---
+  duration_ms: 2.173784
+  type: 'test'
+  ...
+# Subtest: progress: records activity, attempts, predictions, observations, mastery, bookmarks and resume
+ok 225 - progress: records activity, attempts, predictions, observations, mastery, bookmarks and resume
+  ---
+  duration_ms: 1.132262
+  type: 'test'
+  ...
+# Subtest: progress: damaged, hostile or newer data never breaks a page
+ok 226 - progress: damaged, hostile or newer data never breaks a page
+  ---
+  duration_ms: 0.848998
+  type: 'test'
+  ...
+# Subtest: progress: export, import (merge and replace) and reset
+ok 227 - progress: export, import (merge and replace) and reset
+  ---
+  duration_ms: 0.968265
+  type: 'test'
+  ...
+# Subtest: how close can you get: the closest point on the line is at t = 1, and only there
+ok 228 - how close can you get: the closest point on the line is at t = 1, and only there
+  ---
+  duration_ms: 9.219652
+  type: 'test'
+  ...
+# Subtest: how close can you get: the quoted best lines are the exact least-squares lines, reachable on the quarter grid, and unique there
+ok 229 - how close can you get: the quoted best lines are the exact least-squares lines, reachable on the quarter grid, and unique there
+  ---
+  duration_ms: 38.861513
+  type: 'test'
+  ...
+# Subtest: undo the tilt: the quoted c values, w₂ and normalizations, and they are the only ones on the grid
+ok 230 - undo the tilt: the quoted c values, w₂ and normalizations, and they are the only ones on the grid
+  ---
+  duration_ms: 20.242476
+  type: 'test'
+  ...
+# Subtest: undo the tilt: the rounding part shows what its texts say (ε = 10⁻⁸: classical 0.5, modified about 10⁻⁸, Householder near rounding)
+ok 231 - undo the tilt: the rounding part shows what its texts say (ε = 10⁻⁸: classical 0.5, modified about 10⁻⁸, Householder near rounding)
+  ---
+  duration_ms: 0.875002
+  type: 'test'
+  ...
+# Subtest: which directions matter most: the quoted singular and eigen-directions are the only whole-degree hits, and the picture facts hold
+ok 232 - which directions matter most: the quoted singular and eigen-directions are the only whole-degree hits, and the picture facts hold
+  ---
+  duration_ms: 483.699113
+  type: 'test'
+  ...
+# Subtest: when volume disappears: the quoted formulas, and every task has exactly the answers the texts give
+ok 233 - when volume disappears: the quoted formulas, and every task has exactly the answers the texts give
+  ---
+  duration_ms: 149.485082
+  type: 'test'
+  ...
+# Subtest: where does the dimension go: the quoted example, the bounds, and rank + nullity = 3 for every 2 × 3 matrix
+ok 234 - where does the dimension go: the quoted example, the bounds, and rank + nullity = 3 for every 2 × 3 matrix
+  ---
+  duration_ms: 477.051997
+  type: 'test'
+  ...
+# Subtest: discover an eigenvector: the kept directions are found at exactly the whole-degree angles the texts give, and nowhere else
+ok 235 - discover an eigenvector: the kept directions are found at exactly the whole-degree angles the texts give, and nowhere else
+  ---
+  duration_ms: 632.731687
+  type: 'test'
+  ...
+# Subtest: does order matter: the quoted products, which pairs commute, and det(AB) = det A · det B for every pair
+ok 236 - does order matter: the quoted products, which pairs commute, and det(AB) = det A · det B for every pair
+  ---
+  duration_ms: 2.632371
+  type: 'test'
+  ...
+# Subtest: a new coordinate system: the quoted coordinates and diagonal forms, and the shear is diagonal in no basis
+ok 237 - a new coordinate system: the quoted coordinates and diagonal forms, and the shear is diagonal in no basis
+  ---
+  duration_ms: 332.785196
+  type: 'test'
+  ...
+# Subtest: triangle: Pythagorean triples are exact; c from coordinates matches the law of cosines
+ok 238 - triangle: Pythagorean triples are exact; c from coordinates matches the law of cosines
+  ---
+  duration_ms: 6.677221
+  type: 'test'
+  ...
+# Subtest: projectile: closed forms agree with numerical integration of the equations of motion
+ok 239 - projectile: closed forms agree with numerical integration of the equations of motion
+  ---
+  duration_ms: 341.212903
+  type: 'test'
+  ...
+# Subtest: projectile: 45° is best on level ground, lower from a height; complementary angles tie; R ∝ v², 1/g
+ok 240 - projectile: 45° is best on level ground, lower from a height; complementary angles tie; R ∝ v², 1/g
+  ---
+  duration_ms: 196.377856
+  type: 'test'
+  ...
+# Subtest: Riemann: exact areas agree with Simpson’s rule; sums agree with independent summation and closed forms
+ok 241 - Riemann: exact areas agree with Simpson’s rule; sums agree with independent summation and closed forms
+  ---
+  duration_ms: 48.340694
+  type: 'test'
+  ...
+# Subtest: Riemann: the bounds the lesson teaches hold, and the error orders are 1/n and 1/n²
+ok 242 - Riemann: the bounds the lesson teaches hold, and the error orders are 1/n and 1/n²
+  ---
+  duration_ms: 5.823191
+  type: 'test'
+  ...
+# Subtest: Riemann: the exceptions the explanation states (equal end values; √x without a second derivative at 0)
+ok 243 - Riemann: the exceptions the explanation states (equal end values; √x without a second derivative at 0)
+  ---
+  duration_ms: 0.795157
+  type: 'test'
+  ...
+# Subtest: triangle: interior angles sum to π for 10,000 random triangles
+ok 244 - triangle: interior angles sum to π for 10,000 random triangles
+  ---
+  duration_ms: 11.866629
+  type: 'test'
+  ...
+# Subtest: triangle: known shapes
+ok 245 - triangle: known shapes
+  ---
+  duration_ms: 0.11114
+  type: 'test'
+  ...
+# Subtest: triangle: degenerate corner gives NaN instead of a wrong angle
+ok 246 - triangle: degenerate corner gives NaN instead of a wrong angle
+  ---
+  duration_ms: 0.08827
+  type: 'test'
+  ...
+# Subtest: wholeDegrees: always integers that total exactly 180, each within 1° of the true value
+ok 247 - wholeDegrees: always integers that total exactly 180, each within 1° of the true value
+  ---
+  duration_ms: 18.568952
+  type: 'test'
+  ...
+# Subtest: cubic used on the homepage: values and exact integral
+ok 248 - cubic used on the homepage: values and exact integral
+  ---
+  duration_ms: 5.901022
+  type: 'test'
+  ...
+# Subtest: Riemann sums: hand-computed values for n = 4
+ok 249 - Riemann sums: hand-computed values for n = 4
+  ---
+  duration_ms: 0.118562
+  type: 'test'
+  ...
+# Subtest: Riemann sums: (2·midpoint + trapezoid)/3 is Simpson's rule, exact for cubics
+ok 250 - Riemann sums: (2·midpoint + trapezoid)/3 is Simpson's rule, exact for cubics
+  ---
+  duration_ms: 0.141796
+  type: 'test'
+  ...
+# Subtest: Riemann sums: trapezoid and midpoint are not exact for this function (f′(0) ≠ f′(4)), so the demo shows a real error
+ok 251 - Riemann sums: trapezoid and midpoint are not exact for this function (f′(0) ≠ f′(4)), so the demo shows a real error
+  ---
+  duration_ms: 0.069514
+  type: 'test'
+  ...
+# Subtest: Riemann sums: left/right error shrinks like 1/n, midpoint like 1/n²
+ok 252 - Riemann sums: left/right error shrinks like 1/n, midpoint like 1/n²
+  ---
+  duration_ms: 0.187022
+  type: 'test'
+  ...
+# Subtest: Riemann sums: exact for a linear function with any method
+ok 253 - Riemann sums: exact for a linear function with any method
+  ---
+  duration_ms: 0.233628
+  type: 'test'
+  ...
+# Subtest: Riemann sums: invalid input is rejected
+ok 254 - Riemann sums: invalid input is rejected
+  ---
+  duration_ms: 0.404701
+  type: 'test'
+  ...
+# Subtest: projectile: closed forms R = v² sin 2θ / g, H = v² sin²θ / 2g, T = 2v sin θ / g
+ok 255 - projectile: closed forms R = v² sin 2θ / g, H = v² sin²θ / 2g, T = 2v sin θ / g
+  ---
+  duration_ms: 0.111087
+  type: 'test'
+  ...
+# Subtest: projectile: complementary angles give the same range; 45° is the maximum
+ok 256 - projectile: complementary angles give the same range; 45° is the maximum
+  ---
+  duration_ms: 0.242884
+  type: 'test'
+  ...
+# Subtest: projectile: the trajectory lands at the range after the flight time, apex at half time
+ok 257 - projectile: the trajectory lands at the range after the flight time, apex at half time
+  ---
+  duration_ms: 0.072594
+  type: 'test'
+  ...
+# Subtest: projectile: energy is conserved along the path (ideal model)
+ok 258 - projectile: energy is conserved along the path (ideal model)
+  ---
+  duration_ms: 0.095773
+  type: 'test'
+  ...
+# Subtest: projectile: zero speed, and invalid gravity or speed
+ok 259 - projectile: zero speed, and invalid gravity or speed
+  ---
+  duration_ms: 0.070859
+  type: 'test'
+  ...
+# Subtest: fmt: real minus sign and dash for non-finite values
+ok 260 - fmt: real minus sign and dash for non-finite values
+  ---
+  duration_ms: 0.056397
+  type: 'test'
+  ...
+# Subtest: strip patch adds one item at the end of the strip list only, and is idempotent
+ok 261 - strip patch adds one item at the end of the strip list only, and is idempotent
+  ---
+  duration_ms: 0.548159
+  type: 'test'
+  ...
+# Subtest: switcher patch adds the entry after Math Games and keeps the array valid
+ok 262 - switcher patch adds the entry after Math Games and keeps the array valid
+  ---
+  duration_ms: 1.621684
+  type: 'test'
+  ...
+# Subtest: every product page with the labs strip carries exactly one Search all labs link
+ok 263 - every product page with the labs strip carries exactly one Search all labs link
+  ---
+  duration_ms: 12.622595
+  type: 'test'
+  ...
+# Subtest: registry builds with no validation errors and is up to date
+ok 264 - registry builds with no validation errors and is up to date
+  ---
+  duration_ms: 22.80475
+  type: 'test'
+  ...
+# Subtest: IDs are unique and every resource has the required metadata
+ok 265 - IDs are unique and every resource has the required metadata
+  ---
+  duration_ms: 1.718543
+  type: 'test'
+  ...
+# Subtest: validation catches the problems it is meant to catch
+ok 266 - validation catches the problems it is meant to catch
+  ---
+  duration_ms: 3.897292
+  type: 'test'
+  ...
+# Subtest: planned subjects have no content and available ones do
+ok 267 - planned subjects have no content and available ones do
+  ---
+  duration_ms: 0.178578
+  type: 'test'
+  ...
+# Subtest: counts: totals add up
+ok 268 - counts: totals add up
+  ---
+  duration_ms: 0.118098
+  type: 'test'
+  ...
+# Subtest: counts match the files in each product repository
+ok 269 - counts match the files in each product repository
+  ---
+  duration_ms: 4.171968
+  type: 'test'
+  ...
+# Subtest: every registered page exists in its repository
+ok 270 - every registered page exists in its repository
+  ---
+  duration_ms: 1.679866
+  type: 'test'
+  ...
+# Subtest: every Math Games entry is a game the app registers
+ok 271 - every Math Games entry is a game the app registers
+  ---
+  duration_ms: 4.05832
+  type: 'test'
+  ...
+# Subtest: guided path steps all name real GeoProof explorers
+ok 272 - guided path steps all name real GeoProof explorers
+  ---
+  duration_ms: 0.276505
+  type: 'test'
+  ...
+# Subtest: homepage regions: filling is idempotent and reports missing markers
+ok 273 - homepage regions: filling is idempotent and reports missing markers
+  ---
+  duration_ms: 0.454135
+  type: 'test'
+  ...
+# Subtest: credential formats are caught
+ok 274 - credential formats are caught
+  ---
+  duration_ms: 1.116174
+  type: 'test'
+  ...
+# Subtest: public Firebase web config is not a finding
+ok 275 - public Firebase web config is not a finding
+  ---
+  duration_ms: 0.548335
+  type: 'test'
+  ...
+# Subtest: a line can be explicitly allowed
+ok 276 - a line can be explicitly allowed
+  ---
+  duration_ms: 0.119202
+  type: 'test'
+  ...
+# Subtest: the example searches from the brief find the right resource first
+ok 277 - the example searches from the brief find the right resource first
+  ---
+  duration_ms: 46.05534
+  type: 'test'
+  ...
+# Subtest: topics with no content yet say so instead of returning noise
+ok 278 - topics with no content yet say so instead of returning noise
+  ---
+  duration_ms: 82.515467
+  type: 'test'
+  ...
+# Subtest: common misspellings
+ok 279 - common misspellings
+  ---
+  duration_ms: 12.18272
+  type: 'test'
+  ...
+# Subtest: abbreviations and alternative terms
+ok 280 - abbreviations and alternative terms
+  ---
+  duration_ms: 15.506365
+  type: 'test'
+  ...
+# Subtest: plurals and word forms
+ok 281 - plurals and word forms
+  ---
+  duration_ms: 6.123669
+  type: 'test'
+  ...
+# Subtest: search-as-you-type: a prefix of the last word matches
+ok 282 - search-as-you-type: a prefix of the last word matches
+  ---
+  duration_ms: 2.877053
+  type: 'test'
+  ...
+# Subtest: symbols and accents normalise
+ok 283 - symbols and accents normalise
+  ---
+  duration_ms: 1.735105
+  type: 'test'
+  ...
+# Subtest: filters narrow results and combine with the query
+ok 284 - filters narrow results and combine with the query
+  ---
+  duration_ms: 0.891911
+  type: 'test'
+  ...
+# Subtest: every query word must match, but a partial fallback rescues long queries
+ok 285 - every query word must match, but a partial fallback rescues long queries
+  ---
+  duration_ms: 4.765035
+  type: 'test'
+  ...
+# Subtest: highlights point at whole matching words in the original text
+ok 286 - highlights point at whole matching words in the original text
+  ---
+  duration_ms: 3.108355
+  type: 'test'
+  ...
+# Subtest: related searches do not repeat the query or a subject under another spelling
+ok 287 - related searches do not repeat the query or a subject under another spelling
+  ---
+  duration_ms: 2.686766
+  type: 'test'
+  ...
+# Subtest: stop words alone return nothing rather than everything
+ok 288 - stop words alone return nothing rather than everything
+  ---
+  duration_ms: 0.094664
+  type: 'test'
+  ...
+# Subtest: edit distance
+ok 289 - edit distance
+  ---
+  duration_ms: 0.045605
+  type: 'test'
+  ...
+# Subtest: performance: 200 searches over the full registry in well under a second of CPU time
+ok 290 - performance: 200 searches over the full registry in well under a second of CPU time
+  ---
+  duration_ms: 432.254242
+  type: 'test'
+  ...
+# Subtest: the linear algebra lab and the guided lessons are found, simulations before lessons
+ok 291 - the linear algebra lab and the guided lessons are found, simulations before lessons
+  ---
+  duration_ms: 43.310283
+  type: 'test'
+  ...
+# Subtest: canonical strip offers every product, the platform home and search
+ok 292 - canonical strip offers every product, the platform home and search
+  ---
+  duration_ms: 0.88772
+  type: 'test'
+  ...
+# Subtest: the current lab is marked with aria-current, exactly once
+ok 293 - the current lab is marked with aria-current, exactly once
+  ---
+  duration_ms: 0.183017
+  type: 'test'
+  ...
+# Subtest: an up-to-date page passes, and syncing it changes nothing
+ok 294 - an up-to-date page passes, and syncing it changes nothing
+  ---
+  duration_ms: 0.30538
+  type: 'test'
+  ...
+# Subtest: drift is detected: edited styles, edited links, a wrong current page, a second strip, missing markers
+ok 295 - drift is detected: edited styles, edited links, a wrong current page, a second strip, missing markers
+  ---
+  duration_ms: 0.263933
+  type: 'test'
+  ...
+# Subtest: sync repairs a drifted page and is idempotent; content outside the regions is untouched
+ok 296 - sync repairs a drifted page and is idempotent; content outside the regions is untouched
+  ---
+  duration_ms: 0.195552
+  type: 'test'
+  ...
+# Subtest: pages written before the tool (no end markers, no variant name) are recognised and upgraded
+ok 297 - pages written before the tool (no end markers, no variant name) are recognised and upgraded
+  ---
+  duration_ms: 0.962366
+  type: 'test'
+  ...
+# Subtest: a lab switcher missing a destination is reported
+ok 298 - a lab switcher missing a destination is reported
+  ---
+  duration_ms: 0.203613
+  type: 'test'
+  ...
+# Subtest: a --lan build gives each of the five sites its own port and rewrites cross-site links to them
+ok 299 - a --lan build gives each of the five sites its own port and rewrites cross-site links to them
+  ---
+  duration_ms: 1.60405
+  type: 'test'
+  ...
+# (node:5967) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/view3d/camera.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the rotation is orthonormal and right-handed, and matches space3.js
+ok 300 - the rotation is orthonormal and right-handed, and matches space3.js
+  ---
+  duration_ms: 0.697892
+  type: 'test'
+  ...
+# Subtest: the WebGL matrix and the screen projection agree; the fitted box never leaves the view
+ok 301 - the WebGL matrix and the screen projection agree; the fitted box never leaves the view
+  ---
+  duration_ms: 0.432638
+  type: 'test'
+  ...
+# Subtest: picking: a ray through a projected point hits it; screen drags move parallel to the screen
+ok 302 - picking: a ray through a projected point hits it; screen drags move parallel to the screen
+  ---
+  duration_ms: 0.2091
+  type: 'test'
+  ...
+# Subtest: shared links: valid fragments are read; invalid, hostile or oversized ones are refused with a message
+ok 303 - shared links: valid fragments are read; invalid, hostile or oversized ones are refused with a message
+  ---
+  duration_ms: 3.596773
+  type: 'test'
+  ...
+# (node:5974) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/view3d/meshes.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the ramp: navy at the bottom, Calculo green in the middle, gold at the top, lightness rising all the way
+ok 304 - the ramp: navy at the bottom, Calculo green in the middle, gold at the top, lightness rising all the way
+  ---
+  duration_ms: 2.663679
+  type: 'test'
+  ...
+# Subtest: a graph gets mesh lines on its grid, darker than the surface, only where cells are drawn
+ok 305 - a graph gets mesh lines on its grid, darker than the surface, only where cells are drawn
+  ---
+  duration_ms: 37.993548
+  type: 'test'
+  ...
+# Subtest: no mesh lines on see-through surfaces, or when a page turns them off
+ok 306 - no mesh lines on see-through surfaces, or when a page turns them off
+  ---
+  duration_ms: 1.402112
+  type: 'test'
+  ...
+# Subtest: a parametric surface gets mesh lines along u and v
+ok 307 - a parametric surface gets mesh lines along u and v
+  ---
+  duration_ms: 4.740347
+  type: 'test'
+  ...
+# Subtest: the matte light: brighter and softer than before, darker toward the outline, the same on every backend
+ok 308 - the matte light: brighter and softer than before, darker toward the outline, the same on every backend
+  ---
+  duration_ms: 0.188565
+  type: 'test'
+  ...
+1..308
+# tests 308
+# suites 0
+# pass 308
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12265.643629

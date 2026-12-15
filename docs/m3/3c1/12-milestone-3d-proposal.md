@@ -74,8 +74,9 @@ pictures, and electromagnetism as a topic (examples may borrow its fields).
 
 ## 12.5 Pictures
 
-- Vector fields in space need many arrows. The existing arrow meshes draw a few hundred; D1 would need a field of about
-  10 × 10 × 10 arrows with lengths scaled and the scale disclosed on the drawing (as 3C.1 now does for heights).
+- Vector fields in space need many arrows. The 3D view already has arrow meshes (`meshes.js`, used by the gradient
+  and curve explorers); D1 would need about 10 × 10 × 10 arrows, whose cost on phones must be measured, with lengths scaled and the
+  scale disclosed on the drawing (as 3C.1 now does for heights).
 - Flow lines by a fixed-step integrator are illustrations; the page says so.
 - Surfaces with their normals as short arrows; the chosen orientation coloured on one side.
 

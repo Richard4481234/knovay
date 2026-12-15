@@ -1,0 +1,755 @@
+{
+ "ranOn": "2026-12-14T22:07:19.772Z",
+ "note": "Headless Chrome in a cloud workspace (2 CPU cores), software-rendered WebGL (no GPU), served locally without compression. Not a device measurement.",
+ "mode": "rapid",
+ "renderer": "ogl",
+ "net": "none",
+ "cache": "cold",
+ "trials": 2,
+ "rows": [
+  {
+   "slug": "double-integrals-volume",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 1161,
+   "load": {
+    "lcp": 348,
+    "cls": 0.0245,
+    "tbt": 207,
+    "longest": 156
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2156,
+     "idleAfter": 601,
+     "tbt": 32,
+     "longest": 71,
+     "events": 83,
+     "maxEvent": 104,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "typing": {
+     "wall": 877,
+     "idleAfter": 601,
+     "tbt": 0,
+     "longest": 0,
+     "events": 18,
+     "maxEvent": 32,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 1.8,
+    "p95": 4.5
+   },
+   "heapMB": 3.9,
+   "transferKB": 702,
+   "errors": []
+  },
+  {
+   "slug": "double-integrals-volume",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 1001,
+   "load": {
+    "lcp": 300,
+    "cls": 0.0245,
+    "tbt": 139,
+    "longest": 137
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2196,
+     "idleAfter": 602,
+     "tbt": 71,
+     "longest": 84,
+     "events": 83,
+     "maxEvent": 144,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "typing": {
+     "wall": 882,
+     "idleAfter": 604,
+     "tbt": 0,
+     "longest": 0,
+     "events": 17,
+     "maxEvent": 32,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 1.8,
+    "p95": 4.1
+   },
+   "heapMB": 3.9,
+   "transferKB": 702,
+   "errors": []
+  },
+  {
+   "slug": "iterated-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 995,
+   "load": {
+    "lcp": 328,
+    "cls": 0.066,
+    "tbt": 112,
+    "longest": 112
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2172,
+     "idleAfter": 601,
+     "tbt": 46,
+     "longest": 71,
+     "events": 72,
+     "maxEvent": 104,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "slider": {
+     "wall": 1699,
+     "idleAfter": 602,
+     "tbt": 0,
+     "longest": 50,
+     "events": 89,
+     "maxEvent": 112,
+     "busy": false
+    },
+    "typing": {
+     "wall": 863,
+     "idleAfter": 601,
+     "tbt": 7,
+     "longest": 57,
+     "events": 14,
+     "maxEvent": 24,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 1.8,
+    "p95": 3.6
+   },
+   "heapMB": 4.2,
+   "transferKB": 704,
+   "errors": []
+  },
+  {
+   "slug": "iterated-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 1007,
+   "load": {
+    "lcp": 268,
+    "cls": 0.066,
+    "tbt": 132,
+    "longest": 116
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2019,
+     "idleAfter": 601,
+     "tbt": 90,
+     "longest": 85,
+     "events": 72,
+     "maxEvent": 112,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "slider": {
+     "wall": 1694,
+     "idleAfter": 601,
+     "tbt": 22,
+     "longest": 72,
+     "events": 77,
+     "maxEvent": 120,
+     "busy": false
+    },
+    "typing": {
+     "wall": 862,
+     "idleAfter": 601,
+     "tbt": 0,
+     "longest": 0,
+     "events": 17,
+     "maxEvent": 24,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 1.9,
+    "p95": 3.3
+   },
+   "heapMB": 4.2,
+   "transferKB": 704,
+   "errors": []
+  },
+  {
+   "slug": "polar-double-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 761,
+   "load": {
+    "lcp": 228,
+    "cls": 0.0456,
+    "tbt": 88,
+    "longest": 102
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2310,
+     "idleAfter": 601,
+     "tbt": 23,
+     "longest": 73,
+     "events": 83,
+     "maxEvent": 104,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "typing": {
+     "wall": 872,
+     "idleAfter": 600,
+     "tbt": 0,
+     "longest": 0,
+     "events": 22,
+     "maxEvent": 24,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 1.6,
+    "p95": 4
+   },
+   "heapMB": 3.8,
+   "transferKB": 675,
+   "errors": []
+  },
+  {
+   "slug": "polar-double-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 906,
+   "load": {
+    "lcp": 328,
+    "cls": 0.0456,
+    "tbt": 47,
+    "longest": 85
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2331,
+     "idleAfter": 600,
+     "tbt": 132,
+     "longest": 96,
+     "events": 83,
+     "maxEvent": 120,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "typing": {
+     "wall": 857,
+     "idleAfter": 600,
+     "tbt": 0,
+     "longest": 0,
+     "events": 20,
+     "maxEvent": 24,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 1.5,
+    "p95": 2.3
+   },
+   "heapMB": 3.8,
+   "transferKB": 675,
+   "errors": []
+  },
+  {
+   "slug": "triple-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 689,
+   "load": {
+    "lcp": 256,
+    "cls": 0.0635,
+    "tbt": 82,
+    "longest": 109
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 1942,
+     "idleAfter": 841,
+     "tbt": 36,
+     "longest": 86,
+     "events": 72,
+     "maxEvent": 128,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "slider": {
+     "wall": 1782,
+     "idleAfter": 601,
+     "tbt": 27,
+     "longest": 65,
+     "events": 101,
+     "maxEvent": 136,
+     "busy": false
+    },
+    "typing": {
+     "wall": 855,
+     "idleAfter": 600,
+     "tbt": 0,
+     "longest": 0,
+     "events": 13,
+     "maxEvent": 24,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 1.3,
+    "p95": 3.3
+   },
+   "heapMB": 3.9,
+   "transferKB": 689,
+   "errors": []
+  },
+  {
+   "slug": "triple-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 876,
+   "load": {
+    "lcp": 280,
+    "cls": 0.0635,
+    "tbt": 115,
+    "longest": 125
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 1954,
+     "idleAfter": 836,
+     "tbt": 57,
+     "longest": 86,
+     "events": 72,
+     "maxEvent": 136,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "slider": {
+     "wall": 1549,
+     "idleAfter": 600,
+     "tbt": 3,
+     "longest": 53,
+     "events": 82,
+     "maxEvent": 104,
+     "busy": false
+    },
+    "typing": {
+     "wall": 869,
+     "idleAfter": 601,
+     "tbt": 0,
+     "longest": 0,
+     "events": 16,
+     "maxEvent": 24,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 2.2,
+    "p95": 4.6
+   },
+   "heapMB": 3.9,
+   "transferKB": 689,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 985,
+   "load": {
+    "lcp": 248,
+    "cls": 0.0648,
+    "tbt": 154,
+    "longest": 117
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2583,
+     "idleAfter": 600,
+     "tbt": 89,
+     "longest": 79,
+     "events": 94,
+     "maxEvent": 112,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "typing": {
+     "wall": 873,
+     "idleAfter": 603,
+     "tbt": 0,
+     "longest": 0,
+     "events": 19,
+     "maxEvent": 32,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 2,
+    "p95": 4.6
+   },
+   "heapMB": 3.9,
+   "transferKB": 675,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 897,
+   "load": {
+    "lcp": 240,
+    "cls": 0.0648,
+    "tbt": 161,
+    "longest": 141
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2562,
+     "idleAfter": 601,
+     "tbt": 146,
+     "longest": 150,
+     "events": 94,
+     "maxEvent": 160,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "typing": {
+     "wall": 894,
+     "idleAfter": 600,
+     "tbt": 0,
+     "longest": 0,
+     "events": 28,
+     "maxEvent": 32,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 2.3,
+    "p95": 7.2
+   },
+   "heapMB": 3.8,
+   "transferKB": 675,
+   "errors": []
+  },
+  {
+   "slug": "jacobian-transformations",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "ogl",
+   "backend": null,
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 819,
+   "load": {
+    "lcp": 800,
+    "cls": 0.0691,
+    "tbt": 155,
+    "longest": 205
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2561,
+     "idleAfter": 601,
+     "tbt": 460,
+     "longest": 171,
+     "events": 83,
+     "maxEvent": 200,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "typing": {
+     "wall": 881,
+     "idleAfter": 615,
+     "tbt": 39,
+     "longest": 89,
+     "events": 30,
+     "maxEvent": 40,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": null,
+   "heapMB": 3.6,
+   "transferKB": 673,
+   "errors": []
+  },
+  {
+   "slug": "jacobian-transformations",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "ogl",
+   "backend": null,
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 740,
+   "load": {
+    "lcp": 740,
+    "cls": 0.0691,
+    "tbt": 128,
+    "longest": 178
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2183,
+     "idleAfter": 601,
+     "tbt": 347,
+     "longest": 153,
+     "events": 83,
+     "maxEvent": 176,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "typing": {
+     "wall": 876,
+     "idleAfter": 609,
+     "tbt": 22,
+     "longest": 72,
+     "events": 28,
+     "maxEvent": 64,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": null,
+   "heapMB": 3.6,
+   "transferKB": 673,
+   "errors": []
+  },
+  {
+   "slug": "mass-centre-of-mass",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 1081,
+   "load": {
+    "lcp": 288,
+    "cls": 0.044,
+    "tbt": 188,
+    "longest": 133
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2227,
+     "idleAfter": 602,
+     "tbt": 0,
+     "longest": 0,
+     "events": 94,
+     "maxEvent": 80,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "typing": {
+     "wall": 867,
+     "idleAfter": 601,
+     "tbt": 0,
+     "longest": 0,
+     "events": 21,
+     "maxEvent": 16,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 1.9,
+    "p95": 3.1
+   },
+   "heapMB": 3.8,
+   "transferKB": 674,
+   "errors": []
+  },
+  {
+   "slug": "mass-centre-of-mass",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 947,
+   "load": {
+    "lcp": 328,
+    "cls": 0.044,
+    "tbt": 99,
+    "longest": 97
+   },
+   "examples": null,
+   "rapid": {
+    "examples": {
+     "wall": 2899,
+     "idleAfter": 601,
+     "tbt": 145,
+     "longest": 122,
+     "events": 88,
+     "maxEvent": 184,
+     "busy": false,
+     "lastShown": {
+      "pressed": null,
+      "status": ""
+     }
+    },
+    "typing": {
+     "wall": 872,
+     "idleAfter": 601,
+     "tbt": 27,
+     "longest": 65,
+     "events": 22,
+     "maxEvent": 24,
+     "busy": false,
+     "fieldShows": "x*y + 1",
+     "hashHasIt": true
+    }
+   },
+   "frameJs": {
+    "median": 2.1,
+    "p95": 3.1
+   },
+   "heapMB": 3.8,
+   "transferKB": 674,
+   "errors": []
+  }
+ ]
+}
