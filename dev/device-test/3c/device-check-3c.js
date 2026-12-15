@@ -291,7 +291,9 @@ $('#run').addEventListener('click', async () => {
   BASE = BASE || await findBase();
   if (!BASE) { status.textContent = 'The Calculo 3D pages were not found here, so the automatic checks cannot run. Open this page from a copy of the release candidate that includes them (see the testing instructions).'; btn.disabled = false; return; }
   $('#frame-box').hidden = false;
-  const only = new URLSearchParams(location.search).get('only');
+  // some pages only: ?only=C6,C7, or #only-c6-c7 (the claude.ai copy passes only a plain #name to the page)
+  const fromHash = /^#only-([a-z0-9-]+)$/i.exec(location.hash);
+  const only = new URLSearchParams(location.search).get('only') || (fromHash ? fromHash[1].toUpperCase().split('-').join(',') : null);
   const list = ROUTE.filter((p) => !only || only.split(',').includes(p.id));
   const fallback = $('#with-canvas').checked ? list.filter((p) => !p.flat) : [];
   const all = [...list.map((p) => [p, false]), ...fallback.map((p) => [p, true])];
@@ -303,7 +305,7 @@ $('#run').addEventListener('click', async () => {
   }
   frameEl().src = 'about:blank'; $('#frame-box').hidden = true;
   const hidden = results.filter((r) => r.hiddenMs > 0).map((r) => `${r.page}${r.canvas ? ' (Canvas)' : ''}`);
-  status.textContent = `Done: ${all.length} checks (${BASE.config}).${hidden.length ? ` This tab was hidden or held back during ${hidden.join(', ')}: please run those again with the tab in front (add ?only=${[...new Set(hidden.map((h) => h.split(' ')[0]))].join(',')} to this page's address).` : ''} Now try the pages yourself (step 4).`; btn.disabled = false;
+  status.textContent = `Done: ${all.length} checks (${BASE.config}).${hidden.length ? ` This tab was hidden or held back during ${hidden.join(', ')}: please run those again with the tab in front (add #only-${[...new Set(hidden.map((h) => h.split(' ')[0].toLowerCase()))].join('-')} to this page's address, then reload it).` : ''} Now try the pages yourself (step 4).`; btn.disabled = false;
 });
 
 // ---------------------------------------------------------------- by hand
@@ -371,7 +373,7 @@ function summary() {
   if (!results.length) L.push('  not run');
   for (const r of results) {
     if (r.error) { L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: ${r.error}`); continue; }
-    if (r.hiddenMs > 0) L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: CHECKED WHILE THIS TAB WAS HIDDEN OR HELD BACK for ${(r.hiddenMs / 1000).toFixed(1)} s (another tab or window in front, or the browser slowed it): its timings, frame rate and rapid-tap result are not valid; check it again with the tab in front`);
+    if (r.hiddenMs > 0) L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: CHECKED WHILE THIS TAB WAS HIDDEN OR HELD BACK for ${(r.hiddenMs / 1000).toFixed(1)} s (another tab or window in front, or the browser slowed it): its timings, frame rate and rapid-tap result are not valid; check it again with the tab in front (#only-${r.page.toLowerCase()} at the end of this page's address)`);
     L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: ${r.drawnWith}; first picture ${ms(r.firstPictureMs)}${r.secondVisitMs != null ? `, second visit ${ms(r.secondVisitMs)}` : ''}; at load: ${lt(r.loadTasks)}`);
     if (r.turn) L.push(`    turning and zooming: ${r.turn.fps} frames/s, JavaScript ${r.turn.jsMedian} ms per frame (95%: ${r.turn.jsP95} ms)${r.turn.longTasks != null ? `, ${r.turn.longTasks} long tasks` : ''}`);
     if (r.examples) L.push(`    examples: picture after a tap ${ms(r.tapMedianMs)} (median); slowest calculation ${ms(r.calcMaxMs)}${r.slowestExample ? ` (${r.slowestExample})` : ''}; longest task during an example ${LONGTASKS ? `${Math.max(0, ...r.examples.map((e) => (e.tasks ? e.tasks.longest : 0)))} ms` : 'not reported'}`);
