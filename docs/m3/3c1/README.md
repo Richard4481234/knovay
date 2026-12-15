@@ -1,8 +1,8 @@
 # Milestone 3C.1: final corrections and release readiness — review package
 
-**Status: release candidate ready for review; not merged, not deployed.** Nothing here is live on knovay.com. Merging
-publishes it, and that waits for your explicit approval (`10-outstanding-decisions.md` D2,
-`11-release-and-rollback.md`).
+**Status: released.** Approved by you on 14 December 2026 ("accept and merge"), merged into `main` as `e9c3b00` and
+deployed by GitHub Pages the same evening. The checks on the live site are in `11-release-and-rollback.md` §11.6.
+Physical-device testing and a screen-reader test were not done before the release (`10-outstanding-decisions.md`).
 
 - Branch `knovay-3/3c-integrals`, release candidate **`fcce37d`**, based on `main` at `7279d20`.
 - Scope: your brief "Milestone 3C.1: Final Corrections and Release Readiness". Milestone 3D is a proposal only and was

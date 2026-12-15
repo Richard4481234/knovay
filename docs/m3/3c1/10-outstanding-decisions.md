@@ -1,5 +1,8 @@
 # 10. Outstanding decisions
 
+**Update, 14 December 2026:** D1 and D2 are settled: you accepted and approved the merge, and the release is live
+(`e9c3b00`). D3–D7 remain open.
+
 Decisions from your 3C.1 brief (§1) are applied and not repeated here: the Calculo 3D introduction as written; C6
 unmarked, no badges; the Linearia link with your wording (applied in the release candidate, not published separately);
 Genz–Malik. What is left for you:

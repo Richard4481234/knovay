@@ -1,7 +1,12 @@
 # 11. Release and rollback checklist
 
-Nothing here has been done. Merging into `main` deploys to knovay.com, so every step below waits for your explicit
-approval. No history is rewritten and nothing is force-pushed at any point.
+**Update, 14 December 2026: released.** You approved with "accept and merge". The release candidate's branch was merged
+into `main` with a merge commit, `e9c3b00` (parents `7279d20` and `9c992af`, the branch head, whose CI run 49425888559
+passed all five jobs). GitHub Pages deployed it (run 49428431191, success). The live checks are in §11.6. No history
+was rewritten and nothing was force-pushed.
+
+Done at release: R4, R5, M1–M3, L1–L9. Not done before release: R1 (physical devices), R2 (decisions D3–D6 are still
+open; D1 and D2 are settled by your approval), R3 (optional), M4 (a tag, yours to make), L10 (in two days).
 
 ## 11.1 State today
 
@@ -56,10 +61,10 @@ What a merge publishes:
 
 ## 11.5 Rollback
 
-**Everything at once.** With `<merge>` the merge commit on `main`:
+**Everything at once.** The merge commit is `e9c3b00`:
 
 ```
-git revert -m 1 <merge>
+git revert -m 1 e9c3b00
 git push origin main
 ```
 
@@ -75,3 +80,20 @@ and the pathway (its page remains, with a note), for your approval. This is slow
 revert if in doubt.
 
 **After a revert**, the branch stays as it is. A fixed release is a new merge, with CI green again.
+
+## 11.6 Live checks, 14 December 2026 (in the built-in browser on your computer)
+
+| # | Result |
+|---|---|
+| L1 | `/calculo-3d/` shows "Integration" with C1–C7 and "22 explorers and 7 guided activities"; the home page's card says the same |
+| L2 | Every page's first example shows its result: C1 32/3 exactly, C2 1/24, C3 π, C4 1/24, C5 2π, C6 π, C7 (0, 4/(3π)). Each 3D view draws when asked: the browser pane was hidden, so the page drew only on request, as browsers do for background pages. A typed integrand on C2 (`x*y + 1`) gives 5/24 exactly. On C1, `sin(50x)*cos(50y)*exp(x*y)` started, was cancelled, and stayed "Cancelled." |
+| L3 | C2's other order shows "Estimate, with a conditional interval bound". No page checked contains "certif" |
+| L4 | C6's fold example says "Orientation change detected" and "folds the square along v = 0". A typed map with a sign change (u, v² + uv) says "Orientation change detected" and "this page does not prove a fold for a typed map" |
+| L5 | Linearia's determinant page has "Beyond linear maps" once, with your wording; its link is `/calculo-3d/jacobian-transformations/` |
+| L6 | "Unwrap the disc" opens with its simulation; no request to any other host and none to the database |
+| L7 | Search: "Jacobian" finds C6 first; "triple integral" finds C4 then C5; `/sitemap.xml` lists all nine new pages |
+| L8 | An old Calculo 3D link (`/calculo-3d/gradient-directional/#f=x^2 - y^2`) opens with that function |
+| L9 | The home page loads with its video and the monthly-users badge |
+| L10 | Not yet: check the feedback inbox in two days |
+
+Timings were not measured on the live site: the browser pane was hidden, which slows a page's timers.
