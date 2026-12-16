@@ -1,5 +1,5 @@
 {
-  "$comment": "Calculo 3D (Milestones 3A, 3B, 3C and 3D): the explorers of packages 3A, 3B and 3C are public; the 3D vector-calculus explorers are being built on the knovay-3/3d* branches and are public within the branch (pages.visibility is \"public\", so the build writes the lab to /calculo-3d/ and its activities to /learn/, and lists them in the registry, search and sitemap). Nothing on those branches is merged or deployed. The 3A.0 reference pages stay a separate development lab (content/calculo-3d-reference/).",
+  "$comment": "Calculo 3D (Milestones 3A, 3B, 3C and 3D): the explorers of packages 3A, 3B and 3C are public; the 3D vector-calculus explorers are being built on the knovay-3/3d* branches and are public within the branch (pages.visibility is \"public\", so the build writes the lab to /calculo-3d/ and its activities to /learn/, and lists them in the registry, search and sitemap). Nothing on those branches is merged or deployed. The 3A.0 reference pages stay a separate development lab (content/calculo-3d-reference/). The public wording (intro, note and the hub's facts) still describes the beta as it was approved, and says vector calculus is planned: it must be updated and approved before 3D is released.",
   "product": "calculo",
   "name": "Calculo 3D",
   "subtitle": "Interactive Multivariable and Vector Calculus",
@@ -7,8 +7,8 @@
   "tagline": "See space, surfaces and curves, and work with them exactly.",
   "path": "/calculo-3d/",
   "stage": "Public beta",
-  "note": "Calculo 3D is in public beta and is not complete: these explorers cover space, surfaces, curves, derivatives, optimization, multiple integrals and the beginning of vector calculus.",
-  "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization and multiple integrals; vector calculus is being added.",
+  "note": "Calculo 3D is in public beta and is not complete: these twenty-two explorers cover space, surfaces, curves, derivatives, optimization and multiple integrals. Vector calculus is planned and not available yet.",
+  "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization, and multiple integrals. Vector calculus is planned for a future release.",
   "pages": {
     "$comment": "Public (release candidate): generated under /calculo-3d/, in the registry, search and sitemap.",
     "visibility": "public",

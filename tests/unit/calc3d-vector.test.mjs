@@ -69,14 +69,15 @@ test('values at an exact point stay exact', () => {
 test('a flow line of pure rotation stays on its circle; a sink and a saddle stop where they should', () => {
   const box = { x: [-2, 2], y: [-2, 2] };
   const rot = flowLine(field(['-y', 'x']), [1, 0], { box, maxLength: 20 });
-  assert.equal(rot.stop, 'length');
+  assert.equal(rot.stop, 'closed');          // it comes back to where it started
+  assert.ok(Math.abs(rot.length - 2 * Math.PI) < 0.1, 'a closed orbit of about the right length');
   const radii = rot.points.map((q) => Math.hypot(...q));
   assert.ok(Math.max(...radii) - Math.min(...radii) < 1e-5, 'the circle drifts');
   assert.equal(flowLine(field(['0', '0']), [1, 1], { box }).stop, 'rest');
   assert.equal(flowLine(field(['x', '-y']), [0, 0], { box }).stop, 'rest');   // the saddle point itself
   assert.equal(flowLine(field(['x', 'y']), [0.3, 0.2], { box }).stop, 'box');
   const both = flowThrough(field(['-y', 'x']), [1, 0], { box, maxLength: 3 });
-  assert.equal(both.stops.join(','), 'length,length');
+  assert.equal(both.stops.join(','), 'length,length');   // too short to close
   assert.ok(both.points.length > rot.points.length / 10);
 });
 
