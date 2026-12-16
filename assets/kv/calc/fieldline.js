@@ -21,6 +21,7 @@ const len = (a) => Math.hypot(...a);
 const finite = (a) => a !== null && a.every(Number.isFinite);
 
 export const STOP = {
+  closed: 'the flow line came back to where it started: a closed orbit',
   rest: 'a stationary point: the field is zero, or too small to tell from zero, here',
   undefinedField: 'the field is not defined here',
   domain: 'the flow line reached a place where the field is not defined',
@@ -106,6 +107,8 @@ export function flowLine(fld, start, {
       stop = 'length'; break;
     }
     points.push(moved); total += d; steps++; p = moved;
+    // a closed orbit: back within one step of the start, after going far enough to have gone round
+    if (total > 8 * Math.max(h, minStep) && len(sub(moved, p0)) <= Math.max(h, 1e-3)) { stop = 'closed'; break; }
     // the next step, from the error this one actually made: the step-doubling rule for a fourth-order method
     // (exponent 1/5), never more than doubling and never outside [minStep, maxStep]
     h = Math.min(maxStep, Math.max(minStep, h * Math.min(2, 0.9 * Math.pow(allow / Math.max(accepted, allow * 1e-3), 1 / 5))));

@@ -1,0 +1,80 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to compute line integrals. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The curve, the field along it, and what each piece contributes</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> The curve is drawn as a tube, coloured by what each piece contributes to the integral: dark where the contribution is large and positive, light where it is small, and hatched on the graph below where it is negative. Orange arrows along the curve are the field F there; the part of each arrow along the curve is what the work integral adds up. The arrowhead on the curve shows the direction of travel.</p>
+    <figure class="c3-plotfig"><figcaption id="c3-plot-cap">What each piece contributes, against the parameter</figcaption>
+      <svg id="c3-plot" class="c3-map" viewBox="0 0 400 220" role="img" aria-labelledby="c3-plot-t" aria-describedby="c3-plot-d"><title id="c3-plot-t">The integrand against the parameter</title></svg>
+      <p class="la-help" id="c3-plot-d"></p>
+    </figure>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-c-h">
+    <h2 id="c3-c-h" class="la-h2">The curve and what is integrated</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-kind">Integrate</label>
+    <select id="c3-kind" class="c3-select c3-iselect">
+      <option value="work">A field along the curve: ∫ F · dr (work)</option>
+      <option value="arc">A function with respect to arc length: ∫ f ds</option>
+    </select>
+    <div id="c3-fieldwrap">
+      <label class="c3-label" for="c3-P">F: P =</label><input class="c3-input" id="c3-P" value="-y" autocomplete="off" spellcheck="false" aria-describedby="c3-F-msg">
+      <label class="c3-label" for="c3-Q">Q =</label><input class="c3-input" id="c3-Q" value="x" autocomplete="off" spellcheck="false" aria-describedby="c3-F-msg">
+      <label class="c3-label" for="c3-R">R =</label><input class="c3-input" id="c3-R" value="0" autocomplete="off" spellcheck="false" aria-describedby="c3-F-msg">
+    </div>
+    <p id="c3-scalarwrap" hidden><label class="c3-label" for="c3-f">f(x, y, z) =</label><input class="c3-input" id="c3-f" value="1" autocomplete="off" spellcheck="false" aria-describedby="c3-F-msg"></p>
+    <p class="la-msg" id="c3-F-msg" role="alert"></p>
+    <h2 class="la-h2">r(t) = (x(t), y(t), z(t))</h2>
+    <label class="c3-label" for="c3-x">x(t) =</label><input class="c3-input" id="c3-x" value="cos(t)" autocomplete="off" spellcheck="false" aria-describedby="c3-c-msg">
+    <label class="c3-label" for="c3-y">y(t) =</label><input class="c3-input" id="c3-y" value="sin(t)" autocomplete="off" spellcheck="false" aria-describedby="c3-c-msg">
+    <label class="c3-label" for="c3-z">z(t) =</label><input class="c3-input" id="c3-z" value="0" autocomplete="off" spellcheck="false" aria-describedby="c3-c-msg">
+    <div class="c3-brow">
+      <label>from t = <input class="c3-input" id="c3-t0" value="0" autocomplete="off" spellcheck="false"></label>
+      <label>to t = <input class="c3-input" id="c3-t1" value="2*pi" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <p class="la-msg" id="c3-c-msg" role="alert"></p>
+    <p class="la-help" id="c3-c-read"></p>
+    <p><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-reverse">Travel the other way</button>
+       <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-double">Go round twice as fast</button></p>
+    <label class="c3-label" for="c3-sub">Subdivisions for the picture and the sum: <span id="c3-sub-read">160</span></label>
+    <input type="range" id="c3-sub" min="20" max="640" step="20" value="160" class="c3-range">
+    <dl class="c3-readouts c3-intreadouts">
+      <dt id="c3-int-name">∫ F · dr</dt><dd id="c3-int" aria-live="polite"></dd>
+      <dt>The integral in the parameter</dt><dd id="c3-integrand"></dd>
+      <dt>Compared with the sum over the pieces</dt><dd id="c3-sum"></dd>
+      <dt>Length of the curve</dt><dd id="c3-len"></dd>
+      <dt>Speed |r′(t)|</dt><dd id="c3-speed"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span></p>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this integral</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="sign-flips"><b>Turn it round.</b> Choose a curve and a field of your own whose work is not zero, then travel the curve the other way and see the sign change. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="speed-no-matter"><b>Speed does not matter.</b> Take the same path twice, once at a steady speed and once at a speed that changes, and get the same ∫ f ds both times. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="zero-work"><b>No work at all.</b> Find a field and a curve, neither from the examples, where the field is never zero and the work is exactly 0. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: two kinds of line integral, and what each one does not notice</summary>
+  <h3>Along the curve, with respect to arc length</h3>
+  <p>Cut the curve into small pieces of length Δs. If f is the mass per unit length of a wire, the mass of a piece is about f Δs, and the whole is ∫<sub>C</sub> f ds. In the parameter, a piece from t to t + Δt has length about |r′(t)| Δt, so ∫<sub>C</sub> f ds = ∫<sub>a</sub><sup>b</sup> f(r(t)) |r′(t)| dt. <b>The speed is why the parameterization drops out</b>: go round twice as fast and |r′| doubles while dt halves. With f = 1 this is the length of the curve.</p>
+  <h3>Along the curve, in the direction of travel</h3>
+  <p>The work a force does along a path adds up only the part of the force that lies along the path: ∫<sub>C</sub> F · dr = ∫<sub>a</sub><sup>b</sup> F(r(t)) · r′(t) dt. The orange arrows on the drawing are F; what the integral adds is the part of each along the curve. Where F is perpendicular to the curve it contributes nothing, however long it is.</p>
+  <h3>Why one changes sign and the other does not</h3>
+  <p>Travel the curve backwards and r′ changes sign, so F · r′ does, and ∫ F · dr changes sign with it. But ds is a length: |r′| is never negative, and the pieces of ∫ f ds are the same pieces whichever way you walk along them. So ∫ f ds does not change. Use <b>Travel the other way</b> and watch which of the two readouts moves.</p>
+  <h3>Degenerate and awkward curves</h3>
+  <p>If r′(t) = 0 somewhere, the curve has a stationary point of its parameterization: it can have a corner there, or stand still. The arc-length integral is still right, because |r′| is zero exactly where nothing is being covered. A path that stands still for an interval adds nothing to either integral. A path of zero length gives 0 for both.</p>
+  <h3>Exact and numerical</h3>
+  <p>Both integrals are turned into one integral in t. That integral is computed <b>exactly</b> when the integrand and both ends are polynomials over Q(√2, √3) with π — the work of a polynomial field along a polynomial curve usually is, and ∮ (−y, x) · dr round the unit circle comes out as exactly 2π. Otherwise it is computed by quadrature and marked ≈ with its error estimate. The arc-length integral carries |r′| = √(x′² + y′² + z′²), so it is exact only when that square root is one of the numbers the engine holds exactly. The sum over the pieces, shown beside it, is a cruder estimate drawn from the same samples as the picture: it is there to be compared, not to be trusted.</p>
+  </details>
+</div></section>

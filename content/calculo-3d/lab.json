@@ -1,5 +1,5 @@
 {
-  "$comment": "Calculo 3D (Milestones 3A, 3B and 3C): the twenty-two explorers of packages 3A, 3B and 3C, part of Calculo (product \"calculo\"), not a separate Knovay product. On the 3C branch (knovay-3/3c-integrals, not merged, not deployed) the seven 3C explorers and their two activities are public within the branch: pages.visibility is \"public\", so the build writes the lab to /calculo-3d/ and its activities to /learn/, and lists them in the registry, search and sitemap. The 3A.0 reference pages stay a separate development lab (content/calculo-3d-reference/).",
+  "$comment": "Calculo 3D (Milestones 3A, 3B, 3C and 3D): the explorers of packages 3A, 3B and 3C are public; the 3D vector-calculus explorers are being built on the knovay-3/3d* branches and are public within the branch (pages.visibility is \"public\", so the build writes the lab to /calculo-3d/ and its activities to /learn/, and lists them in the registry, search and sitemap). Nothing on those branches is merged or deployed. The 3A.0 reference pages stay a separate development lab (content/calculo-3d-reference/).",
   "product": "calculo",
   "name": "Calculo 3D",
   "subtitle": "Interactive Multivariable and Vector Calculus",
@@ -7,8 +7,8 @@
   "tagline": "See space, surfaces and curves, and work with them exactly.",
   "path": "/calculo-3d/",
   "stage": "Public beta",
-  "note": "Calculo 3D is in public beta and is not complete: these twenty-two explorers cover space, surfaces, curves, derivatives, optimization and multiple integrals. Vector calculus is planned and not available yet.",
-  "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization, and multiple integrals. Vector calculus is planned for a future release.",
+  "note": "Calculo 3D is in public beta and is not complete: these explorers cover space, surfaces, curves, derivatives, optimization, multiple integrals and the beginning of vector calculus.",
+  "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization and multiple integrals; vector calculus is being added.",
   "pages": {
     "$comment": "Public (release candidate): generated under /calculo-3d/, in the registry, search and sitemap.",
     "visibility": "public",
@@ -475,6 +475,49 @@
       "script": "assets/kv/calc3d/mass-centre-of-mass.js",
       "group": "Integration",
       "application": "the mass and the balance point of a plate or a solid whose density varies"
+    },
+    {
+      "slug": "vector-fields",
+      "title": "Vector fields, divergence and curl",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Draw a field in the plane or in space, trace its flow lines, probe the vector at a point, read the Jacobian matrix with its symmetric and antisymmetric parts, and see the divergence as the trace and the curl as what is left over.",
+      "lede": "A vector at every point: wind, a current, a force. Divergence measures how fast a small blob grows; curl measures how fast it turns — and neither is what the picture first suggests.",
+      "keywords": [
+        "vector field",
+        "divergence",
+        "curl",
+        "flow lines",
+        "streamlines",
+        "Jacobian",
+        "source",
+        "sink",
+        "shear",
+        "vortex"
+      ],
+      "script": "assets/kv/calc3d/vector-fields.js",
+      "group": "Vector calculus",
+      "application": "the velocity of a fluid, the force on a charge, and how fast a small blob of fluid spreads or spins"
+    },
+    {
+      "slug": "line-integrals",
+      "title": "Line integrals",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Integrate a function along a curve with respect to arc length, and a field along an oriented curve, see what each piece of the curve contributes, and watch what changes when the curve is travelled the other way or covered at a different speed.",
+      "lede": "The mass of a wire, and the work a force does along a path. One of them changes sign when you walk the other way, and one does not.",
+      "keywords": [
+        "line integral",
+        "arc length",
+        "work",
+        "orientation",
+        "parameterization",
+        "curve",
+        "field along a curve"
+      ],
+      "script": "assets/kv/calc3d/line-integrals.js",
+      "group": "Vector calculus",
+      "application": "the mass of a wire whose density varies, and the work a force does along a path"
     }
   ],
   "groups": [
@@ -501,6 +544,10 @@
     {
       "name": "Integration",
       "blurb": "Double and triple integrals, iterated integrals, polar, cylindrical and spherical coordinates, the Jacobian, and mass."
+    },
+    {
+      "name": "Vector calculus",
+      "blurb": "Vector fields and their flow lines, divergence and curl, and integrals along curves."
     }
   ],
   "pathway": [
@@ -789,6 +836,34 @@
         "Compute the mass of a lamina or a solid from its density.",
         "Find the centre of mass from the first moments, and the centroid for a uniform density.",
         "Use the symmetry of the body and the density to find a coordinate of the centre of mass without computing."
+      ]
+    },
+    {
+      "title": "Vector fields, divergence and curl",
+      "explorer": "vector-fields",
+      "prerequisites": [
+        "Partial derivatives and the gradient.",
+        "Linearia’s Determinants and volume: a matrix as a change of area or volume (helpful, not required)."
+      ],
+      "objectives": [
+        "Read a field from its two or three component functions, and tell the two drawing conventions apart.",
+        "Compute the divergence as the trace of the Jacobian and the curl from its antisymmetric part.",
+        "Separate what divergence measures from what curl measures, with fields that have one and not the other.",
+        "Follow a flow line, and say why it stopped where it did."
+      ]
+    },
+    {
+      "title": "Line integrals",
+      "explorer": "line-integrals",
+      "prerequisites": [
+        "Parametric curves, their derivatives and arc length (Tangents and arc length).",
+        "Vector fields, divergence and curl."
+      ],
+      "objectives": [
+        "Turn an integral along a curve into an integral in the parameter.",
+        "Explain why the speed |r′(t)| appears in an arc-length integral and why the parameterization then drops out.",
+        "Say why reversing a path changes the sign of ∫ F · dr and leaves ∫ f ds alone.",
+        "Tell an exact result from a numerical one, and read the error estimate."
       ]
     }
   ]
