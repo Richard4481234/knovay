@@ -3,6 +3,9 @@
 // path is travelled, and marks where a field is not defined. The mathematics is in calc/, never here.
 import * as S from '../calc/sym.js';
 import { planeFrame, pathOf } from './intkit.js';
+import { jobRunner } from './jobs.js';
+import { runVectorJob } from './vector-jobs.js';
+import { setText, announce } from './explorer.js';
 
 export { planeFrame, pathOf };
 
@@ -87,3 +90,49 @@ export const resultLine = (r, { digits = 7 } = {}) => {
 const num = (v, d) => (Number.isFinite(v) ? Number(v.toPrecision(d)).toString() : '—');
 
 export const textOf = (e) => S.text(e);
+
+// ---------------------------------------------------------------- the background runner (Milestone 3D.4)
+// The surface and theorem integrals take a few hundred milliseconds each, which on a phone is long enough to be felt,
+// so they run off the page as the multiple-integral explorers' do (intkit.integrals). Same shape: run(items) sends a
+// job, onDone(results by key) runs for the newest request only, Cancel ends it, and the status line says what is
+// happening without being a live region.
+export function vectorJobs({ status, cancel, onDone }) {
+  let started = 0, slowTimer = 0, req = 0;
+  const busy = (on) => {
+    if (cancel) {
+      if (!on && document.activeElement === cancel && status) { status.tabIndex = -1; status.focus({ preventScroll: true }); }
+      cancel.hidden = !on;
+    }
+    document.documentElement.toggleAttribute('data-c3-busy', on);
+    if (!on) clearTimeout(slowTimer);
+  };
+  const runner = jobRunner(new URL('./vector-worker.js', import.meta.url), runVectorJob, {
+    onDone: (out) => {
+      busy(false); setText(status, '');
+      const by = {};
+      for (const it of out.items) by[it.key] = it.result;
+      onDone(by, { cancelled: false });
+    },
+    onError: (m) => { busy(false); setText(status, `The calculation failed: ${m}`); announce(`The calculation failed: ${m}`); onDone({}, { failed: m }); },
+    onProgress: (p) => {
+      const secs = ((performance.now() - started) / 1000).toFixed(1);
+      setText(status, `Calculating${p.of > 1 ? ` (${p.item + 1} of ${p.of})` : ''}: ${p.phase} (${secs} s).`);
+    },
+  });
+  if (cancel) {
+    cancel.addEventListener('click', () => {
+      req++; runner.cancel(); busy(false);
+      const t = 'Cancelled. Nothing was computed for these settings; change a setting or choose an example to start again.';
+      setText(status, t); announce(t); onDone({}, { cancelled: true });
+    });
+  }
+  return {
+    run(items) {
+      req++; started = performance.now(); busy(true); setText(status, 'Calculating…'); runner.request({ items });
+      clearTimeout(slowTimer);
+      slowTimer = setTimeout(() => { if (document.documentElement.hasAttribute('data-c3-busy')) announce('Still calculating. The Cancel button stops the calculation.'); }, 1500);
+    },
+    get usingWorker() { return runner.usingWorker; },
+    cancel() { req++; runner.cancel(); busy(false); },
+  };
+}

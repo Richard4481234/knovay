@@ -4,10 +4,11 @@
 // can be told from the one that does not. The mathematics is in calc/surfint.js.
 import * as S from '../calc/sym.js';
 import { sig, isNumber } from '../calc/result.js';
-import { surface, scalarSurface, flux as fluxIntegral, area as surfaceArea, SURFACES } from '../calc/surfint.js';
+import { surface, SURFACES } from '../calc/surfint.js';
 import { field as makeField } from '../calc/vector.js';
-import { paramSurface, arrows, arrowLines, polylines, hex, ramp } from '../view3d/meshes.js';
+import { paramSurface, arrows, arrowLines, hex, ramp } from '../view3d/meshes.js';
 import { $, explorerView, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
+import { vectorJobs } from './vectorkit.js';
 
 const PRESETS = [
   { name: 'Out of a sphere', kind: 'flux', F: ['x', 'y', 'z'], s: 'sphere', note: 'The field points straight out everywhere, so every patch contributes as much as it can: exactly 4π, which is three times the volume inside.' },
@@ -25,6 +26,12 @@ let kind = 'flux', Fsrcs = ['x', 'y', 'z'], fsrc = '1', srcs = SURFACES.sphere.s
 let bounds = { u: ['0', 'pi'], v: ['0', '2*pi'] }, reversed = false;
 let srf = null, fld = null, fexpr = null, view = null, check = null, fromPreset = true;
 let result = null, other = null, flipped = null, areaResult = null, fitted = 0;
+let samples = null, integrandText = '', learnerAsked = false, jobs = null;
+
+// a result with the other sign, keeping what is known about it
+const negate = (r) => (!isNumber(r) ? r
+  : r.kind === 'exact' ? { ...r, value: -r.value, text: r.text === '0' ? '0' : `−(${r.text})` }
+    : { ...r, value: -r.value });
 
 const numberOf = (t) => { try { return S.toFloat(S.fromText(String(t), []).expr, {}); } catch (e) { return NaN; } };
 const range = () => ({ u: [numberOf(bounds.u[0]), numberOf(bounds.u[1])], v: [numberOf(bounds.v[0]), numberOf(bounds.v[1])] });
@@ -47,9 +54,12 @@ function readAll({ byLearner = false } = {}) {
     if (kind === 'flux') { fld = makeField(Fsrcs, ['x', 'y', 'z']); fexpr = null; } else { fexpr = S.fromText(fsrc, ['x', 'y', 'z']); fld = null; }
     setText($('#c3-f-msg'), '');
   } catch (e) { setText($('#c3-f-msg'), e.message); return; }
-  compute(); draw();
+  learnerAsked = byLearner;
+  jobs.run([
+    { key: 'main', kind, srcs, bounds, F: Fsrcs.slice(), f: fsrc, reversed, n: 40 },
+    ...(kind === 'flux' ? [{ key: 'norm', kind: 'norm', srcs, bounds, F: Fsrcs.slice() }] : []),
+  ]);
   writeHash({ k: kind, f: kind === 'flux' ? Fsrcs.join('|') : fsrc, r: srcs.join('|'), b: [bounds.u[0], bounds.u[1], bounds.v[0], bounds.v[1]].join(','), v: reversed ? '1' : undefined });
-  check && check({ reversed }, byLearner);
 }
 
 const line = (r) => (r == null ? '—' : r.kind === 'exact' ? `${r.text} (exact)${/[π√/]/.test(r.text || '') ? ` ≈ ${sig(r.value, 7)}` : ''}`
@@ -58,30 +68,28 @@ const line = (r) => (r == null ? '—' : r.kind === 'exact' ? `${r.text} (exact)
     : `≈ ${sig(r.value, 7)} (estimate${r.error && Number.isFinite(r.error.value) ? `, error about ${sig(r.error.value, 2)}` : ''})`)
     : `not computed: ${r.reason || r.kind}`);
 
-function compute() {
-  setText($('#c3-status'), 'Working it out…');
-  const opts = { };
-  if (kind === 'flux') {
-    result = fluxIntegral(srf, fld, bounds, { reversed, ...opts });
-    flipped = fluxIntegral(srf, fld, bounds, { reversed: !reversed, ...opts });
-    other = scalarSurface(srf, S.fromText(`sqrt((${Fsrcs[0]})^2 + (${Fsrcs[1]})^2 + (${Fsrcs[2]})^2)`, ['x', 'y', 'z']), bounds, opts);
-  } else {
-    result = scalarSurface(srf, fexpr, bounds, opts);
-    flipped = result;
-    other = null;
-  }
-  areaResult = surfaceArea(srf, bounds, opts);
-  setText($('#c3-status'), '');
-  setText($('#c3-int-name'), kind === 'flux' ? `∬ F · dS${reversed ? ', with the surface turned the other way out' : ''}` : '∬ f dS');
+// what came back from the worker, and what the page then shows
+function received(by, { cancelled, failed }) {
+  if (cancelled || failed || !by.main) { if (cancelled) setText($('#c3-int'), 'Cancelled.'); return; }
+  if (by.main.error) { setText($('#c3-f-msg'), by.main.error); return; }
+  result = by.main.result; areaResult = by.main.area; samples = by.main.samples; integrandText = by.main.integrand;
+  flipped = kind === 'flux' ? negate(result) : result;
+  other = by.norm ? by.norm.result : null;
+  show(); draw();
+  check && check({ reversed }, learnerAsked);
+}
+
+function show() {
+  setText($('#c3-int-name'), kind === 'flux' ? `\u222c F \u00b7 dS${reversed ? ', with the surface turned the other way out' : ''}` : '\u222c f dS');
   setText($('#c3-int'), line(result));
   setText($('#c3-other'), kind === 'flux'
-    ? `∬ ‖F‖ dS = ${line(other)} — how much field there is on the surface, regardless of direction. A flux much smaller than this means the field is mostly sliding along rather than going through.`
+    ? `\u222c \u2016F\u2016 dS = ${line(other)} \u2014 how much field there is on the surface, regardless of direction. A flux much smaller than this means the field is mostly sliding along rather than going through.`
     : 'Only one integral applies to a function: a scalar surface integral has no direction to take.');
   setText($('#c3-flip'), kind === 'flux'
-    ? `${line(flipped)} — the same size and the other sign, because the only thing that changed is which side counts as positive.`
-    : `${line(result)} — unchanged, because ‖r_u × r_v‖ is a length and is never negative.`);
+    ? `${line(flipped)} \u2014 the same size and the other sign, because the only thing that changed is which side counts as positive.`
+    : `${line(result)} \u2014 unchanged, because \u2016r_u \u00d7 r_v\u2016 is a length and is never negative.`);
   setText($('#c3-area'), `${line(areaResult)}, counting anything covered twice twice over.`);
-  setText($('#c3-integrand'), `${kind === 'flux' ? 'F(r(u, v)) · (r_u × r_v)' : 'f(r(u, v)) ‖r_u × r_v‖'} = ${S.pretty(result.integrand.expr)}`);
+  setText($('#c3-integrand'), `${kind === 'flux' ? 'F(r(u, v)) \u00b7 (r_u \u00d7 r_v)' : 'f(r(u, v)) \u2016r_u \u00d7 r_v\u2016'} = ${integrandText || ''}`);
 }
 
 // a mesh, or nothing at all: view.set does not take an empty object
@@ -91,18 +99,22 @@ function draw() {
   if (!view || !srf) return;
   const R = range();
   fitView(R);
-  const g = S.compileFloat(result.integrand, srf.params);
-  const nu = Math.min(56, view.detail.surfaceSteps || 40), nv = nu;
+  if (!samples) return;
+  const nu = Math.min(samples.n, view.detail.surfaceSteps || 40), nv = nu;
   const p = (u, v) => srf.r(u, v);
-  let top = 1e-12;
-  for (let i = 0; i <= 20; i++) for (let j = 0; j <= 20; j++) {
-    const val = g([R.u[0] + ((R.u[1] - R.u[0]) * i) / 20, R.v[0] + ((R.v[1] - R.v[0]) * j) / 20]);
-    if (Number.isFinite(val)) top = Math.max(top, Math.abs(val));
-  }
+  const top = Math.max(1e-12, samples.top);
+  // the integrand was sampled off the page on an (n + 1) x (n + 1) grid: read the nearest sample
+  const g = (u, v) => {
+    const i = Math.round(((u - R.u[0]) / Math.max(1e-12, R.u[1] - R.u[0])) * samples.n);
+    const j = Math.round(((v - R.v[0]) / Math.max(1e-12, R.v[1] - R.v[0])) * samples.n);
+    const k = Math.min(samples.n, Math.max(0, j)) * (samples.n + 1) + Math.min(samples.n, Math.max(0, i));
+    const val = samples.values[k];
+    return Number.isFinite(val) ? val : NaN;
+  };
   // paramSurface's colorAt is given the point in space, so the colour for each (u, v) is recorded as the point is made
   const colours = new Map();
   const colourFor = (u, v) => {
-    const val = g([u, v]);
+    const val = g(u, v);
     if (!Number.isFinite(val)) return [0.72, 0.74, 0.78];
     const t = Math.min(1, Math.abs(val) / top);
     // positive on the site's usual ramp, from its middle up; negative on a red scale, so the two cannot be mistaken
@@ -115,17 +127,17 @@ function draw() {
   const k = 7;
   const scale = Math.max(1e-9, ...[0, 1].map(() => 1));
   let maxF = 1e-9;
-  const samples = [];
+  const marks = [];
   for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) {
     const u = R.u[0] + ((R.u[1] - R.u[0]) * (i + 0.5)) / k, v = R.v[0] + ((R.v[1] - R.v[0]) * (j + 0.5)) / k;
     const q = p(u, v), n = srf.normal(u, v);
     if (!q.every(Number.isFinite)) continue;
     const f = kind === 'flux' ? fld.F(q) : null;
     if (f && f.every(Number.isFinite)) maxF = Math.max(maxF, Math.hypot(...f));
-    samples.push({ q, n, f });
+    marks.push({ q, n, f });
   }
   const span = Math.max(0.4, fitted) * 0.16;
-  for (const { q, n, f } of samples) {
+  for (const { q, n, f } of marks) {
     if (f) list.push({ origin: q, vector: f.map((c) => (c * span) / maxF) });
     const L = Math.hypot(...n);
     if (L > 1e-12) normals.push({ origin: q, vector: n.map((c) => ((reversed ? -c : c) * span * 0.6) / L) });
@@ -165,6 +177,7 @@ function fillInputs() {
   $('#c3-reverse').checked = reversed;
 }
 
+jobs = vectorJobs({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: received });
 view = await explorerView($('#c3-view'), { bounds: { x: [-2, 2], y: [-2, 2], z: [-2, 2] }, label: 'A surface with a field crossing it', describe });
 view.on('backend', () => { if (srf) draw(); });
 

@@ -2,7 +2,8 @@
 // measures, and the patch a small rectangle of parameters becomes. The mathematics is in calc/surfint.js.
 import * as S from '../calc/sym.js';
 import { sig, isNumber } from '../calc/result.js';
-import { surface, at as atPoint, singularAt, area as surfaceArea, SURFACES } from '../calc/surfint.js';
+import { surface, at as atPoint, singularAt, SURFACES } from '../calc/surfint.js';
+import { vectorJobs } from './vectorkit.js';
 import { paramSurface, arrows, arrowLines, polylines, patch as patchMesh, hex } from '../view3d/meshes.js';
 import { $, explorerView, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
 import { planeFrame, pathOf } from './intkit.js';
@@ -22,6 +23,7 @@ const NOTES = {
 
 let srcs = SURFACES.sphere.srcs.slice(), bounds = { u: ['0', 'pi'], v: ['0', '2*pi'] }, pt = { u: 'pi/3', v: 'pi/4' }, hStep = 0.3;
 let srf = null, view = null, check = null, fromPreset = true, info = null, areaResult = null, patchMeasured = null;
+let jobs = null;
 
 const numberOf = (t) => { try { return S.toFloat(S.fromText(String(t), []).expr, {}); } catch (e) { return NaN; } };
 const nums = () => [numberOf(pt.u), numberOf(pt.v)];
@@ -86,7 +88,15 @@ function readouts() {
     ? `No: ${s.how}. Whether the surface itself has a corner there is a separate question, and r_u × r_v cannot answer it.`
     : `Could not be decided: ${s.how}.`);
   measurePatch();
-  areaResult = surfaceArea(srf, bounds);
+  setText($('#c3-area'), '\u222c 1 dS over this rectangle of parameters is being worked out\u2026');
+  jobs.run([{ key: 'area', kind: 'scalar', srcs, bounds, f: '1', n: 8 }]);
+}
+
+// the area comes back from the worker: it carries a square root, and on a phone it is long enough to be felt
+function areaReceived(by, { cancelled, failed }) {
+  if (cancelled || failed || !by.area) { if (cancelled) setText($('#c3-area'), 'Cancelled.'); return; }
+  if (by.area.error) { setText($('#c3-area'), `not computed: ${by.area.error}`); return; }
+  areaResult = by.area.result;
   setText($('#c3-area'), `∬ 1 dS over this rectangle of parameters = ${areaResult.kind === 'exact' ? `${areaResult.text} (exact)` : isNumber(areaResult) ? `≈ ${sig(areaResult.value, 7)}${areaResult.error && Number.isFinite(areaResult.error.value) ? ` (estimate, error about ${sig(areaResult.error.value, 2)})` : ' (estimate)'}` : `not computed: ${areaResult.reason || areaResult.kind}`}. That is what this parameterization covers, counting anything covered twice twice over.`);
 }
 
@@ -186,6 +196,7 @@ function describe() {
   return `The surface r(u, v) = (${srf.comps.map((c) => S.pretty(c.expr)).join(', ')}), with its parameter grid. At the chosen point the two tangent vectors r_u and r_v are drawn in blue and their cross product in orange, pointing to the side the parameterization chooses. The orange patch is the image of a small rectangle of parameters. ${$('#c3-notes').textContent}`;
 }
 
+jobs = vectorJobs({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: areaReceived });
 view = await explorerView($('#c3-view'), { bounds: { x: [-2.4, 2.4], y: [-2.4, 2.4], z: [-2.4, 2.4] }, label: 'A parametric surface with its tangent vectors', describe });
 view.on('backend', () => { if (srf) draw(); });
 

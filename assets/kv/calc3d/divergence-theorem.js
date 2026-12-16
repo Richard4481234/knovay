@@ -5,7 +5,8 @@ import * as S from '../calc/sym.js';
 import { sig, isNumber } from '../calc/result.js';
 import { field } from '../calc/vector.js';
 import { surface } from '../calc/surfint.js';
-import { SOLIDS, divergenceTheorem, troubleOn, boxesOf } from '../calc/stokes.js';
+import { SOLIDS, troubleOn, boxesOf } from '../calc/stokes.js';
+import { vectorJobs } from './vectorkit.js';
 import { paramSurface, arrows, arrowLines, hex, ramp } from '../view3d/meshes.js';
 import { $, explorerView, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
 
@@ -22,6 +23,7 @@ const PRESETS = [
 
 let Fsrcs = ['x', 'y', 'z'], key = 'ball', values = {};
 let fld = null, view = null, check = null, fromPreset = true, res = null, fitted = 0;
+let jobs = null, learnerAsked = false;
 
 const solid = () => SOLIDS[key];
 const defaults = (k) => Object.fromEntries(SOLIDS[k].params.map((p) => [p.key, p.value]));
@@ -48,11 +50,20 @@ function recompute({ byLearner = false } = {}) {
     return;
   }
   setText($('#c3-div'), S.pretty(fld.div.expr));
-  setText($('#c3-left'), 'Working it out…'); setText($('#c3-right'), '');
-  res = divergenceTheorem(solid(), values, fld, surface);
-  show(); draw();
+  learnerAsked = byLearner;
+  jobs.run([{ key: 'main', kind: 'divergence', solid: key, values: { ...values }, F: Fsrcs.slice() }]);
   writeHash({ f: Fsrcs.join('|'), s: key, p: solid().params.map((p) => `${p.key}:${values[p.key]}`).join(',') });
-  check && check({}, byLearner);
+}
+
+// what came back from the worker. Each piece carries its own parameterization and its integrand sampled on a grid,
+// so the page can draw and colour without computing anything.
+function received(by, { cancelled, failed }) {
+  if (cancelled || failed || !by.main) { if (cancelled) setText($('#c3-left'), 'Cancelled.'); return; }
+  if (by.main.error) { setText($('#c3-f-msg'), by.main.error); return; }
+  res = by.main;
+  for (const p of res.pieces) { try { p.srf = surface(p.srcs); } catch (e) { p.srf = null; } }
+  show(); draw();
+  check && check({}, learnerAsked);
 }
 
 const line = (r) => (r == null ? '—' : r.kind === 'exact' ? `${r.text}${/[π√/+−]/.test(r.text || '') ? ` ≈ ${sig(r.value, 7)}` : ''} (exact)`
@@ -91,20 +102,24 @@ function draw() {
   let top = 1e-12;
   const parts = [];
   for (const p of res.pieces) {
-    if (!p.srf || !p.result || !p.result.integrand) continue;
-    const g = S.compileFloat(p.result.integrand, p.srf.params);
+    if (!p.srf || !p.samples) continue;
     const u = [numOf(p.u[0]), numOf(p.u[1])], v = [numOf(p.v[0]), numOf(p.v[1])];
-    for (let i = 0; i <= 10; i++) for (let j = 0; j <= 10; j++) {
-      const val = g([u[0] + ((u[1] - u[0]) * i) / 10, v[0] + ((v[1] - v[0]) * j) / 10]);
-      if (Number.isFinite(val)) top = Math.max(top, Math.abs(val));
-    }
+    const sm = p.samples;
+    top = Math.max(top, sm.top);
+    // the nearest sample of the integrand, which was computed off the page
+    const g = (uu, vv) => {
+      const i = Math.round(((uu - u[0]) / Math.max(1e-12, u[1] - u[0])) * sm.n);
+      const j = Math.round(((vv - v[0]) / Math.max(1e-12, v[1] - v[0])) * sm.n);
+      const val = sm.values[Math.min(sm.n, Math.max(0, j)) * (sm.n + 1) + Math.min(sm.n, Math.max(0, i))];
+      return Number.isFinite(val) ? val : NaN;
+    };
     parts.push({ p, g, u, v });
   }
   const used = new Set();
   parts.forEach(({ p, g, u, v }, idx) => {
     const colours = new Map();
     const withColour = (uu, vv) => {
-      const q = p.srf.r(uu, vv), val = g([uu, vv]);
+      const q = p.srf.r(uu, vv), val = g(uu, vv);
       const t = Number.isFinite(val) ? Math.min(1, Math.abs(val) / top) : 0;
       colours.set(q, !Number.isFinite(val) ? [0.72, 0.74, 0.78]
         : val < 0 ? [0.62 + 0.3 * (1 - t), 0.16 + 0.55 * (1 - t), 0.14 + 0.5 * (1 - t)] : ramp(0.3 + 0.7 * t));
@@ -151,6 +166,7 @@ function describe() {
   return `${solid().name}, its boundary in ${res.pieces.length} piece${res.pieces.length === 1 ? '' : 's'}, each coloured by what it contributes to the flux of (${Fsrcs.join(', ')}) out of the solid, with the outward normals drawn. ${$('#c3-notes').textContent}`;
 }
 
+jobs = vectorJobs({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: received });
 view = await explorerView($('#c3-view'), { bounds: { x: [-1.6, 1.6], y: [-1.6, 1.6], z: [-1.6, 1.6] }, label: 'A solid, its boundary and the field', describe });
 view.on('backend', () => { if (res) draw(); });
 

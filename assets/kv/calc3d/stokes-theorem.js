@@ -5,7 +5,8 @@ import * as S from '../calc/sym.js';
 import { sig, isNumber } from '../calc/result.js';
 import { field } from '../calc/vector.js';
 import { surface, SURFACES } from '../calc/surfint.js';
-import { stokes, troubleOn, boxesOf } from '../calc/stokes.js';
+import { troubleOn, boxesOf } from '../calc/stokes.js';
+import { vectorJobs } from './vectorkit.js';
 import { paramSurface, arrows, arrowLines, polylines, tubes, hex, ramp } from '../view3d/meshes.js';
 import { $, explorerView, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
 
@@ -29,6 +30,7 @@ const FIELDS = [
 
 let Fsrcs = ['-y', 'x', '0'], key = 'hemisphere', reversed = false;
 let fld = null, srf = null, bounds = null, view = null, check = null, fromPreset = true, res = null, seen = [];
+let jobs = null, learnerAsked = false;
 
 function recompute({ byLearner = false } = {}) {
   try {
@@ -44,12 +46,9 @@ function recompute({ byLearner = false } = {}) {
   srf = surface(d.srcs);
   bounds = { u: d.u, v: d.v };
   setText($('#c3-curl'), `(${fld.curl.map((E) => S.pretty(E.expr)).join(', ')})`);
-  res = stokes(srf, fld, bounds, { reversed, });
-  show();
-  draw();
+  learnerAsked = byLearner;
+  jobs.run([{ key: 'main', kind: 'stokes', srcs: d.srcs, bounds, F: Fsrcs.slice(), reversed, n: 40 }]);
   writeHash({ f: Fsrcs.join('|'), s: key, v: reversed ? '1' : undefined });
-  if (byLearner) remember();
-  check && check({ reversed }, byLearner);
 }
 
 const line = (r) => (r == null ? '—' : r.kind === 'exact' ? `${r.text}${/[π√/+−]/.test(r.text || '') ? ` ≈ ${sig(r.value, 7)}` : ''} (exact)`
@@ -57,6 +56,16 @@ const line = (r) => (r == null ? '—' : r.kind === 'exact' ? `${r.text}${/[π�
     ? `0 to the accuracy of this estimate, whose error is about ${sig(r.error.value, 2)}`
     : `≈ ${sig(r.value, 7)} (estimate${r.error && Number.isFinite(r.error.value) ? `, error about ${sig(r.error.value, 2)}` : ''})`)
     : `not computed: ${r.reason || r.kind}`);
+
+// what came back from the worker
+function received(by, { cancelled, failed }) {
+  if (cancelled || failed || !by.main) { if (cancelled) setText($('#c3-left'), 'Cancelled.'); return; }
+  if (by.main.error) { setText($('#c3-f-msg'), by.main.error); return; }
+  res = by.main;
+  show(); draw();
+  if (learnerAsked) remember();
+  check && check({ reversed }, learnerAsked);
+}
 
 function show() {
   setText($('#c3-left'), line(res.surfaceSide));
@@ -82,43 +91,45 @@ function draw() {
   if (!view || !srf) return;
   const R = { u: [numOf(bounds.u[0]), numOf(bounds.u[1])], v: [numOf(bounds.v[0]), numOf(bounds.v[1])] };
   fit(R);
-  const g = S.compileFloat(res.surfaceSide.integrand, srf.params);
-  let top = 1e-12;
-  for (let i = 0; i <= 16; i++) for (let j = 0; j <= 16; j++) {
-    const val = g([R.u[0] + ((R.u[1] - R.u[0]) * i) / 16, R.v[0] + ((R.v[1] - R.v[0]) * j) / 16]);
-    if (Number.isFinite(val)) top = Math.max(top, Math.abs(val));
-  }
+  const sm = res.samples;
+  if (!sm) return;
+  const top = Math.max(1e-12, sm.top);
+  // the integrand was sampled off the page: read the nearest sample
+  const g = (u, v) => {
+    const i = Math.round(((u - R.u[0]) / Math.max(1e-12, R.u[1] - R.u[0])) * sm.n);
+    const j = Math.round(((v - R.v[0]) / Math.max(1e-12, R.v[1] - R.v[0])) * sm.n);
+    const val = sm.values[Math.min(sm.n, Math.max(0, j)) * (sm.n + 1) + Math.min(sm.n, Math.max(0, i))];
+    return Number.isFinite(val) ? val : NaN;
+  };
   const colours = new Map();
   const withColour = (u, v) => {
-    const q = srf.r(u, v), val = g([u, v]);
+    const q = srf.r(u, v), val = g(u, v);
     const t = Number.isFinite(val) ? Math.min(1, Math.abs(val) / top) : 0;
     colours.set(q, !Number.isFinite(val) ? [0.72, 0.74, 0.78]
       : val < 0 ? [0.62 + 0.3 * (1 - t), 0.16 + 0.55 * (1 - t), 0.14 + 0.5 * (1 - t)] : ramp(0.3 + 0.7 * t));
     return q;
   };
-  const n = Math.min(52, view.detail.surfaceSteps || 40);
+  const n = Math.min(sm.n, view.detail.surfaceSteps || 40);
   view.set('surface', paramSurface(withColour, R.u, R.v, n, n, { opacity: 0.9, colorAt: (q) => colours.get(q) || [0.72, 0.74, 0.78], mesh: true }));
   // the boundary, edge by edge: a real edge as a thick tube with arrowheads, a seam dashed, a point as a marker
   const span = Math.max(0.4, fitted) * 0.1;
   const heads = [], dashes = [], points = [];
   res.edges.forEach((e, idx) => {
     if (e.still) {
-      const q = pointOf(e, 0.5);
+      const q = stillPointOf(e);
       if (q && q.every(Number.isFinite)) points.push(q);
       put(`edge${idx}`, null);
       return;
     }
-    const pts = [];
-    for (let k = 0; k <= 72; k++) { const q = pointOf(e, k / 72); if (q && q.every(Number.isFinite)) pts.push(q); }
+    const pts = (e.points || []).filter((q) => q.every(Number.isFinite));
     if (pts.length < 2) { put(`edge${idx}`, null); return; }
     if (e.seam) { dashes.push(...dashed(pts)); put(`edge${idx}`, null); return; }
     put(`edge${idx}`, Object.assign(tubes([pts], { radius: span * 0.16, colorAt: () => hex('#C2410C') }), {}));
     for (const t of [0.2, 0.55, 0.85]) {
-      const a = pointOf(e, t), b = pointOf(e, t + 0.02);
-      if (a && b && a.every(Number.isFinite) && b.every(Number.isFinite)) {
-        const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d);
-        if (L > 1e-12) heads.push({ origin: a, vector: d.map((c) => (c * span * 0.9) / L) });
-      }
+      const k = Math.min(pts.length - 2, Math.floor(t * (pts.length - 1)));
+      const a = pts[k], b = pts[k + 1];
+      const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d);
+      if (L > 1e-12) heads.push({ origin: a, vector: d.map((c) => (c * span * 0.9) / L) });
     }
   });
   const arrowMesh = view.detail.lines ? arrowLines : arrows;
@@ -138,10 +149,12 @@ function draw() {
 }
 
 const put = (id, mesh) => { if (mesh) view.set(id, mesh); else if (view.has(id)) view.remove(id); };
-// a point of one boundary edge, from the edge's own expressions in t
-function pointOf(e, t) {
-  if (!e.compiled) e.compiled = e.exprs.map((x) => S.compileFloat({ expr: x, conditions: [], variables: ['t'], formulaOnly: true }, ['t']));
-  return e.compiled.map((f) => f([t]));
+// where an edge that is a single point sits: the surface at the middle of that edge of the rectangle
+function stillPointOf(e) {
+  const R = { u: [numOf(bounds.u[0]), numOf(bounds.u[1])], v: [numOf(bounds.v[0]), numOf(bounds.v[1])] };
+  const mid = (a) => (a[0] + a[1]) / 2;
+  const at = e.where.startsWith('u = ') ? [numOf(e.where.slice(4).split(',')[0]), mid(R.v)] : [mid(R.u), numOf(e.where.slice(4).split(',')[0])];
+  return srf.r(at[0], at[1]);
 }
 const dashed = (pts) => { const out = []; for (let k = 0; k + 4 < pts.length; k += 8) out.push(pts.slice(k, k + 5)); return out; };
 const ring = (q, r) => [...Array(21)].map((_, k) => [q[0] + r * Math.cos((k / 20) * 2 * Math.PI), q[1] + r * Math.sin((k / 20) * 2 * Math.PI), q[2]]);
@@ -184,6 +197,7 @@ const sameBoundarySeen = () => {
   return false;
 };
 
+jobs = vectorJobs({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: received });
 view = await explorerView($('#c3-view'), { bounds: { x: [-1.6, 1.6], y: [-1.6, 1.6], z: [-1.6, 1.6] }, label: 'A surface, its boundary and the field', describe });
 view.on('backend', () => { if (srf) draw(); });
 
