@@ -133,3 +133,18 @@ test('the running total of the contributions matches the integral', () => {
   close(c.samples[c.samples.length - 1].running, w.value, 1e-6);
   assert.equal(c.samples.length, 401);
 });
+
+test('a field with conditions can be integrated along a curve: its conditions move to the parameter too', () => {
+  // the vortex along two arcs that together go once round the origin: ∓π each, 2π in all. Before the conditions were
+  // substituted, the integrand still mentioned x and could not be compiled in t at all.
+  const F = field(['-y/(x^2+y^2)', 'x/(x^2+y^2)', '0'], ['x', 'y', 'z']);
+  const arc = (side) => curve([`1 - 2*t`, `${side * 1.1}*sin(pi*t)`, '0'], 't');
+  const a = work(arc(1), F, 0, 1, { loText: '0', hiText: '1' });
+  const b = work(arc(-1), F, 0, 1, { loText: '0', hiText: '1' });
+  assert.ok(Number.isFinite(a.value) && Number.isFinite(b.value), 'both arcs must be computable');
+  close(a.value, Math.PI, 1e-6);          // the arc above the x axis, travelled from (1, 0) to (−1, 0)
+  close(b.value, -Math.PI, 1e-6);         // and the one below it
+  close(a.value - b.value, 2 * Math.PI, 1e-6);   // together, once round the origin anticlockwise
+  const round = work(curve(['cos(t)', 'sin(t)', '0'], 't'), F, 0, 2 * Math.PI, { loText: '0', hiText: '2*pi' });
+  close(round.value, 2 * Math.PI, 1e-9);
+});

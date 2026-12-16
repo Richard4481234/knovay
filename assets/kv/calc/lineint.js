@@ -21,12 +21,15 @@ import { Q } from '../la/rational.js';
 
 const T = 't';
 
-// f(r(t)): the expression f, with x, y and z replaced by the curve's components
+// f(r(t)): the expression f, with x, y and z replaced by the curve's components. The function's own conditions are
+// written in x, y and z, so they are substituted too: a condition left in x would make the integrand uncompilable in
+// t, which is a mistake worth saying out loud because it took a wrong answer on the vortex to find it.
 export function along(C, E, variables = ['x', 'y', 'z']) {
   const values = {};
   variables.forEach((v, i) => { if (C.comps[i]) values[v] = C.comps[i].expr; });
   const expr = S.subst(E.expr, values);
-  return { expr, conditions: S.mergeConditions(E.conditions, ...C.comps.map((c) => c.conditions), S.domain(expr)), variables: [C.param || T], formulaOnly: true };
+  const moved = (E.conditions || []).map((c) => ({ ...c, expr: S.subst(c.expr, values) }));
+  return { expr, conditions: S.mergeConditions(moved, ...C.comps.map((c) => c.conditions), S.domain(expr)), variables: [C.param || T], formulaOnly: true };
 }
 
 // ∫_a^b of a one-variable expression, exactly when it and its two ends are polynomials over K = Q(√2, √3)[π],

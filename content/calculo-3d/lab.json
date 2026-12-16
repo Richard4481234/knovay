@@ -518,6 +518,27 @@
       "script": "assets/kv/calc3d/line-integrals.js",
       "group": "Vector calculus",
       "application": "the mass of a wire whose density varies, and the work a force does along a path"
+    },
+    {
+      "slug": "conservative-fields",
+      "title": "Conservative fields and potential functions",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Test a field for zero curl, see the holes its domain has, find or verify a potential function, and compare two paths between the same two points — including the field whose curl is zero everywhere and whose loop round the origin is 2π.",
+      "lede": "When does the path not matter? Zero curl is the test everybody learns, and on a region with a hole in it the test is not enough.",
+      "keywords": [
+        "conservative field",
+        "potential function",
+        "path independence",
+        "closed loop",
+        "curl",
+        "simply connected",
+        "vortex",
+        "2 pi"
+      ],
+      "script": "assets/kv/calc3d/conservative-fields.js",
+      "group": "Vector calculus",
+      "application": "whether the work a force does depends on the route taken, and when an energy can be defined"
     }
   ],
   "groups": [
@@ -864,6 +885,20 @@
         "Explain why the speed |r′(t)| appears in an arc-length integral and why the parameterization then drops out.",
         "Say why reversing a path changes the sign of ∫ F · dr and leaves ∫ f ds alone.",
         "Tell an exact result from a numerical one, and read the error estimate."
+      ]
+    },
+    {
+      "title": "Conservative fields and potential functions",
+      "explorer": "conservative-fields",
+      "prerequisites": [
+        "Line integrals: ∫ F · dr along an oriented curve.",
+        "Vector fields, divergence and curl."
+      ],
+      "objectives": [
+        "State the four equivalent conditions for a field to be conservative on a region.",
+        "Use zero curl as a test, and say exactly what it does and does not establish.",
+        "Find a potential function, and check it by differentiating it.",
+        "Explain the vortex: curl zero everywhere it is defined, and circulation 2π round the origin."
       ]
     }
   ]
