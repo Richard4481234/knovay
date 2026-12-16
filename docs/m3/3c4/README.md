@@ -1,7 +1,8 @@
 # 3C.4: tap targets and cues beyond colour (decisions D4 and D5)
 
-**Status: on branch `knovay-3/3c4-targets-and-cues`, not merged and not deployed.** It changes pages that are live,
-so it waits for your approval. Decision D6's checklist is beside this file; D3's changelog and tag instructions went
+**Status: released.** Approved by you on 16 December 2026. Merged into `main` as `ce6f5f9` (parents `2b52a27` and the
+branch head `1d5039c`, whose CI run 49726414011 passed all five jobs); GitHub Pages run 49870645490 succeeded, and
+the live site was checked afterwards (see §Live checks). To undo: `git revert -m 1 ce6f5f9`, then push `main`. Decision D6's checklist is beside this file; D3's changelog and tag instructions went
 to `main` as documentation (`CHANGELOG.md`, `docs/release-2.4/tags.md`).
 
 ## D4. C1's small inputs
@@ -59,3 +60,18 @@ covered twice, and hatching them would hide it. C7's centre of mass and centroid
 
 Not merged, so there is nothing to roll back. If it is merged and you want it undone: `git revert -m 1 <the merge>`,
 then push `main`.
+
+
+## Live checks on knovay.com, after the deployment
+
+Run through the built-in browser on your laptop, 16 December 2026:
+
+| | |
+|---|---|
+| C1's five labels | all 44 px high, each control 18 px, no sideways scrolling at a 1024 px window |
+| C1's far label edge | clicking the right-hand end of the third choice, vertically centred, selected that choice (the link in the address bar changed to `s=ur`) |
+| C3's two maps | each carries two textures — hatch on the region, cross-hatch on the cell — and each pattern is defined inside its own map |
+| C3's bad integrand | the box is marked with a dashed border as well as the colour |
+| C6's fold | one casing path under one fold path; the curve of singular points is 1.6 px, thinner than the fold |
+| C6's domain | hatched, with the square cross-hatched |
+| C6's orientation arrow | ↺ in D throughout; in the image ↺ at v₀ = 1/2 and ↻ at v₀ = −1/2, matching the readout's "traced clockwise: orientation reversed" |
