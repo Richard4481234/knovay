@@ -680,7 +680,7 @@
     },
     {
       "name": "Vector calculus",
-      "blurb": "Vector fields and their flow lines, divergence and curl, and integrals along curves."
+      "blurb": "Vector fields and their flow lines, divergence and curl, work and flux, conservative fields and potentials, and the four theorems that tie an integral inside something to an integral on its boundary."
     }
   ],
   "pathway": [
@@ -896,6 +896,7 @@
     {
       "title": "One variable at a time",
       "explorer": "iterated-integrals",
+      "lesson": "turn-the-order-around",
       "prerequisites": [
         "Double integrals as volume (step 16).",
         "Definite integrals of one variable, and the fundamental theorem of calculus."
@@ -909,6 +910,7 @@
     {
       "title": "Round regions",
       "explorer": "polar-double-integrals",
+      "lesson": "unwrap-the-disc",
       "prerequisites": [
         "Iterated integrals (step 17).",
         "Cylindrical and spherical coordinates (step 8): polar coordinates in the plane."
@@ -974,6 +976,7 @@
     {
       "title": "Vector fields, divergence and curl",
       "explorer": "vector-fields",
+      "lesson": "where-does-the-fluid-go",
       "prerequisites": [
         "Partial derivatives and the gradient.",
         "Linearia’s Determinants and volume: a matrix as a change of area or volume (helpful, not required)."
@@ -1002,6 +1005,7 @@
     {
       "title": "Conservative fields and potential functions",
       "explorer": "conservative-fields",
+      "lesson": "does-the-path-matter",
       "prerequisites": [
         "Line integrals: ∫ F · dr along an oriented curve.",
         "Vector fields, divergence and curl."
@@ -1061,6 +1065,7 @@
     {
       "title": "Stokes’ theorem",
       "explorer": "stokes-theorem",
+      "lesson": "the-boundary-tells-the-story",
       "prerequisites": [
         "Surface integrals and flux, and the orientation a surface needs.",
         "Line integrals and work.",

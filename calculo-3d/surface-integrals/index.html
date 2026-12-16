@@ -109,11 +109,11 @@
   <h3>Adding something up over a surface</h3>
   <p>Cut the surface into small patches. A patch over a rectangle Δu by Δv has area about ‖r<sub>u</sub> × r<sub>v</sub>‖ ΔuΔv, so if f is a density per unit area the total is</p>
   <p class="la-math">∬<sub>S</sub> f dS = ∬ f(r(u, v)) ‖r<sub>u</sub> × r<sub>v</sub>‖ du dv.</p>
-  <p>With f = 1 this is the area of what the parameterization covers.</p>
+  <p>With f = 1 this is the area of what the parameterization covers. The cross product and the stretch it measures are the subject of <a href="/calculo-3d/parametric-surfaces/">Parametric surfaces</a>.</p>
   <h3>Adding up what crosses it</h3>
   <p>For a flux we want only the part of the field that goes through the surface, not the part that slides along it. The vector r<sub>u</sub> × r<sub>v</sub> is normal to the surface and already carries the patch's area in its length, so the whole thing is a dot product:</p>
   <p class="la-math">∬<sub>S</sub> F · dS = ∬ F(r(u, v)) · (r<sub>u</sub> × r<sub>v</sub>) du dv.</p>
-  <p>Where F is <b>tangent</b> to the surface, F · (r<sub>u</sub> × r<sub>v</sub>) is 0 and that patch contributes nothing, however strong the field. Where F is <b>perpendicular</b> to the surface, the contribution is as large as it can be.</p>
+  <p>This is the same idea as the work integral of <a href="/calculo-3d/line-integrals/">Line integrals and work</a>, one dimension up: there the field was dotted with the direction of travel, here with the direction through the surface. Where F is <b>tangent</b> to the surface, F · (r<sub>u</sub> × r<sub>v</sub>) is 0 and that patch contributes nothing, however strong the field. Where F is <b>perpendicular</b> to the surface, the contribution is as large as it can be.</p>
   <h3>The unit normal and the vector area element</h3>
   <p>These two are easy to confuse. <b>n</b> = (r<sub>u</sub> × r<sub>v</sub>)/‖r<sub>u</sub> × r<sub>v</sub>‖ is a unit vector: it has a direction and no size. <b>dS</b> = (r<sub>u</sub> × r<sub>v</sub>) du dv is a vector with a direction <i>and</i> an area. They are related by dS = <b>n</b> dS, and the flux can be written either way: ∬ F · <b>n</b> dS or ∬ F · dS. Writing F · <b>n</b> and forgetting the dS is the usual slip.</p>
   <h3>Which way out</h3>
