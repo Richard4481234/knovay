@@ -1,3 +1,6 @@
+// Tap targets: label sizes, the 18 px controls and whether every edge of a label activates its own control, at 320,
+// 390 and desktop widths. Run from a built site root: node tools/perf/tap-targets.mjs
+
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 import { chromium } from 'playwright';
 const ROOT = process.cwd();
