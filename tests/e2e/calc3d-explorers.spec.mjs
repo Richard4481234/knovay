@@ -17,10 +17,11 @@ async function ready(page) {
 }
 const storageKeys = (page) => page.evaluate(() => Object.keys(localStorage).sort());
 
-test('the lab has exactly the twenty-two explorers A1–A8, B1–B7 and C1–C7 of the specifications, in pathway order', () => {
+test('the lab has exactly the explorers A1–A8, B1–B7, C1–C7 and the 3D ones so far, in pathway order', () => {
   expect(SLUGS).toEqual(['coordinates-distance', 'functions-of-two-variables', 'traces-quadrics', 'contour-maps', 'space-curves', 'tangents-arc-length', 'velocity-curvature', 'cylindrical-spherical',
     'partial-derivatives', 'tangent-planes', 'gradient-directional', 'multivariable-chain-rule', 'hessian-critical-points', 'extreme-values', 'lagrange-multipliers',
-    'double-integrals-volume', 'iterated-integrals', 'polar-double-integrals', 'triple-integrals', 'cylindrical-spherical-integrals', 'jacobian-transformations', 'mass-centre-of-mass']);
+    'double-integrals-volume', 'iterated-integrals', 'polar-double-integrals', 'triple-integrals', 'cylindrical-spherical-integrals', 'jacobian-transformations', 'mass-centre-of-mass',
+    'vector-fields', 'line-integrals']);
   expect(LAB.pathway.map((p) => p.explorer)).toEqual(SLUGS);
   expect(LAB.pages.visibility).toBe('public');   // release candidate
 });
