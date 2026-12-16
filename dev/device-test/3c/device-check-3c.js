@@ -16,7 +16,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const r0 = (x) => (x == null ? null : Math.round(x));
-const VERSION = '3C.1';
+const VERSION = '3C.3';
 const TARGET = { firstMs: 3000, tapMs: 200, restoreMs: 1500, fps: 30, cancelMs: 500 };
 
 // ---------------------------------------------------------------- the testing route
@@ -133,9 +133,21 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) hiddenSince = performance.now();
   else if (hiddenSince != null) { hiddenSpans.push([hiddenSince, performance.now()]); hiddenSince = null; }
 });
+// 3C.3: a browser also stops drawing a frame that is out of view when the page around it comes from another site, as
+// the claude.ai copy of this check does: scrolling down to read the table stops the page being checked, while this
+// page's timers keep running, so neither test above sees it. The frame is therefore kept in view during the checks
+// (fixed to the bottom of the window, see .running in index.html), and any time it is out of view is recorded too.
+let outSince = null;
+try {
+  new IntersectionObserver((es) => {
+    const e = es[es.length - 1], box = $('#frame-box'), out = !e.isIntersecting && box && !box.hidden;
+    if (out && outSince == null) outSince = performance.now();
+    else if (!out && outSince != null) { hiddenSpans.push([outSince, performance.now()]); outSince = null; }
+  }).observe($('#frame'));
+} catch (e) { /* not available: the two tests above remain */ }
 // the time in [a, b] covered by any recorded span (the spans can overlap: merged first)
 const hiddenDuring = (a, b) => {
-  const spans = [...hiddenSpans, ...(hiddenSince != null ? [[hiddenSince, b]] : [])].map(([x, y]) => [Math.max(x, a), Math.min(y, b)]).filter(([x, y]) => y > x).sort((u, v) => u[0] - v[0]);
+  const spans = [...hiddenSpans, ...(hiddenSince != null ? [[hiddenSince, b]] : []), ...(outSince != null ? [[outSince, b]] : [])].map(([x, y]) => [Math.max(x, a), Math.min(y, b)]).filter(([x, y]) => y > x).sort((u, v) => u[0] - v[0]);
   let total = 0, end = -Infinity;
   for (const [x, y] of spans) { if (y <= end) continue; total += y - Math.max(x, end); end = y; }
   return r0(total);
@@ -174,17 +186,24 @@ async function graphicsReset(w, doc) {
   const ms = await until(() => (v.stats.restores || 0) > before && v.stats.frames > f1, 8000);
   return ms == null ? { status: 'fail', note: 'the view did not come back within 8 s' } : { status: ms <= TARGET.restoreMs ? 'pass' : 'slow', ms: r0(ms) };
 }
-// turning (120 small steps) and zooming (40) the view, one step per frame: frames per second and JavaScript per frame
+// turning (120 small steps) and zooming (40) the view, one step per frame: frames per second and JavaScript per frame.
+// 3C.3: the time between frames is recorded as well. "fps" is the overall rate, as before; "smooth" is the rate at the
+// median time between frames, which a pause does not change; "pauses" are gaps of a quarter of a second or more. A
+// pause of 0.4 s or more with no long task in it was not the page's work (the page was idle): the browser held its
+// frames back, so it is recorded like a hidden tab and the page is marked.
 async function turnAndZoom(w) {
   const v = viewOf(w); if (!v) return null;
-  const js = [], off = v.on('render', (ms) => js.push(ms)), t0 = performance.now(), t = tasks.length;
-  const step = () => new Promise((r) => w.requestAnimationFrame(() => r()));
+  const js = [], off = v.on('render', (ms) => js.push(ms)), t0 = performance.now(), t = tasks.length, at = [t0];
+  const step = () => new Promise((r) => w.requestAnimationFrame(() => { at.push(performance.now()); r(); }));
   const cam = { ...v.camera };
   for (let k = 0; k < 120; k++) { v.setCamera({ yaw: v.camera.yaw + 0.03 }, true); await step(); }
   for (let k = 0; k < 40; k++) { v.setCamera({ zoom: v.camera.zoom * (k < 20 ? 1.02 : 1 / 1.02) }, true); await step(); }
   const secs = (performance.now() - t0) / 1000; off(); try { v.setCamera(cam, true); } catch (e) { /* keep going */ }
   const s = [...js].sort((a, b) => a - b), q = (p) => (s.length ? +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(1) : null);
-  return { fps: +(160 / secs).toFixed(1), jsMedian: q(0.5), jsP95: q(0.95), longTasks: LONGTASKS ? tasks.length - t : null };
+  const gaps = at.slice(1).map((x, i) => [at[i], x]), g = gaps.map(([a, b]) => b - a).sort((a, b) => a - b), med = g[Math.floor(g.length / 2)];
+  const long = gaps.filter(([a, b]) => b - a >= 250);
+  for (const [a, b] of long) if (b - a >= 400 && LONGTASKS && !tasks.some(([st, d]) => st < b && st + d > a)) hiddenSpans.push([a, b]);
+  return { fps: +(160 / secs).toFixed(1), smooth: +(1000 / med).toFixed(1), pauses: long.length, pausedMs: r0(long.reduce((sum, [a, b]) => sum + b - a, 0)), jsMedian: q(0.5), jsP95: q(0.95), longTasks: LONGTASKS ? tasks.length - t : null };
 }
 function snapshot(doc) { return { hash: doc.defaultView.location.hash, result: ['#c3-int', '#c3-M', '#c3-fint', '#c3-sign'].map((s) => (doc.querySelector(s) || {}).textContent || '').join('|') }; }
 async function checkPage(p, opts = {}) {
@@ -274,9 +293,9 @@ const ms = (x) => (x == null ? '—' : x < 16 ? 'under 16 ms' : `${x} ms`);
 function render() {
   $('#auto').innerHTML = results.map((r) => {
     if (r.error) return `<tr><th scope="row">${esc(r.page)}${r.canvas ? ' (Canvas)' : ''}</th><td colspan="9" class="fail">${esc(r.error)}</td></tr>`;
-    const t = r.turn, hid = r.hiddenMs > 0 ? `<br><span class="fail">checked while this tab was hidden or held back for ${(r.hiddenMs / 1000).toFixed(1)} s: not valid</span>` : '';
+    const t = r.turn, hid = r.hiddenMs > 0 ? `<br><span class="fail">checked while this tab was hidden, out of view or held back for ${(r.hiddenMs / 1000).toFixed(1)} s: not valid</span>` : '';
     return `<tr><th scope="row">${esc(r.page)}${r.canvas ? ' (Canvas)' : ''}${hid}</th><td>${esc(r.drawnWith)}</td>${cell(ms(r.firstPictureMs), r.firstPictureMs == null ? false : r.firstPictureMs <= TARGET.firstMs)}`
-      + `${cell(t ? `${t.fps} fps, ${t.jsMedian} ms JS` : '—', t ? t.fps >= TARGET.fps : null)}`
+      + `${cell(t ? `${t.fps} fps, ${t.jsMedian} ms JS${t.pauses ? ` (frames stopped for ${(t.pausedMs / 1000).toFixed(1)} s; ${t.smooth} fps otherwise)` : ''}` : '—', t ? t.fps >= TARGET.fps : null)}`
       + `${cell(r.canvas ? '—' : ms(r.tapMedianMs), r.tapMedianMs == null ? null : r.tapMedianMs <= TARGET.tapMs)}`
       + `${cell(r.canvas ? '—' : r.calcMaxMs == null ? '—' : `${r.calcMaxMs} ms (${r.slowestExample})`, null)}`
       + `${cell(r.rapid ? (r.rapid.showsLast ? `yes, ${r.rapid.settledMs} ms` : 'NO') : '—', r.rapid ? r.rapid.showsLast : null)}`
@@ -290,7 +309,7 @@ $('#run').addEventListener('click', async () => {
   const btn = $('#run'), status = $('#auto-status'); btn.disabled = true; results.length = 0; render();
   BASE = BASE || await findBase();
   if (!BASE) { status.textContent = 'The Calculo 3D pages were not found here, so the automatic checks cannot run. Open this page from a copy of the release candidate that includes them (see the testing instructions).'; btn.disabled = false; return; }
-  $('#frame-box').hidden = false;
+  $('#frame-box').hidden = false; $('#frame-box').classList.add('running'); document.body.classList.add('checking');
   // some pages only: ?only=C6,C7, or #only-c6-c7 (the claude.ai copy passes only a plain #name to the page)
   const fromHash = /^#only-([a-z0-9-]+)$/i.exec(location.hash);
   const only = new URLSearchParams(location.search).get('only') || (fromHash ? fromHash[1].toUpperCase().split('-').join(',') : null);
@@ -303,9 +322,9 @@ $('#run').addEventListener('click', async () => {
     try { results.push(await checkPage(p, { canvas })); } catch (e) { results.push({ page: p.id, title: p.title, canvas, error: `the check failed: ${e.message}` }); }
     render(); save(); summary();
   }
-  frameEl().src = 'about:blank'; $('#frame-box').hidden = true;
+  frameEl().src = 'about:blank'; $('#frame-box').hidden = true; $('#frame-box').classList.remove('running'); document.body.classList.remove('checking');
   const hidden = results.filter((r) => r.hiddenMs > 0).map((r) => `${r.page}${r.canvas ? ' (Canvas)' : ''}`);
-  status.textContent = `Done: ${all.length} checks (${BASE.config}).${hidden.length ? ` This tab was hidden or held back during ${hidden.join(', ')}: please run those again with the tab in front (add #only-${[...new Set(hidden.map((h) => h.split(' ')[0].toLowerCase()))].join('-')} to this page's address, then reload it).` : ''} Now try the pages yourself (step 4).`; btn.disabled = false;
+  status.textContent = `Done: ${all.length} checks (${BASE.config}).${hidden.length ? ` This tab was hidden, out of view or held back during ${hidden.join(', ')}: please run those again with the tab in front (add #only-${[...new Set(hidden.map((h) => h.split(' ')[0].toLowerCase()))].join('-')} to this page's address, then reload it).` : ''} Now try the pages yourself (step 4).`; btn.disabled = false;
 });
 
 // ---------------------------------------------------------------- by hand
@@ -373,9 +392,9 @@ function summary() {
   if (!results.length) L.push('  not run');
   for (const r of results) {
     if (r.error) { L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: ${r.error}`); continue; }
-    if (r.hiddenMs > 0) L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: CHECKED WHILE THIS TAB WAS HIDDEN OR HELD BACK for ${(r.hiddenMs / 1000).toFixed(1)} s (another tab or window in front, or the browser slowed it): its timings, frame rate and rapid-tap result are not valid; check it again with the tab in front (#only-${r.page.toLowerCase()} at the end of this page's address)`);
+    if (r.hiddenMs > 0) L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: CHECKED WHILE THIS TAB WAS HIDDEN, OUT OF VIEW OR HELD BACK for ${(r.hiddenMs / 1000).toFixed(1)} s (another tab or window in front, the page being checked scrolled out of view, or the browser slowed it): its timings, frame rate and rapid-tap result are not valid; check it again with the tab in front (#only-${r.page.toLowerCase()} at the end of this page's address)`);
     L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: ${r.drawnWith}; first picture ${ms(r.firstPictureMs)}${r.secondVisitMs != null ? `, second visit ${ms(r.secondVisitMs)}` : ''}; at load: ${lt(r.loadTasks)}`);
-    if (r.turn) L.push(`    turning and zooming: ${r.turn.fps} frames/s, JavaScript ${r.turn.jsMedian} ms per frame (95%: ${r.turn.jsP95} ms)${r.turn.longTasks != null ? `, ${r.turn.longTasks} long tasks` : ''}`);
+    if (r.turn) L.push(`    turning and zooming: ${r.turn.fps} frames/s, JavaScript ${r.turn.jsMedian} ms per frame (95%: ${r.turn.jsP95} ms)${r.turn.longTasks != null ? `, ${r.turn.longTasks} long tasks` : ''}${r.turn.pauses ? `; frames stopped ${r.turn.pauses} time${r.turn.pauses > 1 ? 's' : ''} (${(r.turn.pausedMs / 1000).toFixed(1)} s in all), ${r.turn.smooth} frames/s otherwise` : ''}`);
     if (r.examples) L.push(`    examples: picture after a tap ${ms(r.tapMedianMs)} (median); slowest calculation ${ms(r.calcMaxMs)}${r.slowestExample ? ` (${r.slowestExample})` : ''}; longest task during an example ${LONGTASKS ? `${Math.max(0, ...r.examples.map((e) => (e.tasks ? e.tasks.longest : 0)))} ms` : 'not reported'}`);
     if (r.rapid) L.push(`    rapid taps: ${r.rapid.showsLast ? 'ends showing the last example' : 'DOES NOT end showing the last example'}, settled in ${ms(r.rapid.settledMs)}; ${lt(r.rapid.tasks)}`);
     if (r.cancel) L.push(`    cancel: ${r.cancel.status}${r.cancel.ms != null ? `, stopped in ${ms(r.cancel.ms)}` : ''}${r.cancel.stayedCancelled === false ? ', but a result appeared afterwards' : ''}${r.cancel.note ? ` (${r.cancel.note})` : ''}`);
