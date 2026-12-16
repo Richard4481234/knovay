@@ -1,7 +1,9 @@
 # 3C.3: why C7 measured 19.7 frames per second, and the device check's fix
 
-**Status: on branch `knovay-3/3c3-device-check`, not merged.** It changes only the device check (`dev/device-test/3c/`,
-which is not published on knovay.com) and this note. No page of the site changes.
+**Status: merged.** Approved by you on 15 December 2026 ("yes, go ahead and merge"). Merged into `main` as `9d4dcac`
+(parents `660d093` and the branch head `2830b60`, CI run 49702294173 success); GitHub Pages run 49704498022 success.
+It changes only the device check (`dev/device-test/3c/`) and this note, both of which `_config.yml` keeps out of the
+published site, so no file served from knovay.com differs. To undo: `git revert -m 1 9d4dcac`, then push `main`.
 
 ## The finding
 
