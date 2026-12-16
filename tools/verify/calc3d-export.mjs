@@ -9,6 +9,10 @@ import { field, jacobianAt, parts, vanishes, at as valueAtExpr } from '../../ass
 import { flowLine } from '../../assets/kv/calc/fieldline.js';
 import { curve, invariants } from '../../assets/kv/calc/curves.js';
 import { work, scalar, contributions } from '../../assets/kv/calc/lineint.js';
+import { curlFree, potential, verify, holes, antiderivative } from '../../assets/kv/calc/potential.js';
+import { regionOf, circulation, curlArea, fluxOut, divArea, troubleInside } from '../../assets/kv/calc/green.js';
+import { fluidState } from '../../assets/kv/learn/sims/fluid.js';
+import { pathsState } from '../../assets/kv/learn/sims/paths.js';
 
 let seed = 20261216;
 const rnd = () => ((seed = (seed * 48271) % 2147483647) / 2147483647);
@@ -150,5 +154,85 @@ for (const L of LINES) {
     trapezium: c.trapezium,
   });
 }
+
+// ---------------------------------------------------------------- 3D.2: potentials and Green's theorem
+const POT = [
+  ['gradient of x^2+y^2', ['2*x', '2*y']],
+  ['gradient of xy', ['y', 'x']],
+  ['gradient of x^2 y + y^3', ['2*x*y', 'x^2 + 3*y^2']],
+  ['gradient of y sin x', ['y*cos(x)', 'sin(x)']],
+  ['gradient of y e^x', ['exp(x)*y', 'exp(x)']],
+  ['rotation, which has none', ['-y', 'x']],
+  ['shear, which has none', ['y', '0']],
+  ['the vortex', ['-y/(x^2+y^2)', 'x/(x^2+y^2)']],
+  ['the inverse-distance field', ['x/(x^2+y^2)', 'y/(x^2+y^2)']],
+  ['a polynomial with curl', ['x^2*y', 'x*y^2']],
+];
+out.potential = POT.map(([name, srcs]) => {
+  const f = field(srcs, ['x', 'y']);
+  const c = curlFree(f), p = potential(f), h = holes(f);
+  return {
+    name, srcs, curlZero: { kind: c.kind, proved: !!c.proved }, holes: h.any,
+    phi: p.phi ? S.text(p.phi) : null, verified: !!p.verified, reason: p.reason || null,
+  };
+});
+// potentials typed by a learner, right and wrong
+out.verify = [
+  ['the vortex-like gradient', ['x/(x^2+y^2)', 'y/(x^2+y^2)'], 'ln(x^2+y^2)/2', 'verified'],
+  ['a constant may be added', ['2*x', '2*y'], 'x^2+y^2+7', 'verified'],
+  ['plainly wrong', ['x/(x^2+y^2)', 'y/(x^2+y^2)'], 'x^2+y^2', 'wrong'],
+  ['wrong by a factor', ['2*x', '2*y'], '2*(x^2+y^2)', 'wrong'],
+  ['right, with a trigonometric part', ['y*cos(x)', 'sin(x)'], 'y*sin(x)', 'verified'],
+].map(([name, srcs, phiSrc]) => {
+  const f = field(srcs, ['x', 'y']);
+  const v = verify(f, S.fromText(phiSrc, ['x', 'y']));
+  return { name, srcs, phi: phiSrc, kind: v.kind };
+});
+out.antiderivative = [['x^2', 'x'], ['y', 'x'], ['1/x', 'x'], ['sin(x)', 'x'], ['exp(x)*y', 'x'], ['x/(x^2+y^2)', 'x'], ['x^3*y^2', 'y']]
+  .map(([src, v]) => { const a = antiderivative(S.fromText(src, ['x', 'y']).expr, v); return { src, v, result: a ? S.text(a) : null }; });
+
+const GREEN = [
+  ['rotation over the unit disc', ['-y', 'x'], { kind: 'disc', R: 1 }],
+  ['rotation over a disc of radius 2', ['-y', 'x'], { kind: 'disc', R: 2 }],
+  ['a source over a disc', ['x', 'y'], { kind: 'disc', R: 2 }],
+  ['a polynomial over a rectangle', ['x*y', 'x^2'], { kind: 'rect', x: [0, 2], y: [-1, 1] }],
+  ['rotation over a rectangle', ['-y', 'x'], { kind: 'rect', x: [0, 2], y: [0, 1] }],
+  ['a polynomial over the unit triangle', ['x*y', 'x^2'], { kind: 'triangle', points: [[0, 0], [1, 0], [0, 1]] }],
+  ['rotation over a slanted triangle', ['-y', 'x'], { kind: 'triangle', points: [[0, 0], [2, 0], [1, 2]] }],
+  ['the same triangle given clockwise', ['-y', 'x'], { kind: 'triangle', points: [[0, 0], [1, 2], [2, 0]] }],
+  ['a cubic field over a triangle', ['y^2', 'x^3'], { kind: 'triangle', points: [[-1, 0], [1, 0], [0, 1]] }],
+  ['the vortex over a ring', ['-y/(x^2+y^2)', 'x/(x^2+y^2)'], { kind: 'annulus', R: 1, r: 0.4 }],
+  ['the vortex inside a disc, outside the hypotheses', ['-y/(x^2+y^2)', 'x/(x^2+y^2)'], { kind: 'disc', R: 1 }],
+  ['a singularity outside D', ['0', '1/(x-3)'], { kind: 'disc', R: 1 }],
+  ['a constant field over a ring', ['1', '2'], { kind: 'annulus', R: 1.5, r: 0.5 }],
+];
+out.green = GREEN.map(([name, srcs, spec]) => {
+  const f = field(srcs, ['x', 'y']), reg = regionOf(spec);
+  const c = circulation(f, reg), ca = curlArea(f, reg, { budget: 600000 });
+  const fx = fluxOut(f, reg), da = divArea(f, reg, { budget: 600000 });
+  const cr = circulation(f, reg, { reversed: true });
+  return {
+    name, srcs, spec, area: reg.area, pieces: reg.boundary.length,
+    circulation: R(c.total), curlArea: R(ca.result), flux: R(fx.total), divArea: R(da.result),
+    reversedCirculation: R(cr.total), trouble: troubleInside(f, reg).kind,
+    curl: S.text(f.curl.expr), div: S.text(f.div.expr),
+    boundary: reg.boundary.map((p) => ({ srcs: p.srcs, t: p.t, text: p.text })),
+  };
+});
+
+// ---------------------------------------------------------------- the two activities' simulations
+out.activities = {
+  fluid: [
+    { a: 0, b: 1, cx: 0.6, cy: 0.4, h: 0.6 }, { a: 1, b: 0, cx: -0.5, cy: 0.3, h: 0.4 },
+    { a: 0.5, b: -1.25, cx: 1.1, cy: -0.7, h: 1.2 }, { a: -2, b: 2, cx: 0, cy: 0, h: 0.1 },
+    { a: 1.75, b: 0.25, cx: -1.2, cy: 1.4, h: 0.3 },
+  ].map((v) => ({ in: v, out: fluidState(v) })),
+  paths: [
+    { field: 'gradient', path: 'short', r: 1, theta: 2 }, { field: 'gradient', path: 'chord', r: 1.8, theta: 5 },
+    { field: 'rotation', path: 'short', r: 2, theta: 1 }, { field: 'rotation', path: 'chord', r: 1.4, theta: 3 },
+    { field: 'rotation', path: 'long', r: 0.6, theta: 4.2 }, { field: 'vortex', path: 'short', r: 0.4, theta: 2.4 },
+    { field: 'vortex', path: 'chord', r: 2, theta: 2.4 }, { field: 'vortex', path: 'long', r: 1, theta: 1.6 },
+  ].map((v) => ({ in: v, out: pathsState(v) })),
+};
 
 process.stdout.write(JSON.stringify(out));

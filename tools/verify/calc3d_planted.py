@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import calc3d_check as K  # noqa: E402
 
-AREAS = ['fields', 'flow', 'line']
+AREAS = ['fields', 'flow', 'line', 'potential', 'verify', 'antiderivative', 'green']
 
 
 def only(d, key, pred):
@@ -128,6 +128,64 @@ def mutations():
     def m_divergence_misses_a_term(d):          # one diagonal derivative left out of the divergence
         f = only(d, 'fields', lambda f: f['name'] == 'radial in space'); f['div'] = '2'; d['fields'] = [f]
 
+    # --- work package 3D.2
+    def m_potential_wrong(d):                   # a potential that is not one
+        p = only(d, 'potential', lambda p: p['name'].startswith('gradient of xy')); p['phi'] = '((x)^(2))'; d['potential'] = [p]
+
+    def m_potential_for_a_field_with_curl(d):   # a potential offered for a field that cannot have one
+        p = only(d, 'potential', lambda p: p['name'].startswith('rotation'))
+        p['phi'] = '((x)*(y))'; p['verified'] = True; d['potential'] = [p]
+
+    def m_curl_free_claimed(d):                 # shear called curl-free
+        p = only(d, 'potential', lambda p: p['name'].startswith('shear')); p['curlZero'] = {'kind': 'zero', 'proved': True}; d['potential'] = [p]
+
+    def m_verify_accepts_a_wrong_potential(d):  # a learner's wrong potential accepted
+        v = only(d, 'verify', lambda v: v['name'] == 'plainly wrong'); v['kind'] = 'verified'; d['verify'] = [v]
+
+    def m_verify_rejects_a_right_one(d):        # and a right one rejected
+        v = only(d, 'verify', lambda v: v['name'] == 'a constant may be added'); v['kind'] = 'wrong'; d['verify'] = [v]
+
+    def m_antiderivative_off_by_a_factor(d):    # the power rule without dividing by the new exponent
+        a = only(d, 'antiderivative', lambda a: a['src'] == 'x^2'); a['result'] = '((x)^(3))'; d['antiderivative'] = [a]
+
+    def m_green_curl_for_div(d):                # the curl reported where the divergence belongs
+        g = only(d, 'green', lambda g: g['name'].startswith('a source')); g['div'] = g['curl']; d['green'] = [g]
+
+    def m_green_area_doubled(d):                # the area integral twice as big
+        g = only(d, 'green', lambda g: g['name'] == 'rotation over the unit disc')
+        g['curlArea'] = {**g['curlArea'], 'kind': 'approx', 'text': None, 'value': g['curlArea']['value'] * 2, 'error': 1e-12}; d['green'] = [g]
+
+    def m_green_boundary_unsigned(d):           # the hole's boundary traced the same way as the outside
+        g = only(d, 'green', lambda g: g['spec']['kind'] == 'annulus' and g['name'].startswith('the vortex'))
+        inner = g['boundary'][1]
+        g['boundary'] = [g['boundary'][0], {**inner, 'srcs': [inner['srcs'][0], inner['srcs'][1].replace('-', ''), '0']}]
+        d['green'] = [g]
+
+    def m_green_reversed_same_sign(d):          # reversing the boundary with the sign kept
+        g = only(d, 'green', lambda g: g['name'] == 'rotation over the unit disc')
+        g['reversedCirculation'] = dict(g['circulation']); d['green'] = [g]
+
+    def m_green_hypotheses_ignored(d):          # the vortex in a disc reported as if the theorem applied
+        g = only(d, 'green', lambda g: 'outside the hypotheses' in g['name']); g['trouble'] = 'none'; d['green'] = [g]
+
+    def m_green_polynomial_refused(d):          # a polynomial field reported as breaking the hypotheses
+        g = only(d, 'green', lambda g: g['name'] == 'rotation over the unit disc'); g['trouble'] = 'trouble'; d['green'] = [g]
+
+    def m_green_flux_for_circulation(d):        # the two boundary integrals swapped
+        g = only(d, 'green', lambda g: g['name'] == 'a polynomial over a rectangle')
+        g['circulation'], g['flux'] = g['flux'], g['circulation']; d['green'] = [g]
+
+    def m_activity_flux_per_area(d):            # flux ÷ area reported as the curl
+        a = d['activities']['fluid'][2]; a['out']['fluxPerArea'] = a['out']['curl']; d['activities'] = {'fluid': [a], 'paths': []}
+
+    def m_activity_paths_radius(d):             # the vortex's work made to depend on the radius
+        cases = [c for c in d['activities']['paths'] if c['in']['field'] == 'vortex']
+        c = cases[0]; c['out']['work'] = c['out']['work'] * c['in']['r']; d['activities'] = {'fluid': [], 'paths': [c]}
+
+    def m_activity_loop_not_2pi(d):             # the loop round the hole reported as something else
+        cases = [c for c in d['activities']['paths'] if c['in']['field'] == 'vortex']
+        c = cases[0]; c['out']['loopShortLong'] = 3.0; d['activities'] = {'fluid': [], 'paths': [c]}
+
     return [v for k, v in sorted(locals().items()) if k.startswith('m_')]
 
 
@@ -137,10 +195,12 @@ def main():
     for m in mutations():
         d = copy.deepcopy(data)
         m(d)
-        touched = [k for k in AREAS if d[k] != data[k]]
+        touched = [k for k in AREAS if d.get(k) != data.get(k)]
         for k in AREAS:
             if k not in touched:
                 d[k] = []
+        if d.get('activities') == data.get('activities'):
+            d['activities'] = {'fluid': [], 'paths': []}
         C = K.run(d)
         if C.failures:
             caught += 1

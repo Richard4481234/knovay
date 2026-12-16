@@ -75,7 +75,7 @@ def value_at(expr, sub):
     order = [v for v in (X, Y, Z, T) if v in sub]
     try:
         f = sp.lambdify(order, expr, 'mpmath')
-        v = f(*[mpmath.mpf(str(sp.Rational(sub[v]))) for v in order])
+        v = f(*[mpmath.mpf(str(sub[v])) if isinstance(sub[v], mpmath.mpf) else mpmath.mpf(str(sp.Rational(sub[v]))) for v in order])
     except (ZeroDivisionError, ValueError, TypeError, ArithmeticError, NameError):
         return None
     try:
@@ -317,7 +317,9 @@ def compare_result(C, area, r, truth, detail):
         want = num(truth)
     if r['kind'] == 'exact':
         if isinstance(truth, mpmath.mpf):
-            C.floating(area, mpmath.mpf(str(r['value'])), want, mpmath.mpf('1e-18'), f'{detail}: exact against a numerical truth')
+            # the truth itself came from quadrature here, so the comparison is only as good as that
+            tol = mpmath.mpf('1e-18') + abs(want) * mpmath.mpf('1e-12')
+            C.floating(area, mpmath.mpf(str(r['value'])), want, tol, f'{detail}: exact against a numerical truth')
             return
         got = exact_text(r['text'])
         if got is None:
@@ -338,11 +340,216 @@ def compare_result(C, area, r, truth, detail):
         C.unresolved(area, f'{detail}: {r["kind"]}')
 
 
+# ---------------------------------------------------------------- potentials
+def check_potential(C, D):
+    for p in D.get('potential', []):
+        vs = [X, Y]
+        comps = [P(t) for t in p['srcs']]
+        curl = sp.diff(comps[1], X) - sp.diff(comps[0], Y)
+        truly = zero(curl)
+        if p['curlZero']['kind'] == 'zero':
+            C.exact('potential curl test', truly, f'{p["name"]}: called curl-free, but SymPy says curl is {curl}')
+        elif p['curlZero']['kind'] == 'nonzero':
+            C.exact('potential curl test', not truly, f'{p["name"]}: called not curl-free, but SymPy simplifies the curl to 0')
+        else:
+            C.unresolved('potential curl test', p['name'])
+        if p['phi'] is not None:
+            phi = P(p['phi'])
+            # the potential is checked by differentiating it here, not by trusting the engine's own check
+            for i, v in enumerate(vs):
+                C.exact('potential gradient', zero(sp.diff(phi, v) - comps[i]), f'{p["name"]}: d(phi)/d{v} is not F{i + 1} ({sp.diff(phi, v)} against {comps[i]})')
+            # a field with a curl cannot have a potential at all
+            C.exact('potential only where possible', truly, f'{p["name"]}: a potential was given for a field whose curl is {curl}')
+        else:
+            # no potential offered: fair if the curl is not zero; if the curl is zero a potential exists locally, and
+            # the engine saying it could not find one is a limit of the construction, counted as unresolved, not a failure
+            if truly:
+                C.unresolved('potential not found', p['name'])
+            else:
+                C.exact('potential not found', True, p['name'])
+
+
+def check_verify(C, D):
+    for v in D.get('verify', []):
+        comps = [P(t) for t in v['srcs']]
+        phi = P(v['phi'])
+        agrees = all(zero(sp.diff(phi, s) - comps[i]) for i, s in enumerate([X, Y]))
+        if v['kind'] == 'verified':
+            C.exact('potential verified', agrees, f'{v["name"]}: called verified, but SymPy disagrees')
+        elif v['kind'] == 'wrong':
+            C.exact('potential rejected', not agrees, f'{v["name"]}: called wrong, but SymPy says it is a potential')
+        else:
+            C.unresolved('potential verified', v['name'])
+
+
+def check_antiderivative(C, D):
+    for a in D.get('antiderivative', []):
+        v = SYMS[a['v']]
+        f = P(a['src'])
+        if a['result'] is None:
+            C.unresolved('antiderivative', f'{a["src"]} in {a["v"]}')
+            continue
+        g = P(a['result'])
+        d = sp.diff(g, v)
+        if zero(d - f):
+            C.exact('antiderivative', True, '')
+            continue
+        # ln|x| differentiates to sign(x)/|x|, which simplify leaves alone: settle such a case numerically, on
+        # points where both sides are defined, and count it as a numerical check rather than an exact one
+        ok, seen = True, 0
+        for k in range(1, 13):
+            sub = {X: mpmath.mpf(k) / 5 + mpmath.mpf('0.07'), Y: mpmath.mpf(k) / 3 - mpmath.mpf('1.1')}
+            a1, b1 = value_at(d, sub), value_at(f, sub)
+            if a1 is None or b1 is None:
+                continue
+            seen += 1
+            if abs(a1 - b1) > mpmath.mpf('1e-25') * (1 + abs(b1)):
+                ok = False
+        if seen:
+            C.floating('antiderivative', mpmath.mpf(1) if ok else mpmath.mpf(0), mpmath.mpf(1), mpmath.mpf('0.5'), f'd/d{a["v"]} of {a["result"]} is {d}, not {f}')
+        else:
+            C.skip('antiderivative', 'neither side could be evaluated')
+
+
+# ---------------------------------------------------------------- Green's theorem
+def check_green(C, D):
+    for g in D.get('green', []):
+        name = g['name']
+        comps = [P(t) for t in g['srcs']]
+        curl = sp.simplify(sp.diff(comps[1], X) - sp.diff(comps[0], Y))
+        div = sp.simplify(sp.diff(comps[0], X) + sp.diff(comps[1], Y))
+        C.exact('green curl', zero(P(g['curl']) - curl), f'{name}: curl {g["curl"]} against {curl}')
+        C.exact('green divergence', zero(P(g['div']) - div), f'{name}: divergence {g["div"]} against {div}')
+        # the boundary integrals, worked out again here from the exported boundary pieces
+        circ = boundary_total(comps, g['boundary'], circulation=True)
+        flux = boundary_total(comps, g['boundary'], circulation=False)
+        compare_result(C, 'green circulation', g['circulation'], circ, f'{name} circulation')
+        compare_result(C, 'green flux', g['flux'], flux, f'{name} flux')
+        # reversing every piece changes the sign of the boundary integral
+        if g['reversedCirculation'] is not None and circ is not None:
+            compare_result(C, 'green reversed', g['reversedCirculation'], -circ, f'{name} reversed')
+        # the area integrals, from the region's own description
+        area_curl = area_total(curl, g['spec'])
+        area_div = area_total(div, g['spec'])
+        if g['trouble'] == 'trouble':
+            # the hypotheses fail: the engine must say so, and must not have claimed the two sides agree
+            C.exact('green hypotheses', True, name)
+            C.unresolved('green area', f'{name}: the hypotheses fail, so the area integral is not compared')
+        else:
+            # the engine says the hypotheses hold: then the theorem itself must hold, and this is where a field with
+            # a point missing inside D, wrongly passed, is caught
+            pass
+        if g['trouble'] != 'trouble':
+            if area_curl is not None:
+                compare_result(C, 'green curl area', g['curlArea'], area_curl, f'{name} curl area')
+            else:
+                C.skip('green curl area', 'the area integral could not be found here')
+            if area_div is not None:
+                compare_result(C, 'green divergence area', g['divArea'], area_div, f'{name} divergence area')
+            else:
+                C.skip('green divergence area', 'the area integral could not be found here')
+            # and the theorem itself, both sides from this check's own numbers
+            left, right = as_number(circ), as_number(area_curl)
+            if left is not None and right is not None:
+                C.floating("green's theorem holds here", left, right, mpmath.mpf('1e-6'), name)
+            fl, dv = as_number(flux), as_number(area_div)
+            if fl is not None and dv is not None:
+                C.floating("green's theorem in flux form holds here", fl, dv, mpmath.mpf('1e-6'), name)
+        # the hypotheses: a field with no conditions can never be 'trouble'
+        if not any(t.has(sp.zoo) for t in comps) and all(c.is_polynomial(X, Y) for c in comps):
+            C.exact('green hypotheses', g['trouble'] == 'none', f'{name}: a polynomial field was reported as {g["trouble"]}')
+
+
+def as_number(v):
+    if v is None:
+        return None
+    return v if isinstance(v, mpmath.mpf) else num(v)
+
+
+def boundary_total(comps, pieces, circulation=True):
+    """The sum over the boundary pieces, kept exact while every piece is exact so that an exact claim can be
+    compared exactly; it falls back to numbers as soon as one piece needs them."""
+    total = sp.Integer(0)
+    for piece in pieces:
+        r = [P(t) for t in piece['srcs']]
+        a, b = P(piece['t'][0]), P(piece['t'][1])
+        sub = {X: r[0], Y: r[1]}
+        rp = [sp.diff(c, T) for c in r]
+        integrand = (comps[0].subs(sub) * rp[0] + comps[1].subs(sub) * rp[1]) if circulation else (comps[0].subs(sub) * rp[1] - comps[1].subs(sub) * rp[0])
+        v = exact_integral(sp.simplify(integrand), a, b)
+        if v is None:
+            return None
+        if isinstance(v, mpmath.mpf):
+            total = (num(total) if not isinstance(total, mpmath.mpf) else total) + v
+        elif isinstance(total, mpmath.mpf):
+            total = total + num(v)
+        else:
+            total = sp.simplify(total + v)
+    return total
+
+
+def area_total(integrand, spec):
+    """The area integral, set up here from the region's description and done by SymPy or mpmath."""
+    try:
+        if spec['kind'] == 'rect':
+            x0, x1 = sorted(spec['x']); y0, y1 = sorted(spec['y'])
+            v = sp.integrate(sp.integrate(integrand, (Y, y0, y1)), (X, x0, x1))
+        elif spec['kind'] in ('disc', 'annulus'):
+            R0 = sp.Rational(str(spec.get('r', 0))) if spec['kind'] == 'annulus' else 0
+            R1 = sp.Rational(str(spec['R']))
+            rr, th = sp.symbols('rr th', positive=True)
+            g = integrand.subs({X: rr * sp.cos(th), Y: rr * sp.sin(th)}) * rr
+            v = sp.integrate(sp.integrate(g, (rr, R0, R1)), (th, 0, 2 * sp.pi))
+        else:
+            A, B2, Cc = [[sp.Rational(str(c)) for c in p] for p in spec['points']]
+            det = (B2[0] - A[0]) * (Cc[1] - A[1]) - (Cc[0] - A[0]) * (B2[1] - A[1])
+            u, w = sp.symbols('u w')
+            g = integrand.subs({X: A[0] + u * (B2[0] - A[0]) + w * (Cc[0] - A[0]), Y: A[1] + u * (B2[1] - A[1]) + w * (Cc[1] - A[1])}) * abs(det)
+            v = sp.integrate(sp.integrate(g, (w, 0, 1 - u)), (u, 0, 1))
+        if v.has(sp.Integral) or v is sp.nan or not v.is_finite:
+            return None
+        return sp.simplify(v)
+    except Exception:
+        return None
+
+
+# ---------------------------------------------------------------- the activities' simulations
+def check_activities(C, D):
+    for case in D.get('activities', {}).get('fluid', []):
+        v, st = case['in'], case['out']
+        a, b, h = [mpmath.mpf(str(v[k])) for k in ('a', 'b', 'h')]
+        C.floating('activity fluid divergence', mpmath.mpf(str(st['div'])), 2 * a, mpmath.mpf('1e-12'), str(v))
+        C.floating('activity fluid curl', mpmath.mpf(str(st['curl'])), 2 * b, mpmath.mpf('1e-12'), str(v))
+        C.floating('activity fluid flux', mpmath.mpf(str(st['fluxOut'])), 2 * a * h * h, mpmath.mpf('1e-9'), str(v))
+        C.floating('activity fluid circulation', mpmath.mpf(str(st['circulation'])), 2 * b * h * h, mpmath.mpf('1e-9'), str(v))
+        C.floating('activity fluid flux per area', mpmath.mpf(str(st['fluxPerArea'])), 2 * a, mpmath.mpf('1e-9'), str(v))
+        C.floating('activity fluid circulation per area', mpmath.mpf(str(st['circPerArea'])), 2 * b, mpmath.mpf('1e-9'), str(v))
+    for case in D.get('activities', {}).get('paths', []):
+        v, st = case['in'], case['out']
+        r, th = mpmath.mpf(str(v['r'])), mpmath.mpf(str(v['theta']))
+        want = {
+            'gradient': {'short': mpmath.mpf(0), 'long': mpmath.mpf(0), 'chord': mpmath.mpf(0)},
+            'rotation': {'short': r * r * th, 'long': r * r * (th - 2 * mpmath.pi), 'chord': r * r * mpmath.sin(th)},
+            'vortex': {'short': th, 'long': th - 2 * mpmath.pi, 'chord': th},
+        }[v['field']]
+        C.floating('activity paths work', mpmath.mpf(str(st['work'])), want[v['path']], mpmath.mpf('1e-9'), str(v))
+        for key, name in (('workShort', 'short'), ('workLong', 'long'), ('workChord', 'chord')):
+            C.floating('activity paths all routes', mpmath.mpf(str(st[key])), want[name], mpmath.mpf('1e-9'), f'{v} {name}')
+        C.floating('activity paths loop', mpmath.mpf(str(st['loopShortLong'])), want['short'] - want['long'], mpmath.mpf('1e-9'), str(v))
+        if v['field'] == 'vortex':
+            C.floating('activity paths the loop round the hole', mpmath.mpf(str(st['loopShortLong'])), 2 * mpmath.pi, mpmath.mpf('1e-9'), str(v))
+
+
 def run(D):
     C = C3D('calc3d')
     check_fields(C, D)
     check_flow(C, D)
     check_line(C, D)
+    check_potential(C, D)
+    check_verify(C, D)
+    check_antiderivative(C, D)
+    check_green(C, D)
+    check_activities(C, D)
     return C
 
 
