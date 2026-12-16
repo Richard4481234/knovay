@@ -65,3 +65,18 @@ forms swapped, and the vortex's loop reported as anything but 2π.
   cubature's relative tolerance and be reported as not computed. It is reported, not hidden.
 - `troubleInside` decides only the boxes that lie wholly inside the region; boxes straddling the boundary are
   counted and reported rather than guessed at.
+
+## Something this package found in the released pages
+
+C1's "still calculating" announcement is set for 1.5 seconds, and the page's numerical budget — counted in
+evaluations, not in time — runs out after about the same 1.5 seconds on a quick machine. So on a fast device a
+learner may hear "Still calculating" at the very moment the answer arrives, or not hear it at all; on a phone, where
+the same budget takes longer in wall-clock, it does its job.
+
+Nothing is broken, and no page is changed here. What changed is the test, which had been waiting for that
+announcement before pressing Cancel and so was racing the end of the calculation: it passed on a quiet machine and
+failed on a busy one, on `main` as much as on this branch. It now cancels as soon as the button appears, and the
+announcement has a test of its own that takes the worker away and slows the main thread fourfold.
+
+**A decision for you, not taken here:** whether to move that announcement later (3 seconds, say) so that it only
+ever means what it says. It would change a released page, so it waits for your word.
