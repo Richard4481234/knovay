@@ -205,6 +205,14 @@ export function fillPath(region, T, n = 48) {
   }
   return d;
 }
+// 3C.4 (decision D5): textures, so that what a colour says is also said by the drawing itself. Each map carries its
+// own copy under a number of its own, because the ids have to be unique in the page.
+let frameSeq = 0;
+const texDefs = (uid) => `<defs>`
+  + `<pattern id="${uid}-h" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="c3-hl c3-hl-region" d="M0 0V8"/></pattern>`
+  + `<pattern id="${uid}-hr" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path class="c3-hl c3-hl-region" d="M0 0V8"/></pattern>`
+  + `<pattern id="${uid}-x" width="7" height="7" patternUnits="userSpaceOnUse"><path class="c3-hl c3-hl-cell" d="M0 0L7 7M7 0L0 7"/></pattern>`
+  + `</defs>`;
 // A plane map's frame: square, holding the box with a margin, ticks at whole numbers (or halves, or steps of 5).
 export function planeFrame(box, size = 400) {
   const cx = (box.x[0] + box.x[1]) / 2, cy = (box.y[0] + box.y[1]) / 2, half = Math.max(box.x[1] - box.x[0], box.y[1] - box.y[0], 1e-6) / 2 * 1.15;
@@ -216,7 +224,11 @@ export function planeFrame(box, size = 400) {
   for (let y = Math.ceil(Y0 / step) * step; y <= Y0 + span; y += step) { const [, py] = T([0, y]); grid += `M0 ${py.toFixed(1)}H${size}`; ticks += `<text class="c3-tick" x="3" y="${(py - 3).toFixed(1)}">${fmtTick(y)}</text>`; }
   const [ox, oy] = T([0, 0]);
   const axes = `<path class="c3-axis" d="${oy >= 0 && oy <= size ? `M0 ${oy.toFixed(1)}H${size}` : ''}${ox >= 0 && ox <= size ? `M${ox.toFixed(1)} 0V${size}` : ''}"/>`;
-  return { T, X0, Y0, span, svg: `<path class="c3-grid" d="${grid}"/>${axes}${ticks}`, inv: ([px, py]) => [X0 + px / k, Y0 + (size - py) / k] };
+  const uid = `c3f${++frameSeq}`;
+  // tex('region') hatches an integration region, tex('cell') cross-hatches a highlighted cell, tex('rev') hatches
+  // the other way for a piece whose orientation is reversed. Used as a second path over the coloured one.
+  const tex = (kind) => `url(#${uid}-${kind === 'cell' ? 'x' : kind === 'rev' ? 'hr' : 'h'})`;
+  return { T, X0, Y0, span, uid, tex, texPath: (d, kind) => `<path class="c3-tex" fill="${tex(kind)}" d="${d}"/>`, svg: `${texDefs(uid)}<path class="c3-grid" d="${grid}"/>${axes}${ticks}`, inv: ([px, py]) => [X0 + px / k, Y0 + (size - py) / k] };
 }
 const fmtTick = (v) => (Math.abs(v) < 1e-9 ? '0' : Number.isInteger(Math.round(v * 2) / 2) && Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)).replace('-', '−') : String(Math.round(v * 2) / 2).replace('-', '−'));
 // the bounding box of points

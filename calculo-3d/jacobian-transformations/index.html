@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="/assets/kv/kv.css?v=ac54bfb40f">
 <link rel="stylesheet" href="/assets/kv/la/la.css?v=90a49b2adc">
 <link rel="stylesheet" href="/assets/kv/view3d/view3d.css?v=089b612b97">
-<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=4ac25ccfde">
+<link rel="stylesheet" href="/assets/kv/calc3d/calc3d.css?v=f89d5bcd96">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Knovay","item":"https://knovay.com/"},{"@type":"ListItem","position":2,"name":"Calculo 3D","item":"https://knovay.com/calculo-3d/"},{"@type":"ListItem","position":3,"name":"The Jacobian and changes of variables","item":"https://knovay.com/calculo-3d/jacobian-transformations/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The Jacobian and changes of variables","description":"Map a grid and a small square through T(u, v), watch the square's area approach |det J| times its own, find where det J changes sign or is 0, test whether T is one-to-one, and check the change of variables formula against a direct integral.","url":"https://knovay.com/calculo-3d/jacobian-transformations/","learningResourceType":"Interactive simulation","educationalLevel":"Intermediate","isAccessibleForFree":true,"inLanguage":"en","isPartOf":{"@type":"CreativeWork","name":"Calculo 3D","url":"https://knovay.com/calculo-3d/"},"about":"Multivariable calculus"}</script>
@@ -56,7 +56,7 @@
       </figure>
     </div>
     <p class="la-help" id="c3-notes" role="status"></p>
-    <p class="la-help c3-convention"><b>Conventions on this page.</b> T(u, v) = (x(u, v), y(u, v)) on the rectangle D on the left. Its Jacobian matrix is J = [[∂x/∂u, ∂x/∂v], [∂y/∂u, ∂y/∂v]]. On the right, the images of D's grid lines, of D's edge, and of the small orange square. Solid red curves: det J = 0 where it changes sign (orientation reverses across them; T may fold there); dotted purple: det J = 0 without a change of sign.</p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> T(u, v) = (x(u, v), y(u, v)) on the rectangle D on the left. Its Jacobian matrix is J = [[∂x/∂u, ∂x/∂v], [∂y/∂u, ∂y/∂v]]. On the right, the images of D's grid lines, of D's edge, and of the small orange square. D is hatched and the square is cross-hatched, so each can be told from the other without colour; the arrow inside the square shows which way its boundary is traced, ↺ where T keeps orientation and ↻ where T reverses it. Thick red curves in a white casing: det J = 0 where it changes sign (orientation reverses across them; T may fold there); thin purple dotted: det J = 0 without a change of sign.</p>
   </section>
   <section class="la-panelcol" aria-labelledby="c3-p-h">
     <h2 id="c3-p-h" class="la-h2">The map and its domain</h2>
@@ -150,6 +150,6 @@
 <script src="/assets/kv/kv-ui.js?v=8d193cea1c" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=7c35caf0e8" defer></script>
 
-<script type="module" src="/assets/kv/calc3d/jacobian-transformations.js?v=2a0e3432ac"></script>
+<script type="module" src="/assets/kv/calc3d/jacobian-transformations.js?v=61e75a34b3"></script>
 </body>
 </html>

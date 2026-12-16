@@ -86,7 +86,8 @@ function drawMaps() {
   if (!region) { svg.innerHTML = '<title id="c3-map-t">The region (not drawn)</title>'; un.innerHTML = '<title id="c3-unw-t">The unwrapped region (not drawn)</title>'; return; }
   const dr = rMax / G, dth = (th[1] - th[0]) / G, arc = (r, a, b) => Array.from({ length: 41 }, (_, k) => { const t = a + (b - a) * k / 40; return [r * Math.cos(t), r * Math.sin(t)]; });
   const out = outline(region), fr = planeFrame(boxOf([...out, [[0, 0]], arc(rMax, th[0], Math.min(th[1], th[0] + 2 * Math.PI))]));
-  let s = `<title id="c3-map-t">The region in the xy-plane, with a polar grid</title>${fr.svg}<path class="c3-region-fill" d="${fillPath(region, fr.T)}"/>`;
+  let s = `<title id="c3-map-t">The region in the xy-plane, with a polar grid</title>${fr.svg}`;
+  { const d = fillPath(region, fr.T); s += `<path class="c3-region-fill" d="${d}"/>${fr.texPath(d, 'region')}`; }
   for (const pts of out) s += `<path class="c3-region-edge" d="${pathOf(pts, fr.T)}"/>`;
   let grid = '';
   for (let i = 1; i <= G; i++) grid += pathOf(arc(i * dr, th[0], th[1]), fr.T);
@@ -94,19 +95,19 @@ function drawMaps() {
   s += `<path class="c3-level" d="${grid}" stroke-opacity="0.55"/>`;
   const r0 = cell[0] * dr, t0 = th[0] + cell[1] * dth, cellPts = [...arc(r0, t0, t0 + dth), ...arc(r0 + dr, t0 + dth, t0)];
   const cellD = `${pathOf(cellPts, fr.T)}Z`;
-  s += `<path class="c3-cellhalo" d="${cellD}"/><path class="c3-cellsq" d="${cellD}"/>`;
+  s += `<path class="c3-cellhalo" d="${cellD}"/><path class="c3-cellsq" d="${cellD}"/>${fr.texPath(cellD, 'cell')}`;
   svg.innerHTML = s;
-  setText($('#c3-map-d'), `The region in the plane (green): ${regionWords({ order: ORDER, bounds })}. Grey: a polar grid of ${G} rings and ${G} wedges; orange: the highlighted cell.`);
+  setText($('#c3-map-d'), `The region in the plane (green): ${regionWords({ order: ORDER, bounds })}. Grey: a polar grid of ${G} rings and ${G} wedges; orange and cross-hatched: the highlighted cell. The region itself is hatched one way only.`);
   // the (θ, r) plane
   const m = mapper(region), lowP = [], highP = [];
   for (let k = 0; k <= 160; k++) { const lo = m([0, k / 160]).v, hi = m([1, k / 160]).v; lowP.push([lo.theta, lo.r]); highP.push([hi.theta, hi.r]); }
   const fr2 = planeFrame(boxOf([lowP, highP, [[th[0], 0]]]));
   let u = `<title id="c3-unw-t">The region unwrapped: θ across, r up</title>${fr2.svg}`;
-  u += `<path class="c3-region-fill" d="${pathOf(lowP, fr2.T)}L${highP.slice().reverse().map((p) => fr2.T(p).map((v) => v.toFixed(1)).join(' ')).join('L')}Z"/>`;
+  { const d = `${pathOf(lowP, fr2.T)}L${highP.slice().reverse().map((p) => fr2.T(p).map((v) => v.toFixed(1)).join(' ')).join('L')}Z`; u += `<path class="c3-region-fill" d="${d}"/>${fr2.texPath(d, 'region')}`; }
   u += `<path class="c3-region-edge" d="${pathOf(lowP, fr2.T)}"/><path class="c3-region-edge" d="${pathOf(highP, fr2.T)}"/>`;
   const [a1, b1] = fr2.T([t0, r0]), [a2, b2] = fr2.T([t0 + dth, r0 + dr]);
   const cellU = `M${a1.toFixed(1)} ${b1.toFixed(1)}H${a2.toFixed(1)}V${b2.toFixed(1)}H${a1.toFixed(1)}Z`;
-  u += `<path class="c3-cellhalo" d="${cellU}"/><path class="c3-cellsq" d="${cellU}"/>`;
+  u += `<path class="c3-cellhalo" d="${cellU}"/><path class="c3-cellsq" d="${cellU}"/>${fr2.texPath(cellU, 'cell')}`;
   u += `<text class="c3-tick" x="380" y="392" text-anchor="end">θ</text><text class="c3-tick" x="6" y="14">r</text>`;
   un.innerHTML = u;
   setText($('#c3-unw-d'), `The same region unwrapped, with θ across and r up: for each θ from ${sig(th[0], 4)} to ${sig(th[1], 4)}, r runs between the two curves. Every cell here is a rectangle of the same size Δr·Δθ; in the plane it is bigger by the factor r.`);

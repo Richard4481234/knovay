@@ -8,7 +8,9 @@ html[data-dark] .la-page[data-product="calculo"] .la-badge { background: #0F2A22
 .c3-check { margin: var(--kv-s2) 0 0; }
 .c3-check input { margin-right: 6px; width: 1.1em; height: 1.1em; vertical-align: -0.15em; }
 .c3-input { width: 100%; min-height: 44px; padding: 6px 10px; border: 2px solid var(--kv-line-strong); border-radius: var(--kv-r-control); background: var(--kv-paper); color: var(--kv-ink); font: 600 var(--kv-fs-md)/1.2 var(--kv-sans, inherit); }
-.c3-input[aria-invalid="true"] { border-color: var(--kv-err); }
+/* 3C.4 (decision D5): a bound that cannot be read is marked by a dashed border as well as by the colour, and the
+   message under the form says what is wrong. */
+.c3-input[aria-invalid="true"] { border-color: var(--kv-err); border-style: dashed; }
 .c3-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--kv-s2); }
 .c3-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .c3-readouts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: var(--kv-s3) 0; }
@@ -213,8 +215,24 @@ html[data-c3-busy] .c3-intreadouts { opacity: 0.85; }
 /* 3C.1: the selected cell stands out from the grid: a stronger fill, and a white halo under its outline */
 .c3-map .c3-cellsq { fill: #EA580C; fill-opacity: 0.62; stroke: #9A3412; stroke-width: 2.5; paint-order: stroke; }
 .c3-map .c3-cellhalo { fill: none; stroke: #fff; stroke-width: 6; }
-.c3-map .c3-fold { fill: none; stroke: #B42318; stroke-width: 3; }
-.c3-map .c3-jsing { fill: none; stroke: #6b21a8; stroke-width: 3; stroke-dasharray: 2 4; }
+/* 3C.4 (decision D5): the fold is a thick line inside a white casing, and the curve of singular points a thin plain
+   line, so the two are told apart by weight as well as by colour. (A dash pattern cannot do it: both curves are drawn
+   as many short segments, and a dash pattern starts again at each one.) */
+.c3-map .c3-foldcase { fill: none; stroke: #fff; stroke-width: 8; stroke-linecap: round; }
+.c3-map .c3-fold { fill: none; stroke: #B42318; stroke-width: 3.5; stroke-linecap: round; }
+html[data-dark] .c3-map .c3-foldcase { stroke: #0f1724; }
+/* 3C.4 (decision D5): hatching, so a region, a highlighted cell and a reversed orientation are told apart by the
+   drawing as well as by its colour. The texture goes over the coloured fill as a second path. */
+.c3-tex { stroke: none; pointer-events: none; }
+.c3-hl { fill: none; stroke-width: 1.3; }
+.c3-hl-region { stroke: #0b6b4f; opacity: 0.45; }
+.c3-hl-cell { stroke: #7C2D12; opacity: 0.8; }
+html[data-dark] .c3-hl-region { stroke: #9FF0D0; opacity: 0.4; }
+html[data-dark] .c3-hl-cell { stroke: #FFE4CC; opacity: 0.75; }
+/* the curved arrow that shows which way a square's boundary is traced */
+.c3-map .c3-turn { font: 700 22px/1 'Source Sans 3', Arial, sans-serif; fill: #7C2D12; stroke: #fff; stroke-width: 4px; paint-order: stroke; }
+html[data-dark] .c3-map .c3-turn { fill: #FFD9BD; stroke: #0f1724; }
+.c3-map .c3-jsing { fill: none; stroke: #6b21a8; stroke-width: 1.6; stroke-dasharray: 2 4; }
 .c3-map .c3-com { fill: #C2410C; stroke: #fff; stroke-width: 2; }
 .c3-maps2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--kv-s2); }
 @media (max-width: 560px) { .c3-maps2 { grid-template-columns: 1fr; } }

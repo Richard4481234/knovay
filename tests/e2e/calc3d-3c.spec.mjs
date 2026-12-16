@@ -234,3 +234,63 @@ for (const [slug, ids] of [['mass-centre-of-mass', ['#c3-M', '#c3-V', '#c3-com',
     expect(errors).toEqual([]);
   });
 }
+
+// Milestone 3C.4 (decisions D4 and D5): C1's choices are 44 px targets activated anywhere in the label, and what a
+// colour says on the maps is also said by the drawing — hatching for a region, cross-hatching for a highlighted cell,
+// a casing round the fold, and an arrow for the way a square's boundary is traced.
+test('3C.4 (D4): C1\'s radio and checkbox labels are 44 px targets, activated at their edges', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('double-integrals-volume')); await ready(page);
+  const labels = page.locator('.c3-tap .c3-radio, .c3-tap.c3-check label');
+  expect(await labels.count()).toBe(5);
+  for (let i = 0; i < 5; i++) expect((await labels.nth(i).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  for (const input of await page.locator('.c3-tap input').all()) {
+    const box = await input.boundingBox();
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(18);
+  }
+  // the far edge of a label, vertically centred, activates that label's own control
+  const edge = async (sel) => { const b = await page.locator(sel).boundingBox(); await page.locator(sel).click({ position: { x: b.width - 4, y: b.height / 2 } }); };
+  for (const sel of ['.c3-tap .c3-radio:nth-of-type(1)', '.c3-tap .c3-radio:nth-of-type(3)']) {
+    await page.locator('.c3-tap .c3-radio:nth-of-type(2) input').check();
+    await edge(sel);
+    await expect(page.locator(`${sel} input`)).toBeChecked();
+  }
+  for (const sel of ['.c3-tap.c3-check label:nth-of-type(1)', '.c3-tap.c3-check label:nth-of-type(2)']) {
+    const input = page.locator(`${sel} input`), before = await input.isChecked();
+    await edge(sel);
+    expect(await input.isChecked()).toBe(!before);
+  }
+});
+
+test('3C.4 (D5): C3 hatches the region and cross-hatches the cell, on both maps', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('polar-double-integrals')); await ready(page);
+  for (const map of ['#c3-map', '#c3-unw']) {
+    const fills = await page.locator(`${map} .c3-tex`).evaluateAll((els) => els.map((e) => e.getAttribute('fill')));
+    expect(fills.length).toBe(2);                            // the region and the highlighted cell
+    const ids = fills.map((f) => f.replace(/^url\(#|\)$/g, ''));
+    expect(ids.some((i) => i.endsWith('-h'))).toBe(true);     // hatched one way: the region
+    expect(ids.some((i) => i.endsWith('-x'))).toBe(true);     // cross-hatched: the cell
+    for (const id of ids) expect(await page.locator(`${map} #${id}`).count()).toBe(1);   // the pattern is in this map
+  }
+});
+
+test('3C.4 (D5): C6 marks the fold with a casing and shows which way the square is traced', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('jacobian-transformations'));   // two flat maps, no 3D view
+  await expect(page.locator('#c3-det')).not.toBeEmpty(W);
+  await press(page, 'A fold');                       // T(u, v) = (u, v²): det J = 2v, so the fold is v = 0
+  await expect(page.locator('#c3-det')).toContainText('1', W);
+  expect(await page.locator('#c3-dom .c3-foldcase').count()).toBe(1);
+  expect(await page.locator('#c3-dom .c3-fold').count()).toBe(1);
+  expect((await page.locator('#c3-dom .c3-turn').textContent()).trim()).toBe('↺');   // D is traced anticlockwise
+  expect((await page.locator('#c3-img .c3-turn').textContent()).trim()).toBe('↺');   // at v₀ = 1/2, det J > 0
+  await page.fill('#c3-pv', '-1/2');                                                  // below the fold: det J < 0
+  await expect(page.locator('#c3-sq')).toContainText('orientation reversed', W);
+  expect((await page.locator('#c3-dom .c3-turn').textContent()).trim()).toBe('↺');
+  expect((await page.locator('#c3-img .c3-turn').textContent()).trim()).toBe('↻');   // its image the other way
+  await press(page, 'A linear map');                                                  // det J = 5 > 0, and no fold
+  await expect(page.locator('#c3-sq')).not.toContainText('orientation reversed', W);
+  expect((await page.locator('#c3-img .c3-turn').textContent()).trim()).toBe('↺');
+  expect(await page.locator('#c3-dom .c3-foldcase').count()).toBe(0);
+});
