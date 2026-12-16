@@ -1,7 +1,9 @@
 # 3C.2: fixes from the first physical-device test
 
-**Status: on branch `knovay-3/3c2-device-fixes`, not merged.** The live site is still `main` as released in 3C.1
-(`e9c3b00`, plus a documentation commit). Merging publishes this branch's changes and waits for your approval.
+**Status: released.** Approved by you on 15 December 2026 ("yes"). Merged into `main` as `896a285` (parents `6c2b310`
+and the branch head `552c07b`, CI run 49680879521 success) and deployed by GitHub Pages (run 49685230329, success).
+On the live site, examples tapped in quick succession on C7 and C2 left exactly one idle moment each, and it showed the
+last example's results. The live files carry the fix. To undo: `git revert -m 1 896a285`, then push `main`.
 
 ## The device run (15 December 2026)
 
