@@ -267,3 +267,6 @@ html[data-dark] .c3-endB { stroke: #0f1724; }
 .c3-maps1 { margin: 0; }
 .c3-maps1 figcaption { font-size: var(--kv-fs-sm); margin-bottom: 4px; }
 .c3-maps1 .c3-map { width: 100%; max-width: 460px; }
+.c3-bdrymark { fill: #0b6b4f; stroke: #fff; stroke-width: 1.2; }
+html[data-dark] .c3-bdrymark { fill: #7fe6c0; stroke: #0f1724; }
+.c3-brow label { white-space: nowrap; }

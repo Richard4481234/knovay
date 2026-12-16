@@ -19,6 +19,7 @@ import { field } from './vector.js';
 import { curve } from './curves.js';
 import { work } from './lineint.js';
 import { exact, approx, unresolved, isNumber, sig } from './result.js';
+import { Q } from '../la/rational.js';
 
 const TAU = '2*pi';
 const seg = (a, b) => ({ srcs: [`(${a[0]}) + t*((${b[0]}) - (${a[0]}))`, `(${a[1]}) + t*((${b[1]}) - (${a[1]}))`, '0'], t: ['0', '1'], text: `the segment from (${a.join(', ')}) to (${b.join(', ')})` });
@@ -33,7 +34,7 @@ export function regionOf(spec) {
       area: (b - a) * (d - c),
       membership: (p) => (p[0] >= a && p[0] <= b && p[1] >= c && p[1] <= d ? 1 : 0),
       boundary: [seg([a, c], [b, c]), seg([b, c], [b, d]), seg([b, d], [a, d]), seg([a, d], [a, c])],
-      areaSpec: (fText) => ({ system: 'cartesian2', order: ['y', 'x'], bounds: { x: [String(a), String(b)], y: [String(c), String(d)] }, f: fText }),
+      areaSpec: () => ({ system: 'cartesian2', order: ['y', 'x'], bounds: { x: [String(a), String(b)], y: [String(c), String(d)] }, rewrite: (e) => e, vars: ['x', 'y'] }),
     };
   }
   if (k === 'disc' || k === 'annulus') {
@@ -46,7 +47,7 @@ export function regionOf(spec) {
         { srcs: [`${R}*cos(t)`, `${R}*sin(t)`, '0'], t: ['0', TAU], text: `the circle of radius ${R}, anticlockwise` },
         ...(k === 'annulus' ? [{ srcs: [`${r0}*cos(t)`, `${-r0}*sin(t)`, '0'], t: ['0', TAU], text: `the circle of radius ${r0}, clockwise, because the hole's boundary is traced the other way` }] : []),
       ],
-      areaSpec: (fText) => ({ system: 'polar', order: ['r', 'theta'], bounds: { r: [String(r0), String(R)], theta: ['0', TAU] }, f: fText }),
+      areaSpec: () => ({ system: 'polar', order: ['r', 'theta'], bounds: { r: [String(r0), String(R)], theta: ['0', TAU] }, rewrite: (e) => e, vars: ['x', 'y', 'r', 'theta'] }),
     };
   }
   if (k === 'triangle') {
@@ -72,18 +73,17 @@ export function regionOf(spec) {
       },
       boundary: [seg(A, B), seg(B, C), seg(C, A)],
       // the integrand is rewritten in u and v, and multiplied by the constant |det|
-      areaSpec: (fText) => ({ system: 'cartesian2', order: ['y', 'x'], bounds: { x: ['0', '1'], y: ['0', '1 - x'] }, f: `(${det})*(${substXY(fText, xu, yu)})`, rewritten: true }),
+      // the integrand is rewritten so that its x and y mean the point of the real triangle that (x, y) maps to,
+      // and multiplied by the constant |det|. The expression is substituted directly, never written out and read
+      // back: a round trip through text can make a big expression bigger than the parser will take.
+      areaSpec: () => ({
+        system: 'cartesian2', order: ['y', 'x'], bounds: { x: ['0', '1'], y: ['0', '1 - x'] }, vars: ['x', 'y'],
+        rewrite: (e) => S.mul(S.num(Q.of(Math.round(det * 1e9), 1e9)), S.subst(e, { x: S.fromText(xu, ['x', 'y']).expr, y: S.fromText(yu, ['x', 'y']).expr })),
+      }),
     };
   }
   throw new S.SymError(`Unknown region ${k}`);
 }
-// x and y in an integrand, replaced by their expressions in u and v
-function substXY(fText, xu, yu) {
-  const e = S.fromText(fText, ['x', 'y']);
-  const r = S.subst(e.expr, { x: S.fromText(xu, ['x', 'y']).expr, y: S.fromText(yu, ['x', 'y']).expr });
-  return S.text(r);
-}
-
 // ---------------------------------------------------------------- the two sides
 // ∮ of a one-form along the whole boundary, as a sum over its pieces. reversed: traverse every piece backwards.
 function boundaryIntegral(fldSrcs, region, { reversed = false } = {}) {
@@ -114,17 +114,16 @@ export const circulation = (fld, region, opts) => boundaryIntegral([fld.srcs[0],
 export const fluxOut = (fld, region, opts) => boundaryIntegral([`-(${fld.srcs[1]})`, fld.srcs[0], '0'], region, opts);
 
 // the area integrals, through the same machinery as the multiple-integral explorers
-function areaIntegral(expr, region, opts = {}) {
-  const fText = S.text(expr);
-  const spec = region.areaSpec(fText);
+function areaIntegral(E, region, opts = {}) {
+  const spec = region.areaSpec();
   const parsed = parseRegion(spec);
   if (parsed.error || !parsed.region) return { result: unresolved(parsed.error || 'the region could not be read'), spec };
-  const vars = spec.system === 'polar' ? ['x', 'y', 'r', 'theta'] : ['x', 'y'];
-  const F = S.fromText(spec.f, vars);
+  const expr = spec.rewrite(E.expr);
+  const F = { expr, conditions: S.mergeConditions(E.conditions || [], S.domain(expr)), variables: spec.vars, formulaOnly: true };
   return { result: integrateRegion(parsed.region, F, { budget: opts.budget || 240000 }), spec, region: parsed.region };
 }
-export const curlArea = (fld, region, opts) => areaIntegral(fld.curl.expr, region, opts);
-export const divArea = (fld, region, opts) => areaIntegral(fld.div.expr, region, opts);
+export const curlArea = (fld, region, opts) => areaIntegral(fld.curl, region, opts);
+export const divArea = (fld, region, opts) => areaIntegral(fld.div, region, opts);
 
 // ---------------------------------------------------------------- the hypotheses
 // Is the field undefined anywhere in the region? Decided by interval arithmetic over small boxes that lie inside it,

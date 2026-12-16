@@ -539,6 +539,27 @@
       "script": "assets/kv/calc3d/conservative-fields.js",
       "group": "Vector calculus",
       "application": "whether the work a force does depends on the route taken, and when an energy can be defined"
+    },
+    {
+      "slug": "greens-theorem",
+      "title": "Green's theorem",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Compare a journey round the edge of a flat region with a sum over its inside, in both the circulation and the flux form, over rectangles, discs, triangles and rings — with the orientation of every boundary drawn and the theorem's hypotheses checked before the two sides are compared.",
+      "lede": "What happens round the edge of a region and what happens inside it are the same total. Both sides are worked out separately here, so when they agree it means something.",
+      "keywords": [
+        "Green's theorem",
+        "circulation",
+        "flux",
+        "oriented boundary",
+        "region with a hole",
+        "annulus",
+        "curl",
+        "divergence"
+      ],
+      "script": "assets/kv/calc3d/greens-theorem.js",
+      "group": "Vector calculus",
+      "application": "turning a measurement round the edge of a field into a measurement over the whole of it, and the reverse"
     }
   ],
   "groups": [
@@ -899,6 +920,21 @@
         "Use zero curl as a test, and say exactly what it does and does not establish.",
         "Find a potential function, and check it by differentiating it.",
         "Explain the vortex: curl zero everywhere it is defined, and circulation 2π round the origin."
+      ]
+    },
+    {
+      "title": "Green's theorem",
+      "explorer": "greens-theorem",
+      "prerequisites": [
+        "Line integrals and orientation.",
+        "Double integrals over a plane region.",
+        "Divergence and curl."
+      ],
+      "objectives": [
+        "State both forms of Green's theorem and say which quantity each one compares.",
+        "Orient the boundary of a region correctly, including the boundary of a hole.",
+        "Say what the theorem's hypotheses are, and recognise a case where they fail.",
+        "Treat agreement between two computed numbers as a check and not as a proof."
       ]
     }
   ]

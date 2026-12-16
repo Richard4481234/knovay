@@ -115,3 +115,83 @@ test('D1 and D2 draw with the Canvas fallback too', async ({ page, errors }, inf
   }
   expect(errors).toEqual([]);
 });
+
+// Work package 3D.2: conservative fields and Green's theorem.
+test('D3: a gradient field gets a verified potential, and a field with curl does not', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('conservative-fields'));
+  await expect(page.locator('#c3-phi')).toContainText('verified exactly', W);
+  await expect(page.locator('#c3-curl')).toContainText('proved exactly', W);
+  await expect(page.locator('#c3-domain')).toContainText('no holes', W);
+  await press(page, 'Pure rotation');
+  await expect(page.locator('#c3-curl')).toContainText('A field with curl is not conservative', W);
+  await expect(page.locator('#c3-phi')).toContainText('None was found', W);
+  await expect(page.locator('#c3-loop')).toContainText('Not zero', W);
+  expect(errors).toEqual([]);
+});
+
+test('D3: the vortex has curl 0 everywhere it is defined and a loop of 2π round the origin', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('conservative-fields'));
+  await press(page, 'The vortex: curl 0');
+  await expect(page.locator('#c3-curl')).toContainText('proved exactly', W);
+  await expect(page.locator('#c3-domain')).toContainText('something missing', W);
+  const loop = await page.locator('#c3-loop').textContent();
+  expect(Math.abs(Math.abs(Number(loop.match(/-?[\d.e+]+/)[0])) - 2 * Math.PI)).toBeLessThan(1e-4);
+  await expect(page.locator('#c3-verdict')).toContainText('not conservative', W);
+  // the same field, with a loop that misses the origin: now zero
+  await press(page, 'The vortex, a loop missing');
+  const loop2 = await page.locator('#c3-loop').textContent();
+  expect(Math.abs(Number(loop2.match(/-?[\d.e+-]+/)[0]))).toBeLessThan(1e-6);
+});
+
+test('D3: a potential typed by the learner is verified, or found to be wrong', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('conservative-fields'));
+  await press(page, 'The inverse-distance field');
+  await page.fill('#c3-try', 'ln(x^2+y^2)/2');
+  await page.locator('#c3-try').dispatchEvent('change');
+  await expect(page.locator('#c3-try-read')).toContainText('∇φ = F exactly', W);
+  await page.fill('#c3-try', 'x^2+y^2');
+  await page.locator('#c3-try').dispatchEvent('change');
+  await expect(page.locator('#c3-try-read')).toContainText('Not a potential', W);
+});
+
+test("D4: both sides of Green's theorem come out exactly equal on a disc, a rectangle and a triangle", async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('greens-theorem'));
+  await expect(page.locator('#c3-left')).toContainText('2π', W);
+  await expect(page.locator('#c3-right')).toContainText('2π', W);
+  await expect(page.locator('#c3-cmp')).toContainText('agree', W);
+  await expect(page.locator('#c3-cmp')).toContainText('not a proof', W);
+  await press(page, 'A polynomial over a triangle');
+  await expect(page.locator('#c3-left')).toContainText('1/6', W);
+  await expect(page.locator('#c3-right')).toContainText('1/6', W);
+  await press(page, 'A source over a disc');
+  await expect(page.locator('#c3-left')).toContainText('8π', W);     // the flux form
+  expect(errors).toEqual([]);
+});
+
+test('D4: reversing the boundary changes the sign of the boundary integral and the page says why', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('greens-theorem'));
+  await expect(page.locator('#c3-left')).toContainText('2π', W);
+  await page.locator('#c3-reverse').check();
+  await expect(page.locator('#c3-left')).toContainText('−2π', W);
+  await expect(page.locator('#c3-cmp')).toContainText('travelled the other way', W);
+  await page.locator('#c3-reverse').uncheck();
+  await expect(page.locator('#c3-cmp')).toContainText('agree', W);
+});
+
+test('D4: the vortex inside a disc is refused, and over a ring it is not', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('greens-theorem'));
+  await press(page, 'The vortex inside a disc');
+  await expect(page.locator('#c3-hyp')).toContainText('does not apply', W);
+  await expect(page.locator('#c3-cmp')).toContainText('Not compared', W);
+  await expect(page.locator('#c3-left')).toContainText('2π', W);
+  await press(page, 'The same field over a ring');
+  await expect(page.locator('#c3-hyp')).toContainText('Yes', W);
+  await expect(page.locator('#c3-cmp')).toContainText('agree', W);
+  await expect(page.locator('#c3-pieces')).toContainText('clockwise', W);   // the hole's boundary
+});
