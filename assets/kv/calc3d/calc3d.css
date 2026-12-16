@@ -13,8 +13,8 @@ html[data-dark] .la-page[data-product="calculo"] .la-badge { background: #0F2A22
 .c3-input[aria-invalid="true"] { border-color: var(--kv-err); border-style: dashed; }
 .c3-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--kv-s2); }
 .c3-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.c3-readouts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: var(--kv-s3) 0; }
-.c3-readouts dt { font-weight: 600; }
+.c3-readouts { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 6px 12px; margin: var(--kv-s3) 0; }
+.c3-readouts dt { font-weight: 600; overflow-wrap: anywhere; }
 .c3-readouts dd { margin: 0; overflow-wrap: anywhere; }
 .c3-readouts dd[data-kind="undefined"], .c3-readouts dd[data-kind="indeterminate"], .c3-readouts dd[data-kind="divergent"], .c3-readouts dd[data-kind="unresolved"] { color: var(--kv-err); }
 .c3-devtools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kv-s2); margin: var(--kv-s2) 0 0; padding: 8px; border: 1px dashed var(--kv-line-strong); border-radius: var(--kv-r-control); font-size: var(--kv-fs-sm); }
@@ -188,6 +188,12 @@ ul.c3-rnotes b { color: var(--kv-ink); }
 @media (max-width: 600px) {
   .c3-readouts:has(ul.c3-rnotes) { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .c3-readouts:has(ul.c3-rnotes) dt:not(:first-child) { margin-top: var(--kv-s2, 10px); }
+}
+/* 3D: at the narrowest widths (a 1280-pixel window at 400% zoom, WCAG 1.4.10) every readout puts its value under its
+   name, so that a long name and a long value cannot make the panel wider than the screen */
+@media (max-width: 420px) {
+  .c3-readouts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .c3-readouts dt:not(:first-child) { margin-top: var(--kv-s2, 10px); }
 }
 .c3-rval { font-weight: 700; font-variant-numeric: tabular-nums; }
 .c3-hint { display: block; margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--kv-calc); background: var(--kv-calc-tint); font-size: var(--kv-fs-sm); color: var(--kv-ink); }
