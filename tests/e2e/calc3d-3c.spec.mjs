@@ -196,3 +196,41 @@ test('3C.1: scale badge, C7 labels, C6 image fill, the ball hint, and result not
   await expect(page.locator('#c3-int .c3-hint a')).toHaveAttribute('href', '/calculo-3d/cylindrical-spherical-integrals/');
   expect(errors).toEqual([]);
 });
+
+// Milestone 3C.2 (from the first device test): C2 and C7 finish their results after an await (exact sums, centres).
+// "Not busy" must mean the latest example's results are shown, and an older completion must never overwrite them.
+// Examples tapped as fast as possible, on a CPU slowed 4×; each page's state is compared, the moment it is no longer
+// busy, with the same example chosen alone.
+for (const [slug, ids] of [['mass-centre-of-mass', ['#c3-M', '#c3-V', '#c3-com', '#c3-cen']], ['iterated-integrals', ['#c3-int', '#c3-int2', '#c3-cmp']]]) {
+  test(`3C.2: ${slug}: after rapid example taps, the page is not busy until it shows the last example`, async ({ page, errors }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop');
+    test.setTimeout(120_000);
+    await page.goto(url(slug)); await ready(page);
+    const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const state = () => page.evaluate((sel) => sel.map((s) => document.querySelector(s).textContent).join(' | '), ids);
+    const idle = () => page.waitForFunction(() => !document.documentElement.hasAttribute('data-c3-busy'), null, { timeout: 60000 });
+    const n = await page.locator('#c3-presets .la-chip').count();
+    await page.locator('#c3-presets .la-chip').nth(n - 1).click(); await page.waitForTimeout(100); await idle(); await page.waitForTimeout(1500);
+    const truth = await state();
+    expect(truth).not.toContain('Calculating');
+    await page.locator('#c3-presets .la-chip').nth(0).click(); await page.waitForTimeout(100); await idle();
+    // every moment the page stops being busy after the last tap is recorded as it happens (a mutation observer runs
+    // before any later task), so a page that clears its mark before it shows the results is caught
+    for (let round = 0; round < 3; round++) {
+      await page.evaluate((sel) => {
+        const seen = window.__idleStates = [], read = () => sel.map((s) => document.querySelector(s).textContent).join(' | ');
+        window.__idleObserver && window.__idleObserver.disconnect();
+        window.__idleObserver = new MutationObserver(() => { if (!document.documentElement.hasAttribute('data-c3-busy')) seen.push(read()); });
+        window.__idleObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-c3-busy'] });
+        for (const c of document.querySelectorAll('#c3-presets .la-chip')) c.click();
+      }, ids);
+      await page.waitForTimeout(50); await idle(); await page.waitForTimeout(1500);
+      const seen = await page.evaluate(() => { window.__idleObserver.disconnect(); return window.__idleStates; });
+      expect(seen.length).toBeGreaterThan(0);
+      for (const s of seen) expect(s).toBe(truth);
+      expect(await state()).toBe(truth);
+    }
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    expect(errors).toEqual([]);
+  });
+}

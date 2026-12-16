@@ -47,14 +47,21 @@ function parseAll(o) {
 }
 
 // ---------------------------------------------------------------- computing
+// 3C.2: the sums over pieces are exact sums made after an await, so they are made into new objects, and a completion that
+// resumes after the inputs have changed stops there: it never writes an older region's results over newer ones
+let shown = 0;
 const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: async (by, st) => {
+  const mine = ++shown;
   if (st.cancelled || st.failed) { results = { yx: null, xy: null }; sameFound = null; fubFound = null; showAll(); return; }
+  const rs = { yx: null, xy: null }, ar = { yx: null, xy: null }, ps = { yx: parsed.yx.length, xy: parsed.xy.length }, ok = (o) => ps[o] && ps[o] === pieces[o].length;
+  for (const o of ['yx', 'xy']) {
+    rs[o] = ok(o) ? await combine(Array.from({ length: ps[o] }, (_, i) => by[`${o}:${i}`])) : null;
+    ar[o] = ok(o) ? await combine(Array.from({ length: ps[o] }, (_, i) => by[`a${o}:${i}`])) : null;
+    if (mine !== shown) return;
+  }
+  results = rs; areas = ar;
   sameFound = by.same && by.same.kind === 'same' ? by.same : null;
   fubFound = by.fub && by.fub.kind === 'fubini' ? by.fub : null;
-  for (const o of ['yx', 'xy']) {
-    results[o] = parsed[o].length && parsed[o].length === pieces[o].length ? await combine(parsed[o].map((_, i) => by[`${o}:${i}`])) : null;
-    areas[o] = parsed[o].length && parsed[o].length === pieces[o].length ? await combine(parsed[o].map((_, i) => by[`a${o}:${i}`])) : null;
-  }
   showAll(); runCheck();
 } });
 // the sum over pieces, in the result format of regions.js
@@ -81,7 +88,7 @@ function weakestRegion(list) {
   return { how, sampled };
 }
 async function recompute(byLearner) {
-  lastByLearner = byLearner;
+  lastByLearner = byLearner; shown++;   // a completion still on its way is for older inputs
   if (!F) return;
   const msgs = [];
   for (const o of ['yx', 'xy']) {
@@ -124,7 +131,7 @@ function showAll() {
 // the comparison of the two descriptions (sameRegion in regions.js) is made with the integrals, in the worker
 let lastSame = null, sameFound = null;
 async function compare() {
-  const el = $('#c3-cmp'); lastSame = null;
+  const el = $('#c3-cmp'), mine = shown; lastSame = null;
   const A = parsed.yx, B = parsed.xy;
   if (!A.length || !B.length || A.length !== pieces.yx.length || B.length !== pieces.xy.length) { setText(el, 'Describe the region in both orders to compare them.'); return; }
   const same = sameFound;
@@ -159,6 +166,7 @@ async function compare() {
       ? ' Here f was shown to be defined, so continuous, inside the region, but only checked at sample points in thin pieces along its edge; if it holds there too, the theorem says the two integrals are equal.'
       : ` Here f was shown to be defined, so continuous, on the whole closed region, so the theorem applies${ex && ex.proof ? ', and the two integrals are equal: the computed values illustrate it' : ' to each description; if they are the same region, the two integrals are equal'}.`;
   }
+  if (mine !== shown) return;   // the inputs changed while the exact comparison was made
   setText(el, t);
 }
 // the slices are integrated in the worker (intcalc.js: fubiniSlices), with the integrals

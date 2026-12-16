@@ -109,7 +109,7 @@ own fonts and its feedback button are left out of this copy: the pages use this 
 swap('Open each page with its link (it opens in a new tab), try what it says, come back to this tab and answer.',
   'Open each page with its button (it opens under its item, on this page), try what it says, close it, and answer.');
 swap((KIT === '3c' ? /<p class="muted">The 3B\.1 check[^\n]*\n/ : /<p class="muted">The older library comparison[^\n]*\n/).exec(page)[0], '');
-swap(`<script type="module" src="${SCRIPT}"></script>`, `<script>window.KV_DEVICE_CHECK_COPY = { lab: 'calculo-3d/', learn: 'learn/', config: '${KIT === '3c' ? '3C.1 release candidate' : 'public beta, release candidate'} ${commit}, a copy on claude.ai' };</script>
+swap(`<script type="module" src="${SCRIPT}"></script>`, `<script>window.KV_DEVICE_CHECK_COPY = { lab: 'calculo-3d/', learn: 'learn/', config: '${process.env.KV_LABEL || (KIT === '3c' ? '3C.1 release candidate' : 'public beta, release candidate')} ${commit}, a copy on claude.ai' };</script>
 <script type="module" src="${SCRIPT}"></script>`);
 files.set('index.html', page);
 files.set(SCRIPT, dcJs);

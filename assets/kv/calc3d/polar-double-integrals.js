@@ -160,8 +160,9 @@ const exactText = (r) => (r && r.kind === 'exact' ? r.text : null);
 async function equalExact(a, b) { return a && b && a.kind === 'exact' && b.kind === 'exact' && (await kpFrom(a.kp)).sub(await kpFrom(b.kp)).isZero(); }
 let eqPN = false;
 async function runCheck() {
-  eqPN = await equalExact(res.P, res.N);
-  check({}, lastByLearner);
+  const r = res, e = await equalExact(r.P, r.N);
+  if (r !== res) return;   // 3C.2: newer results arrived meanwhile; their own check runs
+  eqPN = e; check({}, lastByLearner);
 }
 check = await setupInvestigations('polar-double-integrals', [
   { id: 'forget-r', title: 'When forgetting the r does not matter', when: () => !fromPreset && isOne() && bnd('r', 0) === k('0', ['theta']) && bnd('theta', 0) === k('0', []) && bnd('theta', 1) === k('2pi', []) && eqPN && res.P.value > 0 },
