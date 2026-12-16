@@ -35,3 +35,16 @@ laptop: a repeat of C7 there (`#only-c7`) is the confirmation.
 - **Turning reports stops.** It records the time between frames: the overall rate as before, the rate at the median
   frame time, and any stop of 0.25 s or more. A stop of 0.4 s or more with no long task in it marks the page.
 - The summary's version is now 3C.3.
+
+## Third run, with the fixed check (15 December 2026, same laptop, all pages)
+
+- **C7: 60.7 frames/s, not marked.** First picture 0.30 s, examples answered in 17 ms, rapid taps ended on the last
+  example in 0.47 s, no long tasks. With the frame kept in view, the 19.7 frames/s did not recur.
+- **C2, C4, C5, C6: clean**, 60.4–60.6 frames/s on the 3D pages. C4's slowest calculation took 0.58 s.
+- **The new stop report worked on C3:** marked for 3.0 s, "frames stopped 1 time (2.0 s in all), 60.2 frames/s
+  otherwise" (34.4 overall). The frame was in view, so the tab or window was hidden or covered for that moment.
+- **C1 marked for 45.5 s:** its 7 s calculation and 9 s rapid taps fall in that time and are not valid.
+- **Canvas fallback:** 60 frames/s except C5 at 30.3 (7.9 ms of JavaScript per frame; the rest is the browser painting
+  the semi-transparent solid). Usable, not smooth; WebGL is what this laptop uses.
+
+The by-hand checks were not answered in this run.
