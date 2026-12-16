@@ -193,6 +193,27 @@ export const SIMS = {
     },
     state: { order: 'choice', lo: 'choice', hi: 'choice', s: 'number', sliceT: 'number', sliceC: 'number', match: 'number', mirror: 'number', reversed: 'number', areaC: 'number', areaT: 'number', valueC: 'number', valueT: 'number', changes: 'number' },
   },
+  fluid: {
+    title: 'A small square in the field F = (ax − by, bx + ay)',
+    controls: {
+      a: { type: 'number', min: -2, max: 2, step: 0.25, label: 'a (expansion)', unit: '' },
+      b: { type: 'number', min: -2, max: 2, step: 0.25, label: 'b (rotation)', unit: '' },
+      cx: { type: 'number', min: -1.5, max: 1.5, step: 0.1, label: 'Square centred at x =', unit: '' },
+      cy: { type: 'number', min: -1.5, max: 1.5, step: 0.1, label: 'and y =', unit: '' },
+      h: { type: 'number', min: 0.1, max: 1.2, step: 0.1, label: 'Side of the square h', unit: '' },
+    },
+    state: { a: 'number', b: 'number', cx: 'number', cy: 'number', h: 'number', area: 'number', div: 'number', curl: 'number', circulation: 'number', fluxOut: 'number', circPerArea: 'number', fluxPerArea: 'number', speed: 'number', spreads: 'number', turns: 'number' },
+  },
+  paths: {
+    title: 'Three paths between the same two points',
+    controls: {
+      field: { type: 'choice', values: ['gradient', 'rotation', 'vortex'], label: 'The field' },
+      path: { type: 'choice', values: ['short', 'long', 'chord'], label: 'Your path' },
+      r: { type: 'number', min: 0.4, max: 2, step: 0.2, label: 'Radius r', unit: '' },
+      theta: { type: 'number', min: 0.2, max: 6, step: 0.2, label: 'Angle θ of the far end', unit: 'rad' },
+    },
+    state: { field: 'choice', path: 'choice', r: 'number', theta: 'number', curl: 'number', hole: 'number', work: 'number', workShort: 'number', workLong: 'number', workChord: 'number', phi: 'number', sameAsShort: 'number', loopShortLong: 'number', loopShortChord: 'number', encloses: 'number', independentHere: 'number' },
+  },
   unwrap: {
     title: 'A disc cut into rings, unwrapped into strips',
     controls: {

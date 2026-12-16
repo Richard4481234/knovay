@@ -1,0 +1,588 @@
+{
+  "$comment": "Guided activity (Milestone 3D), Calculo 3D: Where does the fluid go? Simulation 'fluid' (assets/kv/learn/sims/fluid.js): the family F = (ax − by, bx + ay), whose divergence is 2a and scalar curl 2b everywhere, with a small square of side h centred at (cx, cy). The flux out of the square is exactly 2a·h² and the circulation round it exactly 2b·h², edge by edge, so flux ÷ area = div F and circulation ÷ area = curl F wherever the square is put and however small it is. Progress is kept in Calculo 3D's own store.",
+  "id": "where-does-the-fluid-go",
+  "lab": "calculo-3d",
+  "title": "Where does the fluid go?",
+  "summary": "Build a flow that spreads without turning, then one that turns without spreading, then both at once. Measure what crosses a small square and what goes round it, and find divergence and curl in the measurements.",
+  "subject": "multivariable-calculus",
+  "level": "Intermediate",
+  "minutes": 25,
+  "sim": "fluid",
+  "related": [
+    "calculo/vector-fields",
+    "calculo/greens-theorem",
+    "calculo/line-integrals"
+  ],
+  "prerequisites": [
+    "Partial derivatives.",
+    "Vector fields drawn as arrows (the Vector fields explorer)."
+  ],
+  "objectives": [
+    "Set the divergence and the curl of a flow apart from each other, and predict what each one does to a small blob.",
+    "Measure the flux out of a small square and the circulation round it, edge by edge.",
+    "Say why flux ÷ area is the divergence and circulation ÷ area is the curl, and why that makes both of them local.",
+    "Find a flow that spreads everywhere without turning anywhere, and one that turns everywhere without spreading."
+  ],
+  "misconceptions": [
+    {
+      "belief": "“positive divergence means the arrows point outwards from one centre.”",
+      "correction": "The field (x, 0) has divergence 1 everywhere and points along one axis."
+    },
+    {
+      "belief": "“curl measures how curved the flow lines are.”",
+      "correction": "Shear has straight flow lines and nonzero curl; the vortex has circular flow lines and zero curl."
+    },
+    {
+      "belief": "“a field must either spread or turn.”",
+      "correction": "Setting a and b apart shows that each can happen without the other, and both can happen at once."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "title": "Two questions about a flow",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Drop a small square of dye into a moving fluid. Two things can happen to it: it can grow or shrink, and it can turn. The flow F = (ax − by, bx + ay) lets you set those two apart: a controls one of them and b controls the other, and neither affects the other at all. Which is which, and how would you measure each one without watching the dye?"
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "How this activity works",
+          "text": "Predict, explore, record what you find, then see why it works. Tasks are checked from what you set in the simulation; opening a stage completes nothing. The mastery check uses new numbers every time. Your progress is kept in this browser only."
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "kind": "predict",
+      "title": "Make a prediction",
+      "blocks": [
+        {
+          "type": "predict",
+          "id": "p-which",
+          "kind": "choice",
+          "prompt": "In F = (ax − by, bx + ay), which number makes a small blob grow?",
+          "options": [
+            "a",
+            "b",
+            "both together"
+          ]
+        },
+        {
+          "type": "predict",
+          "id": "p-flux",
+          "kind": "choice",
+          "prompt": "If you add up what crosses the four sides of a small square, outwards counted positive, you get a number. Divide it by the square's area. That answer is…",
+          "options": [
+            "the divergence at the square",
+            "the curl at the square",
+            "the speed of the flow there"
+          ]
+        },
+        {
+          "type": "predict",
+          "id": "p-smaller",
+          "kind": "choice",
+          "prompt": "Make the square half as wide, keeping its centre. The flux out of it…",
+          "options": [
+            "is a quarter of what it was, so flux ÷ area is unchanged",
+            "is half of what it was",
+            "is unchanged"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explore",
+      "kind": "explore",
+      "title": "Turn without spreading",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The flow starts with a and b both at 0.5, so it both spreads and turns. Change one of them at a time and watch which of the two measurements follows."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "a": 0.5,
+              "b": 0.5,
+              "cx": 0.6,
+              "cy": 0.4,
+              "h": 0.6
+            },
+            "hide": [
+              "fluxPerArea",
+              "circPerArea"
+            ]
+          }
+        },
+        {
+          "type": "task",
+          "id": "t-spin",
+          "text": "Make a flow that turns but does not spread: the circulation round the square must not be zero and the flux out of it must be.",
+          "hint": "One of the two numbers controls spreading. Set it to 0 and leave the other alone.",
+          "when": {
+            "all": [
+              {
+                "expr": "abs(fluxOut)",
+                "op": "<=",
+                "value": 1e-12
+              },
+              {
+                "expr": "abs(circulation)",
+                "op": ">=",
+                "value": 0.01
+              }
+            ]
+          },
+          "done": "With a = 0 the divergence is 0 everywhere: as much fluid enters the square as leaves it, however you move the square or change its size."
+        },
+        {
+          "type": "task",
+          "id": "t-spread",
+          "text": "Now the other way: spreading without turning. Flux not zero, circulation zero.",
+          "hint": "Swap which of a and b is zero.",
+          "when": {
+            "all": [
+              {
+                "expr": "abs(circulation)",
+                "op": "<=",
+                "value": 1e-12
+              },
+              {
+                "expr": "abs(fluxOut)",
+                "op": ">=",
+                "value": 0.01
+              }
+            ]
+          },
+          "done": "With b = 0 the curl is 0 everywhere: the square keeps its heading as it drifts, even though it grows."
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Measure them",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The flow starts turning without spreading. Bring a back and make it do both at once. The readouts show each side's contribution, the totals, and the totals divided by the square's area; move the square and change its size, and watch which numbers follow it."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "a": 0,
+              "b": 1,
+              "cx": 0.6,
+              "cy": 0.4,
+              "h": 0.6
+            },
+            "show": [
+              "fluxPerArea",
+              "circPerArea"
+            ]
+          }
+        },
+        {
+          "type": "task",
+          "id": "t-both",
+          "text": "Make a flow that both spreads and turns, and check that flux ÷ area equals div F and circulation ÷ area equals curl F.",
+          "hint": "Any a and b both away from zero will do.",
+          "when": {
+            "all": [
+              {
+                "expr": "abs(a)",
+                "op": ">=",
+                "value": 0.2
+              },
+              {
+                "expr": "abs(b)",
+                "op": ">=",
+                "value": 0.2
+              },
+              {
+                "expr": "abs(fluxPerArea - div)",
+                "op": "<=",
+                "value": 1e-09
+              },
+              {
+                "expr": "abs(circPerArea - curl)",
+                "op": "<=",
+                "value": 1e-09
+              }
+            ]
+          },
+          "done": "They are equal exactly, not nearly: for this family the flux out of any square is 2a times its area and the circulation round it is 2b times its area."
+        },
+        {
+          "type": "task",
+          "id": "t-move",
+          "text": "Move the square somewhere else entirely, and make it smaller. Keep flux ÷ area equal to div F.",
+          "hint": "It will stay equal: that is the point. Move the centre and shrink h.",
+          "when": {
+            "all": [
+              {
+                "expr": "h",
+                "op": "<=",
+                "value": 0.3
+              },
+              {
+                "expr": "abs(cx) + abs(cy)",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "expr": "abs(fluxPerArea - div)",
+                "op": "<=",
+                "value": 1e-09
+              }
+            ]
+          },
+          "done": "The ratio does not depend on where the square is or how big it is. That is what makes divergence and curl properties of the point rather than of the square."
+        },
+        {
+          "type": "record",
+          "id": "r-sizes",
+          "text": "Record the flux and the circulation for several sizes of square, keeping a and b fixed.",
+          "min": 3,
+          "columns": [
+            {
+              "key": "h",
+              "label": "Side h",
+              "expr": "h",
+              "digits": 2
+            },
+            {
+              "key": "area",
+              "label": "Area h²",
+              "expr": "area",
+              "digits": 4
+            },
+            {
+              "key": "flux",
+              "label": "Flux out",
+              "expr": "fluxOut",
+              "digits": 5
+            },
+            {
+              "key": "circ",
+              "label": "Circulation",
+              "expr": "circulation",
+              "digits": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "observe",
+      "kind": "observe",
+      "title": "What you found",
+      "blocks": [
+        {
+          "type": "reveal",
+          "prediction": "p-which",
+          "after": [
+            "t-spread"
+          ],
+          "text": "**a.** The divergence is 2a and the curl is 2b, each everywhere and neither affected by the other."
+        },
+        {
+          "type": "reveal",
+          "prediction": "p-flux",
+          "after": [
+            "t-both"
+          ],
+          "text": "**The divergence.** Flux ÷ area = 2a = div F, for any square anywhere. The circulation ÷ area is the curl."
+        },
+        {
+          "type": "reveal",
+          "prediction": "p-smaller",
+          "after": [
+            "t-move"
+          ],
+          "text": "**A quarter**, because the flux is 2a·h² and halving h quarters h². Flux ÷ area stays 2a."
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-local",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "Why does the square's size not change flux ÷ area?",
+            "options": [
+              "Because the flux is proportional to the area, and the ratio keeps only what is left over",
+              "Because the field is small near the square",
+              "Because the square is a square rather than a circle"
+            ],
+            "correct": 0,
+            "feedback": [
+              "Right. Flux = 2a·h² exactly, so dividing by h² leaves 2a however small h gets — which is why the divergence belongs to the point.",
+              "The field is not small; the flux is proportional to the area whatever the field does.",
+              "A circle of the same area gives the same ratio. The shape does not matter."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "kind": "explain",
+      "title": "Why it works",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Walk anticlockwise round the square and add up what crosses each side outwards. The bottom side contributes −∫Q dx, the right side +∫P dy, and so on; for F = (ax − by, bx + ay) each is a short exact calculation and the four add to 2a·h². The same walk, adding up what goes along each side instead of across it, gives 2b·h²."
+        },
+        {
+          "type": "math",
+          "display": "flux out of the square = ∮ P dy − Q dx = 2a·h² = (div F)·area,    circulation = ∮ P dx + Q dy = 2b·h² = (curl F)·area",
+          "label": "the flux out of the square equals two a times h squared, the divergence times the area; the circulation equals two b times h squared, the curl times the area"
+        },
+        {
+          "type": "text",
+          "text": "Divide by the area and let the square shrink: the ratios do not change at all here, and for a general field they settle down to div F and curl F at the point. That is what those two numbers are, and it is why they are local — they are about an arbitrarily small square, not about the picture as a whole."
+        },
+        {
+          "type": "callout",
+          "kind": "misconception",
+          "title": "Two things neither one is",
+          "text": "Positive divergence does not mean the arrows point away from a centre: the field (x, 0) has divergence 1 everywhere and points along one axis. Nonzero curl does not mean the flow lines are curved: shear, (y, 0), has perfectly straight flow lines and curl −1, and the vortex has circular flow lines and curl 0."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "Where this is going",
+          "text": "Green's theorem says the same thing for a region of any size: the circulation round its edge equals the integral of the curl over the inside, and the flux out of its edge equals the integral of the divergence. This square is that theorem in its smallest case."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Practice",
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p1",
+            "kind": "number",
+            "type": "computation",
+            "prompt": "F = (3x − 2y, 2x + 3y). What is div F?",
+            "answer": "6",
+            "tol": {
+              "abs": 0.001
+            }
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p2",
+            "kind": "number",
+            "type": "computation",
+            "prompt": "The same field. What is the flux out of a square of side 0.5?",
+            "answer": "6*0.25",
+            "tol": {
+              "rel": 0.001
+            }
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p3",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "A flow has zero divergence everywhere and nonzero curl everywhere. A small blob of dye dropped into it…",
+            "options": [
+              "keeps its area and turns",
+              "grows and keeps its heading",
+              "stays exactly where it is"
+            ],
+            "correct": 0,
+            "feedback": [
+              "Right: zero divergence keeps the area, and the curl turns it.",
+              "That is the other way round: growth is divergence, turning is curl.",
+              "The blob still drifts with the flow; divergence and curl say what happens to its shape and heading, not whether it moves."
+            ]
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p4",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "Someone says: 'div F is positive at this point, so the arrows near it point away from it.' What is wrong?",
+            "options": [
+              "Divergence is about what leaves a small square, which can happen with every arrow pointing the same way",
+              "Nothing: that is what divergence means",
+              "Divergence is only defined for fields with zero curl"
+            ],
+            "correct": 0,
+            "feedback": [
+              "Right. In (x, 0) every arrow is horizontal and the divergence is 1 everywhere: fluid leaves each square on the right faster than it enters on the left.",
+              "It is a common reading and it is wrong; try the field (x, 0).",
+              "Divergence and curl are independent, as a and b show here."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "kind": "mastery",
+      "title": "Mastery check",
+      "blocks": [
+        {
+          "type": "mastery",
+          "id": "m-fluid",
+          "text": "Show that you can find divergence and curl, and say what they measure. Each question has new numbers.",
+          "items": 4,
+          "pass": 3,
+          "pool": [
+            {
+              "id": "m-div",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "F = ({a}x − {b}y, {b}x + {a}y). What is div F?",
+              "params": {
+                "a": {
+                  "int": [
+                    1,
+                    6
+                  ]
+                },
+                "b": {
+                  "int": [
+                    1,
+                    6
+                  ]
+                }
+              },
+              "answer": "2*a",
+              "tol": {
+                "abs": 0.001
+              }
+            },
+            {
+              "id": "m-curl",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "The same field F = ({a}x − {b}y, {b}x + {a}y). What is its scalar curl?",
+              "params": {
+                "a": {
+                  "int": [
+                    1,
+                    6
+                  ]
+                },
+                "b": {
+                  "int": [
+                    1,
+                    6
+                  ]
+                }
+              },
+              "answer": "2*b",
+              "tol": {
+                "abs": 0.001
+              }
+            },
+            {
+              "id": "m-flux",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "A field has divergence {d} everywhere. What is the flux out of a square of side {h}?",
+              "params": {
+                "d": {
+                  "int": [
+                    1,
+                    5
+                  ]
+                },
+                "h": {
+                  "pick": [
+                    0.2,
+                    0.5,
+                    2
+                  ]
+                }
+              },
+              "answer": "d*h^2",
+              "tol": {
+                "rel": 0.002
+              }
+            },
+            {
+              "id": "m-circ",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "A field has scalar curl {c} everywhere. The circulation anticlockwise round a square of side {h} is?",
+              "params": {
+                "c": {
+                  "int": [
+                    -4,
+                    4
+                  ]
+                },
+                "h": {
+                  "pick": [
+                    0.5,
+                    1,
+                    3
+                  ]
+                }
+              },
+              "answer": "c*h^2",
+              "tol": {
+                "rel": 0.002
+              }
+            },
+            {
+              "id": "m-shear",
+              "kind": "choice",
+              "type": "concept",
+              "prompt": "The shear field (y, 0) has straight flow lines. Its curl is…",
+              "options": [
+                "−1, because the fluid above moves faster than the fluid below",
+                "0, because the flow lines are straight",
+                "undefined"
+              ],
+              "correct": 0,
+              "feedback": [
+                "Right: a paddle wheel in it turns, although nothing travels in a circle.",
+                "Straight flow lines do not mean zero curl: that is the usual mistake.",
+                "It is perfectly well defined; the field is as smooth as can be."
+              ]
+            },
+            {
+              "id": "m-source",
+              "kind": "choice",
+              "type": "concept",
+              "prompt": "Which of these has positive divergence everywhere and zero curl everywhere?",
+              "options": [
+                "(x, y)",
+                "(−y, x)",
+                "(y, 0)"
+              ],
+              "correct": 0,
+              "feedback": [
+                "Right: div 2, curl 0.",
+                "That is rotation: div 0, curl 2.",
+                "That is shear: div 0, curl −1."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

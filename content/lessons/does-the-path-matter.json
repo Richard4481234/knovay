@@ -1,0 +1,580 @@
+{
+  "$comment": "Guided activity (Milestone 3D), Calculo 3D: Does the path matter? Simulation 'paths' (assets/kv/learn/sims/paths.js): three fields and three paths between (r, 0) and (r cos θ, r sin θ). Exactly: gradient (2x, 2y) gives 0 on all three; rotation (−y, x) gives r²θ on the short arc, r²(θ − 2π) the long way round and r² sin θ on the chord; the vortex (−y, x)/(x² + y²) gives θ, θ − 2π and θ. The vortex agrees on the two paths that do not enclose the origin and differs by exactly 2π on the one that does: zero curl gives path independence only where one path can be slid onto the other without leaving the domain. Progress is kept in Calculo 3D's own store.",
+  "id": "does-the-path-matter",
+  "lab": "calculo-3d",
+  "title": "Does the path matter?",
+  "summary": "Walk from one point to another three different ways and add up the work. For some fields the answer never changes; for others it always does; and for one of them it depends on whether you go round a point that is not there.",
+  "subject": "multivariable-calculus",
+  "level": "Intermediate",
+  "minutes": 25,
+  "sim": "paths",
+  "related": [
+    "calculo/conservative-fields",
+    "calculo/line-integrals",
+    "calculo/vector-fields"
+  ],
+  "prerequisites": [
+    "Line integrals of a field along a curve.",
+    "Curl, and what it measures (the Vector fields explorer)."
+  ],
+  "objectives": [
+    "Compare the work along different paths with the same ends, and say when it must come out the same.",
+    "Use a potential function to get the answer without integrating.",
+    "Explain why a closed loop gives zero for a conservative field.",
+    "Say why zero curl is not enough on a region with a point missing, and what the missing point does to a loop that goes round it."
+  ],
+  "misconceptions": [
+    {
+      "belief": "“zero curl means the path never matters.”",
+      "correction": "On a region with a hole it can still matter, and the vortex is the standard case."
+    },
+    {
+      "belief": "“the work must differ whenever the paths are different shapes.”",
+      "correction": "For a gradient field the shape is irrelevant: only the ends count."
+    },
+    {
+      "belief": "“a field with circular flow lines must have curl.”",
+      "correction": "The vortex has circular flow lines and curl zero wherever it is defined."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "title": "Three ways to the same place",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "You walk from one point to another through a field of force, and you add up the work done along the way. Take a different route and you may get a different answer — or you may not. Here are three fields and three routes between the same two points. Before the mathematics, find out which fields care about the route."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "How this activity works",
+          "text": "Predict, explore, record what you find, then see why it works. Tasks are checked from what you set in the simulation; opening a stage completes nothing. The mastery check uses new numbers every time. Your progress is kept in this browser only."
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "kind": "predict",
+      "title": "Make a prediction",
+      "blocks": [
+        {
+          "type": "predict",
+          "id": "p-grad",
+          "kind": "choice",
+          "prompt": "For F = (2x, 2y), between two points at the same distance from the origin, the work along the short arc is…",
+          "options": [
+            "0, whatever the route",
+            "positive on one route and negative on another",
+            "the length of the route"
+          ]
+        },
+        {
+          "type": "predict",
+          "id": "p-rot",
+          "kind": "choice",
+          "prompt": "For F = (−y, x), which has curl 2, the work along the short arc at radius r…",
+          "options": [
+            "grows with r, so the radius matters",
+            "does not depend on r",
+            "is always 0"
+          ]
+        },
+        {
+          "type": "predict",
+          "id": "p-vortex",
+          "kind": "choice",
+          "prompt": "The vortex has curl 0 wherever it is defined. Between the same two points, the short arc and the long way round give…",
+          "options": [
+            "answers differing by exactly 2π",
+            "the same answer, because the curl is 0",
+            "answers differing by the lengths of the two paths"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explore",
+      "kind": "explore",
+      "title": "A field where the route does not matter",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Start with the gradient field F = (2x, 2y) = ∇(x² + y²). Try all three routes and both ends."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "field": "gradient",
+              "path": "short",
+              "r": 1,
+              "theta": 2
+            },
+            "hide": [
+              "loopShortLong"
+            ]
+          }
+        },
+        {
+          "type": "task",
+          "id": "t-grad",
+          "text": "With the gradient field, get the same answer on all three routes, with the far end somewhere other than where it started.",
+          "hint": "Move θ, then try each path in turn and compare the three readouts.",
+          "when": {
+            "all": [
+              {
+                "choice": "field",
+                "equals": "gradient"
+              },
+              {
+                "expr": "abs(theta - 2)",
+                "op": ">=",
+                "value": 0.3
+              },
+              {
+                "expr": "abs(workShort - workChord) + abs(workShort - workLong)",
+                "op": "<=",
+                "value": 1e-09
+              }
+            ]
+          },
+          "done": "All three give 0, because both ends are the same distance from the origin and φ = x² + y² is the same at both. For this field only the ends count."
+        },
+        {
+          "type": "task",
+          "id": "t-rot",
+          "text": "Now pure rotation, F = (−y, x). Find two routes between the same ends that give different answers.",
+          "hint": "The short arc and the chord will do it.",
+          "when": {
+            "all": [
+              {
+                "choice": "field",
+                "equals": "rotation"
+              },
+              {
+                "expr": "abs(workShort - workChord)",
+                "op": ">=",
+                "value": 0.05
+              }
+            ]
+          },
+          "done": "r²θ along the arc and r² sin θ along the chord: the route matters, and the curl is why."
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "The field with a point missing",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The vortex (−y, x)/(x² + y²) has curl 0 everywhere it is defined, and the origin is not in its domain — the red dot. Try the three routes, and try different radii."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "field": "vortex",
+              "path": "short",
+              "r": 1,
+              "theta": 2
+            },
+            "show": [
+              "loopShortLong"
+            ]
+          }
+        },
+        {
+          "type": "task",
+          "id": "t-vortex-same",
+          "text": "With the vortex, show that the short arc and the chord agree, and that changing the radius does not change either of them.",
+          "hint": "Set the field to the vortex, compare the two readouts, then move r.",
+          "when": {
+            "all": [
+              {
+                "choice": "field",
+                "equals": "vortex"
+              },
+              {
+                "expr": "abs(r - 1)",
+                "op": ">=",
+                "value": 0.3
+              },
+              {
+                "expr": "abs(workShort - workChord)",
+                "op": "<=",
+                "value": 1e-09
+              }
+            ]
+          },
+          "done": "Both give θ, the change in the polar angle, whatever the radius. On any region that misses the origin and has no hole in it, this field is conservative."
+        },
+        {
+          "type": "task",
+          "id": "t-vortex-loop",
+          "text": "Now take the long way round and find the difference between it and the short arc.",
+          "hint": "The two routes together make a loop. What does that loop go round?",
+          "when": {
+            "all": [
+              {
+                "choice": "field",
+                "equals": "vortex"
+              },
+              {
+                "choice": "path",
+                "equals": "long"
+              },
+              {
+                "expr": "abs(loopShortLong - 6.283185307179586)",
+                "op": "<=",
+                "value": 1e-09
+              }
+            ]
+          },
+          "done": "Exactly 2π, whatever the radius and whatever θ. The two routes together make a loop that goes once round the missing point, and that loop is worth 2π."
+        },
+        {
+          "type": "record",
+          "id": "r-vortex",
+          "text": "Record the short arc and the long way round for several radii, with the vortex.",
+          "min": 3,
+          "columns": [
+            {
+              "key": "r",
+              "label": "Radius r",
+              "expr": "r",
+              "digits": 2
+            },
+            {
+              "key": "short",
+              "label": "Short arc",
+              "expr": "workShort",
+              "digits": 5
+            },
+            {
+              "key": "long",
+              "label": "The long way round",
+              "expr": "workLong",
+              "digits": 5
+            },
+            {
+              "key": "diff",
+              "label": "Difference",
+              "expr": "loopShortLong",
+              "digits": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "observe",
+      "kind": "observe",
+      "title": "What you found",
+      "blocks": [
+        {
+          "type": "reveal",
+          "prediction": "p-grad",
+          "after": [
+            "t-grad"
+          ],
+          "text": "**0, whatever the route.** F = ∇(x² + y²), and φ is the same at both ends, so every path gives φ(end) − φ(start) = 0."
+        },
+        {
+          "type": "reveal",
+          "prediction": "p-rot",
+          "after": [
+            "t-rot"
+          ],
+          "text": "**It grows with r**: the work along the arc is r²θ. A field with curl notices which way round and how far out you went."
+        },
+        {
+          "type": "reveal",
+          "prediction": "p-vortex",
+          "after": [
+            "t-vortex-loop"
+          ],
+          "text": "**Exactly 2π.** Zero curl was not enough, because the two routes cannot be slid onto each other without crossing the origin, which is not in the field's domain."
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-obs",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "The vortex gives the same answer on the short arc and the chord, but not the long way round. The difference between those two cases is that…",
+            "options": [
+              "the long way round, together with the short arc, encloses the missing point",
+              "the long way round is longer",
+              "the chord is straight and arcs are curved"
+            ],
+            "correct": 0,
+            "feedback": [
+              "Right. What matters is whether the loop made by the two routes goes round the hole, not how long or how curved they are.",
+              "Length has nothing to do with it: the work is the change in polar angle, not a distance.",
+              "Shape has nothing to do with it either: the chord and the short arc are quite different shapes and agree exactly."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "kind": "explain",
+      "title": "Why it works",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "If F = ∇φ, then along any path r(t) the integrand F · r′ is the derivative of φ(r(t)) by the chain rule, so the integral is φ at the end minus φ at the start. The route has disappeared. That is the fundamental theorem for line integrals, and it is why a closed loop gives 0 for such a field: the ends are the same point."
+        },
+        {
+          "type": "math",
+          "display": "∫ (C) ∇φ · dr = φ(end) − φ(start),   and so ∮ (closed C) ∇φ · dr = 0",
+          "label": "the integral along C of grad phi dot dr equals phi at the end minus phi at the start, and so the integral round a closed curve C of grad phi dot dr is zero"
+        },
+        {
+          "type": "text",
+          "text": "Going the other way needs care. If F = ∇φ then the mixed partial derivatives of φ agree, so curl F = 0. But zero curl brings a potential back only on a region with no holes: there, any two paths with the same ends can be slid onto one another, and Green's theorem makes the difference between them the integral of the curl over the region swept out, which is 0."
+        },
+        {
+          "type": "callout",
+          "kind": "misconception",
+          "title": "What the vortex shows",
+          "text": "The vortex has curl 0 wherever it is defined, and its domain is the plane with one point taken out. The short arc and the chord can be slid onto each other without crossing that point, so they agree. The long way round cannot, and the difference is exactly 2π — the same 2π however big the loop and whatever shape it is, because it counts how many times the loop goes round the missing point."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "So the test has a condition attached",
+          "text": "'curl F = 0 means the path does not matter' is true on a simply connected region, and the condition is not a technicality: it is the whole content of this activity."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Practice",
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p1",
+            "kind": "number",
+            "type": "computation",
+            "prompt": "F = ∇φ with φ = x² + y². What is ∫ F · dr from (1, 0) to (0, 3)?",
+            "answer": "9-1",
+            "tol": {
+              "abs": 0.001
+            }
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p2",
+            "kind": "number",
+            "type": "computation",
+            "prompt": "For the vortex, the work along the arc of radius 5 from angle 0 to angle 1.2 is?",
+            "answer": "1.2",
+            "tol": {
+              "rel": 0.002
+            }
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p3",
+            "kind": "number",
+            "type": "computation",
+            "prompt": "For F = (−y, x), the work along the arc of radius 2 from angle 0 to angle 1 is?",
+            "answer": "4",
+            "tol": {
+              "rel": 0.002
+            }
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p4",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "A field has curl 0 on the whole plane except at one point, which is not in its domain. Which can you conclude?",
+            "options": [
+              "It is conservative on any disc that misses that point, but perhaps not on a ring round it",
+              "It is conservative everywhere it is defined",
+              "It is conservative nowhere"
+            ],
+            "correct": 0,
+            "feedback": [
+              "Right: a disc missing the point has no hole in it, and zero curl is enough there. A ring round the point is a different matter.",
+              "That is exactly what the vortex disproves: its loop round the origin is 2π.",
+              "It is conservative on plenty of regions — just not on every one."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "kind": "mastery",
+      "title": "Mastery check",
+      "blocks": [
+        {
+          "type": "mastery",
+          "id": "m-paths",
+          "text": "Show that you can use a potential, and that you know what the domain has to do with it. Each question has new numbers.",
+          "items": 4,
+          "pass": 3,
+          "pool": [
+            {
+              "id": "m-phi",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "F = ∇φ with φ = x² + y². What is ∫ F · dr from ({a}, 0) to (0, {b})?",
+              "params": {
+                "a": {
+                  "int": [
+                    1,
+                    5
+                  ]
+                },
+                "b": {
+                  "int": [
+                    1,
+                    5
+                  ]
+                }
+              },
+              "answer": "b^2 - a^2",
+              "tol": {
+                "abs": 0.002
+              }
+            },
+            {
+              "id": "m-loop",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "F is conservative on a region. What is ∮ F · dr round a closed curve inside that region?",
+              "params": {},
+              "answer": "0",
+              "tol": {
+                "abs": 0.001
+              }
+            },
+            {
+              "id": "m-vortex-arc",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "For the vortex (−y, x)/(x² + y²), the work along the arc of radius {r} from angle 0 to angle {t} is?",
+              "params": {
+                "r": {
+                  "pick": [
+                    0.5,
+                    2,
+                    7
+                  ]
+                },
+                "t": {
+                  "pick": [
+                    0.5,
+                    1.5,
+                    2.5
+                  ]
+                }
+              },
+              "answer": "t",
+              "tol": {
+                "rel": 0.003
+              }
+            },
+            {
+              "id": "m-vortex-loop",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "For the same vortex, what is ∮ F · dr once anticlockwise round a circle of radius {r} about the origin?",
+              "params": {
+                "r": {
+                  "pick": [
+                    0.3,
+                    1,
+                    4
+                  ]
+                }
+              },
+              "answer": "2*pi",
+              "tol": {
+                "rel": 0.002
+              }
+            },
+            {
+              "id": "m-rot-arc",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "For F = (−y, x), the work along the arc of radius {r} from angle 0 to angle {t} is?",
+              "params": {
+                "r": {
+                  "pick": [
+                    1,
+                    2,
+                    3
+                  ]
+                },
+                "t": {
+                  "pick": [
+                    0.5,
+                    1,
+                    2
+                  ]
+                }
+              },
+              "answer": "r^2*t",
+              "tol": {
+                "rel": 0.003
+              }
+            },
+            {
+              "id": "m-domain",
+              "kind": "choice",
+              "type": "concept",
+              "prompt": "Why is curl F = 0 not enough to conclude that the path never matters?",
+              "options": [
+                "Because the region may have a hole, and two paths round it cannot be slid onto each other",
+                "Because the curl may be wrong",
+                "Because curl is only defined in space, not in the plane"
+              ],
+              "correct": 0,
+              "feedback": [
+                "Right. On a simply connected region zero curl is enough; on a region with a point missing it need not be.",
+                "The curl is 0 exactly; the conclusion is what fails, not the computation.",
+                "The scalar curl in the plane is perfectly well defined — it is the z component of the curl of (P, Q, 0)."
+              ]
+            },
+            {
+              "id": "m-which",
+              "kind": "choice",
+              "type": "concept",
+              "prompt": "Which of these fields has a potential on the whole of its domain?",
+              "options": [
+                "(x, y)/(x² + y²), whose potential is ln(x² + y²)/2",
+                "(−y, x)/(x² + y²)",
+                "(−y, x)"
+              ],
+              "correct": 0,
+              "feedback": [
+                "Right: a hole in the domain does not always spoil it. This one has a single-valued potential everywhere it is defined.",
+                "That one is the vortex: no single-valued potential on its whole domain, because a loop round the origin gives 2π.",
+                "That one has curl 2, so it has no potential on any region."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
