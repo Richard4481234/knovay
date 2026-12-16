@@ -56,3 +56,19 @@ Three results looked wrong:
 - CI: run 49672695305, success.
 
 The private claude.ai copy of the device check was updated to this branch, so a repeat of C6 and C7 tests the fix.
+
+## Second run, with the fixes (15 December 2026, same laptop, the claude.ai copy at `2ea509a`)
+
+- **Fixed:** C6's rapid taps settled in 0.51 s (was 9 s). C7 ended showing the last example (was "does not") and drew its
+  first picture in 0.39 s (was none).
+- **The new hidden-tab check worked:** it marked C1 (43 s), C2 (8.7 s) and C4 (17 s) as checked while the tab was hidden
+  or held back. Their odd figures fall inside those times: C1's failed graphics reset and missing second visit, C2's
+  16 frames/s, and C4's 7 s calculation.
+- **Clean pages (C3, C5, C6, C7):** first picture 0.33–0.55 s; second visit 0.18–0.22 s; no long tasks at load or
+  during examples; examples answered within 18 ms; rapid taps settled within 0.6 s; graphics back within 41 ms.
+- **Turning at 60 frames/s:** C3, C4 and C5. **C7 turned at 19.7 frames/s although not marked.** The same laptop draws a C7
+  frame in 1.1 ms with the GPU work included: measured through the built-in browser on that computer, which reports
+  the same Intel graphics. C7's drawing therefore cannot be the limit. Something held back its frames that the check
+  does not detect, such as the window losing focus or being partly covered. To be confirmed by turning C7 by hand.
+- **Canvas fallback:** 56–61 frames/s except C5, at 23.7 frames/s with 8.9 ms of JavaScript per frame. C5's
+  semi-transparent solid is the most expensive drawing for Canvas. It is usable, but not smooth.
