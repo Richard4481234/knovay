@@ -216,14 +216,20 @@ function drawAll() {
   });
   const segPath = (k, T) => segs.filter((_, i) => kinds[i] === k).map(([a, b]) => `M${T(a).map((v) => v.toFixed(1)).join(' ')}L${T(b).map((v) => v.toFixed(1)).join(' ')}`).join('');
   info.curves = { fold: kinds.filter((k) => k === 'fold').length, sing: kinds.filter((k) => k === 'sing').length, unknown: kinds.filter((k) => k === 'unknown').length };
-  let s = `<title id="c3-dom-t">The domain D in the (u, v) plane</title>${fr.svg}<path class="c3-region-fill" d="${pathOf([inD(0, 0), inD(1, 0), inD(1, 1), inD(0, 1)], fr.T)}Z"/>`;
+  const domD = `${pathOf([inD(0, 0), inD(1, 0), inD(1, 1), inD(0, 1)], fr.T)}Z`;
+  let s = `<title id="c3-dom-t">The domain D in the (u, v) plane</title>${fr.svg}<path class="c3-region-fill" d="${domD}"/>${fr.texPath(domD, 'region')}`;
   s += `<path class="c3-level" d="${lines.map((l) => pathOf(l, fr.T)).join('')}" stroke-opacity="0.5"/>`;
-  s += `<path class="c3-fold" d="${segPath('fold', fr.T)}"/><path class="c3-jsing" d="${segPath('sing', fr.T)}"/><path class="c3-level" d="${segPath('unknown', fr.T)}"/>`;
+  { const fd = segPath('fold', fr.T); s += `${fd ? `<path class="c3-foldcase" d="${fd}"/><path class="c3-fold" d="${fd}"/>` : ''}<path class="c3-jsing" d="${segPath('sing', fr.T)}"/><path class="c3-level" d="${segPath('unknown', fr.T)}"/>`; }
   s += `<path class="c3-region-edge" d="${pathOf([inD(0, 0), inD(1, 0), inD(1, 1), inD(0, 1), inD(0, 0)], fr.T)}"/>`;
-  s += `<path class="c3-cellhalo" d="${pathOf(sqc, fr.T)}Z"/><path class="c3-cellsq" d="${pathOf(sqc, fr.T)}Z"/><circle class="c3-com" cx="${fr.T(sqc[0])[0].toFixed(1)}" cy="${fr.T(sqc[0])[1].toFixed(1)}" r="5"/>`;
+  { const d = `${pathOf(sqc, fr.T)}Z`, c = fr.T([(sqc[0][0] + sqc[2][0]) / 2, (sqc[0][1] + sqc[2][1]) / 2]);
+    // 3C.4 (D5): sqc runs anticlockwise in (u, v), so the square in D always carries the anticlockwise arrow; the
+    // image carries the arrow of its own signed area, which is how a reversed orientation shows without colour.
+    s += `<path class="c3-cellhalo" d="${d}"/><path class="c3-cellsq" d="${d}"/>${fr.texPath(d, 'cell')}`
+      + `<circle class="c3-com" cx="${fr.T(sqc[0])[0].toFixed(1)}" cy="${fr.T(sqc[0])[1].toFixed(1)}" r="5"/>`
+      + `<text class="c3-turn" x="${c[0].toFixed(1)}" y="${(c[1] + 8).toFixed(1)}" text-anchor="middle">↺</text>`; }
   s += `<text class="c3-tick" x="390" y="392" text-anchor="end">u</text><text class="c3-tick" x="6" y="14">v</text>`;
   dom.innerHTML = s;
-  setText($('#c3-dom-d'), `D: u from ${D.texts[0]} to ${D.texts[1]}, v from ${D.texts[2]} to ${D.texts[3]}, with a 12 × 12 grid and the orange square of side 1/${H} around (u₀, v₀); its first corner is marked.${info.curves.fold ? ' Solid red line: where det J = 0 and changes sign.' : ''}${info.curves.sing ? ' Dotted purple line: where det J = 0 without changing sign.' : ''}`);
+  setText($('#c3-dom-d'), `D: u from ${D.texts[0]} to ${D.texts[1]}, v from ${D.texts[2]} to ${D.texts[3]}, with a 12 × 12 grid and the orange square of side 1/${H} around (u₀, v₀); its first corner is marked and the arrow ↺ shows that its boundary is traced anticlockwise. D is hatched; the square is cross-hatched.${info.curves.fold ? ' Thick red line in a white casing: where det J = 0 and changes sign.' : ''}${info.curves.sing ? ' Thin purple dotted line: where det J = 0 without changing sign.' : ''}`);
   // the image
   const Tp = (p) => [tx(p), ty(p)], iLines = lines.map((l) => l.map(Tp)), edge = [0, 1, 2, 3].flatMap((k) => Array.from({ length: 97 }, (_, m) => inD(...[[m / 96, 0], [1, m / 96], [1 - m / 96, 1], [0, 1 - m / 96]][k]))).map(Tp);
   const fr2 = planeFrame(boxOf([edge, ...iLines]));
@@ -235,8 +241,18 @@ function drawAll() {
   for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) { const ring = []; for (let q = 0; q < 4; q++) for (let m = 0; m < 6; m++) { const w = m / 6, [s0, t0] = [[w, 0], [1, w], [1 - w, 1], [0, 1 - w]][q]; ring.push(Tp(inD((a + s0) / L, (b + t0) / L))); } if (ring.every((p) => p.every(Number.isFinite))) cellImg.push(`${pathOf(ring, fr2.T)}Z`); }
   t += `<g class="c3-imgcells">${cellImg.map((d) => `<path class="c3-imgcell" d="${d}"/>`).join('')}</g>`;
   t += `<path class="c3-level" d="${iLines.map((l) => pathOf(ok(l), fr2.T)).join('')}" stroke-opacity="0.55"/><path class="c3-region-edge" d="${pathOf(ok(edge), fr2.T)}"/>`;
-  t += `<path class="c3-fold" d="${segPath('fold', (p) => fr2.T(Tp(p)))}"/><path class="c3-jsing" d="${segPath('sing', (p) => fr2.T(Tp(p)))}"/>`;
-  if (info.square) { t += `<path class="c3-cellhalo" d="${pathOf(ok(info.square.pts), fr2.T)}Z"/><path class="c3-cellsq" d="${pathOf(ok(info.square.pts), fr2.T)}Z"/>`; const c0 = Tp(sqc[0]); if (c0.every(Number.isFinite)) t += `<circle class="c3-com" cx="${fr2.T(c0)[0].toFixed(1)}" cy="${fr2.T(c0)[1].toFixed(1)}" r="5"/>`; }
+  { const fd = segPath('fold', (p) => fr2.T(Tp(p))); t += `${fd ? `<path class="c3-foldcase" d="${fd}"/><path class="c3-fold" d="${fd}"/>` : ''}<path class="c3-jsing" d="${segPath('sing', (p) => fr2.T(Tp(p)))}"/>`; }
+  if (info.square) {
+    const pts = ok(info.square.pts), d = `${pathOf(pts, fr2.T)}Z`;
+    t += `<path class="c3-cellhalo" d="${d}"/><path class="c3-cellsq" d="${d}"/>${fr2.texPath(d, 'cell')}`;
+    const c0 = Tp(sqc[0]); if (c0.every(Number.isFinite)) t += `<circle class="c3-com" cx="${fr2.T(c0)[0].toFixed(1)}" cy="${fr2.T(c0)[1].toFixed(1)}" r="5"/>`;
+    // the way the image of the square is traced: from its own signed area, the same number the readout reports
+    if (pts.length && Number.isFinite(info.square.signed) && info.square.signed !== 0) {
+      let [sx, sy] = [0, 0]; for (const p of pts) { sx += p[0]; sy += p[1]; }
+      const c = fr2.T([sx / pts.length, sy / pts.length]);
+      if (c.every(Number.isFinite)) t += `<text class="c3-turn" x="${c[0].toFixed(1)}" y="${(c[1] + 8).toFixed(1)}" text-anchor="middle">${info.square.signed < 0 ? '↻' : '↺'}</text>`;
+    }
+  }
   imgFrame = fr2;
   if (info.overlap) { const q = fr2.T(info.overlap.x); t += `<circle class="c3-dom-hole" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="8"/>`; }
   t += `<text class="c3-tick" x="390" y="392" text-anchor="end">x</text><text class="c3-tick" x="6" y="14">y</text>`;
@@ -246,7 +262,7 @@ function drawAll() {
 
 function imgDescribe() {
   if (!info.curves) return;
-  setText($('#c3-img-d'), `T(D) in the (x, y) plane: filled in D's green, one translucent piece for the image of each grid cell, so that a part of the plane covered more than once looks darker; the images of the grid lines (grey), of D's edge (green), and of the orange square, with the image of its first corner marked.${info.curves.fold ? (preset && fromPreset && preset.fold ? ' Solid red line: the image of the fold (across it, T reverses orientation).' : ' Solid red line: the image of the curve where det J changes sign (T reverses orientation across it).') : ''}${info.curves.sing ? ' Dotted purple line: the image of the curve where det J = 0 without changing sign.' : ''}${info.overlap ? ' The red ring marks a point covered twice.' : ''} ${$('#c3-sq').textContent}`);
+  setText($('#c3-img-d'), `T(D) in the (x, y) plane: filled in D's green, one translucent piece for the image of each grid cell, so that a part of the plane covered more than once looks darker; the images of the grid lines (grey), of D's edge (green), and of the orange cross-hatched square, with the image of its first corner marked. The arrow in that square shows which way its boundary is traced: ↺ anticlockwise where T keeps orientation, ↻ clockwise where T reverses it.${info.curves.fold ? (preset && fromPreset && preset.fold ? ' Red dash-and-dot line: the image of the fold (across it, T reverses orientation).' : ' Thick red line in a white casing: the image of the curve where det J changes sign (T reverses orientation across it).') : ''}${info.curves.sing ? ' Thin purple dotted line: the image of the curve where det J = 0 without changing sign.' : ''}${info.overlap ? ' The red ring marks a point covered twice.' : ''} ${$('#c3-sq').textContent}`);
 }
 // the point covered twice, when the worker's search finds one after the maps were drawn
 function markOverlap() {

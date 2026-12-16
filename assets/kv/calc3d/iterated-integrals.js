@@ -251,11 +251,11 @@ function drawMap() {
   if (!regs.length) { svg.innerHTML = '<title id="c3-map-t">The region (not drawn: fix the bounds)</title>'; setText($('#c3-map-d'), ''); return; }
   const outs = regs.map((R) => outline(R)), fr = planeFrame(boxOf(outs.flat()));
   let s = `<title id="c3-map-t">The region in the xy-plane, described ${orderName(ord)}</title>${fr.svg}`;
-  for (const R of regs) s += `<path class="c3-region-fill" d="${fillPath(R, fr.T)}"/>`;
+  for (const R of regs) { const d = fillPath(R, fr.T); s += `<path class="c3-region-fill" d="${d}"/>${fr.texPath(d, 'region')}`; }
   for (const o of outs) for (const pts of o) s += `<path class="c3-region-edge" d="${pathOf(pts, fr.T)}"/>`;
   svg.innerHTML = `${s}<g id="c3-strip-g"></g>`;
   mapFrame = fr; drawStrip();
-  setText($('#c3-map-d'), `The region (green), seen from above: ${pieces[ord].map((b, i) => `${pieces[ord].length > 1 ? `piece ${i + 1}: ` : ''}${regionWords({ order: ORDERS[ord], bounds: b })}`).join('; ')}. The orange segment is the slice.`);
+  setText($('#c3-map-d'), `The region (green), seen from above: ${pieces[ord].map((b, i) => `${pieces[ord].length > 1 ? `piece ${i + 1}: ` : ''}${regionWords({ order: ORDERS[ord], bounds: b })}`).join('; ')}. The orange segment is the slice. The region is hatched, so it can be told from the slice without colour.`);
 }
 let making = null;
 async function draw3d() {
