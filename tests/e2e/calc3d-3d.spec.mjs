@@ -284,3 +284,93 @@ test('D6: a typed field and surface are integrated, and a field that cannot be r
   await page.locator('#c3-R').fill('x^^'); await page.locator('#c3-R').press('Enter');
   await expect(page.locator('#c3-f-msg')).not.toBeEmpty(W);
 });
+
+test('D7: four surfaces on the same circle give the same flux of the curl, and the work round it matches', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('stokes-theorem')); await ready(page);
+  await expect(page.locator('#c3-curl')).toContainText('(0, 0, 2)', W);
+  await expect(page.locator('#c3-left')).toContainText('6.283185', W);
+  await expect(page.locator('#c3-right')).toContainText('6.283185', W);
+  await expect(page.locator('#c3-cmp')).toContainText('agree', W);
+  await expect(page.locator('#c3-cmp')).toContainText('not a proof', W);
+  for (const s of ['disc', 'paraboloid', 'cone']) {
+    await page.selectOption('#c3-surface', s);
+    await expect(page.locator('#c3-left')).toContainText('6.283185', W);
+    await expect(page.locator('#c3-right')).toContainText('6.283185', W);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('D7: a closed surface has no boundary, and the page says which edges are points and which are seams', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('stokes-theorem')); await ready(page);
+  await expect(page.locator('#c3-pieces li')).toHaveCount(4, W);
+  await expect(page.locator('#c3-pieces')).toContainText('a single point', W);
+  await expect(page.locator('#c3-pieces')).toContainText('a seam', W);
+  await page.selectOption('#c3-surface', 'sphere');
+  await expect(page.locator('#c3-right')).toContainText('no boundary at all', W);
+  await expect(page.locator('#c3-left')).toContainText('0', W);
+});
+
+test('D7: turning the surface over changes both sides together, so they still agree', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('stokes-theorem')); await ready(page);
+  await page.locator('#c3-reverse').check();
+  await expect(page.locator('#c3-left')).toContainText('−6.283185', W);
+  await expect(page.locator('#c3-right')).toContainText('−6.283185', W);
+  await expect(page.locator('#c3-cmp')).toContainText('agree', W);
+});
+
+test('D8: both sides of the divergence theorem agree, and the pieces are named with the side each faces', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('divergence-theorem')); await ready(page);
+  await expect(page.locator('#c3-div')).toContainText('3', W);
+  await expect(page.locator('#c3-left')).toContainText('4π', W);
+  await expect(page.locator('#c3-right')).toContainText('12.56637', W);
+  await expect(page.locator('#c3-cmp')).toContainText('agree', W);
+  await page.selectOption('#c3-solid', 'cylinder');
+  await expect(page.locator('#c3-pieces li')).toHaveCount(3, W);
+  await expect(page.locator('#c3-pieces')).toContainText('points outward here', W);
+  await expect(page.locator('#c3-pieces')).toContainText('turned over to face out', W);
+  await expect(page.locator('#c3-cmp')).toContainText('agree', W);
+  expect(errors).toEqual([]);
+});
+
+test('D8: a field with divergence 1 reads off a volume, and the solid’s size can be changed', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('divergence-theorem')); await ready(page);
+  await press(page, 'Zero as a sum of opposites');      // (0, 0, z) over the box: div = 1, so the flux is the volume
+  await expect(page.locator('#c3-div')).toContainText('1', W);
+  await expect(page.locator('#c3-left')).toContainText('8', W);
+  await page.locator('#c3-p-a').fill('2'); await page.locator('#c3-p-a').press('Enter');
+  await expect(page.locator('#c3-left')).toContainText('32', W);   // (2·2)² × 2
+  await expect(page.locator('#c3-cmp')).toContainText('agree', W);
+});
+
+test('D8: a divergence-free field leaves nothing, though its pieces need not be zero', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('divergence-theorem')); await ready(page);
+  await page.locator('#c3-P').fill('x'); await page.locator('#c3-P').press('Enter');
+  await page.locator('#c3-Q').fill('-y'); await page.locator('#c3-Q').press('Enter');
+  await page.locator('#c3-R').fill('0'); await page.locator('#c3-R').press('Enter');
+  await page.selectOption('#c3-solid', 'box');
+  await expect(page.locator('#c3-div')).toContainText('0', W);
+  await expect(page.locator('#c3-right')).toContainText('0', W);
+  await expect(page.locator('#c3-cmp')).toContainText('agree', W);
+  await expect(page.locator('#c3-pieces')).toContainText('4', W);  // the individual faces carry flux
+});
+
+test('the third 3D activity: the Stokes readouts do not move when the cap changes, and a task is not given away', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto('/learn/the-boundary-tells-the-story/#explore');
+  await expect(page.locator('.kl-sim').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.kl-task-status').first()).toHaveText('Not done yet');   // opening a stage completes nothing
+  const flux = page.locator('.kl-sim tbody tr:not([hidden])').nth(2);
+  await expect(flux).toContainText('6.28319', W);
+  const box = page.locator('.kl-sim [data-ctl="k"] input[type=number]');
+  await box.fill('1.2'); await box.press('Enter');
+  await expect(flux).toContainText('6.28319', W);                                      // the cap moved; the flux did not
+  await box.fill('-1'); await box.press('Enter');
+  await expect(flux).toContainText('6.28319', W);
+  expect(errors).toEqual([]);
+});

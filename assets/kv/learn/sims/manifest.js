@@ -204,6 +204,15 @@ export const SIMS = {
     },
     state: { a: 'number', b: 'number', cx: 'number', cy: 'number', h: 'number', area: 'number', div: 'number', curl: 'number', circulation: 'number', fluxOut: 'number', circPerArea: 'number', fluxPerArea: 'number', speed: 'number', spreads: 'number', turns: 'number' },
   },
+  boundary: {
+    title: 'One circle, many surfaces',
+    controls: {
+      k: { type: 'number', min: -1.5, max: 1.5, step: 0.1, label: 'The cap\u2019s bulge k', unit: '' },
+      field: { type: 'choice', values: ['spin', 'lift', 'both'], label: 'The field' },
+      mode: { type: 'choice', values: ['cap', 'closed'], label: 'The surface' },
+    },
+    state: { k: 'number', field: 'choice', mode: 'choice', closed: 'number', curlZ: 'number', div: 'number', fluxCurl: 'number', work: 'number', shadow: 'number', volume: 'number', fluxCap: 'number', fluxDisc: 'number', fluxClosed: 'number', divVolume: 'number', sidesAgree: 'number', dependsOnK: 'number', bulge: 'number' },
+  },
   paths: {
     title: 'Three paths between the same two points',
     controls: {

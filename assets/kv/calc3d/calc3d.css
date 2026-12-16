@@ -270,3 +270,25 @@ html[data-dark] .c3-endB { stroke: #0f1724; }
 .c3-bdrymark { fill: #0b6b4f; stroke: #fff; stroke-width: 1.2; }
 html[data-dark] .c3-bdrymark { fill: #7fe6c0; stroke: #0f1724; }
 .c3-brow label { white-space: nowrap; }
+
+/* D7: the boundary edge by edge. One line each, with the edge's name picked out, so the list reads as a list of
+   four edges rather than a paragraph. */
+.c3-pieces { list-style: none; margin: 0 0 var(--kv-s3); padding: 0; }
+.c3-pieces li { margin: 0 0 var(--kv-s2); padding-left: var(--kv-s3); border-left: 2px solid var(--kv-rule); font-size: var(--kv-fs-sm); line-height: 1.5; }
+.c3-piece-name { font-weight: 600; }
+.c3-piece-note { color: var(--kv-text-2); }
+
+/* The "boundary tells the story" activity: one circle, many caps, drawn in cross-section. */
+.c3-cap { fill: none; stroke: #1D4ED8; stroke-width: 3.2; stroke-linecap: round; }
+html[data-dark] .c3-cap { stroke: #8ab4ff; }
+.c3-ghost { fill: none; stroke: #98a2b3; stroke-width: 1.2; stroke-dasharray: 4 4; opacity: 0.7; }
+html[data-dark] .c3-ghost { stroke: #667085; }
+.c3-capdisc { fill: none; stroke: #0b6b4f; stroke-width: 2.6; stroke-dasharray: 9 5; }
+html[data-dark] .c3-capdisc { stroke: #7fe6c0; }
+.c3-bdrypt { fill: #B42318; stroke: #fff; stroke-width: 1.4; }
+html[data-dark] .c3-bdrypt { fill: #ff8e82; stroke: #0f1724; }
+.c3-outdot { fill: none; stroke: #C2410C; stroke-width: 1.6; }
+html[data-dark] .c3-outdot { stroke: #ffa96b; }
+.c3-outcross { fill: none; stroke: #C2410C; stroke-width: 1.6; stroke-linecap: round; }
+html[data-dark] .c3-outcross { stroke: #ffa96b; }
+.c3-farrow.c3-lift { stroke: #C2410C; stroke-width: 1.8; }

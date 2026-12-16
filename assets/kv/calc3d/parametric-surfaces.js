@@ -86,7 +86,7 @@ function readouts() {
     ? `No: ${s.how}. Whether the surface itself has a corner there is a separate question, and r_u × r_v cannot answer it.`
     : `Could not be decided: ${s.how}.`);
   measurePatch();
-  areaResult = surfaceArea(srf, bounds, { budget: 300000 });
+  areaResult = surfaceArea(srf, bounds);
   setText($('#c3-area'), `∬ 1 dS over this rectangle of parameters = ${areaResult.kind === 'exact' ? `${areaResult.text} (exact)` : isNumber(areaResult) ? `≈ ${sig(areaResult.value, 7)}${areaResult.error && Number.isFinite(areaResult.error.value) ? ` (estimate, error about ${sig(areaResult.error.value, 2)})` : ' (estimate)'}` : `not computed: ${areaResult.reason || areaResult.kind}`}. That is what this parameterization covers, counting anything covered twice twice over.`);
 }
 

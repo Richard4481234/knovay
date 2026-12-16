@@ -32,18 +32,18 @@ test('the stretch is the length of the cross product, and the square is exact wh
 test('areas of surfaces that are known in closed form', () => {
   const cases = [['plane', 4], ['cylinder', 4 * Math.PI], ['sphere', 4 * Math.PI], ['disc', Math.PI],
     ['cone', Math.PI * Math.SQRT2], ['torus', 4 * Math.PI * Math.PI * 2]];
-  for (const [k, want] of cases) close(area(surface(SURFACES[k].srcs), B(k), { budget: 400000 }).value, want, 1e-6);
+  for (const [k, want] of cases) close(area(surface(SURFACES[k].srcs), B(k)).value, want, 1e-6);
 });
 
 test('a surface covered twice has twice the area, because these integrals count what is covered', () => {
-  const once = area(surface(SURFACES.cylinder.srcs), B('cylinder'), { budget: 400000 });
-  const twice = area(surface(SURFACES.twice.srcs), B('twice'), { budget: 400000 });
+  const once = area(surface(SURFACES.cylinder.srcs), B('cylinder'));
+  const twice = area(surface(SURFACES.twice.srcs), B('twice'));
   close(twice.value, 2 * once.value, 1e-6);
 });
 
 test('the flux of (x, y, z) out of the unit sphere is 4π, and reversing the surface changes its sign', () => {
   const srf = surface(SURFACES.sphere.srcs), F = field(['x', 'y', 'z'], ['x', 'y', 'z']);
-  const out = flux(srf, F, B('sphere'), { budget: 400000 });
+  const out = flux(srf, F, B('sphere'));
   close(out.value, 4 * Math.PI, 1e-6);
   const back = flux(srf, F, B('sphere'), { reversed: true, budget: 400000 });
   close(back.value, -4 * Math.PI, 1e-6);
@@ -53,29 +53,29 @@ test('the flux of (x, y, z) out of the unit sphere is 4π, and reversing the sur
 
 test('a scalar surface integral has no orientation to reverse', () => {
   const srf = surface(SURFACES.sphere.srcs);
-  const r = scalarSurface(srf, one('1'), B('sphere'), { budget: 400000 });
+  const r = scalarSurface(srf, one('1'), B('sphere'));
   assert.equal(r.orientation, 'none');
 });
 
 test('a field tangent to the surface has no flux through it at all', () => {
   const srf = surface(SURFACES.cylinder.srcs), F = field(['-y', 'x', '0'], ['x', 'y', 'z']);
-  const r = flux(srf, F, B('cylinder'), { budget: 400000 });
+  const r = flux(srf, F, B('cylinder'));
   assert.equal(r.kind, 'exact');
   close(r.value, 0, 1e-12);
 });
 
 test('a flux that cancels is zero without the field being tangent anywhere', () => {
   const srf = surface(SURFACES.sphere.srcs), F = field(['0', '0', '1'], ['x', 'y', 'z']);
-  const r = flux(srf, F, B('sphere'), { budget: 400000 });
+  const r = flux(srf, F, B('sphere'));
   close(r.value, 0, 1e-9);
   // the two halves separately are not zero: this is cancellation, not tangency
-  const top = flux(srf, F, { u: ['0', 'pi/2'], v: ['0', '2*pi'] }, { budget: 400000 });
+  const top = flux(srf, F, { u: ['0', 'pi/2'], v: ['0', '2*pi'] });
   close(top.value, Math.PI, 1e-7);
 });
 
 test('the flux of a polynomial field through a polynomial surface is exact', () => {
   const srf = surface(['u', 'v', '0']), F = field(['0', '0', 'x^2 + y^2'], ['x', 'y', 'z']);
-  const r = flux(srf, F, { u: ['0', '1'], v: ['0', '1'] }, { budget: 400000 });
+  const r = flux(srf, F, { u: ['0', '1'], v: ['0', '1'] });
   assert.equal(r.kind, 'exact');
   close(r.value, 2 / 3, 1e-12);
 });

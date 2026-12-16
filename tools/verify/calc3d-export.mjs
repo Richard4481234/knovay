@@ -11,7 +11,10 @@ import { curve, invariants } from '../../assets/kv/calc/curves.js';
 import { work, scalar, contributions } from '../../assets/kv/calc/lineint.js';
 import { curlFree, potential, verify, holes, antiderivative } from '../../assets/kv/calc/potential.js';
 import { regionOf, circulation, curlArea, fluxOut, divArea, troubleInside } from '../../assets/kv/calc/green.js';
-import { surface, at as surfaceAt, singularAt, scalarSurface, area as surfaceArea, flux as surfaceFlux } from '../../assets/kv/calc/surfint.js';
+import { surface, at as surfaceAt, singularAt, scalarSurface, area as surfaceArea, flux as surfaceFlux, SURFACES as SURFACES_PRESET } from '../../assets/kv/calc/surfint.js';
+import { stokes, boundary, divergenceTheorem, SOLIDS } from '../../assets/kv/calc/stokes.js';
+import { fieldFrom } from '../../assets/kv/calc/vector.js';
+import { boundaryState } from '../../assets/kv/learn/sims/boundary.js';
 import { fluidState } from '../../assets/kv/learn/sims/fluid.js';
 import { pathsState } from '../../assets/kv/learn/sims/paths.js';
 
@@ -21,7 +24,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 const rat = (lo, hi) => { const d = pick([1, 2, 3, 4]); const n = lo * d + Math.floor(rnd() * ((hi - lo) * d + 1)); return d === 1 ? String(n) : `${n}/${d}`; };
 
 const R = (r) => (r ? { kind: r.kind, value: Number.isFinite(r.value) ? r.value : null, text: r.text || null, error: r.error && Number.isFinite(r.error.value) ? r.error.value : null } : null);
-const out = { meta: { seed: 20261216, generatedBy: 'tools/verify/calc3d-export.mjs', package: '3D.3' } };
+const out = { meta: { seed: 20261216, generatedBy: 'tools/verify/calc3d-export.mjs', package: '3D.4' } };
 
 // ---------------------------------------------------------------- fields: Jacobian, divergence, curl
 const PLANE_FIELDS = [
@@ -255,23 +258,64 @@ for (const Scase of SURFACES_CASES) {
     ...Scase,
     ru: srf.ru.map((E) => S.text(E.expr)), rv: srf.rv.map((E) => S.text(E.expr)),
     cross: srf.cross.map((E) => S.text(E.expr)), crossSquared: S.text(srf.crossSquared.expr),
-    area: R(surfaceArea(srf, bnds, { budget: 400000 })),
+    area: R(surfaceArea(srf, bnds)),
     points: Scase.at.map(([u, v]) => {
       const info = surfaceAt(srf, { u, v }), sing = singularAt(srf, { u, v });
       return { u, v, point: info.point.map(R), ru: info.ru.map(R), rv: info.rv.map(R), cross: info.cross.map(R), stretch: R(info.stretch), stretchSquared: R(info.stretchSquared), singular: sing.kind };
     }),
     scalars: SURF_SCALARS.map((f) => {
-      const r = scalarSurface(srf, S.fromText(f, ['x', 'y', 'z']), bnds, { budget: 400000 });
+      const r = scalarSurface(srf, S.fromText(f, ['x', 'y', 'z']), bnds);
       return { f, integrand: S.text(r.integrand.expr), result: R(r), orientation: r.orientation };
     }),
     fluxes: SURF_FIELDS.map((Fs) => {
       const fld = field(Fs, ['x', 'y', 'z']);
-      const fwd = surfaceFlux(srf, fld, bnds, { budget: 400000 });
-      const rev = surfaceFlux(srf, fld, bnds, { reversed: true, budget: 400000 });
+      const fwd = surfaceFlux(srf, fld, bnds);
+      const rev = surfaceFlux(srf, fld, bnds, { reversed: true });
       return { F: Fs, integrand: S.text(fwd.integrand.expr), forward: R(fwd), reversed: R(rev), orientation: fwd.orientation };
     }),
   };
   out.surface.push(row);
+}
+
+// ---------------------------------------------------------------- 3D.4: Stokes' theorem
+// Each case exports both sides, computed from their own definitions, the curl field the engine built, and the four
+// edges of the boundary with the verdict on each. The checker recomputes everything from the sources.
+const STOKES_SURFACES = ['hemisphere', 'disc', 'paraboloid', 'cone', 'sphere', 'torus', 'cylinder', 'graph', 'plane'];
+const STOKES_FIELDS = [['-y', 'x', '0'], ['x', 'y', 'z'], ['z', 'x', 'y'], ['y', '0', '0'], ['x*y', 'y*z', 'z*x'], ['0', '0', 'x^2 + y^2']];
+out.stokes = [];
+for (const k of STOKES_SURFACES) {
+  const d = SURFACES_PRESET[k], srf = surface(d.srcs), bnds = { u: d.u, v: d.v };
+  for (const Fs of STOKES_FIELDS) {
+    const fld = field(Fs, ['x', 'y', 'z']);
+    for (const reversed of [false, true]) {
+      const r = stokes(srf, fld, bnds, { reversed });
+      out.stokes.push({
+        surface: k, srcs: d.srcs, u: d.u, v: d.v, F: Fs, reversed,
+        curl: r.curl.comps.map((c) => S.text(c.expr)),
+        surfaceSide: R(r.surfaceSide), boundarySide: R(r.boundarySide), closed: r.closed,
+        agree: r.comparison.kind,
+        edges: r.edges.map((e) => ({ name: e.name, where: e.where, still: !!e.still, seam: !!e.seam, exprs: e.exprs.map((x) => S.text(x)), result: R(e.result) })),
+      });
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 3D.4: the divergence theorem
+const DIV_FIELDS = [['x', 'y', 'z'], ['0', '0', 'z'], ['-y', 'x', '0'], ['0', '0', 'z^2'], ['x^2', 'y^2', 'z^2'], ['y', 'z', 'x'], ['x*y', 'y*z', 'z*x']];
+const DIV_SOLIDS = [['box', { a: 1, h: 1 }], ['box', { a: 1.5, h: 0.5 }], ['ball', { R: 1 }], ['ball', { R: 1.5 }],
+  ['cylinder', { R: 1, h: 2 }], ['cylinder', { R: 0.7, h: 1.3 }], ['cone', { R: 1, h: 1 }], ['halfBall', { R: 1 }]];
+out.divergence = [];
+for (const [k, vals] of DIV_SOLIDS) {
+  for (const Fs of DIV_FIELDS) {
+    const fld = field(Fs, ['x', 'y', 'z']);
+    const r = divergenceTheorem(SOLIDS[k], vals, fld, surface);
+    out.divergence.push({
+      solid: k, values: vals, F: Fs, div: S.text(fld.div.expr),
+      region: SOLIDS[k].region(vals),
+      volumeSide: R(r.volumeSide), boundarySide: R(r.boundarySide), agree: r.comparison.kind,
+      pieces: r.pieces.map((p) => ({ name: p.name, srcs: p.srcs, u: p.u, v: p.v, reversed: p.reversed, result: R(p.result) })),
+    });
+  }
 }
 
 // ---------------------------------------------------------------- the two activities' simulations
@@ -281,6 +325,10 @@ out.activities = {
     { a: 0.5, b: -1.25, cx: 1.1, cy: -0.7, h: 1.2 }, { a: -2, b: 2, cx: 0, cy: 0, h: 0.1 },
     { a: 1.75, b: 0.25, cx: -1.2, cy: 1.4, h: 0.3 },
   ].map((v) => ({ in: v, out: fluidState(v) })),
+  boundary: [
+    { k: 0.8, field: 'spin', mode: 'cap' }, { k: -1.2, field: 'lift', mode: 'closed' }, { k: 0, field: 'both', mode: 'closed' },
+    { k: 1.5, field: 'both', mode: 'cap' }, { k: 0.5, field: 'lift', mode: 'cap' }, { k: -0.4, field: 'spin', mode: 'closed' },
+  ].map((v) => ({ in: v, out: boundaryState(v) })),
   paths: [
     { field: 'gradient', path: 'short', r: 1, theta: 2 }, { field: 'gradient', path: 'chord', r: 1.8, theta: 5 },
     { field: 'rotation', path: 'short', r: 2, theta: 1 }, { field: 'rotation', path: 'chord', r: 1.4, theta: 3 },

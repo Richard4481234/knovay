@@ -21,7 +21,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import calc3d_check as K  # noqa: E402
 
-AREAS = ['fields', 'flow', 'line', 'potential', 'verify', 'antiderivative', 'green', 'surface']
+AREAS = ['fields', 'flow', 'line', 'potential', 'verify', 'antiderivative', 'green', 'surface', 'stokes', 'divergence']
 
 
 def only(d, key, pred):
@@ -210,16 +210,82 @@ def mutations():
         f['integrand'] = f'(({f["integrand"]})/({s["crossSquared"]})^(1/2))'
         s['fluxes'] = [f]; s['scalars'] = []; s['points'] = []; d['surface'] = [s]
 
+    def m_stokes_curl_sign(d):                  # one component of the curl with the wrong sign
+        s = only(d, 'stokes', lambda s: s['surface'] == 'graph' and s['F'] == ['z', 'x', 'y'] and not s['reversed'])
+        s['curl'] = [s['curl'][0], f'(-({s["curl"][1]}))', s['curl'][2]]; d['stokes'] = [s]
+
+    def m_stokes_boundary_clockwise(d):         # the boundary traced the other way, with the flux left as it was
+        s = only(d, 'stokes', lambda s: s['surface'] == 'hemisphere' and s['F'] == ['-y', 'x', '0'] and not s['reversed'])
+        s = copy.deepcopy(s)
+        for e in s['edges']:
+            if e['result'] and e['result']['value']:
+                e['result'] = {**e['result'], 'value': -e['result']['value'], 'kind': 'approx', 'text': None, 'error': 1e-12}
+        s['boundarySide'] = {**s['boundarySide'], 'value': -s['boundarySide']['value'], 'kind': 'approx', 'text': None, 'error': 1e-12}
+        d['stokes'] = [s]
+
+    def m_stokes_reversed_one_side(d):          # the surface turned over with only the flux changing sign
+        a = only(d, 'stokes', lambda s: s['surface'] == 'disc' and s['F'] == ['-y', 'x', '0'] and not s['reversed'])
+        b = only(d, 'stokes', lambda s: s['surface'] == 'disc' and s['F'] == ['-y', 'x', '0'] and s['reversed'])
+        b = copy.deepcopy(b); b['boundarySide'] = dict(a['boundarySide']); d['stokes'] = [b]
+
+    def m_stokes_seam_counted(d):               # a seam contributing instead of cancelling
+        s = only(d, 'stokes', lambda s: s['surface'] == 'sphere' and any(e['seam'] for e in s['edges']))
+        s = copy.deepcopy(s)
+        e = next(e for e in s['edges'] if e['seam'])
+        e['result'] = {'kind': 'approx', 'value': 1.5, 'text': None, 'error': 1e-12}
+        d['stokes'] = [s]
+
+    def m_stokes_point_is_a_curve(d):           # an edge that lands on a single point called a curve
+        s = only(d, 'stokes', lambda s: any(e['still'] for e in s['edges']))
+        s = copy.deepcopy(s)
+        e = next(e for e in s['edges'] if e['still'])
+        e['still'] = False; d['stokes'] = [s]
+
+    def m_stokes_closed_called_open(d):         # a surface with no boundary reported as having one
+        s = only(d, 'stokes', lambda s: s['closed'])
+        s = copy.deepcopy(s); s['closed'] = False; d['stokes'] = [s]
+
+    def m_divergence_face_inward(d):            # one face of the boundary left facing inward
+        s = only(d, 'divergence', lambda s: s['solid'] == 'cylinder' and s['F'] == ['0', '0', 'z'])
+        s = copy.deepcopy(s)
+        p = next(p for p in s['pieces'] if p['result'] and abs(p['result']['value'] or 0) > 1e-6)
+        p['reversed'] = not p['reversed']; d['divergence'] = [s]
+
+    def m_divergence_wrong_solid(d):            # the volume side read off a solid of another size
+        a = only(d, 'divergence', lambda s: s['solid'] == 'ball' and s['F'] == ['x', 'y', 'z'] and s['values']['R'] == 1)
+        b = only(d, 'divergence', lambda s: s['solid'] == 'ball' and s['F'] == ['x', 'y', 'z'] and s['values']['R'] == 1.5)
+        a = copy.deepcopy(a); a['volumeSide'] = dict(b['volumeSide']); d['divergence'] = [a]
+
+    def m_divergence_double_counted(d):         # the boundary side twice as big
+        s = only(d, 'divergence', lambda s: s['solid'] == 'box' and s['F'] == ['x', 'y', 'z'])
+        s = copy.deepcopy(s)
+        s['boundarySide'] = {**s['boundarySide'], 'kind': 'approx', 'text': None, 'value': s['boundarySide']['value'] * 2, 'error': 1e-12}
+        d['divergence'] = [s]
+
+    def m_divergence_div_for_curl(d):           # the z component of the curl reported as the divergence
+        s = only(d, 'divergence', lambda s: s['F'] == ['-y', 'x', '0'] and s['solid'] == 'ball')
+        s = copy.deepcopy(s); s['div'] = '2'; d['divergence'] = [s]
+
+    def m_activity_boundary_depends_on_k(d):    # the flux of the curl made to depend on the cap
+        cases = [c for c in d['activities']['boundary'] if c['in']['field'] != 'lift' and abs(c['in']['k']) > 0.1]
+        c = copy.deepcopy(cases[0]); c['out']['fluxCurl'] = c['out']['fluxCurl'] * (1 + c['in']['k'])
+        d['activities'] = {'fluid': [], 'paths': [], 'boundary': [c]}
+
+    def m_activity_boundary_volume(d):          # the volume taken as the area of the disc
+        cases = [c for c in d['activities']['boundary'] if abs(c['in']['k']) > 0.1]
+        c = copy.deepcopy(cases[0]); c['out']['volume'] = 3.141592653589793
+        d['activities'] = {'fluid': [], 'paths': [], 'boundary': [c]}
+
     def m_activity_flux_per_area(d):            # flux ÷ area reported as the curl
-        a = d['activities']['fluid'][2]; a['out']['fluxPerArea'] = a['out']['curl']; d['activities'] = {'fluid': [a], 'paths': []}
+        a = d['activities']['fluid'][2]; a['out']['fluxPerArea'] = a['out']['curl']; d['activities'] = {'fluid': [a], 'paths': [], 'boundary': []}
 
     def m_activity_paths_radius(d):             # the vortex's work made to depend on the radius
         cases = [c for c in d['activities']['paths'] if c['in']['field'] == 'vortex']
-        c = cases[0]; c['out']['work'] = c['out']['work'] * c['in']['r']; d['activities'] = {'fluid': [], 'paths': [c]}
+        c = cases[0]; c['out']['work'] = c['out']['work'] * c['in']['r']; d['activities'] = {'fluid': [], 'paths': [c], 'boundary': []}
 
     def m_activity_loop_not_2pi(d):             # the loop round the hole reported as something else
         cases = [c for c in d['activities']['paths'] if c['in']['field'] == 'vortex']
-        c = cases[0]; c['out']['loopShortLong'] = 3.0; d['activities'] = {'fluid': [], 'paths': [c]}
+        c = cases[0]; c['out']['loopShortLong'] = 3.0; d['activities'] = {'fluid': [], 'paths': [c], 'boundary': []}
 
     return [v for k, v in sorted(locals().items()) if k.startswith('m_')]
 
@@ -235,7 +301,7 @@ def main():
             if k not in touched:
                 d[k] = []
         if d.get('activities') == data.get('activities'):
-            d['activities'] = {'fluid': [], 'paths': []}
+            d['activities'] = {'fluid': [], 'paths': [], 'boundary': []}
         C = K.run(d)
         if C.failures:
             caught += 1

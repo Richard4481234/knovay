@@ -21,7 +21,14 @@ export const SPACE = ['x', 'y', 'z'];
 // field(['-y', 'x']) or field(['-y', 'x', '0.3']); two sources make a plane field, three a space field.
 export function field(srcs, variables = srcs.length === 2 ? PLANE : SPACE) {
   if (srcs.length !== variables.length) throw new S.SymError('A field needs one component for each variable.');
-  const comps = srcs.map((s) => S.fromText(String(s), variables));
+  return fieldFrom(srcs.map((s) => S.fromText(String(s), variables)), variables, srcs.map(String));
+}
+
+// The same field built from expressions that are already in hand, such as the curl of another field. Writing those
+// out as text and reading them back loses nothing mathematically but can be refused as too large, so a field derived
+// from another is built this way.
+export function fieldFrom(comps, variables = comps.length === 2 ? PLANE : SPACE, srcs = null) {
+  if (comps.length !== variables.length) throw new S.SymError('A field needs one component for each variable.');
   const planar = variables.length === 2;
   const conditions = S.mergeConditions(...comps.map((c) => c.conditions));
   const fs = comps.map((c) => S.compileFloat(c, variables));
@@ -37,7 +44,7 @@ export function field(srcs, variables = srcs.length === 2 ? PLANE : SPACE) {
     });
   const inside = domainDecider(conditions, variables, { depth: 10 });
   return {
-    srcs: srcs.map(String), comps, variables, planar, conditions, jac, div, curl,
+    srcs: srcs || comps.map((c) => S.pretty(c.expr)), comps, variables, planar, conditions, jac, div, curl,
     // the field at a point, as floating point; null where it is not defined
     F: (p) => { const v = fs.map((f) => f(p)); return v.every(Number.isFinite) ? v : null; },
     // 'inside', 'outside' or 'meets': whether the field is defined on a box, decided by interval arithmetic

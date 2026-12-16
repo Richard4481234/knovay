@@ -94,7 +94,8 @@ function overParameters(E, bounds, srf, opts = {}) {
   if (parsed.error || !parsed.region) return { result: { kind: 'unresolved', reason: parsed.error || 'the parameter rectangle could not be read' }, spec };
   const expr = toXY(E.expr);
   const F = { expr, conditions: S.mergeConditions((E.conditions || []).map((c) => ({ ...c, expr: toXY(c.expr) })), S.domain(expr)), variables: XY, formulaOnly: true };
-  return { result: integrateRegion(parsed.region, F, { budget: opts.budget || 300000 }), spec };
+  // regions.integrate takes the evaluation budget as maxEval, not budget
+  return { result: integrateRegion(parsed.region, F, { maxEval: opts.budget || 1500000 }), spec };
 }
 // a bound written in u becomes the same bound written in x
 const renameText = (text, u) => String(text).replace(new RegExp(`\\b${u}\\b`, 'g'), 'x');

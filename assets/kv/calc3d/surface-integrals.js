@@ -60,7 +60,7 @@ const line = (r) => (r == null ? '—' : r.kind === 'exact' ? `${r.text} (exact)
 
 function compute() {
   setText($('#c3-status'), 'Working it out…');
-  const opts = { budget: 400000 };
+  const opts = { };
   if (kind === 'flux') {
     result = fluxIntegral(srf, fld, bounds, { reversed, ...opts });
     flipped = fluxIntegral(srf, fld, bounds, { reversed: !reversed, ...opts });

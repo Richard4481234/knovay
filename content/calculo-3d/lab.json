@@ -26,7 +26,10 @@
       "saddle",
       "box",
       "order2",
-      "unwrap"
+      "unwrap",
+      "fluid",
+      "paths",
+      "boundary"
     ],
     "hubModule": "assets/kv/calc3d/hub.js",
     "facts": [
@@ -606,6 +609,48 @@
       "script": "assets/kv/calc3d/surface-integrals.js",
       "group": "Vector calculus",
       "application": "how much of a flow passes through a surface, and how much of a quantity spread over a surface there is in all"
+    },
+    {
+      "slug": "stokes-theorem",
+      "title": "Stokes’ theorem",
+      "section": "Vector calculus",
+      "level": "Advanced",
+      "description": "Compute the flux of the curl through a surface and the work round the curve that bounds it, each from its own definition, and see why two surfaces with the same edge give the same answer — and why a closed surface gives zero.",
+      "lede": "The right-hand side never looks at the surface, only at its edge. Everything surprising about this theorem follows from that.",
+      "keywords": [
+        "Stokes theorem",
+        "curl",
+        "flux of the curl",
+        "boundary curve",
+        "orientation",
+        "closed surface",
+        "induced orientation",
+        "circulation"
+      ],
+      "script": "assets/kv/calc3d/stokes-theorem.js",
+      "group": "Vector calculus",
+      "application": "why the circulation round a loop depends on the loop and not on the surface spanning it"
+    },
+    {
+      "slug": "divergence-theorem",
+      "title": "The divergence theorem",
+      "section": "Vector calculus",
+      "level": "Advanced",
+      "description": "Integrate the divergence through a solid and the flux out through every piece of its boundary, each from its own definition, and see what it takes to turn each piece outward.",
+      "lede": "Everything the field makes inside has to leave through the surface. The hard part is not the theorem; it is making sure every piece of the boundary faces out.",
+      "keywords": [
+        "divergence theorem",
+        "Gauss theorem",
+        "flux",
+        "divergence",
+        "closed surface",
+        "outward normal",
+        "solid region",
+        "triple integral"
+      ],
+      "script": "assets/kv/calc3d/divergence-theorem.js",
+      "group": "Vector calculus",
+      "application": "why what a source produces inside a region must show up as flow across its surface"
     }
   ],
   "groups": [
@@ -1011,6 +1056,36 @@
         "Say which of the two changes sign when the surface is turned the other way out, and why.",
         "Tell the unit normal n apart from the vector area element dS.",
         "Read a flux of zero correctly: a field tangent everywhere, or contributions that cancel."
+      ]
+    },
+    {
+      "title": "Stokes’ theorem",
+      "explorer": "stokes-theorem",
+      "prerequisites": [
+        "Surface integrals and flux, and the orientation a surface needs.",
+        "Line integrals and work.",
+        "Green’s theorem, which is this one flattened into the plane."
+      ],
+      "objectives": [
+        "State Stokes’ theorem and say how the boundary’s direction is fixed by the surface’s normal.",
+        "Explain why two surfaces with the same boundary give the same flux of the curl.",
+        "Say why both sides are zero for a closed surface, without claiming the curl is zero.",
+        "Identify the edges of a parameterization that are a single point or a seam."
+      ]
+    },
+    {
+      "title": "The divergence theorem",
+      "explorer": "divergence-theorem",
+      "prerequisites": [
+        "Surface integrals and flux.",
+        "Triple integrals in Cartesian, cylindrical and spherical coordinates.",
+        "Divergence, from the vector fields explorer."
+      ],
+      "objectives": [
+        "State the divergence theorem and say what each side measures.",
+        "Turn each piece of a boundary outward, and say how to tell which way r_u × r_v already points.",
+        "Explain why a divergence-free field has zero flux out of every closed surface without the flux through each piece being zero.",
+        "Use a field with divergence 1 to read a volume off a flux."
       ]
     }
   ]

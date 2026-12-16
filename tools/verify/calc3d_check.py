@@ -616,6 +616,265 @@ def check_surface(C, D):
             compare_result(C, 'surface flux reversed', row['reversed'], back, f'{name}, F = {row["F"]} the other way out')
 
 
+def check_stokes(C, D):
+    """Stokes’ theorem (work package 3D.4). Both sides are recomputed here from the sources, independently of each
+    other and of the engine: the left from SymPy’s own curl and cross product, the right by travelling the four
+    edges of the rectangle of parameters anticlockwise and carrying them onto the surface. The verdicts on edges
+    that are a single point or a seam are checked against SymPy, not taken on trust."""
+    U, V, Tt = sp.symbols('u v t', real=True)
+    syms = dict(SYMS, u=U, v=V, t=Tt)
+
+    def PS(src):
+        return sp.sympify(str(src).replace('−', '-').replace('^', '**').replace('·', '*'), locals=syms, rational=True)
+
+    for Sc in D.get('stokes', []):
+        name = f'{Sc["surface"]}, F = {Sc["F"]}{" reversed" if Sc["reversed"] else ""}'
+        r = [PS(t) for t in Sc['srcs']]
+        ru = [sp.diff(c, U) for c in r]
+        rv = [sp.diff(c, V) for c in r]
+        cross = [sp.simplify(ru[1] * rv[2] - ru[2] * rv[1]), sp.simplify(ru[2] * rv[0] - ru[0] * rv[2]), sp.simplify(ru[0] * rv[1] - ru[1] * rv[0])]
+        Fc = [PS(t) for t in Sc['F']]
+        curl = [sp.simplify(sp.diff(Fc[2], Y) - sp.diff(Fc[1], Z)), sp.simplify(sp.diff(Fc[0], Z) - sp.diff(Fc[2], X)), sp.simplify(sp.diff(Fc[1], X) - sp.diff(Fc[0], Y))]
+        for i in range(3):
+            C.exact('stokes curl', zero(sp.simplify(PS(Sc['curl'][i]) - curl[i])), f'{name}: curl[{i}] is {Sc["curl"][i]} but SymPy says {curl[i]}')
+        a, b = PS(Sc['u'][0]), PS(Sc['u'][1])
+        c, d = PS(Sc['v'][0]), PS(Sc['v'][1])
+        sub = {X: r[0], Y: r[1], Z: r[2]}
+        integrand = sp.simplify(sum(curl[i].subs(sub) * cross[i] for i in range(3)))
+        if Sc['reversed']:
+            integrand = -integrand
+        left = double_integral(integrand, U, a, b, V, c, d)
+        compare_result(C, 'stokes surface side', Sc['surfaceSide'], left, f'{name}: the flux of the curl')
+
+        # the four edges of the rectangle, anticlockwise, carried onto the surface
+        want_edges = [
+            ('the bottom edge', {U: a + (b - a) * Tt, V: c}),
+            ('the right edge', {U: b, V: c + (d - c) * Tt}),
+            ('the top edge', {U: b - (b - a) * Tt, V: d}),
+            ('the left edge', {U: a, V: d - (d - c) * Tt}),
+        ]
+        pieces, got_closed = [], True
+        for (want_name, swap), e in zip(want_edges, Sc['edges']):
+            C.exact('stokes edge order', e['name'] == want_name, f'{name}: edge is called {e["name"]} where the anticlockwise order gives {want_name}')
+            comps = [sp.simplify(c_.subs(swap)) for c_ in r]
+            for i in range(3):
+                C.exact('stokes edge curve', zero(sp.simplify(PS(e['exprs'][i]) - comps[i])),
+                        f'{name}, {want_name}: component {i} is {e["exprs"][i]} but SymPy says {comps[i]}')
+            still = all(sp.simplify(sp.diff(c_, Tt)) == 0 for c_ in comps)
+            C.exact('stokes edge is a point', bool(e['still']) == still,
+                    f'{name}, {want_name}: called {"a point" if e["still"] else "a curve"} but SymPy says it is {"constant" if still else "not constant"}')
+            if not still:
+                got_closed = got_closed and bool(e['seam'])
+            # the truth for this edge, computed on its own
+            if still:
+                truth = sp.Integer(0)
+            else:
+                dr = [sp.diff(c_, Tt) for c_ in comps]
+                g = sp.simplify(sum(Fc[i].subs({X: comps[0], Y: comps[1], Z: comps[2]}) * dr[i] for i in range(3)))
+                truth = single_integral(g, Tt, sp.Integer(0), sp.Integer(1))
+            if truth is None:
+                C.skip('stokes edge integral', f'{name}, {want_name}: the integral could not be found here')
+                pieces = None
+                continue
+            if Sc['reversed'] and truth != 0:
+                truth = -truth
+            compare_result(C, 'stokes edge integral', e['result'], truth, f'{name}, {want_name}')
+            if pieces is not None:
+                pieces.append(truth)
+        C.exact('stokes closed surface', bool(Sc['closed']) == got_closed,
+                f'{name}: called {"closed" if Sc["closed"] else "open"} but the edges say otherwise')
+        if pieces is not None and len(pieces) == 4:
+            total = add_truths(pieces)
+            compare_result(C, 'stokes boundary side', Sc['boundarySide'], total, f'{name}: the work round the boundary')
+
+
+# The solids of the divergence theorem, written here as iterated integrals in SymPy, independently of the engine's
+# own description of them. Each returns (integrand factor, variables and bounds) for ∭ f dV.
+def solid_integral(f, solid, vals):
+    R1, PH, TH, RR, ZZ = sp.symbols('rho phi theta r zz', positive=False)
+    if solid == 'box':
+        a, h = sp.nsimplify(vals['a']), sp.nsimplify(vals['h'])
+        return triple(f, [(X, -a, a), (Y, -a, a), (Z, -h, h)])
+    if solid == 'ball':
+        R = sp.nsimplify(vals['R'])
+        g = f.subs({X: R1 * sp.sin(PH) * sp.cos(TH), Y: R1 * sp.sin(PH) * sp.sin(TH), Z: R1 * sp.cos(PH)}) * R1 ** 2 * sp.sin(PH)
+        return triple(g, [(R1, 0, R), (PH, 0, sp.pi), (TH, 0, 2 * sp.pi)])
+    if solid == 'halfBall':
+        R = sp.nsimplify(vals['R'])
+        g = f.subs({X: R1 * sp.sin(PH) * sp.cos(TH), Y: R1 * sp.sin(PH) * sp.sin(TH), Z: R1 * sp.cos(PH)}) * R1 ** 2 * sp.sin(PH)
+        return triple(g, [(R1, 0, R), (PH, 0, sp.pi / 2), (TH, 0, 2 * sp.pi)])
+    if solid == 'cylinder':
+        R, h = sp.nsimplify(vals['R']), sp.nsimplify(vals['h'])
+        g = f.subs({X: RR * sp.cos(TH), Y: RR * sp.sin(TH), Z: ZZ}) * RR
+        return triple(g, [(ZZ, 0, h), (RR, 0, R), (TH, 0, 2 * sp.pi)])
+    if solid == 'cone':
+        R, h = sp.nsimplify(vals['R']), sp.nsimplify(vals['h'])
+        g = f.subs({X: RR * sp.cos(TH), Y: RR * sp.sin(TH), Z: ZZ}) * RR
+        return triple(g, [(ZZ, h * RR / R, h), (RR, 0, R), (TH, 0, 2 * sp.pi)])
+    return None
+
+
+def triple(g, order):
+    """∭ g over the given variables and bounds, exactly where SymPy manages it in the time allowed, else by mpmath."""
+    try:
+        with time_limit(25):
+            out = g
+            for (v, lo, hi) in order:
+                out = sp.integrate(sp.simplify(out), (v, lo, hi))
+            if out.is_number and out.is_finite and not out.has(sp.Integral):
+                return sp.nsimplify(out)
+    except (ValueError, TypeError, NotImplementedError, sp.PolynomialError, AttributeError, TimeoutError):
+        pass
+    try:
+        vs = [v for (v, _, _) in order]
+        fn = sp.lambdify(vs, g, 'mpmath')
+        n = len(order)
+
+        def nest(level, fixed):
+            lo, hi = order[level][1], order[level][2]
+            lo = sp.lambdify(vs[:level], lo, 'mpmath')(*fixed) if order[level][1].free_symbols else mpmath.mpf(str(sp.N(lo, 30)))
+            hi = sp.lambdify(vs[:level], hi, 'mpmath')(*fixed) if order[level][2].free_symbols else mpmath.mpf(str(sp.N(hi, 30)))
+            if level == n - 1:
+                return mpmath.quad(lambda t: fn(*fixed, t), [mpmath.mpf(str(lo)), mpmath.mpf(str(hi))])
+            return mpmath.quad(lambda t: nest(level + 1, fixed + [t]), [mpmath.mpf(str(lo)), mpmath.mpf(str(hi))])
+
+        return nest(0, [])
+    except (ValueError, TypeError, ZeroDivisionError, ArithmeticError, NameError):
+        return None
+
+
+def check_divergence(C, D):
+    """The divergence theorem (work package 3D.4). The volume side is recomputed from this file's own description of
+    each solid, never from the engine's; the boundary side is recomputed face by face from the exported
+    parameterizations, with the engine's outward choice applied and then checked geometrically: stepping a little way
+    along the chosen normal from a point of the face must leave the solid."""
+    U, V = sp.symbols('u v', real=True)
+    syms = dict(SYMS, u=U, v=V)
+
+    def PS(src):
+        return sp.sympify(str(src).replace('−', '-').replace('^', '**').replace('·', '*'), locals=syms, rational=True)
+
+    for Sc in D.get('divergence', []):
+        name = f'{Sc["solid"]} {Sc["values"]}, F = {Sc["F"]}'
+        Fc = [PS(t) for t in Sc['F']]
+        div = sp.simplify(sp.diff(Fc[0], X) + sp.diff(Fc[1], Y) + sp.diff(Fc[2], Z))
+        C.exact('divergence div', zero(sp.simplify(PS(Sc['div']) - div)), f'{name}: div is {Sc["div"]} but SymPy says {div}')
+        truth = solid_integral(div, Sc['solid'], Sc['values'])
+        if truth is None:
+            C.skip('divergence volume side', f'{name}: the triple integral could not be found here')
+        else:
+            compare_result(C, 'divergence volume side', Sc['volumeSide'], truth, f'{name}: the integral of the divergence')
+        pieces = []
+        for p in Sc['pieces']:
+            r = [PS(t) for t in p['srcs']]
+            ru = [sp.diff(c, U) for c in r]
+            rv = [sp.diff(c, V) for c in r]
+            cross = [sp.simplify(ru[1] * rv[2] - ru[2] * rv[1]), sp.simplify(ru[2] * rv[0] - ru[0] * rv[2]), sp.simplify(ru[0] * rv[1] - ru[1] * rv[0])]
+            sign = -1 if p['reversed'] else 1
+            integrand = sp.simplify(sign * sum(Fc[i].subs({X: r[0], Y: r[1], Z: r[2]}) * cross[i] for i in range(3)))
+            a, b = PS(p['u'][0]), PS(p['u'][1])
+            c, d = PS(p['v'][0]), PS(p['v'][1])
+            face = double_integral(integrand, U, a, b, V, c, d)
+            if face is None:
+                C.skip('divergence face', f'{name}, {p["name"]}: the integral could not be found here')
+                pieces = None
+                continue
+            compare_result(C, 'divergence face', p['result'], face, f'{name}, {p["name"]}')
+            check_outward(C, name, {**p, '_solid': Sc['solid'], '_values': Sc['values']}, r, cross, sign, a, b, c, d, U, V)
+            if pieces is not None:
+                pieces.append(face)
+        if pieces is not None and len(pieces) == len(Sc['pieces']):
+            compare_result(C, 'divergence boundary side', Sc['boundarySide'], add_truths(pieces), f'{name}: the flux out through the boundary')
+
+
+def check_outward(C, name, p, r, cross, sign, a, b, c, d, U, V):
+    """Is the side the engine chose really the outward one? Take a point of the face, step a short way along the
+    chosen normal, and ask whether that point is inside the solid. This is geometry, not the theorem."""
+    mid = {U: (a + b) / 2, V: (c + d) / 2}
+    try:
+        base = [num(c_, mid) for c_ in r]
+        nrm = [num(c_, mid) for c_ in cross]
+    except (TypeError, ValueError):
+        C.skip('divergence outward', f'{name}, {p["name"]}: the normal could not be evaluated at the middle')
+        return
+    if any(v is None for v in base + nrm):
+        C.skip('divergence outward', f'{name}, {p["name"]}: the normal is not defined at the middle of this face')
+        return
+    L = mpmath.sqrt(sum(v ** 2 for v in nrm))
+    if L == 0:
+        C.skip('divergence outward', f'{name}, {p["name"]}: the normal vanishes at the middle of this face')
+        return
+    step = mpmath.mpf('0.004')
+    out = [base[i] + sign * step * nrm[i] / L for i in range(3)]
+    inn = [base[i] - sign * step * nrm[i] / L for i in range(3)]
+    C.exact('divergence outward', (not inside_solid(out, p)) and inside_solid(inn, p),
+            f'{name}, {p["name"]}: stepping along the chosen normal does not leave the solid')
+
+
+def inside_solid(q, p):
+    """Membership of the solid this face belongs to, written here from the solid's own shape."""
+    x, y, z = [float(v) for v in q]
+    s, vals = p['_solid'], p['_values']
+    if s == 'box':
+        a, h = vals['a'], vals['h']
+        return abs(x) <= a and abs(y) <= a and abs(z) <= h
+    if s == 'ball':
+        return x * x + y * y + z * z <= vals['R'] ** 2
+    if s == 'halfBall':
+        return x * x + y * y + z * z <= vals['R'] ** 2 and z >= 0
+    if s == 'cylinder':
+        return x * x + y * y <= vals['R'] ** 2 and 0 <= z <= vals['h']
+    if s == 'cone':
+        R, h = vals['R'], vals['h']
+        return x * x + y * y <= R * R and (h * (x * x + y * y) ** 0.5) / R <= z <= h
+    return False
+
+
+def double_integral(integrand, U, a, b, V, c, d):
+    """∬ over a rectangle of parameters: exactly where SymPy manages it in the time allowed, else by mpmath."""
+    try:
+        with time_limit(20):
+            exact = sp.integrate(sp.integrate(sp.simplify(integrand), (U, a, b)), (V, c, d))
+            if exact.is_number and exact.is_finite and not exact.has(sp.Integral):
+                return sp.nsimplify(exact)
+    except (ValueError, TypeError, NotImplementedError, sp.PolynomialError, AttributeError, TimeoutError):
+        pass
+    try:
+        f = sp.lambdify((U, V), integrand, 'mpmath')
+        return mpmath.quad(lambda uu: mpmath.quad(lambda vv: f(uu, vv), [mpmath.mpf(str(sp.N(c, 30))), mpmath.mpf(str(sp.N(d, 30)))]),
+                           [mpmath.mpf(str(sp.N(a, 30))), mpmath.mpf(str(sp.N(b, 30)))])
+    except (ValueError, TypeError, ZeroDivisionError, ArithmeticError, NameError):
+        return None
+
+
+def single_integral(g, T_, lo, hi):
+    try:
+        with time_limit(20):
+            exact = sp.integrate(sp.simplify(g), (T_, lo, hi))
+            if exact.is_number and exact.is_finite and not exact.has(sp.Integral):
+                return sp.nsimplify(exact)
+    except (ValueError, TypeError, NotImplementedError, sp.PolynomialError, AttributeError, TimeoutError):
+        pass
+    try:
+        f = sp.lambdify(T_, g, 'mpmath')
+        return mpmath.quad(f, [mpmath.mpf(str(sp.N(lo, 30))), mpmath.mpf(str(sp.N(hi, 30)))])
+    except (ValueError, TypeError, ZeroDivisionError, ArithmeticError, NameError):
+        return None
+
+
+def add_truths(pieces):
+    """The sum of the pieces, kept symbolic where every piece is symbolic so that an exact claim is compared exactly."""
+    if all(not isinstance(t, mpmath.mpf) for t in pieces):
+        return sp.simplify(sum(pieces))
+    total = mpmath.mpf(0)
+    for t in pieces:
+        v = t if isinstance(t, mpmath.mpf) else num(t)
+        if v is None:
+            return None
+        total += v
+    return total
+
+
 @contextlib.contextmanager
 def time_limit(seconds):
     """Stop a symbolic integration that will not finish. Only available on the main thread of a POSIX system; where
@@ -674,17 +933,55 @@ def check_activities(C, D):
             C.floating('activity paths the loop round the hole', mpmath.mpf(str(st['loopShortLong'])), 2 * mpmath.pi, mpmath.mpf('1e-9'), str(v))
 
 
+def check_boundary_activity(C, D):
+    """"The boundary tells the story": the caps z = k(1 − x² − y²) on the unit circle. Everything is recomputed here
+    from the definitions, with SymPy doing the integrals, and nothing is taken from the simulation."""
+    K, RHO, TH = sp.symbols('k rho theta', real=True)
+    for case in D.get('activities', {}).get('boundary', []):
+        v, st = case['in'], case['out']
+        k = sp.nsimplify(v['k'])
+        spin, lift = v['field'] != 'lift', v['field'] != 'spin'
+        F = [(-Y if spin else sp.Integer(0)), (X if spin else sp.Integer(0)), (Z if lift else sp.Integer(0))]
+        curl_z = sp.simplify(sp.diff(F[1], X) - sp.diff(F[0], Y))
+        div = sp.simplify(sp.diff(F[0], X) + sp.diff(F[1], Y) + sp.diff(F[2], Z))
+        C.floating('activity boundary curl', mpmath.mpf(str(st['curlZ'])), num(curl_z) or mpmath.mpf(0), mpmath.mpf('1e-12'), str(v))
+        C.floating('activity boundary divergence', mpmath.mpf(str(st['div'])), num(div) or mpmath.mpf(0), mpmath.mpf('1e-12'), str(v))
+        # ∬ curl F · dS over the cap, in polar coordinates: the cross product is (2kx, 2ky, 1), so only the z part counts
+        flux_curl = sp.integrate(sp.integrate(curl_z * RHO, (RHO, 0, 1)), (TH, 0, 2 * sp.pi))
+        C.floating('activity boundary flux of the curl', mpmath.mpf(str(st['fluxCurl'])), num(flux_curl), mpmath.mpf('1e-9'), str(v))
+        # ∮ F · dr round the unit circle, computed on its own from the parameterization
+        t = sp.Symbol('t', real=True)
+        circle = [sp.cos(t), sp.sin(t), sp.Integer(0)]
+        dr = [sp.diff(c, t) for c in circle]
+        work = sp.integrate(sp.simplify(sum(F[i].subs({X: circle[0], Y: circle[1], Z: circle[2]}) * dr[i] for i in range(3))), (t, 0, 2 * sp.pi))
+        C.floating('activity boundary work round the circle', mpmath.mpf(str(st['work'])), num(work), mpmath.mpf('1e-9'), str(v))
+        # the solid between the flat disc and the cap, and the flux out of the closed surface
+        volume = sp.integrate(sp.integrate(sp.Abs(k) * (1 - RHO ** 2) * RHO, (RHO, 0, 1)), (TH, 0, 2 * sp.pi))
+        C.floating('activity boundary volume', mpmath.mpf(str(st['volume'])), num(volume), mpmath.mpf('1e-9'), str(v))
+        C.floating('activity boundary integral of the divergence', mpmath.mpf(str(st['divVolume'])), num(sp.simplify(div * volume)), mpmath.mpf('1e-9'), str(v))
+        # outward through the cap: with z = k(1 − r²) and the cross product (2kx, 2ky, 1), F · dS = k(1 − r²) for the
+        # lift, taken with the outward side, which is up when k > 0 and down when k < 0; the flat disc carries nothing
+        cap = sp.integrate(sp.integrate((k if lift else sp.Integer(0)) * (1 - RHO ** 2) * RHO * sp.sign(k), (RHO, 0, 1)), (TH, 0, 2 * sp.pi))
+        C.floating('activity boundary flux out of the cap', mpmath.mpf(str(st['fluxCap'])), num(cap) if num(cap) is not None else mpmath.mpf(0), mpmath.mpf('1e-9'), str(v))
+        C.floating('activity boundary flux out of the closed surface', mpmath.mpf(str(st['fluxClosed'])),
+                   (num(cap) if num(cap) is not None else mpmath.mpf(0)), mpmath.mpf('1e-9'), str(v))
+        C.exact('activity boundary the two sides agree', st['sidesAgree'] == 1, f'{v}: the simulation says the sides disagree')
+
+
 def run(D):
     C = C3D('calc3d')
     check_fields(C, D)
     check_flow(C, D)
     check_line(C, D)
     check_surface(C, D)
+    check_stokes(C, D)
+    check_divergence(C, D)
     check_potential(C, D)
     check_verify(C, D)
     check_antiderivative(C, D)
     check_green(C, D)
     check_activities(C, D)
+    check_boundary_activity(C, D)
     return C
 
 

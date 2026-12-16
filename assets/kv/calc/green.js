@@ -120,7 +120,8 @@ function areaIntegral(E, region, opts = {}) {
   if (parsed.error || !parsed.region) return { result: unresolved(parsed.error || 'the region could not be read'), spec };
   const expr = spec.rewrite(E.expr);
   const F = { expr, conditions: S.mergeConditions(E.conditions || [], S.domain(expr)), variables: spec.vars, formulaOnly: true };
-  return { result: integrateRegion(parsed.region, F, { budget: opts.budget || 240000 }), spec, region: parsed.region };
+  // regions.integrate takes the evaluation budget as maxEval; the page's slider is that budget
+  return { result: integrateRegion(parsed.region, F, { maxEval: opts.budget || 1500000 }), spec, region: parsed.region };
 }
 export const curlArea = (fld, region, opts) => areaIntegral(fld.curl, region, opts);
 export const divArea = (fld, region, opts) => areaIntegral(fld.div, region, opts);

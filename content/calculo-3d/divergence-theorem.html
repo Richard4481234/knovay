@@ -1,0 +1,64 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to work out the two sides. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The solid, the pieces of its boundary, and the field crossing them</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> Each piece of the boundary is coloured by what it contributes to the flux: bright where the field leaves the solid, red where it enters. Short grey arrows are the outward normals — <b>every piece has to be turned outward separately</b>, and a piece with its arrows pointing in would change the answer. Orange arrows are the field itself.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-set-h">
+    <h2 id="c3-set-h" class="la-h2">The field and the solid</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-P">F: P =</label><input class="c3-input" id="c3-P" value="x" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg">
+    <label class="c3-label" for="c3-Q">Q =</label><input class="c3-input" id="c3-Q" value="y" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg">
+    <label class="c3-label" for="c3-R">R =</label><input class="c3-input" id="c3-R" value="z" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg">
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <label class="c3-label" for="c3-solid">Solid</label>
+    <select id="c3-solid" class="c3-select c3-iselect"></select>
+    <div id="c3-params"></div>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt>div F</dt><dd id="c3-div"></dd>
+      <dt>∭ (div F) dV through the inside</dt><dd id="c3-left" aria-live="polite"></dd>
+      <dt>∯ F · dS out through the boundary</dt><dd id="c3-right" aria-live="polite"></dd>
+      <dt>The two together</dt><dd id="c3-cmp" aria-live="polite"></dd>
+      <dt>Does the theorem apply here?</dt><dd id="c3-hyp"></dd>
+    </dl>
+    <h2 class="la-h2">The boundary, piece by piece</h2>
+    <p class="la-help">The flux out through each piece on its own. They add up to the right-hand side; a piece turned the wrong way would be the easiest way to break this.</p>
+    <ul class="c3-pieces" id="c3-pieces"></ul>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this example</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="divergence-free"><b>Nothing accumulates.</b> Find a field of your own whose divergence is zero everywhere, and check that the flux out of every solid here is zero — while the flux through individual pieces is not. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="volume-by-flux"><b>Measure a volume with a flux.</b> Choose a field whose divergence is exactly 1, so that the flux out through the boundary is the solid's volume, and read a volume off the right-hand side. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="one-piece-carries"><b>One piece does all the work.</b> Find a field and a solid where a single piece of the boundary carries the whole flux and the others contribute nothing. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: what is made inside, and what leaves through the surface</summary>
+  <h3>What the theorem says</h3>
+  <p>For a solid E whose boundary ∂E is a closed surface taken outward,</p>
+  <p class="la-math">∭<sub>E</sub> (div F) dV = ∯<sub>∂E</sub> F · dS,</p>
+  <p>provided F has continuous partial derivatives on all of E. In words: everything the field makes inside has to leave through the surface, and everything that leaves was made inside.</p>
+  <h3>Why divergence is the right thing on the left</h3>
+  <p>Divide the solid into small boxes. The flux out of a box is about (div F) × its volume — that is what divergence measures. Add the boxes up, and every shared wall is counted twice, once out of one box and once into its neighbour, so the two cancel. Only the outside walls survive, and those make up the boundary. The theorem is that bookkeeping done exactly.</p>
+  <p>The same argument explains Stokes' theorem one dimension down, and Green's theorem one further still. They are three sizes of the same idea.</p>
+  <h3>Outward is not a detail</h3>
+  <p>The right-hand side is a flux, so each piece of the boundary needs a side, and here that side is <b>outward</b> for every piece. A cylinder is three pieces — a curved side and two flat caps — and the cross product r<sub>u</sub> × r<sub>v</sub> happens to point outward on some and inward on others, depending only on how each piece was parameterized. Each one must be checked and turned if necessary. This page shows every piece's own flux, with its normals drawn, so you can see which way each is facing.</p>
+  <h3>A field with no divergence</h3>
+  <p>If div F = 0 everywhere, the right-hand side is 0 for <b>every</b> closed surface. That does not mean nothing crosses the boundary: individual pieces can carry large fluxes that cancel. The list of pieces on this page makes the difference visible — zero as a sum of zeros, or zero as a sum of large opposite numbers.</p>
+  <h3>Measuring a volume with a flux</h3>
+  <p>Choose F with div F = 1 — for instance (x, 0, 0), or (x + y + z)/3 spread across the three components — and the theorem says the flux out through the boundary <i>is</i> the volume of the solid. It is a strange way round to compute a volume, and it is exactly how a planimeter and a flow meter work.</p>
+  <h3>What this page does and does not show</h3>
+  <p>The two sides are computed independently: the left as a triple integral over the solid, through the same machinery as the triple-integral explorers; the right as a sum of surface integrals over the boundary pieces, each parameterized by hand. Neither is derived from the other or from the theorem. Agreement is a check, not a proof, and where either side is an estimate the page says so and gives the error.</p>
+  </details>
+</div></section>

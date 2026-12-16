@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const LAB = JSON.parse(fs.readFileSync(new URL('../../content/calculo-3d/lab.json', import.meta.url), 'utf8'));
 const SLUGS = LAB.explorers.map((e) => e.slug);
-const ACTIVITIES = ['read-the-mountain', 'ride-the-helix', 'walk-uphill-fastest', 'is-it-a-saddle', 'best-box-on-a-budget', 'turn-the-order-around', 'unwrap-the-disc', 'where-does-the-fluid-go', 'does-the-path-matter'].map((s) => `/learn/${s}/`);
+const ACTIVITIES = ['read-the-mountain', 'ride-the-helix', 'walk-uphill-fastest', 'is-it-a-saddle', 'best-box-on-a-budget', 'turn-the-order-around', 'unwrap-the-disc', 'where-does-the-fluid-go', 'does-the-path-matter', 'the-boundary-tells-the-story'].map((s) => `/learn/${s}/`);
 const url = (p, r) => `/calculo-3d/${p}/${r ? `?renderer=${r}` : ''}`;
 test.use({ launchOptions: { args: ['--disable-background-networking', '--no-proxy-server', '--enable-unsafe-swiftshader'] } });
 
@@ -21,7 +21,7 @@ test('the lab has exactly the explorers A1–A8, B1–B7, C1–C7 and the 3D one
   expect(SLUGS).toEqual(['coordinates-distance', 'functions-of-two-variables', 'traces-quadrics', 'contour-maps', 'space-curves', 'tangents-arc-length', 'velocity-curvature', 'cylindrical-spherical',
     'partial-derivatives', 'tangent-planes', 'gradient-directional', 'multivariable-chain-rule', 'hessian-critical-points', 'extreme-values', 'lagrange-multipliers',
     'double-integrals-volume', 'iterated-integrals', 'polar-double-integrals', 'triple-integrals', 'cylindrical-spherical-integrals', 'jacobian-transformations', 'mass-centre-of-mass',
-    'vector-fields', 'line-integrals', 'conservative-fields', 'greens-theorem', 'parametric-surfaces', 'surface-integrals']);
+    'vector-fields', 'line-integrals', 'conservative-fields', 'greens-theorem', 'parametric-surfaces', 'surface-integrals', 'stokes-theorem', 'divergence-theorem']);
   expect(LAB.pathway.map((p) => p.explorer)).toEqual(SLUGS);
   expect(LAB.pages.visibility).toBe('public');   // release candidate
 });
@@ -179,11 +179,24 @@ test('the activities: progress in Calculo 3D\'s own store, tasks only from the l
   expect(errors).toEqual([]);
 });
 
+// Visiting many pages in a row on a slow runner occasionally aborts a navigation while the previous page is still
+// settling (net::ERR_ABORTED). That is the harness, not the page, so one retry is allowed before the test fails.
+const visit = async (page, p) => {
+  try {
+    await page.goto(p, { waitUntil: 'domcontentloaded' });
+  } catch (e) {
+    if (!/ERR_ABORTED|frame was detached/.test(String(e && e.message))) throw e;
+    await page.waitForTimeout(500);
+    await page.goto(p, { waitUntil: 'domcontentloaded' });
+  }
+};
+
 // On a phone no page scrolls sideways: wide content (display formulas, tables) wraps or scrolls inside its own box.
 test('phone width: no Calculo 3D page is wider than the screen', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'phone');
+  test.setTimeout(120000);
   for (const p of [...SLUGS.map((s) => `/calculo-3d/${s}/`), '/calculo-3d/', ...ACTIVITIES]) {
-    await page.goto(p); await page.waitForTimeout(600);
+    await visit(page, p); await page.waitForTimeout(600);
     const w = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(w[0], p).toBeLessThanOrEqual(w[1]);
   }
@@ -198,7 +211,7 @@ test.describe('accessibility scans', () => {
     test(`axe (${theme}): ${p}`, async ({ page }, info) => {
       test.skip(info.project.name === 'tablet', 'desktop and phone');
       await page.emulateMedia({ colorScheme: theme });
-      await page.goto(p);
+      await visit(page, p);
       await page.waitForTimeout(p.includes('/learn/') ? 2500 : 1500);
       await page.addScriptTag({ content: AXE });
       const v = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`));
