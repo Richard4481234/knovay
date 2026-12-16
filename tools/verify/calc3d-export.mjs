@@ -11,6 +11,7 @@ import { curve, invariants } from '../../assets/kv/calc/curves.js';
 import { work, scalar, contributions } from '../../assets/kv/calc/lineint.js';
 import { curlFree, potential, verify, holes, antiderivative } from '../../assets/kv/calc/potential.js';
 import { regionOf, circulation, curlArea, fluxOut, divArea, troubleInside } from '../../assets/kv/calc/green.js';
+import { surface, at as surfaceAt, singularAt, scalarSurface, area as surfaceArea, flux as surfaceFlux } from '../../assets/kv/calc/surfint.js';
 import { fluidState } from '../../assets/kv/learn/sims/fluid.js';
 import { pathsState } from '../../assets/kv/learn/sims/paths.js';
 
@@ -20,7 +21,7 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 const rat = (lo, hi) => { const d = pick([1, 2, 3, 4]); const n = lo * d + Math.floor(rnd() * ((hi - lo) * d + 1)); return d === 1 ? String(n) : `${n}/${d}`; };
 
 const R = (r) => (r ? { kind: r.kind, value: Number.isFinite(r.value) ? r.value : null, text: r.text || null, error: r.error && Number.isFinite(r.error.value) ? r.error.value : null } : null);
-const out = { meta: { seed: 20261216, generatedBy: 'tools/verify/calc3d-export.mjs', package: '3D.1' } };
+const out = { meta: { seed: 20261216, generatedBy: 'tools/verify/calc3d-export.mjs', package: '3D.3' } };
 
 // ---------------------------------------------------------------- fields: Jacobian, divergence, curl
 const PLANE_FIELDS = [
@@ -219,6 +220,59 @@ out.green = GREEN.map(([name, srcs, spec]) => {
     boundary: reg.boundary.map((p) => ({ srcs: p.srcs, t: p.t, text: p.text })),
   };
 });
+
+// ---------------------------------------------------------------- 3D.3: parametric surfaces, surface integrals, flux
+// Hand-picked surfaces whose answers are known, and random polynomial ones where everything can be checked exactly.
+const SURFACES_CASES = [
+  { name: 'unit sphere', r: ['sin(u)*cos(v)', 'sin(u)*sin(v)', 'cos(u)'], u: ['0', 'pi'], v: ['0', '2*pi'], at: [['pi/3', 'pi/4'], ['pi/2', '0'], ['0', '1']] },
+  { name: 'cylinder of radius 1, height 2', r: ['cos(u)', 'sin(u)', 'v'], u: ['0', '2*pi'], v: ['-1', '1'], at: [['1', '0'], ['pi/2', '1/2']] },
+  { name: 'the graph of z = u^2 - v^2', r: ['u', 'v', 'u^2 - v^2'], u: ['-1', '1'], v: ['-1', '1'], at: [['1/2', '1/3'], ['0', '0']] },
+  { name: 'a flat disc in polar parameters', r: ['u*cos(v)', 'u*sin(v)', '0'], u: ['0', '1'], v: ['0', '2*pi'], at: [['1/2', 'pi/3'], ['0', '1']] },
+  { name: 'a cone', r: ['u*cos(v)', 'u*sin(v)', 'u'], u: ['0', '1'], v: ['0', '2*pi'], at: [['1/2', '0'], ['0', '2']] },
+  { name: 'a paraboloid', r: ['u*cos(v)', 'u*sin(v)', 'u^2'], u: ['0', '1'], v: ['0', '2*pi'], at: [['3/4', 'pi/6']] },
+  { name: 'a torus with radii 2 and 1', r: ['(2 + cos(u))*cos(v)', '(2 + cos(u))*sin(v)', 'sin(u)'], u: ['0', '2*pi'], v: ['0', '2*pi'], at: [['1', '2']] },
+  { name: 'a plane patch', r: ['u', 'v', '0'], u: ['-1', '1'], v: ['-1', '1'], at: [['0', '0'], ['1/2', '-1/3']] },
+  { name: 'a twisted polynomial patch', r: ['u + v', 'u - v', 'u*v'], u: ['0', '1'], v: ['0', '1'], at: [['1/3', '2/3'], ['0', '1']] },
+  { name: 'a cylinder covered twice', r: ['cos(v)', 'sin(v)', 'u'], u: ['0', '2'], v: ['0', '4*pi'], at: [['1', '1']] },
+];
+// random polynomial surfaces, so the checks are not only of hand-picked cases
+for (let k = 0; k < 6; k++) {
+  const term = () => pick(['u', 'v', 'u*v', 'u^2', 'v^2', '1']);
+  SURFACES_CASES.push({
+    name: `random polynomial surface ${k + 1}`, random: true,
+    r: [`${rat(-2, 2)}*${term()} + ${rat(-2, 2)}*${term()}`, `${rat(-2, 2)}*${term()} + ${rat(-2, 2)}*${term()}`, `${rat(-2, 2)}*${term()}`],
+    u: ['0', '1'], v: ['0', '1'], at: [[rat(0, 1), rat(0, 1)]],
+  });
+}
+const SURF_SCALARS = ['1', 'z', 'x^2 + y^2'];
+const SURF_FIELDS = [['x', 'y', 'z'], ['0', '0', '1'], ['-y', 'x', '0'], ['x^2', '0', 'z']];
+out.surface = [];
+for (const Scase of SURFACES_CASES) {
+  let srf;
+  try { srf = surface(Scase.r); } catch (e) { out.surface.push({ ...Scase, unreadable: e.message }); continue; }
+  const bnds = { u: Scase.u, v: Scase.v };
+  const row = {
+    ...Scase,
+    ru: srf.ru.map((E) => S.text(E.expr)), rv: srf.rv.map((E) => S.text(E.expr)),
+    cross: srf.cross.map((E) => S.text(E.expr)), crossSquared: S.text(srf.crossSquared.expr),
+    area: R(surfaceArea(srf, bnds, { budget: 400000 })),
+    points: Scase.at.map(([u, v]) => {
+      const info = surfaceAt(srf, { u, v }), sing = singularAt(srf, { u, v });
+      return { u, v, point: info.point.map(R), ru: info.ru.map(R), rv: info.rv.map(R), cross: info.cross.map(R), stretch: R(info.stretch), stretchSquared: R(info.stretchSquared), singular: sing.kind };
+    }),
+    scalars: SURF_SCALARS.map((f) => {
+      const r = scalarSurface(srf, S.fromText(f, ['x', 'y', 'z']), bnds, { budget: 400000 });
+      return { f, integrand: S.text(r.integrand.expr), result: R(r), orientation: r.orientation };
+    }),
+    fluxes: SURF_FIELDS.map((Fs) => {
+      const fld = field(Fs, ['x', 'y', 'z']);
+      const fwd = surfaceFlux(srf, fld, bnds, { budget: 400000 });
+      const rev = surfaceFlux(srf, fld, bnds, { reversed: true, budget: 400000 });
+      return { F: Fs, integrand: S.text(fwd.integrand.expr), forward: R(fwd), reversed: R(rev), orientation: fwd.orientation };
+    }),
+  };
+  out.surface.push(row);
+}
 
 // ---------------------------------------------------------------- the two activities' simulations
 out.activities = {

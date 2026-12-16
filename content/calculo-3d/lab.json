@@ -560,6 +560,52 @@
       "script": "assets/kv/calc3d/greens-theorem.js",
       "group": "Vector calculus",
       "application": "turning a measurement round the edge of a field into a measurement over the whole of it, and the reverse"
+    },
+    {
+      "slug": "parametric-surfaces",
+      "title": "Parametric surfaces",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Draw a surface from r(u, v), inspect its two tangent vectors and their cross product, see how much a small rectangle of parameters is stretched into a patch of surface, and tell a singular parameterization apart from a singular surface.",
+      "lede": "Two parameters, three coordinates, and a cross product that measures area. Where that cross product vanishes, the fault may be in the description rather than in the surface.",
+      "keywords": [
+        "parametric surface",
+        "tangent vectors",
+        "cross product",
+        "normal vector",
+        "surface area element",
+        "orientation",
+        "singular parameterization",
+        "sphere",
+        "cone",
+        "torus"
+      ],
+      "script": "assets/kv/calc3d/parametric-surfaces.js",
+      "group": "Vector calculus",
+      "application": "how a flat map is stretched onto a curved shape, and how much surface a patch of parameters covers"
+    },
+    {
+      "slug": "surface-integrals",
+      "title": "Surface integrals and flux",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Integrate a function over a surface and a field through it, see the surface coloured by what each piece contributes, and turn it the other way out to watch the flux change sign while the scalar integral does not.",
+      "lede": "Two integrals look alike and behave differently. One measures how much there is on a surface; the other measures how much goes through it, and that one needs a side.",
+      "keywords": [
+        "surface integral",
+        "flux",
+        "vector area element",
+        "unit normal",
+        "orientation",
+        "dS",
+        "sphere",
+        "cylinder",
+        "cone",
+        "scalar surface integral"
+      ],
+      "script": "assets/kv/calc3d/surface-integrals.js",
+      "group": "Vector calculus",
+      "application": "how much of a flow passes through a surface, and how much of a quantity spread over a surface there is in all"
     }
   ],
   "groups": [
@@ -935,6 +981,36 @@
         "Orient the boundary of a region correctly, including the boundary of a hole.",
         "Say what the theorem's hypotheses are, and recognise a case where they fail.",
         "Treat agreement between two computed numbers as a check and not as a proof."
+      ]
+    },
+    {
+      "title": "Parametric surfaces",
+      "explorer": "parametric-surfaces",
+      "prerequisites": [
+        "Partial derivatives and the gradient.",
+        "The cross product of two vectors.",
+        "Linearia’s Determinants and volume, and the Jacobian explorer (both helpful)."
+      ],
+      "objectives": [
+        "Read a surface from r(u, v) and find its two tangent vectors.",
+        "Compute r_u × r_v and say what its direction and its length each mean.",
+        "Predict the area of the patch a small rectangle of parameters becomes.",
+        "Tell a singular parameterization apart from a singular surface, and say what ∫ 1 dS counts when a surface is covered twice."
+      ]
+    },
+    {
+      "title": "Surface integrals and flux",
+      "explorer": "surface-integrals",
+      "prerequisites": [
+        "Parametric surfaces, and the cross product r_u × r_v.",
+        "Double integrals over a region.",
+        "Line integrals and work (helpful: the same ideas one dimension lower)."
+      ],
+      "objectives": [
+        "Set up ∬ f dS and ∬ F · dS from a parameterization.",
+        "Say which of the two changes sign when the surface is turned the other way out, and why.",
+        "Tell the unit normal n apart from the vector area element dS.",
+        "Read a flux of zero correctly: a field tangent everywhere, or contributions that cancel."
       ]
     }
   ]

@@ -6,7 +6,10 @@ The mutations are the mistakes this material invites: curl and divergence confus
 the antisymmetric part used without doubling, the work integral's sign kept when the curve is reversed, the
 arc-length integral's sign changed when it should not be, the speed |r'| left out, a flow line drawn through a hole
 in the domain, a line that runs past its own limits, a zero curl claimed for a field that has one, and an exact claim
-made for a value that is not exact.
+made for a value that is not exact. For surfaces: the cross product taken the other way round, the stretch left as
+|r_u x r_v|^2 instead of its square root, a scalar surface integral reported as changing sign with the orientation,
+a flux whose reversal keeps its sign, the area taken as the plain area of the rectangle of parameters, a singular
+point called regular, and the field dotted with the unit normal without the patch's area.
 
 Usage: python -I tools/verify/calc3d_planted.py /tmp/calc3d.json
 """
@@ -18,7 +21,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import calc3d_check as K  # noqa: E402
 
-AREAS = ['fields', 'flow', 'line', 'potential', 'verify', 'antiderivative', 'green']
+AREAS = ['fields', 'flow', 'line', 'potential', 'verify', 'antiderivative', 'green', 'surface']
 
 
 def only(d, key, pred):
@@ -174,6 +177,38 @@ def mutations():
     def m_green_flux_for_circulation(d):        # the two boundary integrals swapped
         g = only(d, 'green', lambda g: g['name'] == 'a polynomial over a rectangle')
         g['circulation'], g['flux'] = g['flux'], g['circulation']; d['green'] = [g]
+
+    def m_surface_cross_swapped(d):             # r_v x r_u reported as r_u x r_v
+        s = only(d, 'surface', lambda s: s['name'] == 'the graph of z = u^2 - v^2')
+        s['cross'] = [f'(-({c}))' for c in s['cross']]; d['surface'] = [s]
+
+    def m_surface_stretch_unrooted(d):          # |r_u x r_v|^2 left where its square root belongs
+        s = only(d, 'surface', lambda s: s['name'] == 'a cone')
+        p = s['points'][0]; p['stretch'] = dict(p['stretchSquared']); s['points'] = [p]; d['surface'] = [s]
+
+    def m_surface_scalar_signed(d):             # a scalar surface integral given an orientation
+        s = only(d, 'surface', lambda s: s['name'] == 'a plane patch')
+        s['scalars'] = [{**s['scalars'][1], 'orientation': 'as parameterized'}]; d['surface'] = [s]
+
+    def m_surface_flux_reversed_same_sign(d):   # turning the surface the other way out with the sign kept
+        s = only(d, 'surface', lambda s: s['name'] == 'unit sphere')
+        f = dict(s['fluxes'][0]); f['reversed'] = dict(f['forward']); s['fluxes'] = [f]; s['scalars'] = []; d['surface'] = [s]
+
+    def m_surface_area_of_the_rectangle(d):     # the parameters' own area reported as the surface's
+        s = only(d, 'surface', lambda s: s['name'] == 'a torus with radii 2 and 1')
+        s['area'] = {'kind': 'approx', 'value': 4 * 3.141592653589793 ** 2, 'text': None, 'error': 1e-9}
+        s['scalars'], s['fluxes'] = [], []; d['surface'] = [s]
+
+    def m_surface_singular_called_regular(d):   # the cone's tip, where r_u x r_v vanishes, called regular
+        s = only(d, 'surface', lambda s: s['name'] == 'a cone')
+        pts = [p for p in s['points'] if p['singular'] == 'singular']
+        p = dict(pts[0]); p['singular'] = 'regular'; s['points'] = [p]; s['scalars'], s['fluxes'] = [], []; d['surface'] = [s]
+
+    def m_surface_flux_without_area(d):         # F . n with the patch's area left out
+        s = only(d, 'surface', lambda s: s['name'] == 'a paraboloid')
+        f = dict(s['fluxes'][0])
+        f['integrand'] = f'(({f["integrand"]})/({s["crossSquared"]})^(1/2))'
+        s['fluxes'] = [f]; s['scalars'] = []; s['points'] = []; d['surface'] = [s]
 
     def m_activity_flux_per_area(d):            # flux ÷ area reported as the curl
         a = d['activities']['fluid'][2]; a['out']['fluxPerArea'] = a['out']['curl']; d['activities'] = {'fluid': [a], 'paths': []}

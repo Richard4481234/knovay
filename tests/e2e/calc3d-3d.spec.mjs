@@ -6,8 +6,10 @@ import { test, expect } from './fixtures.mjs';
 const url = (p, r) => `/calculo-3d/${p}/${r ? `?renderer=${r}` : ''}`;
 test.use({ launchOptions: { args: ['--disable-background-networking', '--no-proxy-server', '--enable-unsafe-swiftshader'] } });
 const ready = (page) => page.waitForFunction(() => window.kvView3d && window.kvView3d.stats.frames > 0, null, { timeout: 25000 });
-const chip = (page, name) => page.locator('#c3-presets .la-chip', { hasText: name });
-const press = async (page, name) => { await chip(page, name).focus(); await page.keyboard.press('Enter'); };
+const chip = (page, name, exact) => (exact
+  ? page.locator('#c3-presets .la-chip').filter({ hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) })
+  : page.locator('#c3-presets .la-chip', { hasText: name }));
+const press = async (page, name, exact) => { await chip(page, name, exact).focus(); await page.keyboard.press('Enter'); };
 const W = { timeout: 20000 };
 const openLink = async (page, path) => { await page.goto('about:blank'); await page.goto(path); };
 
@@ -194,4 +196,91 @@ test('D4: the vortex inside a disc is refused, and over a ring it is not', async
   await expect(page.locator('#c3-hyp')).toContainText('Yes', W);
   await expect(page.locator('#c3-cmp')).toContainText('agree', W);
   await expect(page.locator('#c3-pieces')).toContainText('clockwise', W);   // the hole's boundary
+});
+
+test('D5: the sphere\'s stretch is sin u, the patch matches the prediction, and the poles are singular parameters', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('parametric-surfaces')); await ready(page);
+  await expect(page.locator('#c3-stretch')).toContainText('√3/2', W);        // sin(π/3)
+  await expect(page.locator('#c3-sing')).toContainText('Yes', W);
+  await page.locator('#c3-h').fill('0.05');
+  await page.locator('#c3-h').dispatchEvent('input');
+  await expect(page.locator('#c3-patch')).toContainText('the same to three figures', W);
+  await expect(page.locator('#c3-area')).toContainText('12.56637', W);        // 4π
+
+  await page.locator('#c3-pu').fill('0');                                     // the pole
+  await page.locator('#c3-pu').press('Enter');
+  await expect(page.locator('#c3-sing')).toContainText('No', W);
+  await expect(page.locator('#c3-sing')).toContainText('separate question', W);
+  expect(errors).toEqual([]);
+});
+
+test('D5: the cylinder does not stretch, the disc stretches by u, and a surface covered twice has twice the area', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('parametric-surfaces')); await ready(page);
+  await press(page, 'A cylinder', true);
+  await expect(page.locator('#c3-stretch')).toContainText('1', W);
+  await expect(page.locator('#c3-area')).toContainText('4π', W);
+  await press(page, 'A flat disc');
+  await expect(page.locator('#c3-area')).toContainText('3.14159', W);
+  await press(page, 'A cylinder covered twice');
+  await expect(page.locator('#c3-area')).toContainText('8π', W);
+  await expect(page.locator('#c3-area')).toContainText('counting anything covered twice twice over', W);
+});
+
+test('D5: the link reopens the surface and the point that were set', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('parametric-surfaces')); await ready(page);
+  await page.locator('#c3-pv').fill('1/2');
+  await page.locator('#c3-pv').press('Enter');
+  await expect(page.locator('#c3-point')).toContainText('cos(1/2)', W);
+  const hash = await page.evaluate(() => location.hash);
+  expect(hash).toContain('p=pi%2F3%2C1%2F2');
+  await openLink(page, `${url('parametric-surfaces')}${hash}`); await ready(page);
+  await expect(page.locator('#c3-pv')).toHaveValue('1/2', W);
+});
+
+test('D6: the flux out of the sphere is 4π, the scalar integral does not change sign and the flux does', async ({ page, errors }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('surface-integrals')); await ready(page);
+  await expect(page.locator('#c3-int')).toContainText('12.56637', W);
+  await expect(page.locator('#c3-flip')).toContainText('−12.56637', W);
+  await page.locator('#c3-reverse').check();
+  await expect(page.locator('#c3-int')).toContainText('−12.56637', W);
+  await expect(page.locator('#c3-int-name')).toContainText('the other way out', W);
+  await page.locator('#c3-reverse').uncheck();
+
+  await press(page, 'The area of a sphere');
+  await expect(page.locator('#c3-int')).toContainText('12.56637', W);
+  await page.locator('#c3-reverse').check();
+  await expect(page.locator('#c3-flip')).toContainText('unchanged', W);        // ∬ f dS has no side
+  expect(errors).toEqual([]);
+});
+
+test('D6: a flux of zero is told apart: tangent everywhere, or contributions that cancel', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('surface-integrals')); await ready(page);
+  await press(page, 'A field tangent to the cylinder');
+  await expect(page.locator('#c3-int')).toContainText('0 (exact)', W);
+  await expect(page.locator('#c3-other')).toContainText('mostly sliding along', W);
+  await press(page, 'A field that cancels');
+  await expect(page.locator('#c3-int')).toContainText('0 to the accuracy of this estimate', W);
+  await expect(page.locator('#c3-notes')).toContainText('red where that is negative', W);
+});
+
+test('D6: a typed field and surface are integrated, and a field that cannot be read is reported', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  await page.goto(url('surface-integrals')); await ready(page);
+  await page.locator('#c3-x').fill('u'); await page.locator('#c3-x').press('Enter');
+  await page.locator('#c3-y').fill('v'); await page.locator('#c3-y').press('Enter');
+  await page.locator('#c3-z').fill('0'); await page.locator('#c3-z').press('Enter');
+  for (const [id, v] of [['#c3-u0', '0'], ['#c3-u1', '1'], ['#c3-v0', '0'], ['#c3-v1', '1']]) {
+    await page.locator(id).fill(v); await page.locator(id).press('Enter');
+  }
+  await page.locator('#c3-P').fill('0'); await page.locator('#c3-P').press('Enter');
+  await page.locator('#c3-Q').fill('0'); await page.locator('#c3-Q').press('Enter');
+  await page.locator('#c3-R').fill('x^2 + y^2'); await page.locator('#c3-R').press('Enter');
+  await expect(page.locator('#c3-int')).toContainText('2/3', W);               // ∬∫ (u²+v²) = 2/3
+  await page.locator('#c3-R').fill('x^^'); await page.locator('#c3-R').press('Enter');
+  await expect(page.locator('#c3-f-msg')).not.toBeEmpty(W);
 });

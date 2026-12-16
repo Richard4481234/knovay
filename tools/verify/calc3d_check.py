@@ -21,7 +21,9 @@ different way from the engine's:
 Every comparison is exact, floating point, heuristic, unresolved (the engine declined, checked to be fair where
 possible) or skipped with its reason.
 """
+import contextlib
 import json
+import signal
 import sys
 
 import mpmath
@@ -514,6 +516,138 @@ def area_total(integrand, spec):
 
 
 # ---------------------------------------------------------------- the activities' simulations
+def check_surface(C, D):
+    """Parametric surfaces, scalar surface integrals and flux (work package 3D.3).
+
+    Nothing is taken from the engine's own derivatives: r_u, r_v and r_u x r_v are differentiated again by SymPy from
+    the source strings as the case wrote them, every integral is set up again from those, and an exact claim must be
+    exactly right while an estimate must lie inside the error the engine itself reported."""
+    U, V = sp.symbols('u v', real=True)
+    syms = dict(SYMS, u=U, v=V)
+
+    def PS(src):
+        return sp.sympify(str(src).replace('−', '-').replace('^', '**').replace('·', '*'), locals=syms, rational=True)
+
+    for Sc in D.get('surface', []):
+        name = Sc['name']
+        if Sc.get('unreadable'):
+            C.skip('surface', f'{name}: the engine could not read it ({Sc["unreadable"]})')
+            continue
+        r = [PS(t) for t in Sc['r']]
+        ru = [sp.diff(c, U) for c in r]
+        rv = [sp.diff(c, V) for c in r]
+        cross = [sp.simplify(ru[1] * rv[2] - ru[2] * rv[1]), sp.simplify(ru[2] * rv[0] - ru[0] * rv[2]), sp.simplify(ru[0] * rv[1] - ru[1] * rv[0])]
+        for i in range(3):
+            C.exact('surface r_u', zero(sp.simplify(PS(Sc['ru'][i]) - ru[i])), f'{name}: r_u[{i}] is {Sc["ru"][i]} but SymPy says {ru[i]}')
+            C.exact('surface r_v', zero(sp.simplify(PS(Sc['rv'][i]) - rv[i])), f'{name}: r_v[{i}] is {Sc["rv"][i]} but SymPy says {rv[i]}')
+            C.exact('surface cross product', zero(sp.simplify(PS(Sc['cross'][i]) - cross[i])), f'{name}: (r_u x r_v)[{i}] is {Sc["cross"][i]} but SymPy says {cross[i]}')
+        cross2 = sp.simplify(sum(c ** 2 for c in cross))
+        C.exact('surface |cross|^2', zero(sp.simplify(PS(Sc['crossSquared']) - cross2)), f'{name}: |r_u x r_v|^2 is {Sc["crossSquared"]} but SymPy says {cross2}')
+
+        a, b = PS(Sc['u'][0]), PS(Sc['u'][1])
+        c, d = PS(Sc['v'][0]), PS(Sc['v'][1])
+
+        def over(integrand):
+            """The double integral over the rectangle of parameters: exactly where SymPy manages it inside the time it
+            is given, else by mpmath quadrature at 30 digits. The time limit only decides which of the two is used:
+            a symbolic integration that does not finish is replaced by the numerical truth, never by the engine's
+            own answer."""
+            try:
+                with time_limit(20):
+                    exact = sp.integrate(sp.integrate(sp.simplify(integrand), (U, a, b)), (V, c, d))
+                if exact.is_number and exact.is_finite and not exact.has(sp.Integral):
+                    return sp.nsimplify(exact)
+            except (ValueError, TypeError, NotImplementedError, sp.PolynomialError, AttributeError, TimeoutError):
+                pass
+            try:
+                f = sp.lambdify((U, V), integrand, 'mpmath')
+                return mpmath.quad(lambda uu: mpmath.quad(lambda vv: f(uu, vv), [mpmath.mpf(str(sp.N(c, 30))), mpmath.mpf(str(sp.N(d, 30)))]),
+                                   [mpmath.mpf(str(sp.N(a, 30))), mpmath.mpf(str(sp.N(b, 30)))])
+            except (ValueError, TypeError, ZeroDivisionError, ArithmeticError, NameError):
+                return None
+
+        # points: the tangent vectors, the cross product, the stretch and the singular verdict
+        for pt in Sc['points']:
+            uu, vv = PS(pt['u']), PS(pt['v'])
+            sub = {U: uu, V: vv}
+            where = f'{name} at u={pt["u"]}, v={pt["v"]}'
+            for i, (want, got) in enumerate(zip(r, pt['point'])):
+                compare_number(C, 'surface point', got, num(want, sub), f'{where}: component {i}')
+            for i in range(3):
+                compare_number(C, 'surface r_u at a point', pt['ru'][i], num(ru[i], sub), f'{where}: r_u[{i}]')
+                compare_number(C, 'surface r_v at a point', pt['rv'][i], num(rv[i], sub), f'{where}: r_v[{i}]')
+                compare_number(C, 'surface cross at a point', pt['cross'][i], num(cross[i], sub), f'{where}: cross[{i}]')
+            compare_number(C, 'surface stretch', pt['stretch'], num(sp.sqrt(cross2), sub), f'{where}: the stretch')
+            compare_number(C, 'surface |cross|^2 at a point', pt['stretchSquared'], num(cross2, sub), f'{where}: |cross|^2')
+            vanishes = all(zero(sp.simplify(comp.subs(sub))) for comp in cross)
+            if pt['singular'] in ('regular', 'singular'):
+                C.exact('surface singular verdict', (pt['singular'] == 'singular') == vanishes,
+                        f'{where}: called {pt["singular"]} but r_u x r_v {"vanishes" if vanishes else "does not vanish"} there')
+            else:
+                C.unresolved('surface singular verdict', where)
+
+        # the area, and the scalar integrals, which carry the square root
+        speed = sp.sqrt(cross2)
+        compare_result(C, 'surface area', Sc['area'], over(speed), f'{name}: area')
+        for row in Sc['scalars']:
+            want_integrand = sp.simplify(PS(row['f']).subs({X: r[0], Y: r[1], Z: r[2]}) * speed)
+            C.exact('surface scalar integrand', zero(sp.simplify(PS(row['integrand']) - want_integrand)),
+                    f'{name}, f = {row["f"]}: integrand {row["integrand"]} but SymPy says {want_integrand}')
+            truth = over(want_integrand)
+            if truth is None:
+                C.skip('surface scalar integral', f'{name}, f = {row["f"]}: the integral could not be found here')
+            else:
+                compare_result(C, 'surface scalar integral', row['result'], truth, f'{name}, f = {row["f"]}')
+            C.exact('surface scalar orientation', row['orientation'] == 'none',
+                    f'{name}, f = {row["f"]}: a scalar surface integral has no orientation, but the engine said {row["orientation"]}')
+
+        # the fluxes, and the sign that the orientation decides
+        for row in Sc['fluxes']:
+            Fc = [PS(t) for t in row['F']]
+            want_integrand = sp.simplify(sum(Fc[i].subs({X: r[0], Y: r[1], Z: r[2]}) * cross[i] for i in range(3)))
+            C.exact('surface flux integrand', zero(sp.simplify(PS(row['integrand']) - want_integrand)),
+                    f'{name}, F = {row["F"]}: integrand {row["integrand"]} but SymPy says {want_integrand}')
+            truth = over(want_integrand)
+            if truth is None:
+                C.skip('surface flux', f'{name}, F = {row["F"]}: the integral could not be found here')
+                continue
+            compare_result(C, 'surface flux', row['forward'], truth, f'{name}, F = {row["F"]}')
+            back = -truth if not isinstance(truth, mpmath.mpf) else -truth
+            compare_result(C, 'surface flux reversed', row['reversed'], back, f'{name}, F = {row["F"]} the other way out')
+
+
+@contextlib.contextmanager
+def time_limit(seconds):
+    """Stop a symbolic integration that will not finish. Only available on the main thread of a POSIX system; where
+    it is not, nothing is limited and the integration runs to its end."""
+    if not hasattr(signal, 'SIGALRM'):
+        yield
+        return
+    def ring(signum, frame):
+        raise TimeoutError('symbolic integration took too long')
+    old = signal.signal(signal.SIGALRM, ring)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+
+def compare_number(C, area, got, want, detail):
+    """One component or scalar the engine reported as a result object, against SymPy's own value."""
+    if got is None:
+        C.unresolved(area, detail)
+        return
+    if want is None:
+        if got.get('kind') in ('unresolved', 'undefined', None):
+            C.unresolved(area, f'{detail}: not defined, and the engine did not give a number')
+        else:
+            C.exact(area, False, f'{detail}: the engine gave {got.get("value")} where SymPy has no value')
+        return
+    compare_result(C, area, got, want, detail)
+
+
 def check_activities(C, D):
     for case in D.get('activities', {}).get('fluid', []):
         v, st = case['in'], case['out']
@@ -545,6 +679,7 @@ def run(D):
     check_fields(C, D)
     check_flow(C, D)
     check_line(C, D)
+    check_surface(C, D)
     check_potential(C, D)
     check_verify(C, D)
     check_antiderivative(C, D)
