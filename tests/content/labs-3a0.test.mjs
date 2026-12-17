@@ -17,9 +17,14 @@ test('Linearia’s pages are byte-identical to Knovay 2.2 (lesson pages: apart f
   // release candidate: the shared listings (home, explore, registry, sitemap, the subject's related subjects) change
   // because Calculo 3D and Multivariable calculus are added; Linearia's own pages do not
   const SHARED = new Set(['index.html', 'explore/index.html', 'data/registry.json', 'sitemap.xml', 'subjects/linear-algebra/index.html']);
+  // 3C.1 (approved by the owner): one paragraph is added to the determinants page, the backlink to Calculo 3D's
+  // Jacobian explorer. With exactly that paragraph removed, the page must still be byte-identical to Knovay 2.2.
+  const BACKLINK = '  <p><b>Beyond linear maps.</b> Near a point, a differentiable map is approximated by its Jacobian matrix. The absolute value of its determinant gives the local area-scaling factor, while its sign describes whether orientation is preserved or reversed. Explore <a href="/calculo-3d/jacobian-transformations/">the Jacobian and changes of variables</a> in Calculo 3D.</p>\n';
+  const withoutBacklink = (f) => { const t = read(f); assert.equal(t.split(BACKLINK).length, 2, `${f}: the backlink appears exactly once`); return crypto.createHash('sha256').update(t.replace(BACKLINK, '')).digest('hex'); };
   for (const [f, h] of Object.entries(files)) {
     if (SHARED.has(f)) continue;
-    if (runtimeTokenNormalised.files[f]) assert.equal(norm(f), runtimeTokenNormalised.files[f], f);
+    if (f === 'linear-algebra/determinants-volume/index.html') assert.equal(withoutBacklink(f), h, f);
+    else if (runtimeTokenNormalised.files[f]) assert.equal(norm(f), runtimeTokenNormalised.files[f], f);
     else assert.equal(sha(f), h, f);
   }
 });

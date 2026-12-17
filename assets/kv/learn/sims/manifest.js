@@ -183,6 +183,56 @@ export const SIMS = {
     },
     state: { surf: 'choice', k: 'number', which: 'choice', px: 'number', py: 'number', z: 'number', fxx: 'number', fxy: 'number', fyy: 'number', D: 'number', l1: 'number', l2: 'number', test: 'number', verdict: 'choice', right: 'number', line: 'number', changes: 'number' },
   },
+  order2: {
+    title: 'One region, two orders of integration',
+    controls: {
+      order: { type: 'choice', values: ['yx', 'xy'], label: 'Slices' },
+      lo: { type: 'choice', values: ['0', 'y', 'y2', 'sqrty'], label: 'Each horizontal slice starts at x =' },
+      hi: { type: 'choice', values: ['y', 'y2', 'sqrty', '1'], label: 'and ends at x =' },
+      s: { type: 'number', min: 0, max: 1, step: 0.05, label: 'Slice at', unit: '' },
+    },
+    state: { order: 'choice', lo: 'choice', hi: 'choice', s: 'number', sliceT: 'number', sliceC: 'number', match: 'number', mirror: 'number', reversed: 'number', areaC: 'number', areaT: 'number', valueC: 'number', valueT: 'number', changes: 'number' },
+  },
+  fluid: {
+    title: 'A small square in the field F = (ax − by, bx + ay)',
+    controls: {
+      a: { type: 'number', min: -2, max: 2, step: 0.25, label: 'a (expansion)', unit: '' },
+      b: { type: 'number', min: -2, max: 2, step: 0.25, label: 'b (rotation)', unit: '' },
+      cx: { type: 'number', min: -1.5, max: 1.5, step: 0.1, label: 'Square centred at x =', unit: '' },
+      cy: { type: 'number', min: -1.5, max: 1.5, step: 0.1, label: 'and y =', unit: '' },
+      h: { type: 'number', min: 0.1, max: 1.2, step: 0.1, label: 'Side of the square h', unit: '' },
+    },
+    state: { a: 'number', b: 'number', cx: 'number', cy: 'number', h: 'number', area: 'number', div: 'number', curl: 'number', circulation: 'number', fluxOut: 'number', circPerArea: 'number', fluxPerArea: 'number', speed: 'number', spreads: 'number', turns: 'number' },
+  },
+  boundary: {
+    title: 'One circle, many surfaces',
+    controls: {
+      k: { type: 'number', min: -1.5, max: 1.5, step: 0.1, label: 'The cap\u2019s bulge k', unit: '' },
+      field: { type: 'choice', values: ['spin', 'lift', 'both'], label: 'The field' },
+      mode: { type: 'choice', values: ['cap', 'closed'], label: 'The surface' },
+    },
+    state: { k: 'number', field: 'choice', mode: 'choice', closed: 'number', curlZ: 'number', div: 'number', fluxCurl: 'number', work: 'number', shadow: 'number', volume: 'number', fluxCap: 'number', fluxDisc: 'number', fluxClosed: 'number', divVolume: 'number', sidesAgree: 'number', dependsOnK: 'number', bulge: 'number' },
+  },
+  paths: {
+    title: 'Three paths between the same two points',
+    controls: {
+      field: { type: 'choice', values: ['gradient', 'rotation', 'vortex'], label: 'The field' },
+      path: { type: 'choice', values: ['short', 'long', 'chord'], label: 'Your path' },
+      r: { type: 'number', min: 0.4, max: 2, step: 0.2, label: 'Radius r', unit: '' },
+      theta: { type: 'number', min: 0.2, max: 6, step: 0.2, label: 'Angle θ of the far end', unit: 'rad' },
+    },
+    state: { field: 'choice', path: 'choice', r: 'number', theta: 'number', curl: 'number', hole: 'number', work: 'number', workShort: 'number', workLong: 'number', workChord: 'number', phi: 'number', sameAsShort: 'number', loopShortLong: 'number', loopShortChord: 'number', encloses: 'number', independentHere: 'number' },
+  },
+  unwrap: {
+    title: 'A disc cut into rings, unwrapped into strips',
+    controls: {
+      R: { type: 'number', min: 0.5, max: 3, step: 0.5, label: 'Radius R', unit: '' },
+      n: { type: 'number', min: 1, max: 40, step: 1, label: 'Number of rings n', unit: '' },
+      rule: { type: 'choice', values: ['inner', 'middle', 'outer'], label: 'Each strip is as long as the ring’s' },
+      k: { type: 'number', min: 1, max: 40, step: 1, label: 'Highlighted ring', unit: '' },
+    },
+    state: { R: 'number', n: 'number', rule: 'choice', k: 'number', dr: 'number', area: 'number', strips: 'number', err: 'number', relerr: 'number', ring: 'number', ringApprox: 'number', ringRatio: 'number', first: 'number', noR: 'number', changes: 'number' },
+  },
   box: {
     title: 'An open box made from a fixed amount of material',
     controls: {

@@ -1,0 +1,73 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw polar regions and compute their integrals. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The region in the plane and in the (θ, r) plane</h2>
+    <div class="c3-maps2">
+      <figure>
+        <svg id="c3-map" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-map-t" aria-describedby="c3-map-d"></svg>
+        <figcaption id="c3-map-d"></figcaption>
+      </figure>
+      <figure>
+        <svg id="c3-unw" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-unw-t" aria-describedby="c3-unw-d"></svg>
+        <figcaption id="c3-unw-d"></figcaption>
+      </figure>
+    </div>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> x = r cos θ, y = r sin θ, with r ≥ 0. θ runs between two numbers (it may be negative, or more than one turn); for each θ, r runs between two expressions in θ. The right-hand picture is the same region with θ across and r up: every polar region is “unwrapped” into a region between two graphs.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-p-h">
+    <h2 id="c3-p-h" class="la-h2">The integrand and the region</h2>
+    <label class="c3-label" for="c3-f">f =</label>
+    <input class="c3-input" id="c3-f" value="1" autocomplete="off" spellcheck="false" aria-describedby="c3-f-read c3-f-msg">
+    <p class="la-help" id="c3-f-read">In x and y, or in r and θ (type theta).</p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <div id="c3-bounds"></div>
+    <p class="la-msg" id="c3-r-msg" role="alert"></p>
+    <p class="la-help" id="c3-r-notes"></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt>∬ f dA = ∫∫ f r dr dθ</dt><dd id="c3-int" aria-live="polite"></dd>
+      <dt>Without the r</dt><dd id="c3-nor"></dd>
+      <dt>In Cartesian coordinates</dt><dd id="c3-cart"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <h2 class="la-h2">Where the r comes from</h2>
+    <div class="c3-row">
+      <label>Grid <select id="c3-grid" class="c3-select c3-iselect"><option value="4">4 × 4</option><option value="6">6 × 6</option><option value="8" selected>8 × 8</option><option value="12">12 × 12</option><option value="16">16 × 16</option><option value="32">32 × 32</option></select></label>
+      <label>Cell: ring <select id="c3-ring" class="c3-select c3-iselect"></select></label>
+      <label>wedge <select id="c3-wedge" class="c3-select c3-iselect"></select></label>
+    </div>
+    <dl class="c3-readouts"><dt>The highlighted cell</dt><dd id="c3-cell" aria-live="polite"></dd></dl>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this integral</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="forget-r"><b>When forgetting the r does not matter.</b> With f = 1, find a disc centred at the origin whose area (with the r) equals the integral without the r, exactly. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="through-origin"><b>A circle through the origin.</b> Describe the inside of the circle r = 2 cos θ and find its area. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="twice-around"><b>Twice around.</b> Make θ run over two full turns on the unit disc, and read what the integral of 1 becomes. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: dA = r dr dθ</summary>
+  <h3>Polar rectangles</h3>
+  <p>A polar grid cuts the plane into pieces between two circles r and r + Δr and two rays θ and θ + Δθ. Such a piece is not a rectangle: its outer arc has length (r + Δr)Δθ and its inner arc rΔθ. Its area is exactly ½((r + Δr)² − r²)Δθ = (r + Δr/2) Δr Δθ, which is r Δr Δθ to first order. That factor r is the whole difference between ∬ f dA and ∫∫ f dr dθ: cells far from the origin are bigger, and the factor says by how much.</p>
+  <h3>The formula</h3>
+  <p>For a region where θ runs from α to β and, for each θ, r runs from r₁(θ) to r₂(θ): ∬_R f dA = ∫_α^β ∫_{r₁(θ)}^{r₂(θ)} f(r cos θ, r sin θ) r dr dθ. In the (θ, r) picture this is an ordinary iterated integral, of f times r, over a region between two graphs. Leaving out the r computes the integral over the unwrapped region instead, which is a different number (for the disc of radius R it gives 2πR instead of πR²).</p>
+  <h3>Why polar coordinates help</h3>
+  <p>Discs, annuli, sectors, cardioids and petals have constant or simple bounds in polar coordinates, and functions of x² + y² become functions of r alone: x² + y² = r² (the page uses cos²θ + sin²θ = 1). The disc's area in Cartesian coordinates needs √(R² − x²) in its bounds; in polar coordinates its bounds are numbers.</p>
+  <h3>Conventions and overlaps</h3>
+  <p>This page uses r ≥ 0 and refuses a negative lower bound for r. If θ runs over more than one full turn, points are covered more than once and the integral counts each as many times: θ from 0 to 4π over the unit disc gives 2π, twice the area. The change of variables formula assumes the map from (r, θ) to (x, y) covers each point once, apart from a set of zero area (the centre and one ray); the Jacobian explorer tests this for other maps.</p>
+  <h3>Exact and numerical</h3>
+  <p>When f is a polynomial in x and y (or in r, cos θ and sin θ), the bounds for r are polynomials in cos θ and sin θ, and the bounds for θ are multiples of π/12, the integral is exact: a combination of rational numbers, √2, √3 and π. Otherwise it is numerical, with an estimate and, where possible, an interval bound. For some examples it is also computed in Cartesian coordinates, independently, for comparison.</p>
+  </details>
+</div></section>

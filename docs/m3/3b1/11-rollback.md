@@ -56,8 +56,9 @@ The build then:
 **Only the home page card.** To keep the lab public but remove its card, delete `pages.panel` from
 `content/calculo-3d/lab.json` and rebuild. The Calculo panel then loses its "Single-variable calculus" label too.
 
-**The Calculo link.** If `docs/m3/3b/calculo-link.patch` was applied in the calculo repository and deployed, revert
-that commit there first. Otherwise Calculo's home page would link to a missing page.
+**The Calculo link.** The patch `docs/m3/3b/calculo-link.patch` is live in the calculo repository (merge `81343d5`,
+13 December 2026). Revert it there first, with `git revert -m 1 81343d5 && git push origin main` in the calculo repository.
+Otherwise Calculo's home page would link to a missing page.
 
 ## 11.4 What a rollback does not need
 
