@@ -990,21 +990,6 @@
       "$comment": "Searches that match these words say plainly that the topic is planned, instead of pretending to have content."
     },
     {
-      "label": "Vector calculus",
-      "subject": "multivariable-calculus",
-      "terms": [
-        "stokes theorem",
-        "divergence theorem",
-        "greens theorem",
-        "curl",
-        "vector field",
-        "vector fields",
-        "flux",
-        "line integral",
-        "surface integral"
-      ]
-    },
-    {
       "label": "A statistics module",
       "subject": null,
       "terms": [
