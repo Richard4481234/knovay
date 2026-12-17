@@ -213,7 +213,7 @@
       "name": "Multivariable calculus",
       "group": "Mathematics",
       "status": "available",
-      "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization, and multiple integrals. Vector calculus is planned for a future release.",
+      "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization, multiple integrals and vector calculus, ending with Green’s theorem, Stokes’ theorem and the divergence theorem.",
       "rules": [
         {
           "product": "calculo",

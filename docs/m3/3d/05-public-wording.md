@@ -1,9 +1,10 @@
-# The public wording for Knovay 2.5 — proposed, awaiting approval
+# The public wording for Knovay 2.5 — approved and applied
 
-Four pieces of public text still describe Calculo 3D as it was approved for the 2.3 beta and say that vector
-calculus is not available. With Milestone 3D the statements are no longer true. **Nothing here has been changed in
-the branch**: the files still carry the approved wording, and the proposals below need your approval before they go
-in. Nothing is deployed either way.
+Four pieces of public text described Calculo 3D as it was approved for the 2.3 beta and said that vector calculus
+was not available. With Milestone 3D those statements are no longer true.
+
+**Approved on 16 December 2026 and applied to the branch**, exactly as proposed below. The published counts are
+**30 explorers and 10 guided activities**; the hub's first fact line fills those from the data and needed no edit.
 
 The counts that would be published if these go in: **30 explorers, 10 guided activities** in Calculo 3D (the hub's
 first fact line counts them from the data, so it needs no change).
@@ -63,19 +64,20 @@ This is a copy of 1 and should be changed to exactly the same words.
 
 ---
 
-## What I have not proposed changing
+## What was deliberately not changed
 
 - The **"Public beta" stage badge** stays. The lab has not been through the device checks on a phone, human
   screen-reader testing is outstanding, and the Firestore security review is still open; "beta" remains the accurate
   word.
 - The **hub's first fact line** (`{explorers} explorers and {lessons} guided activities`) is filled from the data at
   build time and will read "30 explorers and 10 guided activities" without being edited.
-- The **group blurb** for Vector calculus has been updated on the branch, since it is a description of what the group
-  contains rather than a claim about the release: it now mentions work and flux, conservative fields and potentials,
-  and the theorems. Tell me if you would rather approve that one too and I will revert it until you do.
+- The **group blurb** for Vector calculus was updated earlier on the branch, since it describes what the group
+  contains rather than making a claim about the release: it mentions work and flux, conservative fields and
+  potentials, and the theorems.
 
-## After approval
+## What the change touched
 
-Changing these four strings means a rebuild (the hub, the subject page, every explorer page's beta notice, the
-registry and the sitemap all carry them), which is a single `npm run build` and a commit on the branch. No deployment
-follows from it.
+The hub, the subject page, every explorer page's beta notice, the registry, the search index and the sitemap all
+carry one of these strings, so the four edits plus `npm run build` changed those built pages too. Verified after
+the build: no published file contains "planned for a future release", "not available yet", "vector calculus comes
+later" or "twenty-two explorers".
