@@ -1,0 +1,27 @@
+{"page":"la-hub","profile":"desktop","lcp":196,"cls":0.0007,"tbt":0,"kb":98,"reqs":11,"inp":null}
+{"page":"la-hub","profile":"mobile-slow4g-cpu4x","lcp":684,"cls":0,"tbt":0,"kb":98,"reqs":11,"inp":null}
+{"page":"la-transformations","profile":"desktop","lcp":208,"cls":0.0238,"tbt":0,"kb":140,"reqs":20,"inp":9}
+{"page":"la-transformations","profile":"mobile-slow4g-cpu4x","lcp":716,"cls":0.0002,"tbt":2,"kb":140,"reqs":20,"inp":9}
+{"page":"la-span","profile":"desktop","lcp":196,"cls":0.0018,"tbt":0,"kb":125,"reqs":20,"inp":11}
+{"page":"la-span","profile":"mobile-slow4g-cpu4x","lcp":684,"cls":0.1111,"tbt":5,"kb":125,"reqs":20,"inp":42}
+{"page":"la-row-reduction","profile":"desktop","lcp":180,"cls":0.0032,"tbt":0,"kb":118,"reqs":18,"inp":9}
+{"page":"la-row-reduction","profile":"mobile-slow4g-cpu4x","lcp":696,"cls":0,"tbt":0,"kb":118,"reqs":18,"inp":37}
+{"page":"la-subspaces","profile":"desktop","lcp":176,"cls":0.1551,"tbt":0,"kb":128,"reqs":21,"inp":2}
+{"page":"la-subspaces","profile":"mobile-slow4g-cpu4x","lcp":708,"cls":0.2081,"tbt":35,"kb":128,"reqs":21,"inp":8}
+{"page":"la-eigen","profile":"desktop","lcp":180,"cls":0.0211,"tbt":0,"kb":143,"reqs":21,"inp":6}
+{"page":"la-eigen","profile":"mobile-slow4g-cpu4x","lcp":708,"cls":0.0002,"tbt":0,"kb":143,"reqs":21,"inp":8}
+{"page":"la-composition","profile":"desktop","lcp":176,"cls":0.0004,"tbt":0,"kb":120,"reqs":20,"inp":2}
+{"page":"la-composition","profile":"mobile-slow4g-cpu4x","lcp":684,"cls":0,"tbt":20,"kb":120,"reqs":20,"inp":9}
+{"page":"la-basis","profile":"desktop","lcp":192,"cls":0.0077,"tbt":0,"kb":128,"reqs":22,"inp":9}
+{"page":"la-basis","profile":"mobile-slow4g-cpu4x","lcp":712,"cls":0.1101,"tbt":17,"kb":128,"reqs":22,"inp":7}
+{"page":"learn-matrices-as-transformations","profile":"desktop","lcp":176,"cls":0.0045,"tbt":0,"kb":174,"reqs":29,"inp":2}
+{"page":"learn-matrices-as-transformations","profile":"mobile-slow4g-cpu4x","lcp":712,"cls":0.0051,"tbt":0,"kb":175,"reqs":30,"inp":38}
+{"page":"learn-where-does-the-dimension-go","profile":"desktop","lcp":192,"cls":0.0422,"tbt":0,"kb":176,"reqs":30,"inp":2}
+{"page":"learn-where-does-the-dimension-go","profile":"mobile-slow4g-cpu4x","lcp":684,"cls":0.0021,"tbt":0,"kb":177,"reqs":31,"inp":59}
+{"page":"learn-discover-an-eigenvector","profile":"desktop","lcp":196,"cls":0.031,"tbt":0,"kb":174,"reqs":29,"inp":4}
+{"page":"learn-discover-an-eigenvector","profile":"mobile-slow4g-cpu4x","lcp":704,"cls":0.0058,"tbt":0,"kb":174,"reqs":30,"inp":47}
+{"page":"subject-linear-algebra","profile":"desktop","lcp":160,"cls":0.0094,"tbt":0,"kb":93,"reqs":16,"inp":null}
+{"page":"subject-linear-algebra","profile":"mobile-slow4g-cpu4x","lcp":608,"cls":0,"tbt":0,"kb":94,"reqs":17,"inp":null}
+{"page":"subject-calculus","profile":"desktop","lcp":152,"cls":0.0007,"tbt":0,"kb":88,"reqs":21,"inp":null}
+{"page":"subject-calculus","profile":"mobile-slow4g-cpu4x","lcp":580,"cls":0,"tbt":0,"kb":86,"reqs":20,"inp":null}
+done 0

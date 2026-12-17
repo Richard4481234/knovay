@@ -98,7 +98,8 @@
         var t = tokens(f[fw[0]], true);
         toks[fw[0]] = t; stems[fw[0]] = t.map(stem); norm[fw[0]] = ' ' + normalize(f[fw[0]]) + ' ';
       });
-      return { item: it, idx: idx, toks: toks, stems: stems, norm: norm };
+      // Guided lessons rank a little below the simulation they are built on, so "Pythagorean theorem" opens the explorer first.
+      return { item: it, idx: idx, toks: toks, stems: stems, norm: norm, w: it.type === 'lesson' ? 0.6 : 1 };
     });
 
     // Expand a query into groups: each group is one query term plus its alternatives (all must find a match).
@@ -145,7 +146,7 @@
         else if (doc.norm.title.indexOf(' ' + phrase) >= 0) total += 10;
         else if (doc.norm.keywords.indexOf(' ' + phrase + ' ') >= 0) total += 8;
       } else if (phrase && doc.norm.title === ' ' + phrase + ' ') total += 6;
-      return { score: total, matched: matched };
+      return { score: total * doc.w, matched: matched };
     }
 
     function passes(it, filters) {

@@ -1,0 +1,81 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to compute Riemann sums and draw the columns. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface and the columns of the Riemann sum</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> Each column stands on one small rectangle of the grid, and its height is f at that rectangle's sample point. A column below the xy-plane (f &lt; 0 there) counts negatively, so the sum and the integral are <b>signed</b> volumes: the volume above the plane minus the volume below it.</p>
+    <details class="la-more c3-values-box"><summary>The columns as a table</summary><div id="c3-coltable"></div></details>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-p-h">
+    <h2 id="c3-p-h" class="la-h2">The function and the rectangle</h2>
+    <label class="c3-label" for="c3-f">f(x, y) =</label>
+    <input class="c3-input" id="c3-f" value="x^2 + y^2" autocomplete="off" spellcheck="false" aria-describedby="c3-f-read c3-f-msg">
+    <p class="la-help" id="c3-f-read"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <div class="c3-row c3-rect">
+      <label>x from <input class="c3-input" id="c3-a" value="0" autocomplete="off"></label>
+      <label>to <input class="c3-input" id="c3-b" value="2" autocomplete="off"></label>
+      <label>y from <input class="c3-input" id="c3-c" value="0" autocomplete="off"></label>
+      <label>to <input class="c3-input" id="c3-d" value="2" autocomplete="off"></label>
+    </div>
+    <p class="la-msg" id="c3-r-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <h2 class="la-h2">The Riemann sum</h2>
+    <div class="c3-row">
+      <label>Columns across x (m) <select id="c3-m" class="c3-select c3-iselect"></select></label>
+      <label>Columns across y (n) <select id="c3-n" class="c3-select c3-iselect"></select></label>
+    </div>
+    <fieldset class="c3-fs"><legend>Sample point in each small rectangle</legend>
+      <div class="c3-chips c3-tap">
+        <label class="c3-radio"><input type="radio" name="c3-rule" value="ll"> Lower left corner</label>
+        <label class="c3-radio"><input type="radio" name="c3-rule" value="mid" checked> Midpoint</label>
+        <label class="c3-radio"><input type="radio" name="c3-rule" value="ur"> Upper right corner</label>
+      </div>
+    </fieldset>
+    <p class="c3-check c3-tap"><label><input id="c3-show-cols" type="checkbox" checked> Show the columns</label> <label><input id="c3-show-surf" type="checkbox" checked> Show the surface</label></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt>Riemann sum</dt><dd id="c3-sum" aria-live="polite"></dd>
+      <dt>Double integral</dt><dd id="c3-int" aria-live="polite"></dd>
+      <dt>Sum − integral</dt><dd id="c3-diff"></dd>
+      <dt>Rough check</dt><dd id="c3-mc"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <details class="la-more"><summary>Finer and finer grids</summary>
+      <p class="la-help">The sum on square grids of n × n columns, with this sample point and with midpoints. As the columns get thinner the sums approach the integral; with midpoints, doubling n usually divides the error by about 4.</p>
+      <div id="c3-conv"></div>
+    </details>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this sum</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="signed-zero"><b>Volume that cancels.</b> Type a function that is not 0 everywhere, and a rectangle, for which the double integral is exactly 0. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="one-column"><b>One column is enough.</b> Find a function that is not constant whose midpoint sum with a single column (m = n = 1) equals its double integral exactly. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="few-columns"><b>Close with few columns.</b> For f = x² + y² on [0, 2] × [0, 2], make a Riemann sum within 0.2 of the integral using at most 16 columns. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: volume as a limit of columns</summary>
+  <h3>Riemann sums</h3>
+  <p>Cut the rectangle R = [a, b] × [c, d] into m × n small rectangles, each of area ΔA = (b − a)(d − c)/(mn). In each, choose a sample point and build a column on the small rectangle, as tall as f is at that point. The Riemann sum Σ f(sample point) ΔA adds the columns' volumes. If f is continuous on R, every choice of sample points gives sums that approach one number as the grid gets finer: the <b>double integral</b> ∬_R f dA.</p>
+  <h3>Signed volume</h3>
+  <p>Where f is negative, its column hangs below the plane and its "volume" f ΔA is negative. So ∬_R f dA is the volume between the surface and the plane above it minus the volume below it. The saddle x² − y² on [−1, 1] × [−1, 1] has as much below as above, and its integral is exactly 0. Only when f ≥ 0 is the integral the volume of the solid under the surface.</p>
+  <h3>Why the midpoint is better</h3>
+  <p>A corner sample overestimates on one side of each small rectangle and underestimates on the other, but not equally: the errors add up to something proportional to the width of the columns. At the midpoint, the first-order errors cancel in pairs, and what is left is proportional to the width squared. That is why doubling n divides the midpoint error by about 4, but a corner rule's only by about 2. For a function whose graph is a plane, the midpoint rule is exact with any number of columns.</p>
+  <h3>How the integral is computed</h3>
+  <p>When f is a polynomial and the corners of R are rational (or π and other exact numbers that the engine can carry), the integral is computed exactly, one variable at a time: ∬_R f dA = ∫_a^b (∫_c^d f dy) dx. The next explorer shows why that iterated integral is allowed. Otherwise it is computed numerically, by adaptive cubature, and the page says how: an <b>estimate</b> of the error (what the method believes) and, where interval arithmetic can give one, an <b>interval bound</b> (it contains the integral provided the browser's built-in functions are accurate to 64 units in the last digit stored, which JavaScript does not guarantee; usually much wider). Where a condition was only checked at sample points, the bound is called <b>conditional</b>. If f is not defined at some point of R, the integral is improper, or does not exist, and it is not computed.</p>
+  <h3>The rough check</h3>
+  <p>The average of f at 4,000 pseudo-random points of R, times the area of R, is a <b>Monte Carlo</b> estimate. Its typical error, shown as ±, shrinks only like 1/√(number of points), so it is a rough cross-check, never the answer. The points are the same every time.</p>
+  <h3>What the picture can miss</h3>
+  <p>The surface is drawn from a grid of samples, and each column from a single value. A narrow spike between grid points would not show in the picture, and could make a coarse Riemann sum far from the integral. The integral itself is computed separately, with its own checks.</p>
+  </details>
+</div></section>

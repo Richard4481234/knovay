@@ -1,0 +1,10 @@
+{
+ "svd 64×64 ms": 15.68,
+ "svd 96×96 ms": 74.72,
+ "svd 128×128 ms": 149.3,
+ "lstsqExact 12 points, parabola ms": 0.52,
+ "qrExact 4×4 ms": 0.15,
+ "projectExact 2 vectors in R4 ms": 0.08,
+ "det3All 3×3 fractions ms": 0.05,
+ "svd 3×3 ms": 0.02
+}

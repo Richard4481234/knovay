@@ -1,0 +1,68 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the surface and search for extreme values. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface over the region</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="c3-legend"><span class="c3-key c3-key-region">The boundary of the region</span></p>
+    <figure class="la-figure c3-mapfig">
+      <svg id="c3-map" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-map-t"><title id="c3-map-t">Contour map with the region</title></svg>
+      <figcaption class="la-help">x and y from −3 to 3. Green: the region. Dots: the candidates (orange the largest value, blue the smallest, red-ringed where f is not differentiable).</figcaption>
+    </figure>
+    <figure class="la-figure">
+      <svg id="c3-plot" class="c3-plot" viewBox="0 0 400 220" role="img" aria-labelledby="c3-plot-t"><title id="c3-plot-t">f along the boundary</title></svg>
+      <figcaption class="la-help">f along the boundary, as a function of one variable: its extreme values, and the corners, are candidates.</figcaption>
+    </figure>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-f-h">
+    <h2 id="c3-f-h" class="la-h2">The function and the region</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-f">f(x, y) =</label>
+    <input id="c3-f" class="c3-input" value="x^2 - 2*x*y + 2*y" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg">
+    <p class="la-help" id="c3-f-read"></p><p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <label class="c3-label" for="c3-rtype">The region</label>
+    <select id="c3-rtype" class="c3-input"><option value="rect">A rectangle</option><option value="disc">A disc</option><option value="tri">A triangle</option></select>
+    <div id="c3-r-rect"><div class="c3-row"><label>x from <input id="c3-rx0" class="c3-input" autocomplete="off"></label><label>to <input id="c3-rx1" class="c3-input" autocomplete="off"></label></div><div class="c3-row"><label>y from <input id="c3-ry0" class="c3-input" autocomplete="off"></label><label>to <input id="c3-ry1" class="c3-input" autocomplete="off"></label></div></div>
+    <div id="c3-r-disc" hidden><div class="c3-row"><label>centre x <input id="c3-dcx" class="c3-input" autocomplete="off"></label><label>y <input id="c3-dcy" class="c3-input" autocomplete="off"></label></div><label>radius <input id="c3-dr" class="c3-input" autocomplete="off"></label></div>
+    <div id="c3-r-tri" hidden><div class="c3-row"><label>corner 1: x <input id="c3-t1x" class="c3-input" autocomplete="off"></label><label>y <input id="c3-t1y" class="c3-input" autocomplete="off"></label></div><div class="c3-row"><label>corner 2: x <input id="c3-t2x" class="c3-input" autocomplete="off"></label><label>y <input id="c3-t2y" class="c3-input" autocomplete="off"></label></div><div class="c3-row"><label>corner 3: x <input id="c3-t3x" class="c3-input" autocomplete="off"></label><label>y <input id="c3-t3y" class="c3-input" autocomplete="off"></label></div></div>
+    <p class="la-msg" id="c3-r-msg" role="alert"></p>
+    <p class="c3-check"><label><input id="c3-open" type="checkbox"> Leave out the boundary (an open region)</label></p>
+    <div id="c3-cands"></div>
+    <p class="c3-verdict" id="c3-verdict" aria-live="polite"></p>
+    <p class="la-help" id="c3-how"></p>
+    <dl class="c3-readouts"><dt>An independent check</dt><dd id="c3-grid"></dd></dl>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this function and region</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: picking an example does not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="corner"><b>At a corner.</b> Change a region (or type a function) so that the largest value is at a corner and the smallest is not. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="not-attained"><b>Never reached.</b> Leave out the boundary of a region where f's largest value on the closed region is on the boundary. What becomes of the maximum? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="inside"><b>Inside, not on the edge.</b> Set up a function and region (not an example as given) whose smallest value is at an interior critical point and whose largest is on the boundary but not at a corner. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: where extreme values can be</summary>
+  <h3>The extreme value theorem</h3>
+  <p>If f is <b>continuous</b> on a <b>closed</b> and <b>bounded</b> region R, then f has a largest and a smallest value on R: there are points where they are reached. All three hypotheses matter. On the open disc x² + y² < 1, x² + y² gets as close to 1 as you like but never reaches it: no maximum. On the whole plane (not bounded), x has no maximum or minimum. And 1/(x² + y²), not continuous at the origin, has no maximum on any disc around it.</p>
+  <h3>Where to look</h3>
+  <p>An extreme value at a point inside R is a local extreme value, so there ∇f = 0 or f is not differentiable. Otherwise it is on the boundary. So the candidates are:</p>
+  <ul>
+    <li>the critical points inside R;</li>
+    <li>the points inside R where f is not differentiable (the tip of a cone);</li>
+    <li>on each smooth piece of the boundary, the points where f, as a function of one variable along the piece, has a critical point;</li>
+    <li>the corners, where the pieces meet.</li>
+  </ul>
+  <p>Compare f at all of them: the largest is the maximum, the smallest the minimum. Forgetting the boundary, or the corners, is the usual mistake: for x² − 2xy + 2y on the rectangle 0 ≤ x ≤ 3, 0 ≤ y ≤ 2, the only critical point inside, (1, 1), gives neither extreme: the maximum, 9, is at the corner (3, 0), and the minimum, 0, at the corner (0, 0) and at (2, 2) on the top edge.</p>
+  <h3>Solved or searched</h3>
+  <p>For the examples as given, every candidate is solved exactly (and checked independently), so the list is complete and the page names the maximum and the minimum. For any other function or region the candidates are <b>searched for</b>: Newton's method from a grid of starting points inside, sampling and then golden-section refinement along each boundary piece, and the corners. A search can miss a candidate, a narrow peak between samples or a critical point no start reaches, so the page then speaks of the largest and smallest values <b>found</b>. A dense grid of the region is shown beside it as an independent check: if it finds a larger or smaller value, the search has missed something, and the page says so. Agreement with the grid is evidence, not proof.</p>
+  </details>
+</div></section>

@@ -1,0 +1,63 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to work out the two sides. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface, its boundary, and the field that is integrated over both</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> The surface is drawn in blue and coloured by the flux of the curl through each piece. Its boundary is the thick orange curve, with arrowheads showing which way it is travelled: that direction is not a choice here, it is the one the surface's own normal forces. Short grey arrows are the chosen normals. A hollow circle (○) marks an edge of the rectangle of parameters that is a single point, and a dashed grey curve a seam, where two edges trace the same curve both ways and cancel.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-set-h">
+    <h2 id="c3-set-h" class="la-h2">The field and the surface</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-P">F: P =</label><input class="c3-input" id="c3-P" value="-y" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg">
+    <label class="c3-label" for="c3-Q">Q =</label><input class="c3-input" id="c3-Q" value="x" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg">
+    <label class="c3-label" for="c3-R">R =</label><input class="c3-input" id="c3-R" value="0" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg">
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <label class="c3-label" for="c3-surface">Surface</label>
+    <select id="c3-surface" class="c3-select c3-iselect"></select>
+    <p class="c3-check c3-tap"><label><input type="checkbox" id="c3-reverse"> Turn the surface the other way out</label></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt>curl F</dt><dd id="c3-curl"></dd>
+      <dt>∬ (curl F) · dS through the surface</dt><dd id="c3-left" aria-live="polite"></dd>
+      <dt>∮ F · dr round the boundary</dt><dd id="c3-right" aria-live="polite"></dd>
+      <dt>The two together</dt><dd id="c3-cmp" aria-live="polite"></dd>
+      <dt>Does the theorem apply here?</dt><dd id="c3-hyp"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <h2 class="la-h2">The boundary, edge by edge</h2>
+    <p class="la-help">The boundary of the surface is the boundary of its rectangle of parameters, traced anticlockwise and carried onto the surface. Two of the four edges are often nothing at all.</p>
+    <ul class="c3-pieces" id="c3-pieces"></ul>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this example</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="same-boundary"><b>Two surfaces, one boundary.</b> Find two different surfaces with the same boundary curve whose flux of the curl is the same. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="closed-zero"><b>No boundary, no circulation.</b> Choose a closed surface and a field of your own whose curl is not zero, and watch both sides come out 0. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="both-sides-flip"><b>Turn it over.</b> With both sides not zero, turn the surface the other way out and check that both sides change sign together. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: a theorem about a surface and the curve around its edge</summary>
+  <h3>What the theorem says</h3>
+  <p>For a surface S in space with boundary curve ∂S,</p>
+  <p class="la-math">∬<sub>S</sub> (curl F) · dS = ∮<sub>∂S</sub> F · dr,</p>
+  <p>provided F has continuous partial derivatives on and around S, and the boundary is traced the right way. <a href="/calculo-3d/greens-theorem/">Green’s theorem</a> is the same statement flattened into the plane: there the curl is one number and the surface is a piece of the xy-plane.</p>
+  <h3>Which way round the boundary goes</h3>
+  <p>The two sides are not symmetric in orientation, and getting the pairing wrong changes a sign. The rule here is mechanical: the boundary of the surface is the boundary of its <b>rectangle of parameters</b>, traced anticlockwise in the (u, v) plane and carried onto the surface by r. Do that, and the direction automatically matches the normal r<sub>u</sub> × r<sub>v</sub>: walking the boundary with your head along the normal, the surface is on your left. Turn the surface the other way out and the boundary reverses too — which is why both sides of the theorem change sign together, and the equality survives.</p>
+  <h3>The edges that are not there</h3>
+  <p>A rectangle of parameters has four edges, but the surface they map to may have fewer. A sphere's pole is one point: a whole edge of the rectangle lands on it, and nothing is travelled along it. The two edges where v = 0 and v = 2π land on the <b>same</b> curve, traced in opposite directions, so whatever one contributes the other takes away. The list on this page names each edge and says which of these it is, instead of silently leaving it out.</p>
+  <p>A surface whose four edges are all points or seams has no boundary at all. Then the right-hand side is 0 — there is nothing to integrate along — and the theorem says the flux of the curl through any closed surface is 0. That is worth sitting with: it is not that the curl is zero, but that whatever flows out of one half flows back in through the other.</p>
+  <h3>Why two different surfaces give the same answer</h3>
+  <p>Both sides are the integrals of <a href="/calculo-3d/surface-integrals/">Surface integrals and flux</a> and <a href="/calculo-3d/line-integrals/">Line integrals and work</a>, computed here from their own definitions. The right-hand side only knows about the boundary curve. So any two surfaces with the <b>same boundary</b>, oriented to match it, must have the same flux of the curl — a hemisphere and the flat disc under it, say. That is often the quickest way to compute a flux: swap the surface for an easier one with the same edge.</p>
+  <h3>What this page does and does not show</h3>
+  <p>Each side is computed on its own, from its own definition: the left from the curl and the surface's parameterization, the right by travelling the boundary. Neither is derived from the other, and neither is derived from the theorem. When they agree, that is a check that nothing here contradicts the theorem — not a proof of it. Where a value is an estimate, the page says so and gives the error, and the comparison allows for both errors before calling the two sides equal.</p>
+  </details>
+</div></section>

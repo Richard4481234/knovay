@@ -1,0 +1,191 @@
+[
+ {
+  "explorer": "orthogonality-projections",
+  "arrowKeysOnV": {
+   "n": 30,
+   "medianMs": 28,
+   "p95Ms": 36,
+   "maxMs": 36
+  },
+  "touchDragOfV": {
+   "n": 30,
+   "medianMs": 28,
+   "p95Ms": 39,
+   "maxMs": 44
+  },
+  "switchTo3DClickToFrame": 46,
+  "arrowKeyRotation3D": {
+   "n": 30,
+   "medianMs": 17,
+   "p95Ms": 21,
+   "maxMs": 23
+  },
+  "presetClickToFrame": {
+   "dep": 31,
+   "near": 31,
+   "line": 28
+  },
+  "typingAnEntry": {
+   "n": 5,
+   "medianMs": 26,
+   "p95Ms": 29,
+   "maxMs": 29
+  }
+ },
+ {
+  "explorer": "gram-schmidt-qr",
+  "nextStepClickToFrame": {
+   "n": 6,
+   "medianMs": 28,
+   "p95Ms": 29,
+   "maxMs": 29
+  },
+  "showResultClickToFrame": 40,
+  "presetClickToFrame": {
+   "tall": 43,
+   "dependent": 25,
+   "approx": 40
+  },
+  "stabilityTableChangeToFrame": 26,
+  "typingAnEntry": {
+   "n": 5,
+   "medianMs": 28,
+   "p95Ms": 31,
+   "maxMs": 31
+  }
+ },
+ {
+  "explorer": "least-squares",
+  "arrowKeysOnAPoint": {
+   "n": 30,
+   "medianMs": 28,
+   "p95Ms": 33,
+   "maxMs": 34
+  },
+  "touchDragOfAPoint": {
+   "n": 30,
+   "medianMs": 30,
+   "p95Ms": 38,
+   "maxMs": 48
+  },
+  "addPointClickToFrame": {
+   "n": 7,
+   "medianMs": 35,
+   "p95Ms": 36,
+   "maxMs": 36
+  },
+  "twelvePointsParabolaClickToFrame": 32,
+  "geometryViewClickToFrame": 58
+ },
+ {
+  "explorer": "singular-value-decomposition",
+  "presetClickToFrame": {
+   "wide": 45,
+   "tall": 36,
+   "three": 40,
+   "near": 27,
+   "tilt": 26
+  },
+  "stepAnimation": {
+   "fps": 60,
+   "p95FrameMs": 16.8
+  },
+  "typingAnEntry": {
+   "n": 5,
+   "medianMs": 21,
+   "p95Ms": 31,
+   "maxMs": 31
+  }
+ },
+ {
+  "explorer": "low-rank-approximation",
+  "builtInPictureLoadToResultMs": 585,
+  "statusLine": "Computed in 101 ms (21 sweeps).",
+  "rankSliderKeys": {
+   "n": 60,
+   "medianMs": 23,
+   "p95Ms": 27,
+   "maxMs": 30
+  },
+  "noisyPictureToResultMs": 214,
+  "framesWhileWorkerComputes": {
+   "frames": 12,
+   "p95FrameMs": 17,
+   "maxFrameMs": 17
+  },
+  "matrixModeClickToFrame": 58
+ },
+ {
+  "explorer": "determinants-volume",
+  "columnSliderKeys": {
+   "n": 32,
+   "medianMs": 22,
+   "p95Ms": 31,
+   "maxMs": 34
+  },
+  "arrowKeyRotation3D": {
+   "n": 30,
+   "medianMs": 17,
+   "p95Ms": 23,
+   "maxMs": 24
+  },
+  "dragRotation3D": {
+   "n": 30,
+   "medianMs": 16,
+   "p95Ms": 29,
+   "maxMs": 32
+  },
+  "presetClickToFrame": {
+   "plane": 25,
+   "line": 21,
+   "frac": 26,
+   "mirror": 20
+  },
+  "typingAnEntry": {
+   "n": 5,
+   "medianMs": 18,
+   "p95Ms": 21,
+   "maxMs": 21
+  }
+ },
+ {
+  "activity": "how-close-can-you-get",
+  "input": "arrow keys on the main slider",
+  "latency": {
+   "n": 57,
+   "medianMs": 19,
+   "p95Ms": 29,
+   "maxMs": 32
+  }
+ },
+ {
+  "activity": "undo-the-tilt",
+  "input": "arrow keys on the main slider",
+  "latency": {
+   "n": 57,
+   "medianMs": 18,
+   "p95Ms": 27,
+   "maxMs": 35
+  }
+ },
+ {
+  "activity": "which-directions-matter-most",
+  "input": "arrow keys on the main slider",
+  "latency": {
+   "n": 60,
+   "medianMs": 17,
+   "p95Ms": 25,
+   "maxMs": 26
+  }
+ },
+ {
+  "activity": "when-volume-disappears",
+  "input": "arrow keys on the main slider",
+  "latency": {
+   "n": 46,
+   "medianMs": 18,
+   "p95Ms": 31,
+   "maxMs": 36
+  }
+ }
+]

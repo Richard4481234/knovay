@@ -1,0 +1,36 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This page needs JavaScript to draw the surface and compute its values.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-f-h">
+    <h2 id="c3-f-h" class="la-h2">The function</h2>
+    <label class="c3-label" for="c3-f">z = f(x, y) =</label>
+    <input id="c3-f" class="c3-input" type="text" value="sin(x) cos(y)" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg c3-f-cond">
+    <p class="la-help" id="c3-f-read"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <p class="la-help" id="c3-f-cond"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-detail">Mesh</label>
+    <select id="c3-detail"><option value="" selected>Automatic (48 × 48 with WebGL, 16 × 16 without)</option><option value="24">24 × 24 cells</option><option value="48">48 × 48 cells</option><option value="64">64 × 64 cells</option></select>
+    <h2 class="la-h2">At the probe</h2>
+    <p class="la-help">Drag the orange point on the surface, click the surface, or focus the point and use the arrow keys. Its coordinates move in steps of 0.05, so the value is exact where it can be.</p>
+    <dl class="c3-readouts">
+      <dt>Point</dt><dd id="c3-p"></dd>
+      <dt>f at the point</dt><dd id="c3-val" aria-live="polite"></dd>
+      <dt>∂f/∂x</dt><dd id="c3-fx"></dd>
+      <dt>∂f/∂y</dt><dd id="c3-fy"></dd>
+    </dl>
+  </section>
+</div>
+<section class="kv-section" aria-labelledby="c3-how-h"><div class="kv-wrap">
+  <h2 id="c3-how-h">What this page demonstrates</h2>
+  <ul>
+    <li>Typed expressions read as syntax trees, with the variables x and y only, and read back to you.</li>
+    <li>The domain: every condition the expression needs, checked before a value is shown. Cells where f is undefined, where it jumps, or where it leaves the window −4 ≤ z ≤ 4 are not drawn, and the page counts them.</li>
+    <li>Exact values at decimal points (f = 1/4, √2/2, sin(1/2)), and ≈ only where the input itself is approximate.</li>
+    <li>The 3D view: keyboard, mouse and touch control, a description that changes with the picture, picking a point on the surface, and the Canvas 2D fallback.</li>
+  </ul>
+</div></section>

@@ -1,0 +1,79 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the surface, its contour map and the gradient. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface and the map</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="c3-legend"><span class="c3-key c3-key-curve">The section in direction u</span><span class="c3-key c3-key-tan">Its tangent; the direction u</span><span class="c3-key c3-key-grad">The gradient ∇f</span></p>
+    <figure class="la-figure c3-mapfig">
+      <svg id="c3-map" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-map-t" aria-describedby="c3-map-d" tabindex="0"><title id="c3-map-t">Contour map</title></svg>
+      <figcaption class="la-help" id="c3-map-d"></figcaption>
+    </figure>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-f-h">
+    <h2 id="c3-f-h" class="la-h2">The function and the point</h2>
+    <label class="c3-label" for="c3-f">z = f(x, y) =</label>
+    <input id="c3-f" class="c3-input" value="4 - x^2 - 2*y^2" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg c3-special">
+    <p class="la-help" id="c3-f-read"></p><p class="la-help" id="c3-special"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <div class="c3-row"><label>P: x = <input class="c3-input" id="c3-px" value="1" autocomplete="off"></label><label>y = <input class="c3-input" id="c3-py" value="1/2" autocomplete="off"></label></div>
+    <p class="la-msg" id="c3-p-msg" role="alert"></p>
+    <h3 class="la-h2">The direction</h3>
+    <fieldset class="c3-radios"><legend>Give the direction as</legend>
+      <label><input type="radio" name="c3-dmode" value="angle" checked> an angle</label>
+      <label><input type="radio" name="c3-dmode" value="vector"> a vector (it will be normalised)</label>
+    </fieldset>
+    <div id="c3-angle-box">
+      <label class="c3-label" for="c3-dir">θ = <output id="c3-dir-out" for="c3-dir">0°</output> from the positive x-axis</label>
+      <input id="c3-dir" type="range" min="0" max="345" step="15" value="0">
+      <label class="c3-label" for="c3-deg">or type an angle in degrees</label><input id="c3-deg" class="c3-input" value="0" autocomplete="off">
+    </div>
+    <div id="c3-vec-box" hidden><div class="c3-row"><label>v = ( <input class="c3-input" id="c3-vx" value="3" autocomplete="off"></label><label>, <input class="c3-input" id="c3-vy" value="4" autocomplete="off"> )</label></div></div>
+    <p class="la-msg" id="c3-dir-msg" role="alert"></p>
+    <p class="la-help c3-formula" id="c3-u"></p>
+    <dl class="c3-readouts">
+      <dt>f(P)</dt><dd id="c3-f0"></dd>
+      <dt>D_u f at P (the section's slope)</dt><dd id="c3-du" aria-live="polite"></dd>
+      <dt>The gradient</dt><dd id="c3-grad"></dd>
+      <dt>|∇f|</dt><dd id="c3-len"></dd>
+      <dt>∇f · u</dt><dd id="c3-dot"></dd>
+      <dt>Angle θ between ∇f and u</dt><dd id="c3-angle"></dd>
+      <dt>A difference quotient, beside</dt><dd id="c3-dq"></dd>
+    </dl>
+    <p class="c3-verdict" id="c3-steep"></p>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this function, point and direction</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: picking an example does not count. Saved in this browser only. The guided activity <a href="../../learn/walk-uphill-fastest/">Walk uphill fastest</a> asks for the steepest direction itself.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="level"><b>Along the level curve.</b> At a point where ∇f ≠ 0 and f is shown to be differentiable, choose a direction in which f does not change: |D_u f| at most 2% of |∇f|. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="descent"><b>Steepest descent.</b> At a point where ∇f ≠ 0, choose the direction in which f decreases fastest, to within 2°. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="not-gradient"><b>The formula gets it wrong.</b> For x²y/(x⁴ + y²) at the origin, where ∇f · u = 0 for every u, find a direction with D_u f = 1 (to within 0.02). <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: directional derivatives and the gradient</summary>
+  <h3>The slope in any direction</h3>
+  <p>Stand at P = (a, b) and face the direction of a <b>unit</b> vector u = (u₁, u₂). The vertical plane through P in that direction cuts the surface along a curve, the section; its slope at P is the <b>directional derivative</b></p>
+  <p class="kv-math">D_u f(a, b) = lim<sub>s→0</sub> [f(a + s u₁, b + s u₂) − f(a, b)] / s.</p>
+  <p>u must have length 1, or the "slope" is measured per unit of the wrong length: for v = (3, 4), |v| = 5 and u = (3/5, 4/5). The page normalises a typed vector and shows it. f_x and f_y are the directional derivatives along (1, 0) and (0, 1).</p>
+  <h3>The gradient</h3>
+  <p>The <b>gradient</b> ∇f = (f_x, f_y) is a vector in the (x, y)-plane, not a vector on the surface: it is drawn on the floor and on the map. Where f is <b>differentiable</b>,</p>
+  <p class="kv-math">D_u f = ∇f · u = |∇f| cos θ,</p>
+  <p>with θ the angle between ∇f and u. So the slope is largest, |∇f|, facing along ∇f (steepest ascent), smallest, −|∇f|, facing the opposite way (steepest descent), and 0 at right angles to ∇f. A level curve is a direction in which f does not change, so <b>∇f is perpendicular to the level curve</b> through P: on the map, the navy arrow crosses the orange curve at a right angle. The steepest way up is across the contour lines, not along them.</p>
+  <p>Where ∇f = 0 (a critical point), every directional derivative of a differentiable f is 0, and there is no direction of steepest ascent.</p>
+  <h3>When D_u f exists but is not ∇f · u</h3>
+  <p>The formula needs differentiability; existence of every directional derivative is not enough. Take f = x²y/(x⁴ + y²) with f(0, 0) = 0. Along u with u₂ ≠ 0, f(s u)/s = u₁²u₂/(s²u₁⁴ + u₂²), which tends to u₁²/u₂; along u₂ = 0, f is 0. So every directional derivative exists at the origin, D_u f = u₁²/u₂ (or 0), while f_x = f_y = 0 and ∇f · u = 0. f is not differentiable there: along the parabola y = x², f = 1/2, so f is not even continuous at the origin.</p>
+  <h3>What is exact</h3>
+  <p>D_u f is decided as the derivative at s = 0 of f(P + s u), with its existence decided at the point (a formula that does not apply proves nothing); with exact P and a special angle (multiples of 15° give exact cosines and sines) or a rational vector, the values are exact. ∇f · u is compared with it only where f is shown to be differentiable. The difference quotient beside it is floating point.</p>
+  </details>
+</div></section>

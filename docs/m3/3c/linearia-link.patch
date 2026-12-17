@@ -1,0 +1,11 @@
+diff --git a/content/linear-algebra/determinants-volume.html b/content/linear-algebra/determinants-volume.html
+index 123fd5e..204bed2 100644
+--- a/content/linear-algebra/determinants-volume.html
++++ b/content/linear-algebra/determinants-volume.html
+@@ -99,5 +99,6 @@
+   <p>With exact fractions the three give exactly the same number, and the page checks that they do.</p>
+   <h3>Properties you can see</h3>
+   <p>Doubling one column doubles the volume (det is linear in each column). Adding a multiple of one column to another is a shear: it slides the box without changing its volume. Swapping two columns mirrors the box: the volume stays and the sign flips. And det(AB) = det A · det B: volumes multiply when maps are composed.</p>
++  <p><b>Beyond linear maps.</b> Near a point, a differentiable map is approximated by its Jacobian matrix. The absolute value of its determinant gives the local area-scaling factor, while its sign describes whether orientation is preserved or reversed. Explore <a href="/calculo-3d/jacobian-transformations/">the Jacobian and changes of variables</a> in Calculo 3D.</p>
+   </details>
+ </div></section>

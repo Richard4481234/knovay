@@ -1,0 +1,718 @@
+[
+ {
+  "page": "la-hub",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-projections",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 25
+   }
+  ]
+ },
+ {
+  "page": "la-gram-schmidt",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "la-least-squares",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 12
+   }
+  ]
+ },
+ {
+  "page": "la-svd",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 20
+   }
+  ]
+ },
+ {
+  "page": "la-svd-singular",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 15
+   }
+  ]
+ },
+ {
+  "page": "la-low-rank",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "la-determinants",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "la-determinants-hexagon",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "learn-how-close-can-you-get",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 17
+   }
+  ]
+ },
+ {
+  "page": "learn-undo-the-tilt",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 36
+   }
+  ]
+ },
+ {
+  "page": "learn-which-directions-matter-most",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 19
+   }
+  ]
+ },
+ {
+  "page": "learn-when-volume-disappears",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 10
+   }
+  ]
+ },
+ {
+  "page": "physica-home-strip",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 72
+   }
+  ]
+ },
+ {
+  "page": "calculo-home-strip",
+  "viewport": "desktop",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 29
+   }
+  ]
+ },
+ {
+  "page": "la-hub",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-projections",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 25
+   }
+  ]
+ },
+ {
+  "page": "la-gram-schmidt",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "la-least-squares",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 12
+   }
+  ]
+ },
+ {
+  "page": "la-svd",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 20
+   }
+  ]
+ },
+ {
+  "page": "la-svd-singular",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 15
+   }
+  ]
+ },
+ {
+  "page": "la-low-rank",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "la-determinants",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "la-determinants-hexagon",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "learn-how-close-can-you-get",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 17
+   }
+  ]
+ },
+ {
+  "page": "learn-undo-the-tilt",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 36
+   }
+  ]
+ },
+ {
+  "page": "learn-which-directions-matter-most",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 19
+   }
+  ]
+ },
+ {
+  "page": "learn-when-volume-disappears",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 10
+   }
+  ]
+ },
+ {
+  "page": "physica-home-strip",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 72
+   }
+  ]
+ },
+ {
+  "page": "calculo-home-strip",
+  "viewport": "desktop",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 29
+   }
+  ]
+ },
+ {
+  "page": "la-hub",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-projections",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 22
+   }
+  ]
+ },
+ {
+  "page": "la-gram-schmidt",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 16
+   }
+  ]
+ },
+ {
+  "page": "la-least-squares",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 10
+   }
+  ]
+ },
+ {
+  "page": "la-svd",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 20
+   }
+  ]
+ },
+ {
+  "page": "la-svd-singular",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 15
+   }
+  ]
+ },
+ {
+  "page": "la-low-rank",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "la-determinants",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "la-determinants-hexagon",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "learn-how-close-can-you-get",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 27
+   }
+  ]
+ },
+ {
+  "page": "learn-undo-the-tilt",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 30
+   }
+  ]
+ },
+ {
+  "page": "learn-which-directions-matter-most",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 25
+   }
+  ]
+ },
+ {
+  "page": "learn-when-volume-disappears",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 18
+   }
+  ]
+ },
+ {
+  "page": "physica-home-strip",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 72
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "calculo-home-strip",
+  "viewport": "mobile",
+  "scheme": "light",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 28
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "la-hub",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": []
+ },
+ {
+  "page": "la-projections",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 22
+   }
+  ]
+ },
+ {
+  "page": "la-gram-schmidt",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 16
+   }
+  ]
+ },
+ {
+  "page": "la-least-squares",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 10
+   }
+  ]
+ },
+ {
+  "page": "la-svd",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 20
+   }
+  ]
+ },
+ {
+  "page": "la-svd-singular",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 15
+   }
+  ]
+ },
+ {
+  "page": "la-low-rank",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 9
+   }
+  ]
+ },
+ {
+  "page": "la-determinants",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "la-determinants-hexagon",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 7
+   }
+  ]
+ },
+ {
+  "page": "learn-how-close-can-you-get",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 27
+   }
+  ]
+ },
+ {
+  "page": "learn-undo-the-tilt",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 30
+   }
+  ]
+ },
+ {
+  "page": "learn-which-directions-matter-most",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 25
+   }
+  ]
+ },
+ {
+  "page": "learn-when-volume-disappears",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 18
+   }
+  ]
+ },
+ {
+  "page": "physica-home-strip",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 72
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 1
+   }
+  ]
+ },
+ {
+  "page": "calculo-home-strip",
+  "viewport": "mobile",
+  "scheme": "dark",
+  "violations": [],
+  "needsReview": [
+   {
+    "id": "color-contrast",
+    "nodes": 28
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "nodes": 1
+   }
+  ]
+ }
+]

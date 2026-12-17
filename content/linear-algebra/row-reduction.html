@@ -1,0 +1,115 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This lab needs JavaScript to carry out row operations. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-rr">
+  <section class="la-rr-setup" aria-labelledby="la-setup-h">
+    <h2 id="la-setup-h" class="la-h2">1. The starting matrix</h2>
+    <div class="la-preset-row" role="group" aria-label="Examples">
+      <button type="button" class="la-chip" data-rr-preset="unique">A system with one solution</button>
+      <button type="button" class="la-chip" data-rr-preset="infinite">Infinitely many solutions</button>
+      <button type="button" class="la-chip" data-rr-preset="none">No solution</button>
+      <button type="button" class="la-chip" data-rr-preset="null">A matrix and its null space</button>
+      <button type="button" class="la-chip" data-rr-preset="inverse">Find an inverse: [A | I]</button>
+      <button type="button" class="la-chip" data-rr-preset="decimals">Decimals, kept exact</button>
+    </div>
+    <div class="la-rr-size">
+      <label class="la-inline" for="la-rows">Rows <select id="la-rows" class="kv-select la-select-sm"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label class="la-inline" for="la-cols">Columns <select id="la-cols" class="kv-select la-select-sm"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></label>
+      <label class="la-inline" for="la-rhs">Right-hand side <select id="la-rhs" class="kv-select la-select-sm"><option value="0">none (just a matrix)</option><option value="1" selected>last column: a system A·x = b</option><option value="2">last 2 columns</option><option value="3">last 3 columns</option></select></label>
+    </div>
+    <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Starting matrix entries, scrolls sideways">
+      <div class="la-rr-grid" id="la-rr-grid"></div>
+    </div>
+    <p class="la-help" id="la-rr-help">Entries are exact: whole numbers, fractions such as <code>-2/3</code>, or decimals such as <code>0.25</code>. Changing the starting matrix starts the row reduction over.</p>
+    <p class="la-msg" id="la-rr-msg" role="alert"></p>
+  </section>
+
+  <section class="la-rr-work" aria-labelledby="la-work-h">
+    <h2 id="la-work-h" class="la-h2">2. Row reduce it yourself</h2>
+    <div class="la-rr-state">
+      <div class="la-rr-scroll" tabindex="0" role="group" aria-label="The current matrix, scrolls sideways"><div id="la-rr-current" class="la-rr-current"></div></div>
+      <ul class="la-rr-badges" aria-label="Echelon forms">
+        <li id="la-badge-ref"><b>Row echelon form:</b> <span>not yet</span></li>
+        <li id="la-badge-rref"><b>Reduced row echelon form:</b> <span>not yet</span></li>
+      </ul>
+      <p class="la-help" id="la-rr-why"></p>
+    </div>
+
+    <div class="la-rr-ops">
+      <form class="la-rr-op" data-op="swap">
+        <fieldset><legend>Swap two rows</legend>
+          <label class="kv-visually-hidden" for="la-swap-i">First row</label><select id="la-swap-i" class="kv-select la-select-sm la-rowsel"></select>
+          <span aria-hidden="true">↔</span>
+          <label class="kv-visually-hidden" for="la-swap-j">Second row</label><select id="la-swap-j" class="kv-select la-select-sm la-rowsel"></select>
+          <button type="submit" class="kv-btn kv-btn--quiet la-btn-sm">Swap</button></fieldset>
+      </form>
+      <form class="la-rr-op" data-op="scale">
+        <fieldset><legend>Multiply a row by a nonzero number</legend>
+          <label class="kv-visually-hidden" for="la-scale-i">Row</label><select id="la-scale-i" class="kv-select la-select-sm la-rowsel"></select>
+          <span aria-hidden="true">→</span>
+          <label class="kv-visually-hidden" for="la-scale-c">Multiply by</label><input id="la-scale-c" class="la-entry la-entry-sm" value="1/2" autocomplete="off" spellcheck="false">
+          <span aria-hidden="true">× the same row</span>
+          <button type="submit" class="kv-btn kv-btn--quiet la-btn-sm">Multiply</button></fieldset>
+      </form>
+      <form class="la-rr-op" data-op="add">
+        <fieldset><legend>Add a multiple of one row to another</legend>
+          <label class="kv-visually-hidden" for="la-add-i">Row to change</label><select id="la-add-i" class="kv-select la-select-sm la-rowsel"></select>
+          <span aria-hidden="true">→ itself +</span>
+          <label class="kv-visually-hidden" for="la-add-c">Multiple</label><input id="la-add-c" class="la-entry la-entry-sm" value="-1" autocomplete="off" spellcheck="false">
+          <span aria-hidden="true">×</span>
+          <label class="kv-visually-hidden" for="la-add-j">Row to add</label><select id="la-add-j" class="kv-select la-select-sm la-rowsel"></select>
+          <button type="submit" class="kv-btn kv-btn--quiet la-btn-sm">Add</button></fieldset>
+      </form>
+      <p class="la-msg" id="la-op-msg" role="alert"></p>
+      <div class="la-rr-actions">
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-undo" disabled>Undo</button>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-redo" disabled>Redo</button>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-restart" disabled>Start over</button>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-hint">Suggest a next step</button>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-step" hidden>Do the suggested step</button>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-finish">Finish automatically</button>
+      </div>
+      <p class="la-rr-hint" id="la-hint-text" aria-live="polite"></p>
+    </div>
+
+    <h3 class="la-h3">Steps so far</h3>
+    <ol class="la-rr-history" id="la-history" tabindex="0" aria-label="Steps so far"><li class="la-muted-li">No row operations yet.</li></ol>
+  </section>
+
+  <section class="la-rr-read" aria-labelledby="la-read-h">
+    <h2 id="la-read-h" class="la-h2">3. What the matrix tells you</h2>
+    <div id="la-read" class="la-rr-readout"></div>
+    <h3 class="la-h3">Row operations versus the transformation</h3>
+    <div id="la-compare" class="la-rr-readout"></div>
+      <p class="la-links" id="la-links"></p>
+  </section>
+</div>
+
+<p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">These count only row operations you choose yourself: a suggested or automatic step since the last start over means the goal is not counted. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="ref-by-hand"><b>Echelon form by hand.</b> Bring any matrix with at least two rows into row echelon form. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="rref-by-hand"><b>All the way.</b> Reach reduced row echelon form of a 3 × 4 or larger matrix. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="spot-inconsistent"><b>A contradiction.</b> Starting from the "No solution" example, reach a row that says 0 = a nonzero number. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="free-variable"><b>Free to choose.</b> Reduce a consistent system with a free variable to reduced row echelon form, and read off its solutions. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="inverse-by-hand"><b>An inverse by hand.</b> Turn [A | I] into [I | A⁻¹]. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <details class="la-more la-why-more" data-collapse-phone open>
+  <summary>The explanation: why the explorer works the way it does</summary>
+  <h3>Three operations that never change the solutions</h3>
+  <p>A row of an augmented matrix is an equation. <b>Swapping</b> two rows lists the same equations in another order. <b>Multiplying</b> a row by a nonzero number multiplies both sides of an equation, which keeps exactly the same solutions (by zero would not: it erases the equation, and it cannot be undone). <b>Adding</b> a multiple of one row to another adds a multiple of a true equation to another true equation: every solution of the old system still solves the new one, and because the step can be undone by subtracting the same multiple, no new solutions appear.</p>
+  <h3>Row equivalence</h3>
+  <p>Two matrices are <b>row equivalent</b> when one can be turned into the other by these operations. Each operation is multiplication on the left by an invertible <i>elementary matrix</i> E, so after many steps the current matrix is E·A for one invertible matrix E (the lab shows it). Row equivalent matrices have the same solutions to A·x = b, the same null space, the same row space and the same rank. Every matrix is row equivalent to exactly one matrix in reduced row echelon form, which is why the RREF can be trusted to answer questions about A.</p>
+  <h3>What row operations do not keep</h3>
+  <p>The matrix A also describes a <b>linear transformation</b>, x ↦ A·x. Row operations can change that transformation: E·A sends x to E·(A·x), which is often a different point. In particular the <b>column space</b> (the set of all A·x) can change; it stays the same in some cases, for example when the rows of A are independent, since the column space is then the whole space both before and after. That is why a basis for the column space is read from the <i>pivot columns of the original matrix</i>, not from the columns of its RREF. The pivots tell you <i>which</i> columns to take; the original matrix tells you <i>what</i> they are.</p>
+  <h3>Reading the reduced form</h3>
+  <p>A row of zeros on the left with a nonzero number on the right says 0 = that number: the system has <b>no solution</b>. In echelon form that row's leading entry sits in the right-hand column, so a system is inconsistent exactly when the right-hand column of [A | b] is a pivot column. (Fully reduced, that row becomes 0 … 0 | 1 and the rest of the right-hand column is cleared; this page reduces the whole augmented matrix, as most textbooks and software do.) Otherwise, each column without a pivot belongs to a <b>free variable</b>, which can take any value; the pivot variables are then determined. No free variables means <b>one solution</b>; one or more means <b>infinitely many</b>, a line, a plane or a higher-dimensional flat. The <b>rank</b> is the number of pivots, and rank + number of free variables = number of unknowns.</p>
+  <h3>Exactly, not approximately</h3>
+  <p>Every entry here is an exact fraction, so a zero is really zero and the lab never mistakes a tiny rounding error for a pivot. Sizes are limited to 6 rows and 7 columns, and numbers that grow past about 1,200 digits stop the computation with a message rather than freezing the page.</p>
+  </details>
+</div></section>

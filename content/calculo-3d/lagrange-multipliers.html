@@ -1,0 +1,76 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the surface and solve the Lagrange equations. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface, the constraint and the map</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="c3-legend"><span class="c3-key c3-key-con">The constraint g = c, and f along it</span></p>
+    <figure class="la-figure c3-mapfig">
+      <svg id="c3-map" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-map-t"><title id="c3-map-t">Contour map with the constraint</title></svg>
+      <figcaption class="la-help">x and y from −3 to 3. Grey: level curves of f; orange: the one through P. Purple: the constraint. Arrows at P: ∇f (navy) and ∇g (purple). White dots: solutions of the Lagrange equations; red-ringed: singular points of the constraint.</figcaption>
+    </figure>
+    <figure class="la-figure">
+      <svg id="c3-plot" class="c3-plot" viewBox="0 0 400 220" role="img" aria-labelledby="c3-plot-t"><title id="c3-plot-t">f along the constraint</title></svg>
+    </figure>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-f-h">
+    <h2 id="c3-f-h" class="la-h2">The problem</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-f">Extremize f(x, y) =</label><input id="c3-f" class="c3-input" value="x*y" spellcheck="false" autocomplete="off">
+    <label class="c3-label" for="c3-g">subject to g(x, y) =</label><input id="c3-g" class="c3-input" value="x^2 + y^2" spellcheck="false" autocomplete="off">
+    <label class="c3-label" for="c3-c">= c, with c =</label><input id="c3-c" class="c3-input" value="2" autocomplete="off">
+    <p class="la-msg" id="c3-g-msg" role="alert"></p>
+    <h3 class="la-h2">Move along the constraint</h3>
+    <label class="c3-label" for="c3-s">The point P</label><input id="c3-s" type="range" min="0" max="1" step="0.001" value="0.15">
+    <dl class="c3-readouts">
+      <dt>P</dt><dd id="c3-mp"></dd>
+      <dt>f(P)</dt><dd id="c3-mf"></dd>
+      <dt>The gradients</dt><dd id="c3-mg"></dd>
+      <dt>Angle between ∇f and ∇g</dt><dd id="c3-ang" aria-live="polite"></dd>
+    </dl>
+    <h3 class="la-h2">The Lagrange equations</h3>
+    <div id="c3-sols"></div>
+    <dl class="c3-readouts">
+      <dt>Singular points of the constraint</dt><dd id="c3-sing"></dd>
+      <dt>Searching along the constraint instead</dt><dd id="c3-along"></dd>
+      <dt>λ as a rate</dt><dd id="c3-rate"></dd>
+    </dl>
+    <p class="c3-verdict" id="c3-agree"></p>
+    <p class="c3-verdict" id="c3-global"></p>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this problem</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: picking an example does not count. Saved in this browser only. The guided activity <a href="../../learn/best-box-on-a-budget/">The best box on a budget</a> is a Lagrange problem from start to finish.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="parallel"><b>Parallel gradients.</b> Move P along the constraint until ∇f and ∇g are parallel (to within 1°). What do the level curve of f and the constraint do there? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="rate"><b>λ is a rate.</b> Change c and compare how fast the optimum changes with λ (to within 2%). <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="missed"><b>What the method misses.</b> On a constraint with a singular point, move P to it. Why can ∇f = λ∇g not hold there? <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: Lagrange multipliers, and what they need</summary>
+  <h3>Touching level curves</h3>
+  <p>To find the largest or smallest value of f(x, y) on the curve g(x, y) = c, walk along the curve. Where f is largest, you cannot go higher by moving along the curve, so the curve does not cross the level curve of f there: it just touches it. Touching curves have the same normal direction, so their gradients are parallel:</p>
+  <p class="kv-math">∇f(x, y) = λ ∇g(x, y),   g(x, y) = c,</p>
+  <p>three equations for x, y and the <b>Lagrange multiplier</b> λ. (The theorem: if f and g have continuous partial derivatives, and f has a local extremum on the constraint at a point where ∇g ≠ 0, then there is a λ with ∇f = λ∇g there.)</p>
+  <h3>What the equations do not say</h3>
+  <ul>
+    <li>A solution is a <b>candidate</b>, not necessarily a maximum or a minimum, and it can be either: λ can be positive, negative or 0 whichever it is.</li>
+    <li>The method needs <b>∇g ≠ 0</b>. At a <b>singular point</b> of the constraint, where ∇g = 0, ∇f = λ∇g fails unless ∇f = 0, so an extremum there is invisible to it. Minimizing f = x on the cusp y² = x³: every point of the curve has x = y^(2/3) ≥ 0, so the minimum is at the origin, but ∇g = (−3x², 2y) = 0 there and the Lagrange equations have no solution at all. Singular points have to be checked separately.</li>
+    <li><b>Local or global.</b> On a closed, bounded constraint (a circle) a continuous f has a largest and a smallest value, and they are among the solutions and the singular points: compare f at all of them. On an unbounded constraint there may be none: x² + y² on xy = 1 has minimum 2 at (±1, ±1) and no maximum.</li>
+  </ul>
+  <h3>λ as a rate</h3>
+  <p>If the best value f*(c) depends smoothly on c, then df*/dc = λ: the multiplier says how much the optimum would improve if the constraint were relaxed by one unit. For xy on x² + y² = c, the maximum is c/2 and λ = 1/2. The page follows a solution as c changes by a small amount and compares the rate with λ.</p>
+  <h3>Two independent methods</h3>
+  <p>For the examples, the solutions are known exactly and checked here exactly (g = c and ∇f = λ∇g hold exactly). Otherwise the Lagrange system is solved by Newton's method in (x, y, λ) from 169 starting points, which can miss solutions. Independently, f is searched along the constraint itself (sampling, then golden-section refinement), with no gradients at all. The page reports whether the two agree: an extreme value found along the curve that is not a Lagrange solution is either a missed solution or a singular point.</p>
+  <p>With two constraints in three variables, g = c and h = d, the condition becomes ∇f = λ∇g + μ∇h, with two multipliers; this explorer stays in the plane.</p>
+  </details>
+</div></section>

@@ -1,0 +1,825 @@
+{
+ "$comment": "Guided activity (Milestone 2D), Linearia pathway step 4. The simulation (vol3) computes det A exactly (triple product, fractions) and the rank by elimination; a₃ and s move in halves and every task's answer lies on that grid.",
+ "id": "when-volume-disappears",
+ "title": "When volume disappears",
+ "summary": "Move one edge of a box in space and watch its volume: it depends only on the height, it can turn negative in a mirror, and it disappears when the box is flattened into a plane or squashed onto a line.",
+ "subject": "linear-algebra",
+ "level": "Intermediate",
+ "minutes": 30,
+ "sim": "vol3",
+ "related": [
+  "linear-algebra/determinants-volume",
+  "linear-algebra/matrix-transformations",
+  "linear-algebra/fundamental-subspaces"
+ ],
+ "next": "where-does-the-dimension-go",
+ "prerequisites": [
+  "A 2 × 2 determinant as the signed area of a parallelogram.",
+  "Vectors in space with three coordinates, and the volume of a box: base area times height."
+ ],
+ "objectives": [
+  "Read det A of a 3 × 3 matrix as the signed volume of the box spanned by its columns.",
+  "Explain why moving an edge parallel to the base keeps the volume, and why a mirror image has negative determinant.",
+  "Recognize from the rank when the box is flattened into a plane or squashed onto a line, and say why the orientation is then undefined."
+ ],
+ "misconceptions": [
+  {
+   "belief": "“A negative determinant means negative volume, which is impossible.”",
+   "correction": "The volume is $|det A|$. The sign records the orientation: a negative determinant means the box is a mirror image, left-handed instead of right-handed."
+  },
+  {
+   "belief": "“If no column is zero, the volume cannot be 0.”",
+   "correction": "Three nonzero columns can lie in one plane. Then the box is flat and its volume is 0, although every edge has length."
+  },
+  {
+   "belief": "“Making the box more slanted changes its volume.”",
+   "correction": "Sliding the top parallel to the base (a shear) keeps base and height, so the volume stays. Only the height above the base matters."
+  }
+ ],
+ "stages": [
+  {
+   "id": "intro",
+   "kind": "intro",
+   "title": "Boxes in space",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A 3 × 3 matrix sends the unit cube to a box with edges $a_1$, $a_2$, $a_3$, its columns. The determinant is that box's volume, with a sign."
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": "How this activity works",
+     "text": "Predict, move the third edge $a_3$, record what you find, then see why it works. Turn the view by dragging it. Every determinant here is exact. The mastery check uses new numbers every time."
+    }
+   ]
+  },
+  {
+   "id": "predict",
+   "kind": "predict",
+   "title": "Make a prediction",
+   "blocks": [
+    {
+     "type": "predict",
+     "id": "p-slide",
+     "kind": "choice",
+     "prompt": "$a_1$ and $a_2$ lie in the floor (the xy-plane). You move the tip of $a_3$ sideways, parallel to the floor. The volume of the box…",
+     "options": [
+      "grows",
+      "stays the same",
+      "shrinks"
+     ]
+    },
+    {
+     "type": "predict",
+     "id": "p-zero",
+     "kind": "choice",
+     "prompt": "Can a box with three nonzero edges have volume 0?",
+     "options": [
+      "No, never",
+      "Yes, when the three edges lie in one plane"
+     ]
+    },
+    {
+     "type": "predict",
+     "id": "p-scale",
+     "kind": "choice",
+     "prompt": "You multiply one column by $−2$. The determinant becomes…",
+     "options": [
+      "$−2·det A$",
+      "$4·det A$",
+      "$−8·det A$",
+      "$det A$"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "explore",
+   "kind": "explore",
+   "title": "Height, slant and mirrors",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "$a_1 = (2, 0, 0)$ and $a_2 = (1, 2, 0)$ make the floor of the box; you move $a_3$. The dashed cube is the unit cube, for comparison."
+    },
+    {
+     "type": "sim",
+     "config": {
+      "set": {
+       "box": "A",
+       "x": 0,
+       "y": 0,
+       "z": 1,
+       "s": 1
+      },
+      "lock": [
+       "box",
+       "s"
+      ]
+     }
+    },
+    {
+     "type": "task",
+     "id": "t-double",
+     "text": "Double the volume of the box.",
+     "hint": "Try each coordinate of $a_3$ in turn. Which ones change the volume?",
+     "when": {
+      "all": [
+       {
+        "choice": "box",
+        "equals": "A"
+       },
+       {
+        "expr": "det",
+        "op": "=",
+        "value": 8
+       }
+      ]
+     },
+     "done": "Only the height $z$ matters here: $det A = 4z$. The floor has area 4, and the volume is area times height."
+    },
+    {
+     "type": "task",
+     "id": "t-slide",
+     "text": "Change $a_3$ so that the box leans, but its volume is back to 4.",
+     "when": {
+      "all": [
+       {
+        "choice": "box",
+        "equals": "A"
+       },
+       {
+        "expr": "det",
+        "op": "=",
+        "value": 4
+       },
+       {
+        "expr": "abs(x) + abs(y)",
+        "op": ">",
+        "value": 0
+       }
+      ]
+     },
+     "done": "Sliding the top parallel to the floor is a shear: the base and the height stay, and so does the volume."
+    },
+    {
+     "type": "task",
+     "id": "t-mirror",
+     "text": "Make $det A$ negative.",
+     "when": {
+      "all": [
+       {
+        "choice": "box",
+        "equals": "A"
+       },
+       {
+        "expr": "det",
+        "op": "<",
+        "value": 0
+       }
+      ]
+     },
+     "done": "With $a_3$ below the floor, the box is a mirror image: left-handed. Its volume is $|det A|$, and the sign says it was reflected. On the way down, at $z = 0$, the box was flat."
+    }
+   ]
+  },
+  {
+   "id": "experiment",
+   "kind": "experiment",
+   "title": "Flattened, squashed, scaled",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Now a tilted floor, $a_1 = (1, 0, 1)$ and $a_2 = (0, 1, 1)$, and later two edges on one line. Use the button under each part to set it up."
+    },
+    {
+     "type": "sim",
+     "config": {
+      "set": {
+       "box": "B",
+       "x": 0,
+       "y": 0,
+       "z": 2,
+       "s": 1
+      },
+      "lock": [
+       "box",
+       "s"
+      ]
+     }
+    },
+    {
+     "type": "task",
+     "id": "t-flat",
+     "text": "Make the volume 0, with $a_3$ not zero and not on the line of $a_1$ or of $a_2$.",
+     "hint": "$a_1$ and $a_2$ span a plane through 0. Where must $a_3$ be?",
+     "when": {
+      "all": [
+       {
+        "choice": "box",
+        "equals": "B"
+       },
+       {
+        "expr": "rank",
+        "op": "=",
+        "value": 2
+       },
+       {
+        "expr": "a3zero",
+        "op": "<",
+        "value": 1
+       },
+       {
+        "expr": "par",
+        "op": "<",
+        "value": 1
+       }
+      ]
+     },
+     "done": "$a_3$ lies in the plane of $a_1$ and $a_2$ (here $z = x + y$): the three edges are dependent, the box is flattened into a plane, the rank is 2 and $det A = 0$."
+    },
+    {
+     "type": "record",
+     "id": "r-vol",
+     "text": "Record a few positions of $a_3$ with their determinants.",
+     "min": 4,
+     "columns": [
+      {
+       "key": "x",
+       "label": "x",
+       "expr": "x",
+       "digits": 1
+      },
+      {
+       "key": "y",
+       "label": "y",
+       "expr": "y",
+       "digits": 1
+      },
+      {
+       "key": "z",
+       "label": "z",
+       "expr": "z",
+       "digits": 1
+      },
+      {
+       "key": "det",
+       "label": "$det A$",
+       "expr": "det",
+       "digits": 2
+      }
+     ]
+    },
+    {
+     "type": "task",
+     "id": "t-rec",
+     "text": "Record four positions with four different determinants.",
+     "when": {
+      "records": "r-vol",
+      "min": 4,
+      "distinct": "det"
+     },
+     "done": "In your table, $det A = z − x − y$: it changes in proportion to each coordinate of $a_3$ (the determinant is linear in each column)."
+    },
+    {
+     "type": "sim",
+     "config": {
+      "set": {
+       "box": "B",
+       "x": 0,
+       "y": 0,
+       "z": 2,
+       "s": 1
+      },
+      "lock": [
+       "box",
+       "x",
+       "y",
+       "z"
+      ]
+     }
+    },
+    {
+     "type": "task",
+     "id": "t-scale",
+     "text": "Now only $s$ moves: it multiplies $a_1$. Find the $s$ that makes $det A$ equal to $−2$ times its value at $s = 1$.",
+     "when": {
+      "all": [
+       {
+        "choice": "box",
+        "equals": "B"
+       },
+       {
+        "expr": "det1",
+        "op": "!=",
+        "value": 0
+       },
+       {
+        "expr": "det + 2*det1",
+        "op": "=",
+        "value": 0
+       }
+      ]
+     },
+     "done": "$s = −2$: multiplying one column by a number multiplies the determinant by the same number, sign included."
+    },
+    {
+     "type": "sim",
+     "config": {
+      "set": {
+       "box": "C",
+       "x": 0,
+       "y": 0,
+       "z": 1,
+       "s": 1
+      },
+      "lock": [
+       "box",
+       "s"
+      ]
+     }
+    },
+    {
+     "type": "task",
+     "id": "t-line",
+     "text": "$a_1$ and $a_2$ already lie on one line. Move $a_3$ so that the whole cube is squashed onto a line.",
+     "when": {
+      "all": [
+       {
+        "choice": "box",
+        "equals": "C"
+       },
+       {
+        "expr": "rank",
+        "op": "=",
+        "value": 1
+       },
+       {
+        "expr": "a3zero",
+        "op": "<",
+        "value": 1
+       }
+      ]
+     },
+     "done": "With $a_3$ on the same line, the rank is 1: all of space lands on one line. The volume is 0, and so is the area of every face."
+    }
+   ]
+  },
+  {
+   "id": "observe",
+   "kind": "observe",
+   "title": "What did you find?",
+   "blocks": [
+    {
+     "type": "reveal",
+     "prediction": "p-slide",
+     "after": [
+      "t-slide"
+     ],
+     "text": "**It stays the same.** Volume is base area times height, and sliding parallel to the base changes neither."
+    },
+    {
+     "type": "reveal",
+     "prediction": "p-zero",
+     "after": [
+      "t-flat"
+     ],
+     "text": "**Yes**, when the three edges lie in one plane (they are dependent). The box is flat, and its orientation is undefined: there is no inside to tell right-handed from left-handed."
+    },
+    {
+     "type": "reveal",
+     "prediction": "p-scale",
+     "after": [
+      "t-scale"
+     ],
+     "text": "**$−2·det A$**: the determinant is linear in each column. Multiplying the whole $3 × 3$ matrix by $−2$ would give $(−2)^3 = −8$ times, because all three columns are multiplied."
+    },
+    {
+     "type": "question",
+     "question": {
+      "id": "q-swap",
+      "kind": "choice",
+      "type": "concept",
+      "prompt": "You swap two columns of $A$. What happens to $det A$?",
+      "options": [
+       "Nothing",
+       "It changes sign",
+       "It doubles",
+       "It becomes 0"
+      ],
+      "correct": 1,
+      "feedback": [
+       "The box is the same shape, but its orientation is reversed.",
+       "Right. Swapping two edges mirrors the box: the volume stays, the sign flips.",
+       "The box does not change size.",
+       "Only if the two columns were equal, or dependent on the third."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "explain",
+   "kind": "explain",
+   "title": "Why it works",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "**Volume as a triple product.** The cross product $a_1 × a_2$ is perpendicular to the floor and its length is the floor's area. The dot product with $a_3$ multiplies that area by the height of $a_3$ above the floor, with a sign telling which side:"
+    },
+    {
+     "type": "math",
+     "display": "det A = a_3 · (a_1 × a_2) = a_1 · (a_2 × a_3)",
+     "label": "det A equals a3 dot a1 cross a2, which equals a1 dot a2 cross a3"
+    },
+    {
+     "type": "text",
+     "text": "For the first floor, $a_1 × a_2 = (0, 0, 4)$, so $det A = 4z$: only the height counts. For the tilted floor, $a_1 × a_2 = (−1, −1, 1)$, so $det A = z − x − y$, which is 0 exactly on the plane $z = x + y$."
+    },
+    {
+     "type": "callout",
+     "kind": "proof",
+     "title": "Why the sign means a mirror",
+     "text": "$det I = 1$ for the right-handed axes $e_1, e_2, e_3$. Moving the columns continuously, $det A$ changes continuously, so it can only become negative by passing through 0, when the box is flat. A box with negative determinant can therefore not be turned into the unit cube without flattening it: it is a mirror image."
+    },
+    {
+     "type": "callout",
+     "kind": "assumption",
+     "title": "What the activity assumes",
+     "text": "The coordinates move in halves, and every determinant is computed exactly with fractions. The picture is drawn in perspective-free 3D; drag it to see the box from other sides."
+    }
+   ]
+  },
+  {
+   "id": "practice",
+   "kind": "practice",
+   "title": "Practise",
+   "blocks": [
+    {
+     "type": "question",
+     "question": {
+      "id": "q-tri",
+      "kind": "number",
+      "type": "computation",
+      "prompt": "$A = [[{a}, {p}, {q}], [0, {b}, {r}], [0, 0, {c}]]$. What is $det A$?",
+      "params": {
+       "a": {
+        "int": [
+         -3,
+         4
+        ]
+       },
+       "b": {
+        "int": [
+         -3,
+         4
+        ]
+       },
+       "c": {
+        "int": [
+         1,
+         4
+        ]
+       },
+       "p": {
+        "int": [
+         -4,
+         4
+        ]
+       },
+       "q": {
+        "int": [
+         -4,
+         4
+        ]
+       },
+       "r": {
+        "int": [
+         -4,
+         4
+        ]
+       }
+      },
+      "reject": "1 - min(abs(a*b), 1)",
+      "answer": "a*b*c",
+      "tol": {
+       "abs": 0.001
+      },
+      "misconceptions": [
+       {
+        "answer": "a + b + c",
+        "feedback": "That is the trace. For a triangular matrix the determinant is the **product** of the diagonal."
+       }
+      ],
+      "hints": [
+       "The box has floor area $|{a}·{b}|$ and height $|{c}|$, if you think of it as a sheared box.",
+       "For a triangular matrix, multiply the diagonal entries."
+      ],
+      "solution": "$det A = {a}·{b}·{c} = {=a*b*c}$."
+     }
+    },
+    {
+     "type": "question",
+     "question": {
+      "id": "q-height",
+      "kind": "number",
+      "type": "computation",
+      "prompt": "$a_1 = ({p}, 0, 0)$, $a_2 = (0, {q}, 0)$ and $a_3 = ({x}, {y}, {z})$. What is the volume $|det A|$ of the box?",
+      "params": {
+       "p": {
+        "int": [
+         1,
+         4
+        ]
+       },
+       "q": {
+        "int": [
+         1,
+         4
+        ]
+       },
+       "x": {
+        "int": [
+         -3,
+         3
+        ]
+       },
+       "y": {
+        "int": [
+         -3,
+         3
+        ]
+       },
+       "z": {
+        "int": [
+         -4,
+         4
+        ]
+       }
+      },
+      "reject": "1 - min(abs(z), 1)",
+      "answer": "abs(p*q*z)",
+      "tol": {
+       "abs": 0.001
+      },
+      "misconceptions": [
+       {
+        "answer": "abs(p*q*z) + abs(x) + abs(y)",
+        "feedback": "Sliding $a_3$ sideways does not change the volume: only its height $z$ above the floor counts."
+       }
+      ],
+      "hints": [
+       "The floor has area ${p}·{q}$.",
+       "The height is the third coordinate of $a_3$."
+      ],
+      "solution": "Volume $= {p}·{q}·|{z}| = {=abs(p*q*z)}$; $x$ and $y$ only slant the box."
+     }
+    },
+    {
+     "type": "question",
+     "question": {
+      "id": "q-scale3",
+      "kind": "number",
+      "type": "computation",
+      "prompt": "$det A = {d}$ for a 3 × 3 matrix $A$. What is $det({k}A)$?",
+      "params": {
+       "d": {
+        "int": [
+         -5,
+         5
+        ]
+       },
+       "k": {
+        "pick": [
+         -2,
+         2,
+         3
+        ]
+       }
+      },
+      "reject": "1 - min(abs(d), 1)",
+      "answer": "k^3*d",
+      "tol": {
+       "abs": 0.001
+      },
+      "misconceptions": [
+       {
+        "answer": "k*d",
+        "feedback": "${k}A$ multiplies all three columns by {k}, so the volume is multiplied by ${k}$ three times."
+       }
+      ],
+      "hints": [
+       "Each of the three columns is multiplied by {k}."
+      ],
+      "solution": "$det({k}A) = ({k})^3·{d} = {=k^3*d}$."
+     }
+    },
+    {
+     "type": "question",
+     "question": {
+      "id": "q-flat",
+      "kind": "choice",
+      "type": "concept",
+      "prompt": "$det A = 0$ for a 3 × 3 matrix. Which statement must be true?",
+      "options": [
+       "A column of $A$ is zero",
+       "The columns lie in one plane (or on a line, or at 0)",
+       "Two columns are equal"
+      ],
+      "correct": 1,
+      "feedback": [
+       "Not necessarily: $(1, 0, 1), (0, 1, 1), (1, 1, 2)$ are all nonzero.",
+       "Right. The columns are dependent, so the box is flattened.",
+       "Not necessarily: the third column can be any combination of the other two."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "mastery",
+   "kind": "mastery",
+   "title": "Mastery check",
+   "blocks": [
+    {
+     "type": "mastery",
+     "id": "m-vol",
+     "text": "Show that you can work with volumes and determinants in space. Each question has new numbers.",
+     "items": 4,
+     "pass": 3,
+     "pool": [
+      {
+       "id": "m-tri",
+       "kind": "number",
+       "type": "computation",
+       "prompt": "$A = [[{a}, {p}, {q}], [0, {b}, {r}], [0, 0, {c}]]$. What is $det A$?",
+       "params": {
+        "a": {
+         "int": [
+          -3,
+          4
+         ]
+        },
+        "b": {
+         "int": [
+          -3,
+          4
+         ]
+        },
+        "c": {
+         "int": [
+          1,
+          4
+         ]
+        },
+        "p": {
+         "int": [
+          -4,
+          4
+         ]
+        },
+        "q": {
+         "int": [
+          -4,
+          4
+         ]
+        },
+        "r": {
+         "int": [
+          -4,
+          4
+         ]
+        }
+       },
+       "answer": "a*b*c",
+       "tol": {
+        "abs": 0.001
+       }
+      },
+      {
+       "id": "m-height",
+       "kind": "number",
+       "type": "computation",
+       "prompt": "$a_1 = ({p}, 0, 0)$, $a_2 = (0, {q}, 0)$, $a_3 = ({x}, {y}, {z})$. What is $det A$ (with its sign)?",
+       "params": {
+        "p": {
+         "int": [
+          1,
+          4
+         ]
+        },
+        "q": {
+         "int": [
+          1,
+          4
+         ]
+        },
+        "x": {
+         "int": [
+          -3,
+          3
+         ]
+        },
+        "y": {
+         "int": [
+          -3,
+          3
+         ]
+        },
+        "z": {
+         "int": [
+          -4,
+          4
+         ]
+        }
+       },
+       "reject": "1 - min(abs(z), 1)",
+       "answer": "p*q*z",
+       "tol": {
+        "abs": 0.001
+       }
+      },
+      {
+       "id": "m-scale",
+       "kind": "number",
+       "type": "computation",
+       "prompt": "$det A = {d}$. One column of $A$ is multiplied by {k}. What is the new determinant?",
+       "params": {
+        "d": {
+         "int": [
+          -5,
+          5
+         ]
+        },
+        "k": {
+         "pick": [
+          -3,
+          -2,
+          2,
+          3
+         ]
+        }
+       },
+       "reject": "1 - min(abs(d), 1)",
+       "answer": "k*d",
+       "tol": {
+        "abs": 0.001
+       }
+      },
+      {
+       "id": "m-cube",
+       "kind": "number",
+       "type": "computation",
+       "prompt": "$det A = {d}$ for a 3 × 3 matrix. What is $det({k}A)$?",
+       "params": {
+        "d": {
+         "int": [
+          -4,
+          4
+         ]
+        },
+        "k": {
+         "pick": [
+          -2,
+          2,
+          3
+         ]
+        }
+       },
+       "reject": "1 - min(abs(d), 1)",
+       "answer": "k^3*d",
+       "tol": {
+        "abs": 0.001
+       }
+      },
+      {
+       "id": "m-swap",
+       "kind": "choice",
+       "type": "concept",
+       "prompt": "Two columns of $A$ are swapped. The determinant…",
+       "options": [
+        "stays the same",
+        "changes sign",
+        "becomes 0"
+       ],
+       "correct": 1
+      },
+      {
+       "id": "m-orient",
+       "kind": "choice",
+       "type": "concept",
+       "prompt": "When is the orientation of the box undefined?",
+       "options": [
+        "When $det A$ is negative",
+        "When $det A = 0$",
+        "Never"
+       ],
+       "correct": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

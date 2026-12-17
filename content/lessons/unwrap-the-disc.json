@@ -1,0 +1,100 @@
+{
+  "$comment": "Guided activity (Milestone 3C), Calculo 3D: Unwrap the disc. Simulation 'unwrap' (assets/kv/learn/sims/unwrap.js): a disc of radius R in n rings of width Δr = R/n; ring k has area (2k − 1)πΔr² = 2π(k − ½)Δr·Δr exactly; strips by inner, middle or outer radius add to πR²(1 − 1/n), πR², πR²(1 + 1/n); without the factor r, ∫∫ dr dθ over 0 ≤ θ ≤ 2π, 0 ≤ r ≤ R is 2πR. Progress is kept in Calculo 3D's own store.",
+  "id": "unwrap-the-disc",
+  "lab": "calculo-3d",
+  "title": "Unwrap the disc",
+  "summary": "Cut a disc into rings, straighten each ring into a strip, and stack the strips: they make a triangle of area πR². See from the rings why polar integrals need dA = r dr dθ, and what happens without the r.",
+  "subject": "multivariable-calculus",
+  "level": "Intermediate",
+  "minutes": 20,
+  "sim": "unwrap",
+  "related": ["calculo/polar-double-integrals", "calculo/jacobian-transformations", "calculo/cylindrical-spherical-integrals"],
+  "prerequisites": ["The circumference 2πr of a circle, and polar coordinates r and θ.", "Double integrals as volume (Calculo 3D step 16) helps."],
+  "objectives": [
+    "Explain why a thin ring of radius r and width Δr has area close to 2πr·Δr.",
+    "Derive the area πR² by adding the rings, and see why the middle radius makes the sum exact.",
+    "Explain the factor r in dA = r dr dθ, and what ∫∫ dr dθ computes instead."
+  ],
+  "misconceptions": [
+    { "belief": "“In polar coordinates, dA = dr dθ.”", "correction": "A polar cell far from the centre is bigger than one near it: its area is about r Δr Δθ. Without the factor r, ∫∫ dr dθ over 0 ≤ θ ≤ 2π, 0 ≤ r ≤ R is 2πR, a length, not the area πR²." },
+    { "belief": "“The rings of a disc all have the same area, since they have the same width.”", "correction": "A ring of the same width farther out is longer: ring k from the centre has area (2k − 1) times the centre ring's." },
+    { "belief": "“Cutting into rings only approximates the area; the answer is never exact.”", "correction": "With each strip as long as its ring's middle circumference, the strips have exactly the rings' areas, and they add to exactly πR² for any number of rings." }
+  ],
+  "stages": [
+    {
+      "id": "intro", "kind": "intro", "title": "A disc made of rings",
+      "blocks": [
+        { "type": "text", "text": "Cut a disc of radius R into thin rings, like the rings of a tree trunk. Cut each ring open and straighten it: it becomes nearly a strip, as long as the ring's circumference 2πr and as tall as its width Δr. Stack the strips, the longest at the bottom. What shape do they make, and what does that say about integrals in polar coordinates?" },
+        { "type": "callout", "kind": "note", "title": "How this activity works", "text": "Predict, explore, record what you find, then see why it works. Tasks are checked from what you set in the simulation; opening a stage completes nothing. The mastery check uses new numbers every time. Your progress is kept in this browser only." }
+      ]
+    },
+    {
+      "id": "predict", "kind": "predict", "title": "Make a prediction",
+      "blocks": [
+        { "type": "predict", "id": "p-shape", "kind": "choice", "prompt": "The stacked strips make (more and more exactly, with more rings)…", "options": ["a rectangle 2πR long and R tall", "a triangle with base 2πR and height R", "a square of side √π R"] },
+        { "type": "predict", "id": "p-ring", "kind": "choice", "prompt": "With 10 rings of equal width, the outermost ring's area is about how many times the innermost's?", "options": ["the same", "about 10 times", "about 19 times"] },
+        { "type": "predict", "id": "p-nor", "kind": "choice", "prompt": "∫∫ dr dθ over 0 ≤ θ ≤ 2π, 0 ≤ r ≤ R, without the factor r, equals…", "options": ["πR², the area", "2πR", "2πR²"] }
+      ]
+    },
+    {
+      "id": "explore", "kind": "explore", "title": "Rings and strips",
+      "blocks": [
+        { "type": "text", "text": "Each strip here is as long as its ring's inner circumference. Change the number of rings and compare the strips' total with the disc's area πR²." },
+        { "type": "sim", "config": { "set": { "R": 1, "n": 4, "rule": "inner", "k": 1 }, "lock": ["rule"], "hide": ["noR", "ringRatio"] } },
+        { "type": "task", "id": "t-close", "text": "Make the strips' total within 5% of the disc's area, still using inner radii.", "hint": "The error is πR²/n: how many rings make that 5%?", "when": { "all": [{ "choice": "rule", "equals": "inner" }, { "expr": "abs(relerr)", "op": "<=", "value": 0.05 }] }, "done": "20 rings or more: with inner radii the strips fall short by exactly πR²/n, one n-th of the area, however big the disc." }
+      ]
+    },
+    {
+      "id": "experiment", "kind": "experiment", "title": "The right radius",
+      "blocks": [
+        { "type": "text", "text": "Now choose which radius sets each strip's length. Highlight rings to compare each ring's exact area with its strip." },
+        { "type": "sim", "config": { "set": { "R": 1, "n": 6, "rule": "inner", "k": 6 }, "unlock": ["rule"], "show": ["ringRatio"], "hide": ["noR"] } },
+        { "type": "task", "id": "t-exact", "text": "Make the strips' total exactly equal to the disc's area with only 6 rings.", "hint": "Try each radius: inner, middle, outer.", "when": { "all": [{ "expr": "n", "op": "=", "value": 6 }, { "expr": "abs(err)", "op": "<=", "value": 1e-12 }] }, "done": "Middle radii: each ring's area π((r + Δr)² − r²) is exactly 2π(r + Δr/2)·Δr, so the strips match the rings exactly." },
+        { "type": "record", "id": "r-rings", "text": "Record each ring's area divided by the centre ring's, for several rings.", "min": 3, "columns": [{ "key": "k", "label": "Ring k", "expr": "k", "digits": 0 }, { "key": "ratio", "label": "Area ÷ centre ring", "expr": "ringRatio", "digits": 3 }] },
+        { "type": "task", "id": "t-records", "text": "Record at least three different rings.", "when": { "records": "r-rings", "min": 3, "distinct": "k" }, "done": "1, 3, 5, 7, …: ring k has 2k − 1 times the centre ring's area, growing with its radius." },
+        { "type": "sim", "config": { "set": { "R": 1, "n": 8, "rule": "middle", "k": 1 }, "show": ["noR"] } },
+        { "type": "task", "id": "t-same", "text": "Find a radius R for which leaving out the r gives the same number as the area: 2πR = πR².", "when": { "expr": "R", "op": "=", "value": 2, "tol": 1e-9 }, "done": "R = 2: there the two agree, by coincidence of units. For every other radius, ∫∫ dr dθ is not the area." }
+      ]
+    },
+    {
+      "id": "observe", "kind": "observe", "title": "What you found",
+      "blocks": [
+        { "type": "reveal", "prediction": "p-shape", "after": ["t-exact"], "text": "**A triangle with base 2πR and height R**, whose area is ½·2πR·R = πR². With middle radii the staircase of strips has exactly that area for any number of rings." },
+        { "type": "reveal", "prediction": "p-ring", "after": ["t-records"], "text": "**About 19 times:** ring 10 has (2·10 − 1) = 19 times the area of ring 1. The same width, but nineteen times as long." },
+        { "type": "reveal", "prediction": "p-nor", "after": ["t-same"], "text": "**2πR.** In the (θ, r) plane the disc is the rectangle 0 ≤ θ ≤ 2π, 0 ≤ r ≤ R, of area 2πR. Unwrapped there, every ring has the same length 2π; the factor r stretches ring r back to its true length 2πr." },
+        { "type": "question", "question": { "id": "q-obs", "kind": "choice", "type": "concept", "prompt": "Why do inner radii always give too little?", "options": ["Each ring is longer than its inner circumference, so each strip is too short", "Because π is irrational", "Because the rings overlap"], "correct": 0, "feedback": ["Right: every strip misses the part of its ring outside its inner circle.", "The error is exactly πR²/n, a rational multiple of π: irrationality is not the reason.", "The rings do not overlap."] } }
+      ]
+    },
+    {
+      "id": "explain", "kind": "explain", "title": "Why it works",
+      "blocks": [
+        { "type": "text", "text": "A ring between r and r + Δr has area π((r + Δr)² − r²) = 2π(r + Δr/2)Δr. A piece of it between the angles θ and θ + Δθ has the fraction Δθ/(2π) of that: (r + Δr/2)Δr Δθ, which is r Δr Δθ to first order. Adding such pieces and letting them shrink gives the polar area element." },
+        { "type": "math", "display": "dA = r dr dθ,   area of the disc = ∫ (θ from 0 to 2π) ∫ (r from 0 to R) r dr dθ = ∫ (θ from 0 to 2π) R²/2 dθ = πR²", "label": "dA equals r dr d theta, and the area of the disc is the integral from 0 to 2 pi of the integral from 0 to R of r dr d theta, which is pi R squared" },
+        { "type": "text", "text": "The same factor appears for any polar region: ∬_R f dA = ∫∫ f(r cos θ, r sin θ) r dr dθ. It is the Jacobian determinant of the map (r, θ) ↦ (r cos θ, r sin θ): the local area factor, which the Jacobian explorer shows for any map." },
+        { "type": "callout", "kind": "misconception", "title": "Forgetting the r", "text": "∫∫ f dr dθ is the integral over the unwrapped rectangle in the (θ, r) plane, not over the region. For the disc it gives 2πR instead of πR²; the two agree only when R = 2." },
+        { "type": "callout", "kind": "evidence", "title": "Checked", "text": "The ring areas, the sums πR²(1 ∓ 1/n) and πR², and 2πR are exact formulas; the independent check program confirms the polar integrals of the polar explorer with SymPy." }
+      ]
+    },
+    {
+      "id": "practice", "kind": "practice", "title": "Practice",
+      "blocks": [
+        { "type": "question", "question": { "id": "q-annulus", "kind": "number", "type": "computation", "prompt": "The ring between r = {a} and r = {b}: ∫ (θ from 0 to 2π) ∫ (r from {a} to {b}) r dr dθ = ? Give a decimal.", "params": { "a": { "pick": [1, 2] }, "b": { "pick": [3, 4] } }, "answer": "pi*(b^2 - a^2)", "tol": { "rel": 0.0005 }, "misconceptions": [{ "answer": "2*pi*(b - a)", "feedback": "That leaves out the factor r: it is the integral of dr dθ." }], "hints": ["∫ r dr = r²/2."], "solution": "2π·({b}² − {a}²)/2 = π({b}² − {a}²) ≈ {=pi*(b^2-a^2)}." } },
+        { "type": "question", "question": { "id": "q-sector", "kind": "number", "type": "computation", "prompt": "A sector of radius {R} and angle π/{m}: its area is?", "params": { "R": { "pick": [1, 2, 3] }, "m": { "pick": [2, 3, 4, 6] } }, "answer": "R^2*pi/(2*m)", "tol": { "rel": 0.0005 }, "hints": ["∫ (θ from 0 to π/m) ∫ (r from 0 to R) r dr dθ."], "solution": "(π/{m})·{R}²/2 ≈ {=R^2*pi/(2*m)}." } },
+        { "type": "question", "question": { "id": "q-ratio", "kind": "choice", "type": "concept", "prompt": "Two polar cells have the same Δr and Δθ, one at r = 1 and one at r = 3. The outer one's area is about…", "options": ["the same", "3 times as big", "9 times as big"], "correct": 1, "feedback": ["The outer cell's arcs are longer.", "Right: area ≈ r Δr Δθ, proportional to r.", "That would be proportional to r²."] } },
+        { "type": "question", "question": { "id": "q-gauss", "kind": "number", "type": "computation", "prompt": "∬ e^(−(x² + y²)) dA over the disc of radius {R}, using polar coordinates. Give a decimal.", "params": { "R": { "pick": [1, 2] } }, "answer": "pi*(1 - exp(-R^2))", "tol": { "rel": 0.001 }, "hints": ["In polar coordinates the integrand is e^(−r²), times r.", "∫ r e^(−r²) dr = −e^(−r²)/2."], "solution": "2π·(1 − e^(−{R}²))/2 = π(1 − e^(−{R}²)) ≈ {=pi*(1-exp(-R^2))}." } }
+      ]
+    },
+    {
+      "id": "mastery", "kind": "mastery", "title": "Mastery check",
+      "blocks": [
+        { "type": "mastery", "id": "m-unwrap", "text": "Show that you can integrate over round regions with dA = r dr dθ. Each question has new numbers.", "items": 4, "pass": 3, "pool": [
+          { "id": "m-disc", "kind": "number", "type": "computation", "prompt": "∫ (θ from 0 to 2π) ∫ (r from 0 to {R}) r dr dθ: the area of the disc. Give a decimal.", "params": { "R": { "pick": [2, 3, 5] } }, "answer": "pi*R^2", "tol": { "rel": 0.0005 } },
+          { "id": "m-r2", "kind": "number", "type": "computation", "prompt": "∬ (x² + y²) dA over the disc of radius {R}. Give a decimal.", "params": { "R": { "pick": [1, 2, 3] } }, "answer": "pi*R^4/2", "tol": { "rel": 0.0005 } },
+          { "id": "m-ring-k", "kind": "number", "type": "computation", "prompt": "A disc cut into rings of equal width: ring {k}, counting from the centre, has how many times the centre ring's area?", "params": { "k": { "int": [2, 12] } }, "answer": "2*k - 1", "tol": { "abs": 0.001 } },
+          { "id": "m-nor", "kind": "number", "type": "computation", "prompt": "Someone forgets the r: ∫ (θ from 0 to 2π) ∫ (r from 0 to {R}) dr dθ. What do they get? Give a decimal.", "params": { "R": { "pick": [1, 3, 4] } }, "answer": "2*pi*R", "tol": { "rel": 0.0005 } },
+          { "id": "m-why", "kind": "choice", "type": "concept", "prompt": "The factor r in dA = r dr dθ is…", "options": ["the Jacobian determinant of (r, θ) ↦ (r cos θ, r sin θ)", "a convention that could be left out", "needed only for discs"], "correct": 0 }
+        ] }
+      ]
+    }
+  ]
+}

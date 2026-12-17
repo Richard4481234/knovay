@@ -1,0 +1,48 @@
+{
+ "$comment": "SHA-256 of Linearia's generated pages (and the shared pages that list them) as released in Knovay 2.2 (bdd0fd3). Milestone 3A.0 generalised the build to several labs; these must not change. Exception: index.html is the homepage as published in 2.2.3 (bd43325): 2.2.2 added the introduction video, 2.2.3 the monthly-active-users badge.",
+ "release": "bdd0fd3",
+ "files": {
+  "linear-algebra/change-of-basis/index.html": "aba1b5a74f8586b64f59cc375c0410485fe6a11cbd577452fc9f1918ec919943",
+  "linear-algebra/composition-inverses/index.html": "1a4586262f2e4cdb1a856a8f9bad2a46c6bac86e04c3e81a31359e828a0c9292",
+  "linear-algebra/determinants-volume/index.html": "ad94ee0be7fb7dabcb698bff5a2c1fa2ad3c1e2fd14a70d6af714df73e6e56d6",
+  "linear-algebra/eigenvalues-eigenvectors/index.html": "ea5eaed9c6a724395a5a2efdaea306a24136fe9b8cf880606dc813786bc6bc2d",
+  "linear-algebra/fundamental-subspaces/index.html": "572ab02143482ff4c28c85bb407ea873483c941d4358bf7ef3a385927b2d95a2",
+  "linear-algebra/gram-schmidt-qr/index.html": "f37e974596cd0b45d47be51b71a389a8ebd35ae07415d60a75899cd57ed15494",
+  "linear-algebra/index.html": "efb3efe63e30171f4de7f9641a9f00c3b7dc176972ace70b22bd3e0c15b677c7",
+  "linear-algebra/least-squares/index.html": "6cbb7167864da3e2df5522bd8c7fa6e92d085b2bafde7e05840cfab2b37b4848",
+  "linear-algebra/low-rank-approximation/index.html": "ba3f32c005fef84491eb1cffaa12c2bf0dba63eeb9d1af912315c58b0f37e02b",
+  "linear-algebra/matrix-transformations/index.html": "24a8b50cac48daa4635d87b4ef20d685eb09f3f62d974a73e3b8bf36a07e6868",
+  "linear-algebra/orthogonality-projections/index.html": "79f2aa5aa603a7ed2c8180f7009ecb8c7f8490c84b3579b61d7457a1a915c665",
+  "linear-algebra/row-reduction/index.html": "634b88933865f26a3d3bf861f6125d1f15f47e4fedfc5d4e70cd783a1a8860cd",
+  "linear-algebra/singular-value-decomposition/index.html": "ee86894e4d5f1033e9fbe0d26debe803792522446bf47e340e71a77752574fe3",
+  "linear-algebra/vectors-span/index.html": "35db6743b3476993b2040435ee45021c5f304100ff44a43460266e12dd7a9446",
+  "learn/a-new-coordinate-system/index.html": "5bf994fc9b7849cbe57fcd703bc64a0702ad93a284f3ce990295244da4ad8079",
+  "learn/discover-an-eigenvector/index.html": "6697c381954a5b79b71c84897314c027cc3e01b2aa50dd6656665798abc24adc",
+  "learn/does-order-matter/index.html": "89696275a70942d24f1c901fe72e3a155d1421a9fcafd3e9744148b075ccdc5a",
+  "learn/how-close-can-you-get/index.html": "b27bf6d4ddea568a55742bd364929ccc8932f6eff1f198c5faff2931702986da",
+  "learn/matrices-as-transformations/index.html": "fd243d849948ce6b00a06d4157aa6471899027683e4392a6dd230a180eaa8219",
+  "learn/undo-the-tilt/index.html": "6d185c39a8f27ef8b61274ce27dc248c6933619aa464b98819cbdf7b70ca3345",
+  "learn/when-volume-disappears/index.html": "1092410457a2f997c3a4c595a0ab261e680913375590db1508b3a3765b8ee2d9",
+  "learn/where-does-the-dimension-go/index.html": "66ffb3484bc2fc09f474f93f997ddedbc7ed2688533937d738764e16e89b7d47",
+  "learn/which-directions-matter-most/index.html": "342a94557861b1c384d466567b410bc4d6df9d54b1f39ed8590752d9fe595b00",
+  "data/registry.json": "6fec929c2fe3dd5e0fb998e5633888f1fb8aaad6e57b345b96a1045b74998851",
+  "sitemap.xml": "39b51531f4ccdc3a158e0eac3a866d687704f1603a0103a0bab2b798677de936",
+  "subjects/linear-algebra/index.html": "70e0e6633a903f3e43b65f64709c85f6229a2b760c8108ef97644a00f44ca6ac",
+  "explore/index.html": "4eb2ba83bef01ee8b75af9e17d550162dd085e6fa601bbe650a656a3fee82fa1",
+  "index.html": "a216033b836651b6f7bdff3a42fd3859b4d66b2b480da85ccb958fda767f8d07"
+ },
+ "runtimeTokenNormalised": {
+  "$comment": "Milestone 3A: the lesson runtime (assets/kv/learn/runtime.js) gained the lab activities (simulations found by name, activity progress kept in the lab's own store), so the version token in its address changes on every lesson page. These are the 2.2 pages' hashes with that one token replaced by RUNTIME: everything else must stay byte-identical.",
+  "files": {
+   "learn/a-new-coordinate-system/index.html": "87face5967dbdc1732cac3aca09182fdedeccb5b9757fa3ab06d6cda30e08783",
+   "learn/discover-an-eigenvector/index.html": "48909f1e4c07896cf905f8f91c478cc2c92d81688aa006635ac447bbfeb49f17",
+   "learn/does-order-matter/index.html": "e879f23ccfc14ecc8eaa2851fee400694df9046ee39ed459eb4fa72fe46d6494",
+   "learn/how-close-can-you-get/index.html": "0efd2679d3cb49f19902a930e318b2b7db29aa0478bbbe1326e783107fee5536",
+   "learn/matrices-as-transformations/index.html": "0bc142a3f0703e15aa2ae4f0f9fe5ec1655668710808d31fe52610ac4ce88ea3",
+   "learn/undo-the-tilt/index.html": "eb89ef74b7e5ed55818e15555e0bc02d5286e127b341be293820c9e6af3f43dc",
+   "learn/when-volume-disappears/index.html": "928828150b38b15b31a33490d41d259cd05fc321927c76314378295efdf98bc7",
+   "learn/where-does-the-dimension-go/index.html": "b5dbb1616d6503aad2eea2c70a18b6925c2065c8e1864bd3e63a9e35fe4cdff2",
+   "learn/which-directions-matter-most/index.html": "d77b7388a4b72c31845e4c36396f32e512636991ec927d36833d8944abdb12d1"
+  }
+ }
+}

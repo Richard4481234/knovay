@@ -1,0 +1,36 @@
+[
+ {
+  "lesson": "pythagorean-theorem",
+  "control": "Side a",
+  "steps": 30,
+  "medianMs": 19,
+  "p95Ms": 27,
+  "maxMs": 38
+ },
+ {
+  "lesson": "projectile-motion",
+  "control": "Launch speed v",
+  "steps": 30,
+  "medianMs": 19,
+  "p95Ms": 27,
+  "maxMs": 31,
+  "launchAnimation": {
+   "fps": 60,
+   "p95FrameMs": 16.8
+  }
+ },
+ {
+  "lesson": "riemann-sums",
+  "control": "Number of pieces n",
+  "steps": 30,
+  "medianMs": 18,
+  "p95Ms": 23,
+  "maxMs": 32,
+  "n1000": {
+   "ms": 34,
+   "n": 1000,
+   "paths": 2,
+   "svgNodes": 22
+  }
+ }
+]

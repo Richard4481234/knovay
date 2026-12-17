@@ -1,0 +1,18 @@
+
+> verify:calc3c
+> node tools/verify/calc3c-export.mjs > /tmp/calc3c.json && python3 -I tools/verify/calc3c_check.py /tmp/calc3c.json && python3 -I tools/verify/calc3c_planted.py /tmp/calc3c.json
+
+(node:1783) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Traceback (most recent call last):
+  File "/home/claude/knovay-3c/tools/verify/calc3c_check.py", line 895, in <module>
+    C = run(D)
+  File "/home/claude/knovay-3c/tools/verify/calc3c_check.py", line 889, in run
+    f(C, D)
+    ~^^^^^^
+  File "/home/claude/knovay-3c/tools/verify/calc3c_check.py", line 437, in check_improper
+    C.eq('improper (kind, SymPy)', sp.integrate(sp.integrate((1 / r) * r, (r, 0, 1)), (th, 0, 2 * sp.pi)), 2 * sp.pi, '1/r on the disc converges to 2π')
+                                                              ~~^~~
+TypeError: unsupported operand type(s) for /: 'int' and 'dict'

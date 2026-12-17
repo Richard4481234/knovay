@@ -1,0 +1,19 @@
+# python3 -I tools/verify/planted_errors.py 2d /tmp/la2d.json
+caught: squares[0] (square-free part off by one) -> FAIL square-free radicals: squares[0]: s^2 f = N
+caught: proj[0] (projection matrix entry + 10^-6) -> FAIL projections (exact): proj[0]: P^2 = P
+caught: gs[0] (R~ entry + 10^-6) -> FAIL Gram-Schmidt and QR (exact): gs[0]: A = W Rtilde
+caught: lsq[0] (least-squares coefficient + 10^-6) -> FAIL least squares (exact): lsq[0]: fit = A x, res = b - A x
+caught: svd[0] (sigma_1 off by a relative 10^-9) -> FAIL SVD in floating point: svd[0] (random): sigma agrees with LAPACK to c*u*sigma_max
+caught: det3[0] (determinant + 1) -> FAIL 3 × 3 determinants (exact): det3[0]: all three methods equal the Leibniz formula
+caught: lowRank[0] (the page's reported error off by a relative 10^-6) -> FAIL low-rank approximation in floating point: lowRank[0] (random) k=1: the page reports σ_k+1, √(Σ σ²) and the directly
+caught: qrFloat[0] (Householder's reported loss of orthogonality changed to 0.5) -> FAIL QR in floating point (CGS, MGS, Householder): qrFloat[0] (lauchli) householder: reported orthogonality 0.5 vs exact
+8 errors planted, 8 caught; checker exit status 1; 12 failure lines
+exit 0
+
+# python3 -I tools/verify/planted_errors.py 2c /tmp/la2c.json
+caught: subspaces[1] (rank + 1) -> FAIL subspaces[1]: rank 5 vs 4
+caught: eigen[0] (trace + 1) -> FAIL eigen[0]: polynomial coefficients
+caught: compose[0] (product entry + 1) -> FAIL compose[0]: products
+caught: basis[1] (coordinate + 1) -> FAIL basis[1]: P·[v]_B = v
+4 errors planted, 4 caught; checker exit status 1; 4 failure lines
+exit 0

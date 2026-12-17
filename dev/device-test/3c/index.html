@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Calculo 3D device check: multiple integrals (3C.1)</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#111827,#e5e7eb);--muted:light-dark(#4b5563,#b6bec9);--line:light-dark(#d1d5db,#374151);--calc:#0E8A67;--ok:light-dark(#0A6E52,#5fd3a8);--bad:light-dark(#B42318,#ff8a80);--warnbg:light-dark(#FFF8E6,#3A2C0A);--warnink:light-dark(#3D2A00,#FCEFD0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.15;margin:8px 0 6px}
+h2{font-size:21px;margin:30px 0 8px;border-top:3px solid var(--calc);padding-top:12px}
+p,li{max-width:68ch}
+.muted{color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;width:100%}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-weight:600}
+button,.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 18px;font:inherit;font-weight:600;border-radius:10px;border:2px solid var(--calc);background:var(--calc);color:#fff;cursor:pointer;text-decoration:none;margin:4px 8px 4px 0}
+button.secondary,.btn.secondary{background:transparent;color:var(--ink)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #F2B632;outline-offset:2px}
+input[type=text],textarea{font:17px/1.4 inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:200px;font-family:ui-monospace,monospace;font-size:13px}
+.warn{border-left:4px solid #B7791F;background:var(--warnbg);color:var(--warnink);padding:.6rem .9rem;border-radius:4px}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}.info{color:var(--muted);font-weight:600}
+ol.route{padding-left:1.3em}ol.route li{margin:10px 0}
+fieldset.check{border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:8px 12px}
+fieldset.check legend{font-weight:600;padding:0 4px}
+fieldset.check label{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-right:16px}
+fieldset.check .note{display:flex;width:100%;margin-top:4px}
+#frame-box{position:relative;margin:12px -16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#frame-box iframe{display:block;width:100%;height:70vh;border:0;background:#fff}
+#frame-box[hidden]{display:none}
+/* 3C.3: during the checks the frame stays in view whatever is scrolled: a browser stops drawing a frame that is out of view */
+#frame-box.running{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:20;background:var(--bg);border-top:2px solid var(--ink);box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+#frame-box.running iframe{height:56vh}
+body.checking{padding-bottom:58vh}
+.try-box iframe{display:block;width:100%;height:80vh;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:8px}
+ol.route [data-try]{margin-left:8px;padding:6px 12px}
+.kv-visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Calculo 3D device check: multiple integrals</h1>
+<p>This page checks how the seven multiple-integral pages of Calculo 3D (Milestone 3C.1, release candidate) work on
+<b>this</b> phone, tablet or computer. It takes about fifteen minutes. It measures what it can by itself, then asks you
+to try a few things with your fingers (or mouse and keyboard) and say whether they worked. At the end you copy the
+results, or download them as a file, and send them on.</p>
+<p class="muted">Nothing on this page is sent anywhere by itself. A simulated phone in a desktop browser is not a real
+phone: please use this page on the device itself.</p>
+
+<form id="sheet" autocomplete="off">
+<h2>1. Which device is this?</h2>
+<label for="device-name">For example “my iPhone 12”, “school Chromebook”, “Samsung tablet”.</label>
+<input type="text" id="device-name" name="device">
+
+<h2>2. This device, as the browser describes it</h2>
+<p class="muted">Filled in automatically.</p>
+<div class="scroll"><table><tbody id="device"></tbody></table></div>
+<p id="no-webgl" class="warn" role="status" hidden><b>No 3D graphics (WebGL) here.</b> Calculo 3D will use its simpler
+drawing on this device. If this device normally shows 3D web pages, the browser’s settings may have turned WebGL off: please
+say so in the notes at the end.</p>
+
+<h2>3. Automatic checks</h2>
+<p>Press the button and wait: each of the seven pages opens in a frame on this page, one after another. For each, the
+check measures how long the first picture takes (and again on a second visit), how smoothly the 3D view turns and zooms,
+how quickly each example answers a tap and how long its calculation takes, whether tapping all the examples quickly
+ends with the last one shown, whether a long calculation stops when cancelled (C1), whether the page fits the screen,
+and whether its 3D view comes back after the graphics are reset. About five to eight minutes. Keep the screen on, keep
+this tab in front and do not switch apps or windows meanwhile: a hidden tab is slowed down by the browser, and the
+check marks any page measured while hidden. The page being checked stays at the bottom of the window; you can scroll
+the rest of this page meanwhile.</p>
+<p><label><input type="checkbox" id="with-canvas" checked> Also check the simpler drawing (Canvas) on the six pages
+with a 3D view (about one more minute)</label></p>
+<p><button type="button" id="run">Start the automatic checks</button> <span id="auto-status" role="status"></span></p>
+<div id="frame-box" hidden><iframe id="frame" title="The page being checked"></iframe></div>
+<div class="scroll"><table><thead><tr><th scope="col">Page</th><th scope="col">Drawn with</th><th scope="col">First picture</th><th scope="col">Turning and zooming</th><th scope="col">Answer to a tap</th><th scope="col">Slowest calculation</th><th scope="col">Rapid taps end on the last example</th><th scope="col">Cancel</th><th scope="col">Fits the screen</th><th scope="col">Graphics reset</th><th scope="col">Errors</th></tr></thead><tbody id="auto"></tbody></table></div>
+<p class="muted">Targets on a phone: first picture within 3 seconds; turning at 30 frames per second or more; answer to
+a tap within 0.2 seconds; a cancelled calculation stops within 0.5 seconds; graphics back within 1.5 seconds. The
+slowest calculation has no target: the page must stay responsive while it runs. “—” means the check does not apply.
+Long tasks (moments when the page cannot respond) are in the summary below, on browsers that report them.</p>
+
+<h2>4. Try it yourself</h2>
+<p>Open each page with its link (it opens in a new tab), try what it says, come back to this tab and answer. Tick
+<b>Problem</b> if anything was slow, hard to use, cut off, or wrong, and say what in the notes.</p>
+<ol class="route" id="route"></ol>
+<div id="checks"></div>
+<label for="other"><b>Anything else you noticed</b></label>
+<input type="text" id="other" name="other">
+</form>
+
+<h2>5. Send the results</h2>
+<p><button type="button" id="copy">Copy the results</button><button type="button" id="download" class="secondary">Download the results file</button> <span id="copied" role="status"></span></p>
+<label for="out" class="kv-visually-hidden">Results</label>
+<textarea id="out" readonly></textarea>
+<p class="muted">The 3B.1 check (functions, derivatives and the activities) is still available: <a href="../">Calculo 3D device check (3B.1)</a>.</p>
+</main>
+<script type="module" src="device-check-3c.js"></script>
+</body>
+</html>

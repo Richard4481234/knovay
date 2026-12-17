@@ -1,0 +1,106 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to compute and draw the subspaces. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-four">
+  <section class="la-fourviews" aria-labelledby="la-views-h">
+    <h2 id="la-views-h" class="kv-visually-hidden">The domain and the codomain</h2>
+    <figure class="la-view" id="la-dom">
+      <figcaption class="la-view-cap"><b id="la-dom-name">Domain ℝ³</b>: where x lives. <span class="la-key la-key-row">Row space</span> <span class="la-key la-key-null">Null space</span> <span class="la-key la-key-x">x and its two parts</span></figcaption>
+      <svg id="la-dom2" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-dom2-title" aria-describedby="la-dom-desc" hidden><title id="la-dom2-title">The domain</title></svg>
+      <svg id="la-dom3" class="la-space" viewBox="0 0 600 600" role="application" tabindex="0" aria-labelledby="la-dom3-title" aria-describedby="la-dom-desc la-keys3"><title id="la-dom3-title">The domain</title></svg>
+      <div class="la-alg" id="la-dom-alg" hidden></div>
+      <div class="la-cams" id="la-cams-dom"></div>
+      <p class="kv-visually-hidden" id="la-dom-desc">The domain.</p>
+    </figure>
+    <figure class="la-view" id="la-cod">
+      <figcaption class="la-view-cap"><b id="la-cod-name">Codomain ℝ³</b>: where A·x lands. <span class="la-key la-key-col">Column space</span> <span class="la-key la-key-lnull">Left null space</span> <span class="la-key la-key-ax">A·x</span> <span class="la-key la-key-y">y and its two parts</span></figcaption>
+      <svg id="la-cod2" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-cod2-title" aria-describedby="la-cod-desc" hidden><title id="la-cod2-title">The codomain</title></svg>
+      <svg id="la-cod3" class="la-space" viewBox="0 0 600 600" role="application" tabindex="0" aria-labelledby="la-cod3-title" aria-describedby="la-cod-desc la-keys3"><title id="la-cod3-title">The codomain</title></svg>
+      <div class="la-alg" id="la-cod-alg" hidden></div>
+      <div class="la-cams" id="la-cams-cod"></div>
+      <p class="kv-visually-hidden" id="la-cod-desc">The codomain.</p>
+    </figure>
+    <p class="la-help la-fourhelp" id="la-keys3">Pictures are drawn for ℝ² and ℝ³ only. Turn a 3D view by dragging it, or focus it and use the arrow keys; the buttons give a front, side or top view. For ℝ¹ and ℝ⁴ and up the page shows the spaces algebraically instead of pretending a flat picture shows them.</p>
+  </section>
+
+  <section class="la-panelcol la-fourpanel" aria-labelledby="la-matrix-h">
+    <h2 id="la-matrix-h" class="la-h2">The matrix A</h2>
+    <div class="la-inline-row">
+      <label class="la-inline" for="la-rows">Rows <select id="la-rows" class="kv-select la-select-sm"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+      <label class="la-inline" for="la-cols">Columns <select id="la-cols" class="kv-select la-select-sm"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-reset">Reset</button>
+    </div>
+    <div class="la-rr-scroll" tabindex="0" role="group" aria-label="Entries of A, scrolls sideways if needed"><div class="la-rr-grid" id="la-grid"></div></div>
+    <p class="la-help" id="la-grid-help">Exact entries only: whole numbers, fractions such as <code>-2/3</code>, or decimals. A is m × n: it takes x in ℝⁿ (the domain) to A·x in ℝᵐ (the codomain).</p>
+    <p class="la-msg" id="la-msg" role="alert"></p>
+    <fieldset class="la-presets">
+      <legend>Examples</legend>
+      <div class="la-preset-row">
+        <button type="button" class="la-chip" data-preset="deficient">Rank-deficient 3 × 3</button>
+        <button type="button" class="la-chip" data-preset="rank1">Rank 1: null space is a plane</button>
+        <button type="button" class="la-chip" data-preset="tall">Full column rank, 3 × 2</button>
+        <button type="button" class="la-chip" data-preset="wide">Full row rank, 2 × 3</button>
+        <button type="button" class="la-chip" data-preset="invertible">Invertible 3 × 3</button>
+        <button type="button" class="la-chip" data-preset="zero">The zero matrix</button>
+        <button type="button" class="la-chip" data-preset="flat2">2 × 2 of rank 1</button>
+        <button type="button" class="la-chip" data-preset="r4">Null space in ℝ⁴ (algebraic)</button>
+      </div>
+    </fieldset>
+    <div class="la-vecs">
+      <div><span class="la-inline" id="la-x-h">A vector x in the domain</span><div class="la-vecrow" id="la-x" role="group" aria-labelledby="la-x-h"></div></div>
+      <div><span class="la-inline" id="la-y-h">A vector y in the codomain</span><div class="la-vecrow" id="la-y" role="group" aria-labelledby="la-y-h"></div></div>
+    </div>
+    <p class="la-links" id="la-links"></p>
+    <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="kv-section la-four-read" aria-labelledby="la-read-h"><div class="kv-wrap">
+  <h2 id="la-read-h">The four subspaces of A</h2>
+  <div class="la-four-mats" id="la-mats"></div>
+  <dl class="la-facts la-four-nums" id="la-nums"></dl>
+  <div class="la-spaces" id="la-spaces"></div>
+  <div class="la-eqs" id="la-eqs"></div>
+
+  <h3>Check the right angles yourself</h3>
+  <div class="la-orth">
+    <label class="la-inline" for="la-pair">Pair <select id="la-pair" class="kv-select la-select-sm"><option value="dom">row space · null space</option><option value="cod">column space · left null space</option></select></label>
+    <label class="la-inline" for="la-u">First <select id="la-u" class="kv-select la-select-sm"></select></label>
+    <label class="la-inline" for="la-w">Second <select id="la-w" class="kv-select la-select-sm"></select></label>
+    <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-dot">Compute the dot product</button>
+  </div>
+  <p class="la-dot-out" id="la-dot-out" role="status"></p>
+
+  <h3>Why the column space comes from A, but the row space from its RREF</h3>
+  <div id="la-why-pivots"></div>
+</div></section>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you type, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="null-plane"><b>A plane of solutions.</b> Make the null space a plane in ℝ³. How many pivots can A have? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="tall-full"><b>Nothing lost going in.</b> Build a matrix with more rows than columns whose null space is only 0. What happens to its left null space? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="all-four"><b>All four at once.</b> Find a matrix whose four subspaces are all bigger than {0}. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="right-angle"><b>A right angle.</b> Compute the dot product of a nonzero vector from the column space with a nonzero vector from the left null space. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="col-differs"><b>Different columns.</b> Find a matrix whose column space is <i>not</i> the column space of its RREF. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <details class="la-more la-why-more" data-collapse-phone open>
+  <summary>The explanation: why the explorer works the way it does</summary>
+  <h3>Two spaces on each side</h3>
+  <p>An m × n matrix A takes a vector x with n entries (the <b>domain</b>, ℝⁿ) to A·x with m entries (the <b>codomain</b>, ℝᵐ). It has four fundamental subspaces, two on each side:</p>
+  <ul>
+    <li>in ℝⁿ: the <b>row space</b> C(Aᵀ), all combinations of the rows, and the <b>null space</b> N(A), all x with A·x = 0 (the kernel);</li>
+    <li>in ℝᵐ: the <b>column space</b> C(A), all combinations of the columns, which is the set of all A·x (the image), and the <b>left null space</b> N(Aᵀ), all y with yᵀA = 0.</li>
+  </ul>
+  <p>If A has rank r, their dimensions are r, n − r, r and m − r. So rank + nullity = n, the dimension of the domain, and rank + (dimension of the left null space) = m, the dimension of the codomain.</p>
+  <h3>Why they meet at right angles</h3>
+  <p>A·x = 0 says that each row of A has dot product 0 with x. So every vector in the null space is perpendicular to every row, and hence to every combination of rows: the null space is the <b>orthogonal complement</b> of the row space. Their dimensions add up to n, so together they fill ℝⁿ, and every x splits in exactly one way as (a part in the row space) + (a part in the null space). The second part is sent to 0, so A·x depends only on the first. The same argument with Aᵀ shows that the left null space is the orthogonal complement of the column space in ℝᵐ.</p>
+  <h3>Pivot columns of A, rows of the RREF</h3>
+  <p>Row operations replace rows by combinations of rows, and every step can be undone, so the rows of rref(A) span exactly the row space of A: its nonzero rows are a basis. Row operations do <i>not</i> keep the columns: they mix the entries inside each column, so the column space can change. What they do keep is every linear relation between the columns, because A·c = 0 exactly when rref(A)·c = 0. In rref(A) the pivot columns are independent, and each other column is a combination of them with coefficients you can read off. The same relations hold for the columns of A, so the pivot columns <i>of A</i> are a basis for the column space of A. The RREF tells you which columns to take; A tells you what they are.</p>
+  <h3>What the pictures can show</h3>
+  <p>The views draw ℝ² and ℝ³ faithfully (the 3D view is an orthographic projection that you can turn; depth is judged from the numbers and the lighter colour of far things). ℝ¹ and ℝ⁴ or higher are not drawn: a flat picture of ℝ⁴ would hide whole directions, so the page lists bases, dimensions and equations instead. Every number on this page is an exact fraction.</p>
+  </details>
+</div></section>

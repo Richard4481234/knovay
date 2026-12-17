@@ -12,6 +12,8 @@ npm run scan:secrets # credential scan (CI runs it over all five repositories)
 npm run test:sdk-setup  # once: installs the exact Firebase SDK for the real-SDK smoke test
 npm run test:rules   # proposed Firestore rules on the emulator (needs Java and firebase-tools; CI does this)
 node tools/flagship/verify.mjs   # numerical verification of the five flagship simulations
+npm run verify:linearia   # Linearia's independent cross-checks in Python (2C and 2D; NumPy for the 2D floating-point part)
+npm run release:check     # release candidate against production (origin/main): deep links, sitemap, canonical URLs, hosts
 ```
 
 Browser tests use the installed Google Chrome (`channel: 'chrome'`); set `CHROME_PATH` to use another Chromium. They serve `https://knovay.com/*` from this checkout and `https://<lab>.knovay.com/*` from sibling checkouts by intercepting requests, so tests use real production URLs with no network. Any other host (ads, Firebase, fonts CDNs) is blocked. Tests that need the lab repos skip themselves, with a reason, when they are missing.

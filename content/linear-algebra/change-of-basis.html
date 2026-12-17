@@ -1,0 +1,101 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the grids. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="la-plane-h">
+    <h2 id="la-plane-h" class="kv-visually-hidden">The plane with two grids</h2>
+    <figure class="la-figure">
+      <svg id="la-plane" class="la-plane" viewBox="0 0 600 600" role="group" aria-labelledby="la-plane-title" aria-describedby="la-plane-desc">
+        <title id="la-plane-title">A vector measured against two grids</title>
+        <desc id="la-plane-desc">The vector v and the grid of the basis B.</desc>
+      </svg>
+      <figcaption class="la-legend">
+        <span class="la-key la-key-grid0">Standard grid</span>
+        <span class="la-key la-key-bgrid">Grid of B</span>
+        <span class="la-key la-key-c1">b₁</span>
+        <span class="la-key la-key-c2">b₂</span>
+        <span class="la-key la-key-v">v (it never moves)</span>
+        <span class="la-key la-key-ax">A·v</span>
+      </figcaption>
+    </figure>
+    <div class="la-warning" id="la-warning" role="status" hidden></div>
+    <div class="la-viewbar">
+      <fieldset class="la-opts">
+        <legend class="kv-visually-hidden">What to show</legend>
+        <span class="la-seg" role="group" aria-label="Measure v against">
+          <button type="button" class="la-chip" id="la-g-std" aria-pressed="false">Standard grid</button>
+          <button type="button" class="la-chip" id="la-g-b" aria-pressed="true">Grid of B</button>
+        </span>
+        <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-morph">Slide between the grids</button>
+        <label class="kv-toggle"><input type="checkbox" id="la-show-av" checked><span>A·v</span></label>
+        <label class="kv-toggle"><input type="checkbox" id="la-show-aimg"><span>A applied to the grid of B</span></label>
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="la-panelcol" aria-labelledby="la-basis-h">
+    <h2 id="la-basis-h" class="la-h2">The basis B and the vector v</h2>
+    <div class="la-vec-edit la-basis-edit">
+      <span id="la-b1-h">b₁ =</span><span class="la-vecrow" role="group" aria-labelledby="la-b1-h"><label class="kv-visually-hidden" for="la-b10">b₁, first entry</label><input class="la-entry la-entry-sm la-c1" id="la-b10" value="2"><label class="kv-visually-hidden" for="la-b11">b₁, second entry</label><input class="la-entry la-entry-sm la-c1" id="la-b11" value="1"></span>
+      <span id="la-b2-h">b₂ =</span><span class="la-vecrow" role="group" aria-labelledby="la-b2-h"><label class="kv-visually-hidden" for="la-b20">b₂, first entry</label><input class="la-entry la-entry-sm la-c2" id="la-b20" value="-1"><label class="kv-visually-hidden" for="la-b21">b₂, second entry</label><input class="la-entry la-entry-sm la-c2" id="la-b21" value="1"></span>
+      <span id="la-v-h">v =</span><span class="la-vecrow" role="group" aria-labelledby="la-v-h"><label class="kv-visually-hidden" for="la-v0">v, first entry</label><input class="la-entry la-entry-sm la-v" id="la-v0" value="1"><label class="kv-visually-hidden" for="la-v1">v, second entry</label><input class="la-entry la-entry-sm la-v" id="la-v1" value="2"></span>
+    </div>
+    <p class="la-help" id="la-entry-help">Exact entries only (whole numbers, fractions, decimals). Drag the tips of b₁, b₂ and v too.</p>
+    <p class="la-msg" id="la-msg" role="alert"></p>
+    <h2 class="la-h2" id="la-A-h">A linear map A</h2>
+    <div class="la-matrix-edit" role="group" aria-labelledby="la-A-h"><span class="la-bracket" aria-hidden="true"></span><div class="la-entries" id="la-A"></div><span class="la-bracket la-bracket-r" aria-hidden="true"></span></div>
+    <fieldset class="la-presets">
+      <legend>Start from</legend>
+      <div class="la-preset-row">
+        <button type="button" class="la-chip" data-preset="skew">A skewed basis</button>
+        <button type="button" class="la-chip" data-preset="standard">The standard basis</button>
+        <button type="button" class="la-chip" data-preset="sym">Symmetric A</button>
+        <button type="button" class="la-chip" data-preset="upper">Triangular A</button>
+        <button type="button" class="la-chip" data-preset="repeated">Repeated eigenvalue, 2D eigenspace</button>
+        <button type="button" class="la-chip" data-preset="shear">Defective A (shear)</button>
+        <button type="button" class="la-chip" data-preset="rotation">Rotation (no real eigenvectors)</button>
+        <button type="button" class="la-chip" data-preset="golden">Irrational eigenvalues</button>
+      </div>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-eigbasis">Use the eigenvectors of A as the basis</button>
+      <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="la-reset">Reset</button>
+    </fieldset>
+    <dl class="la-facts" aria-label="Coordinates and matrices">
+      <div><dt>Basis matrix</dt><dd id="la-P"></dd></div>
+      <div><dt>Coordinates of v</dt><dd id="la-coords"></dd></div>
+      <div><dt>A in basis B</dt><dd id="la-AB"></dd></div>
+      <div><dt>Diagonalization</dt><dd id="la-diag"></dd></div>
+      <div><dt>Powers</dt><dd id="la-pow"><label class="la-inline" for="la-k">k = <input type="number" id="la-k" class="kv-input la-k" min="0" max="12" step="1" value="5"></label> <span id="la-pow-out"></span></dd></div>
+    </dl>
+    <p class="la-links" id="la-links"></p>
+    <p class="kv-visually-hidden" id="la-live" aria-live="polite"></p>
+  </section>
+</div>
+
+<section class="kv-section la-invs" aria-labelledby="la-inv-h"><div class="kv-wrap">
+  <h2 id="la-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you do, not from the examples. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="same-arrow"><b>Same arrow, new numbers.</b> Switch the grid you measure with, and watch which numbers change and which arrow moves. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="ones"><b>One of each.</b> Choose v (or the basis) so that v has coordinates (1, 1) in the basis B, with B not the standard basis. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="own-eigenbasis"><b>A basis that suits A.</b> Without the button, drag b₁ and b₂ until A becomes diagonal in the basis B. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="not-a-basis"><b>Not a basis.</b> Put b₂ on the line of b₁. What goes wrong? <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section la-why" aria-labelledby="la-why-h"><div class="kv-wrap la-prose">
+  <h2 id="la-why-h">Why it works</h2>
+  <details class="la-more la-why-more" data-collapse-phone open>
+  <summary>The explanation: why the explorer works the way it does</summary>
+  <h3>Coordinates are measurements, not the vector</h3>
+  <p>A vector is an arrow in the plane. Its coordinates are what you read off when you measure it against a grid. Against the standard grid, v = (<var>x</var>, <var>y</var>) means v = <var>x</var>î + <var>y</var>ĵ. Against the grid of a basis B = (b₁, b₂), the coordinates [v]<sub>B</sub> = (<var>c</var>₁, <var>c</var>₂) are the numbers with v = <var>c</var>₁b₁ + <var>c</var>₂b₂. Changing the basis changes the numbers, never the arrow: on this page v stays exactly where it is while you switch or slide between the grids.</p>
+  <h3>The basis matrix and its inverse</h3>
+  <p>Put b₁ and b₂ side by side as the columns of P. Then v = <var>c</var>₁b₁ + <var>c</var>₂b₂ says v = P·[v]<sub>B</sub>, so</p>
+  <p class="la-display kv-math">[v]<sub>B</sub> = P⁻¹v.</p>
+  <p>This needs P⁻¹, so b₁ and b₂ must be independent (det P ≠ 0). Two vectors on one line do not give a grid that covers the plane, and most vectors would have no coordinates at all; the page refuses such a pair.</p>
+  <h3>The same map in different coordinates</h3>
+  <p>A linear map A also looks different in different coordinates. To find what A does to B-coordinates: turn them into a vector (multiply by P), apply A, and turn the result back (multiply by P⁻¹):</p>
+  <p class="la-display kv-math">[A]<sub>B</sub> = P⁻¹AP, and then [A·v]<sub>B</sub> = [A]<sub>B</sub>·[v]<sub>B</sub>.</p>
+  <p>[A]<sub>B</sub> and A are <b>similar</b> matrices: they have the same determinant, trace and eigenvalues, because they describe the same map.</p>
+  <h3>Diagonalization: the simplest coordinates</h3>
+  <p>If b₁ and b₂ are eigenvectors, A·b₁ = λ₁b₁ and A·b₂ = λ₂b₂, so in B-coordinates A just multiplies each coordinate by its eigenvalue: [A]<sub>B</sub> = D, the diagonal matrix of eigenvalues, and A = PDP⁻¹. The map that looked like a mixture of stretching and turning is, in the right grid, two independent stretches along the grid lines. Powers become easy too: A<sup><var>k</var></sup> = PD<sup><var>k</var></sup>P⁻¹, and D<sup><var>k</var></sup> just raises each eigenvalue to the power <var>k</var>.</p>
+  <p>Not every matrix has such a basis. A shear has only one line of eigenvectors (it is <b>defective</b>), so no basis of eigenvectors exists, over the real or the complex numbers. A rotation has no real eigenvectors at all: it is not diagonalizable over ℝ, although over ℂ it is, with complex eigenvectors and the eigenvalues cos θ ± i sin θ on the diagonal. When the eigenvalues are irrational the eigenvector basis is irrational too; the page then computes P and D in double precision, marks them ≈, and reports how closely PDP⁻¹ reproduces A.</p>
+  </details>
+</div></section>

@@ -45,6 +45,7 @@
 @media (max-width: 520px) { .kv-timeline li { grid-template-columns: minmax(0, 1fr); } }
 .kv-diagram { margin: var(--kv-s4) 0; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); padding: 12px; background: #fff; overflow-x: auto; }
 .kv-diagram svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.kv-diagram:focus-visible, .kv-eq:focus-visible { outline: 3px solid var(--kv-gold); outline-offset: 2px; }
 
 /* Technology: case studies */
 .kv-case-link { margin: -8px 0 var(--kv-s4); font-weight: 700; }

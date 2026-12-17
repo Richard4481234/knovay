@@ -26,6 +26,7 @@
   --kv-geo: #1F6FB2; --kv-geo-ink: #1A5D96; --kv-geo-tint: #EAF2FA;
   --kv-phys: #6C46D6; --kv-phys-ink: #5634B8; --kv-phys-tint: #F1ECFC;
   --kv-calc: #0E8A67; --kv-calc-ink: #0A6E52; --kv-calc-tint: #EAF6F1;
+  --kv-lin: #5A7A0A; --kv-lin-ink: #4A6610; --kv-lin-tint: #F2F6E6;
   --kv-games: #A63D3D; --kv-games-ink: #932F2F; --kv-games-tint: #FBEDED;
   --kv-uil: #8A6500; --kv-uil-ink: #735400; --kv-uil-tint: #FFF6D6;
   /* Feedback */
@@ -62,7 +63,7 @@ html[data-dark] {
   --kv-line: #2A3850; --kv-line-strong: #3E4F6B;
   --kv-grid: #18243A; --kv-grid-major: #22314B;
   --kv-link: #8DB8F2; --kv-link-hover: #C9D9F0;
-  --kv-geo-ink: #8CC4F0; --kv-phys-ink: #B9A3F5; --kv-calc-ink: #6FD3B0; --kv-games-ink: #F29C9C; --kv-uil-ink: #E8C266;
+  --kv-geo-ink: #8CC4F0; --kv-phys-ink: #B9A3F5; --kv-calc-ink: #6FD3B0; --kv-games-ink: #F29C9C; --kv-uil-ink: #E8C266; --kv-lin-ink: #B5D46A;
   --kv-gold-ink: #E8C266;
   --kv-ok: #8ADBB2; --kv-ok-tint: #18261E; --kv-err: #E59380; --kv-err-tint: #2A1210;
   --kv-shadow-pop: 0 18px 48px -18px rgba(0, 0, 0, .8), 0 2px 6px rgba(0, 0, 0, .4);
@@ -243,6 +244,8 @@ html[data-dark] .kv-toggle input:checked + span { background: #24508F; border-co
 [data-product="calculo"] { --tint: var(--kv-calc-tint); --pcolor: var(--kv-calc-ink); }
 [data-product="games"] { --tint: var(--kv-games-tint); --pcolor: var(--kv-games-ink); }
 [data-product="uil"] { --tint: var(--kv-uil-tint); --pcolor: var(--kv-uil-ink); }
+[data-product="linear-algebra"] { --tint: var(--kv-lin-tint); --pcolor: var(--kv-lin-ink); }
+[data-product="learn"] { --tint: var(--kv-paper-2); --pcolor: var(--kv-text-2); }
 /* Figures stay on light paper in dark mode, as the existing labs do, so their colours read correctly */
 html[data-dark] .kv-card-fig, html[data-dark] .kv-result-thumb { filter: none; background: color-mix(in srgb, var(--tint, #EEF2F7) 92%, #0E1624); }
 

@@ -1,0 +1,990 @@
+{
+ "ranOn": "2026-12-15T00:01:28.010Z",
+ "base": "http://127.0.0.1:8768",
+ "note": "Automated checks in headless Chrome. No screen reader or real device was used.",
+ "pages": [
+  {
+   "page": "C1",
+   "slug": "double-integrals-volume",
+   "focus": {
+    "count": 93,
+    "withoutIndicator": [],
+    "offPage": [],
+    "order": [
+     "a \u201cKnovay\u201d",
+     "a \u201cCalculo 3D\u201d",
+     "div[application] \u201cThe graph of f over the rectangle, with the column\u201d",
+     "button \u201cReset view\u201d",
+     "button \u201cFront (x across, z up)\u201d",
+     "button \u201cSide (y across, z up)\u201d",
+     "button \u201cTop (looking down z, y up)\u201d",
+     "button \u201cTurn left\u201d",
+     "button \u201cTurn right\u201d",
+     "button \u201cTilt up\u201d",
+     "button \u201cTilt down\u201d",
+     "button \u201cZoom in\u201d",
+     "button \u201cZoom out\u201d",
+     "summary \u201cThe columns as a table\u201d",
+     "input#c3-f \u201cf(x, y) =\u201d",
+     "input#c3-a \u201cx from\u201d",
+     "input#c3-b \u201cto\u201d",
+     "input#c3-c \u201cy from\u201d",
+     "input#c3-d \u201cto\u201d",
+     "button \u201cParaboloid over a square: x\u00b2 + y\u00b2\u201d",
+     "button \u201cA plane: 6 \u2212 x \u2212 2y\u201d",
+     "button \u201cSigned volume: xy\u201d",
+     "button \u201cSaddle: x\u00b2 \u2212 y\u00b2\u201d",
+     "button \u201cA bump: e^(\u2212(x\u00b2 + y\u00b2))\u201d",
+     "button \u201cWaves: sin x cos y\u201d",
+     "button \u201cUnder a dome: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2)\u201d",
+     "select#c3-m \u201cColumns across x (m) 123456810121620243240\u201d",
+     "select#c3-n \u201cColumns across y (n) 123456810121620243240\u201d",
+     "input \u201cMidpoint\u201d",
+     "input#c3-show-cols \u201cShow the columns\u201d",
+     "input#c3-show-surf \u201cShow the surface\u201d",
+     "summary \u201cFiner and finer grids\u201d",
+     "button#c3-link \u201cCopy a link to this sum\u201d",
+     "summary \u201cThe explanation: volume as a limit of columns\u201d",
+     "a \u201cCalculo 3D pathway\u201d",
+     "a \u201cstep 15, lagrange multipliers\u201d",
+     "a \u201cstep 17, one variable at a time\u201d",
+     "a \u201cTurn the order around\u201d",
+     "a \u201cCoordinates and distance in space\u201d",
+     "a \u201cFunctions of two variables\u201d",
+     "a \u201cTraces and quadric surfaces\u201d",
+     "a \u201cContour maps and level surfaces\u201d",
+     "a \u201cCurves in space\u201d",
+     "a \u201cTangent vectors and arc length\u201d",
+     "a \u201cVelocity, acceleration and curvature\u201d",
+     "a \u201cCylindrical and spherical coordinates\u201d",
+     "a \u201cPartial derivatives\u201d",
+     "a \u201cTangent planes and local linearization\u201d",
+     "a \u201cThe gradient and directional derivatives\u201d",
+     "a \u201cThe multivariable chain rule\u201d",
+     "a \u201cThe Hessian and critical points\u201d",
+     "a \u201cExtreme values on a region\u201d",
+     "a \u201cLagrange multipliers\u201d",
+     "a \u201cIterated integrals and the order of integration\u201d",
+     "a \u201cDouble integrals in polar coordinates\u201d",
+     "a \u201cTriple integrals\u201d",
+     "a \u201cCylindrical and spherical integrals\u201d",
+     "a \u201cThe Jacobian and changes of variables\u201d",
+     "a \u201cVolume, mass and centre of mass\u201d",
+     "a \u201cAll Calculo 3D explorers\u201d"
+    ]
+   },
+   "live": {
+    "afterExample": [
+     {
+      "t": 1070,
+      "id": "c3-sum",
+      "how": "polite",
+      "text": "8"
+     },
+     {
+      "t": 1090,
+      "id": "c3-int",
+      "how": "polite",
+      "text": "Exact 8Exact: the integrand and the bounds are polynomials, so the iterated integral as written was computed in exact arithmetic.That these bounds describe a region (each lower bound below its upper one) was shown exactly."
+     },
+     {
+      "t": 1105,
+      "id": "c3-notes",
+      "how": "polite",
+      "text": "Heights are drawn at 1/2 of their size, so that the picture fits; the numbers are not scaled."
+     },
+     {
+      "t": 1131,
+      "id": "c3-live",
+      "how": "polite",
+      "text": "A plane: 6 \u2212 x \u2212 2y. The integral is exactly 8, and every midpoint sum is exactly 8 too (the graph is a plane)."
+     }
+    ],
+    "afterTypo": [
+     {
+      "t": 2526,
+      "id": "c3-f-msg",
+      "how": "assertive",
+      "text": "Incomplete expression"
+     }
+    ],
+    "afterCancel": {
+     "log": [
+      {
+       "t": 4662,
+       "id": "c3-sum",
+       "how": "polite",
+       "text": "\u2248 \u22121.0946893"
+      },
+      {
+       "t": 4846,
+       "id": "c3-notes",
+       "how": "polite",
+       "text": "Heights are drawn at 1/4 of their size, so that the picture fits; the numbers are not scaled. The surface: 245 drawn cells may hide detail finer than the grid, such as a narrow peak or a fast oscillation."
+      },
+      {
+       "t": 4952,
+       "id": "c3-live",
+       "how": "polite",
+       "text": "4 by 4 columns at the midpoints: sum \u2248 \u22121.0946893"
+      },
+      {
+       "t": 6181,
+       "id": "c3-live",
+       "how": "polite",
+       "text": "Still calculating. The Cancel button stops the calculation."
+      },
+      {
+       "t": 6196,
+       "id": "c3-int",
+       "how": "polite",
+       "text": "Cancelled."
+      },
+      {
+       "t": 6237,
+       "id": "c3-live",
+       "how": "polite",
+       "text": "Cancelled. Nothing was computed for these settings; change a setting or choose an example to start again."
+      }
+     ],
+     "focusAfter": "span#c3-status"
+    }
+   },
+   "motion": {
+    "reduce": true,
+    "runningAnimations": []
+   },
+   "reflow": {
+    "320": {
+     "fits": true,
+     "scrollWidth": 320,
+     "window": 320,
+     "wide": []
+    },
+    "640": {
+     "fits": true,
+     "scrollWidth": 640,
+     "window": 640,
+     "wide": []
+    }
+   },
+   "forced": {
+    "screenshot": "C1-forced-colours.jpg"
+   },
+   "touch": {
+    "under24": [
+     "input \u201cll\u201d 15\u00d715 (its label 178\u00d740)",
+     "input \u201cmid\u201d 15\u00d715 (its label 120\u00d740)",
+     "input \u201cur\u201d 15\u00d715 (its label 190\u00d740)",
+     "input#c3-show-cols \u201con\u201d 15\u00d715 (its label 159\u00d724)",
+     "input#c3-show-surf \u201con\u201d 15\u00d715 (its label 149\u00d724)"
+    ],
+    "under44": 18,
+    "examplesUnder44": [
+     "button \u201cReset view\u201d 56\u00d736",
+     "button \u201cFront (x across, z up)\u201d 56\u00d736",
+     "button \u201cSide (y across, z up)\u201d 49\u00d736",
+     "button \u201cTop (looking down z, y up)\u201d 46\u00d736",
+     "button \u201cTurn left\u201d 40\u00d736",
+     "button \u201cTurn right\u201d 40\u00d736"
+    ]
+   }
+  },
+  {
+   "page": "C2",
+   "slug": "iterated-integrals",
+   "focus": {
+    "count": 88,
+    "withoutIndicator": [],
+    "offPage": [],
+    "order": [
+     "a \u201cKnovay\u201d",
+     "a \u201cCalculo 3D\u201d",
+     "div[application] \u201cThe surface z = f(x, y) over the region, with one \u201d",
+     "button \u201cReset view\u201d",
+     "button \u201cFront (x across, z up)\u201d",
+     "button \u201cSide (y across, z up)\u201d",
+     "button \u201cTop (looking down z, y up)\u201d",
+     "button \u201cTurn left\u201d",
+     "button \u201cTurn right\u201d",
+     "button \u201cTilt up\u201d",
+     "button \u201cTilt down\u201d",
+     "button \u201cZoom in\u201d",
+     "button \u201cZoom out\u201d",
+     "input#c3-f \u201cf(x, y) =\u201d",
+     "button \u201cBetween y = x\u00b2 and y = x\u201d",
+     "button \u201cEasy one way: e^(x\u00b2)\u201d",
+     "button \u201cQuarter disc: x\u201d",
+     "button \u201cTwo pieces one way\u201d",
+     "button \u201cA mistake: swapping the letters\u201d",
+     "button \u201cFubini\u2019s counterexample\u201d",
+     "button#c3-tab-yx[tab] \u201cdy dx (y inside)\u201d",
+     "input#c3-b0-x-lo \u201cLower bound for x (a number)\u201d",
+     "input#c3-b0-x-hi \u201cUpper bound for x (a number)\u201d",
+     "input#c3-b0-y-lo \u201cLower bound for y (may use x)\u201d",
+     "input#c3-b0-y-hi \u201cUpper bound for y (may use x)\u201d",
+     "button#c3-add \u201cAdd a piece\u201d",
+     "input#c3-slice \u201cSlice at x = 1/2\u201d",
+     "button#c3-link \u201cCopy a link to this integral\u201d",
+     "summary \u201cThe explanation: one variable at a time\u201d",
+     "a \u201cCalculo 3D pathway\u201d",
+     "a \u201cstep 16, volume under a surface\u201d",
+     "a \u201cstep 18, round regions\u201d",
+     "a \u201cTurn the order around\u201d",
+     "a \u201cCoordinates and distance in space\u201d",
+     "a \u201cFunctions of two variables\u201d",
+     "a \u201cTraces and quadric surfaces\u201d",
+     "a \u201cContour maps and level surfaces\u201d",
+     "a \u201cCurves in space\u201d",
+     "a \u201cTangent vectors and arc length\u201d",
+     "a \u201cVelocity, acceleration and curvature\u201d",
+     "a \u201cCylindrical and spherical coordinates\u201d",
+     "a \u201cPartial derivatives\u201d",
+     "a \u201cTangent planes and local linearization\u201d",
+     "a \u201cThe gradient and directional derivatives\u201d",
+     "a \u201cThe multivariable chain rule\u201d",
+     "a \u201cThe Hessian and critical points\u201d",
+     "a \u201cExtreme values on a region\u201d",
+     "a \u201cLagrange multipliers\u201d",
+     "a \u201cDouble integrals as volume\u201d",
+     "a \u201cDouble integrals in polar coordinates\u201d",
+     "a \u201cTriple integrals\u201d",
+     "a \u201cCylindrical and spherical integrals\u201d",
+     "a \u201cThe Jacobian and changes of variables\u201d",
+     "a \u201cVolume, mass and centre of mass\u201d",
+     "a \u201cAll Calculo 3D explorers\u201d"
+    ]
+   },
+   "live": {
+    "afterExample": [
+     {
+      "t": 1079,
+      "id": "c3-A",
+      "how": "polite",
+      "text": "\u222b f dy from y = 0 to 0.5: \u2248 0.64201271 (numerical, adaptive quadrature). This is the area of the slice of the solid at x = 1/2."
+     },
+     {
+      "t": 1083,
+      "id": "c3-notes",
+      "how": "polite",
+      "text": "Heights are drawn at 1/2 of their size, so that the picture fits; the numbers are not scaled."
+     },
+     {
+      "t": 1124,
+      "id": "c3-live",
+      "how": "polite",
+      "text": "Easy one way: e^(x\u00b2). With y inside, the inner integral is x\u00b7e^(x\u00b2), and the outer one (e \u2212 1)/2. With x inside, the inner integral of e^(x\u00b2) has no elementary formula. Here both are computed numerically."
+     },
+     {
+      "t": 1192,
+      "id": "c3-int",
+      "how": "polite",
+      "text": "Estimate, with an interval bound \u2248 0.85914091Estimated error 3.8 \u00d7 10^\u221211: what the method believes, from comparing two rules on 70 pieces and a finer division; not a guarantee.Interval bound: interval arithmetic with outward rounding place"
+     }
+    ],
+    "afterTypo": [
+     {
+      "t": 2505,
+      "id": "c3-f-msg",
+      "how": "assertive",
+      "text": "Incomplete expression"
+     }
+    ],
+    "afterCancel": null
+   },
+   "motion": {
+    "reduce": true,
+    "runningAnimations": []
+   },
+   "reflow": {
+    "320": {
+     "fits": true,
+     "scrollWidth": 320,
+     "window": 320,
+     "wide": []
+    },
+    "640": {
+     "fits": true,
+     "scrollWidth": 640,
+     "window": 640,
+     "wide": []
+    }
+   },
+   "forced": {
+    "screenshot": "C2-forced-colours.jpg"
+   },
+   "touch": {
+    "under24": [],
+    "under44": 21,
+    "examplesUnder44": [
+     "button \u201cReset view\u201d 56\u00d736",
+     "button \u201cFront (x across, z up)\u201d 56\u00d736",
+     "button \u201cSide (y across, z up)\u201d 49\u00d736",
+     "button \u201cTop (looking down z, y up)\u201d 46\u00d736",
+     "button \u201cTurn left\u201d 40\u00d736",
+     "button \u201cTurn right\u201d 40\u00d736"
+    ]
+   }
+  },
+  {
+   "page": "C3",
+   "slug": "polar-double-integrals",
+   "focus": {
+    "count": 89,
+    "withoutIndicator": [],
+    "offPage": [],
+    "order": [
+     "a \u201cKnovay\u201d",
+     "a \u201cCalculo 3D\u201d",
+     "div[application] \u201cThe surface above the polar region\u201d",
+     "button \u201cReset view\u201d",
+     "button \u201cFront (x across, z up)\u201d",
+     "button \u201cSide (y across, z up)\u201d",
+     "button \u201cTop (looking down z, y up)\u201d",
+     "button \u201cTurn left\u201d",
+     "button \u201cTurn right\u201d",
+     "button \u201cTilt up\u201d",
+     "button \u201cTilt down\u201d",
+     "button \u201cZoom in\u201d",
+     "button \u201cZoom out\u201d",
+     "input#c3-f \u201cf =\u201d",
+     "button \u201cUnit disc: area\u201d",
+     "button \u201cHemisphere: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2)\u201d",
+     "button \u201cAnnulus: x\u00b2 + y\u00b2\u201d",
+     "button \u201cCardioid: r \u2264 1 + cos \u03b8\u201d",
+     "button \u201cOne petal: r \u2264 sin 2\u03b8\u201d",
+     "button \u201cA bump: e^(\u2212(x\u00b2 + y\u00b2))\u201d",
+     "button \u201cCircle through the origin: x\u201d",
+     "input#c3-b-theta-lo \u201cLower bound for \u03b8 (a number)\u201d",
+     "input#c3-b-theta-hi \u201cUpper bound for \u03b8 (a number)\u201d",
+     "input#c3-b-r-lo \u201cLower bound for r (may use \u03b8)\u201d",
+     "input#c3-b-r-hi \u201cUpper bound for r (may use \u03b8)\u201d",
+     "select#c3-grid \u201cGrid 4 \u00d7 46 \u00d7 68 \u00d7 812 \u00d7 1216 \u00d7 1632 \u00d7 32\u201d",
+     "select#c3-ring \u201cCell: ring 1 (centre)2345678 (outermost)\u201d",
+     "select#c3-wedge \u201cwedge 12345678\u201d",
+     "button#c3-link \u201cCopy a link to this integral\u201d",
+     "summary \u201cThe explanation: dA = r dr d\u03b8\u201d",
+     "a \u201cCalculo 3D pathway\u201d",
+     "a \u201cstep 17, one variable at a time\u201d",
+     "a \u201cstep 19, solids and six orders\u201d",
+     "a \u201cUnwrap the disc\u201d",
+     "a \u201cCoordinates and distance in space\u201d",
+     "a \u201cFunctions of two variables\u201d",
+     "a \u201cTraces and quadric surfaces\u201d",
+     "a \u201cContour maps and level surfaces\u201d",
+     "a \u201cCurves in space\u201d",
+     "a \u201cTangent vectors and arc length\u201d",
+     "a \u201cVelocity, acceleration and curvature\u201d",
+     "a \u201cCylindrical and spherical coordinates\u201d",
+     "a \u201cPartial derivatives\u201d",
+     "a \u201cTangent planes and local linearization\u201d",
+     "a \u201cThe gradient and directional derivatives\u201d",
+     "a \u201cThe multivariable chain rule\u201d",
+     "a \u201cThe Hessian and critical points\u201d",
+     "a \u201cExtreme values on a region\u201d",
+     "a \u201cLagrange multipliers\u201d",
+     "a \u201cDouble integrals as volume\u201d",
+     "a \u201cIterated integrals and the order of integration\u201d",
+     "a \u201cTriple integrals\u201d",
+     "a \u201cCylindrical and spherical integrals\u201d",
+     "a \u201cThe Jacobian and changes of variables\u201d",
+     "a \u201cVolume, mass and centre of mass\u201d",
+     "a \u201cAll Calculo 3D explorers\u201d"
+    ]
+   },
+   "live": {
+    "afterExample": [
+     {
+      "t": 1100,
+      "id": "c3-cell",
+      "how": "polite",
+      "text": "r from 1.25 to 1.5, \u03b8 from 0.7854 to 1.571. Its area is \u00bd((r + \u0394r)\u00b2 \u2212 r\u00b2)\u0394\u03b8 = (r + \u0394r/2)\u00b7\u0394r\u00b7\u0394\u03b8 \u2248 0.27, while \u0394r\u00b7\u0394\u03b8 \u2248 0.1963 and r\u00b7\u0394r\u00b7\u0394\u03b8 \u2248 0.2454. The ratio of the area to \u0394r\u00b7\u0394\u03b8 is 1.375, about r: cells farther out are bigger, by the factor "
+     },
+     {
+      "t": 1181,
+      "id": "c3-live",
+      "how": "polite",
+      "text": "Hemisphere: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2). The volume of a half ball of radius 2: 16\u03c0/3 \u2248 16.755. In polar coordinates the integrand is \u221a(4 \u2212 r\u00b2)\u00b7r; in Cartesian ones the square roots at the edge make it hard."
+     },
+     {
+      "t": 1243,
+      "id": "c3-int",
+      "how": "polite",
+      "text": "Estimate, with an interval bound \u2248 16.755161Estimated error 1.4 \u00d7 10^\u22129: what the method believes, from comparing two rules on 288 pieces and a finer division; not a guarantee.Interval bound: interval arithmetic with outward rounding places"
+     }
+    ],
+    "afterTypo": [
+     {
+      "t": 2570,
+      "id": "c3-f-msg",
+      "how": "assertive",
+      "text": "Incomplete expression"
+     }
+    ],
+    "afterCancel": null
+   },
+   "motion": {
+    "reduce": true,
+    "runningAnimations": []
+   },
+   "reflow": {
+    "320": {
+     "fits": true,
+     "scrollWidth": 320,
+     "window": 320,
+     "wide": []
+    },
+    "640": {
+     "fits": true,
+     "scrollWidth": 640,
+     "window": 640,
+     "wide": []
+    }
+   },
+   "forced": {
+    "screenshot": "C3-forced-colours.jpg"
+   },
+   "touch": {
+    "under24": [],
+    "under44": 18,
+    "examplesUnder44": [
+     "button \u201cReset view\u201d 56\u00d736",
+     "button \u201cFront (x across, z up)\u201d 56\u00d736",
+     "button \u201cSide (y across, z up)\u201d 49\u00d736",
+     "button \u201cTop (looking down z, y up)\u201d 46\u00d736",
+     "button \u201cTurn left\u201d 40\u00d736",
+     "button \u201cTurn right\u201d 40\u00d736"
+    ]
+   }
+  },
+  {
+   "page": "C4",
+   "slug": "triple-integrals",
+   "focus": {
+    "count": 90,
+    "withoutIndicator": [],
+    "offPage": [],
+    "order": [
+     "a \u201cKnovay\u201d",
+     "a \u201cCalculo 3D\u201d",
+     "div[application] \u201cThe solid and a slice through it\u201d",
+     "button \u201cReset view\u201d",
+     "button \u201cFront (x across, z up)\u201d",
+     "button \u201cSide (y across, z up)\u201d",
+     "button \u201cTop (looking down z, y up)\u201d",
+     "button \u201cTurn left\u201d",
+     "button \u201cTurn right\u201d",
+     "button \u201cTilt up\u201d",
+     "button \u201cTilt down\u201d",
+     "button \u201cZoom in\u201d",
+     "button \u201cZoom out\u201d",
+     "input#c3-f \u201cf(x, y, z) =\u201d",
+     "button \u201cTetrahedron: x\u201d",
+     "button \u201cA box: xyz\u201d",
+     "button \u201cUnder a paraboloid\u201d",
+     "button \u201cA wedge: z\u201d",
+     "button \u201cUnder z = 1 \u2212 x over a triangle\u201d",
+     "button \u201cExponential over the tetrahedron\u201d",
+     "select#c3-order \u201cOrder of integration\u201d",
+     "input#c3-b-x-lo \u201cLower bound for x (a number)\u201d",
+     "input#c3-b-x-hi \u201cUpper bound for x (a number)\u201d",
+     "input#c3-b-y-lo \u201cLower bound for y (may use x)\u201d",
+     "input#c3-b-y-hi \u201cUpper bound for y (may use x)\u201d",
+     "input#c3-b-z-lo \u201cLower bound for z (may use y and x)\u201d",
+     "input#c3-b-z-hi \u201cUpper bound for z (may use y and x)\u201d",
+     "summary \u201cAll the orders of this example\u201d",
+     "input#c3-slice \u201cSlice at x = 1/2\u201d",
+     "button#c3-link \u201cCopy a link to this integral\u201d",
+     "summary \u201cThe explanation: three variables, six orders\u201d",
+     "a \u201cCalculo 3D pathway\u201d",
+     "a \u201cstep 18, round regions\u201d",
+     "a \u201cstep 20, coordinates that fit the solid\u201d",
+     "a \u201cTurn the order around\u201d",
+     "a \u201cCoordinates and distance in space\u201d",
+     "a \u201cFunctions of two variables\u201d",
+     "a \u201cTraces and quadric surfaces\u201d",
+     "a \u201cContour maps and level surfaces\u201d",
+     "a \u201cCurves in space\u201d",
+     "a \u201cTangent vectors and arc length\u201d",
+     "a \u201cVelocity, acceleration and curvature\u201d",
+     "a \u201cCylindrical and spherical coordinates\u201d",
+     "a \u201cPartial derivatives\u201d",
+     "a \u201cTangent planes and local linearization\u201d",
+     "a \u201cThe gradient and directional derivatives\u201d",
+     "a \u201cThe multivariable chain rule\u201d",
+     "a \u201cThe Hessian and critical points\u201d",
+     "a \u201cExtreme values on a region\u201d",
+     "a \u201cLagrange multipliers\u201d",
+     "a \u201cDouble integrals as volume\u201d",
+     "a \u201cIterated integrals and the order of integration\u201d",
+     "a \u201cDouble integrals in polar coordinates\u201d",
+     "a \u201cCylindrical and spherical integrals\u201d",
+     "a \u201cThe Jacobian and changes of variables\u201d",
+     "a \u201cVolume, mass and centre of mass\u201d",
+     "a \u201cAll Calculo 3D explorers\u201d"
+    ]
+   },
+   "live": {
+    "afterExample": [
+     {
+      "t": 1031,
+      "id": "c3-A",
+      "how": "polite",
+      "text": "9/2 \u2248 4.5 (exact): the integral of f over the cross-section. Integrating this over x gives the triple integral."
+     },
+     {
+      "t": 1052,
+      "id": "c3-int",
+      "how": "polite",
+      "text": "Exact 9/2 \u2248 4.5Exact: the integrand and the bounds are polynomials, so the iterated integral as written was computed in exact arithmetic.That these bounds describe a region (each lower bound below its upper one) was shown exactly."
+     },
+     {
+      "t": 1079,
+      "id": "c3-live",
+      "how": "polite",
+      "text": "A box: xyz. Exactly 9/2 = (1/2)(2)(9/2): over a box the integral of a product is a product of integrals."
+     }
+    ],
+    "afterTypo": [
+     {
+      "t": 2476,
+      "id": "c3-f-msg",
+      "how": "assertive",
+      "text": "Incomplete expression"
+     }
+    ],
+    "afterCancel": null
+   },
+   "motion": {
+    "reduce": true,
+    "runningAnimations": []
+   },
+   "reflow": {
+    "320": {
+     "fits": true,
+     "scrollWidth": 320,
+     "window": 320,
+     "wide": []
+    },
+    "640": {
+     "fits": true,
+     "scrollWidth": 640,
+     "window": 640,
+     "wide": []
+    }
+   },
+   "forced": {
+    "screenshot": "C4-forced-colours.jpg"
+   },
+   "touch": {
+    "under24": [],
+    "under44": 18,
+    "examplesUnder44": [
+     "button \u201cReset view\u201d 56\u00d736",
+     "button \u201cFront (x across, z up)\u201d 56\u00d736",
+     "button \u201cSide (y across, z up)\u201d 49\u00d736",
+     "button \u201cTop (looking down z, y up)\u201d 46\u00d736",
+     "button \u201cTurn left\u201d 40\u00d736",
+     "button \u201cTurn right\u201d 40\u00d736"
+    ]
+   }
+  },
+  {
+   "page": "C5",
+   "slug": "cylindrical-spherical-integrals",
+   "focus": {
+    "count": 91,
+    "withoutIndicator": [],
+    "offPage": [],
+    "order": [
+     "a \u201cKnovay\u201d",
+     "a \u201cCalculo 3D\u201d",
+     "div[application] \u201cThe solid and one volume element\u201d",
+     "button \u201cReset view\u201d",
+     "button \u201cFront (x across, z up)\u201d",
+     "button \u201cSide (y across, z up)\u201d",
+     "button \u201cTop (looking down z, y up)\u201d",
+     "button \u201cTurn left\u201d",
+     "button \u201cTurn right\u201d",
+     "button \u201cTilt up\u201d",
+     "button \u201cTilt down\u201d",
+     "button \u201cZoom in\u201d",
+     "button \u201cZoom out\u201d",
+     "input#c3-f \u201cf =\u201d",
+     "button \u201cCylinder\u201d",
+     "button \u201cCone\u201d",
+     "button \u201cBowl: z\u201d",
+     "button \u201cBall\u201d",
+     "button \u201cIce-cream cone\u201d",
+     "button \u201cHalf ball: z\u201d",
+     "button \u201cShell: 1/(x\u00b2 + y\u00b2 + z\u00b2)\u201d",
+     "button \u201cA cloud: e^(\u2212\u03c1)\u201d",
+     "button#c3-tab-cyl[tab] \u201cCylindrical (dz dr d\u03b8)\u201d",
+     "input#c3-b-theta-lo \u201cLower bound for \u03b8 (a number)\u201d",
+     "input#c3-b-theta-hi \u201cUpper bound for \u03b8 (a number)\u201d",
+     "input#c3-b-r-lo \u201cLower bound for r (may use \u03b8)\u201d",
+     "input#c3-b-r-hi \u201cUpper bound for r (may use \u03b8)\u201d",
+     "input#c3-b-z-lo \u201cLower bound for z (may use r and \u03b8)\u201d",
+     "input#c3-b-z-hi \u201cUpper bound for z (may use r and \u03b8)\u201d",
+     "select#c3-cell-n \u201cThe grid in each coordinate\u201d",
+     "button#c3-link \u201cCopy a link to this integral\u201d",
+     "summary \u201cThe explanation: dV = r dz dr d\u03b8 and dV = \u03c1\u00b2 sin \u03c6\u201d",
+     "a \u201cCalculo 3D pathway\u201d",
+     "a \u201cstep 19, solids and six orders\u201d",
+     "a \u201cstep 21, the Jacobian\u201d",
+     "a \u201cUnwrap the disc\u201d",
+     "a \u201cCoordinates and distance in space\u201d",
+     "a \u201cFunctions of two variables\u201d",
+     "a \u201cTraces and quadric surfaces\u201d",
+     "a \u201cContour maps and level surfaces\u201d",
+     "a \u201cCurves in space\u201d",
+     "a \u201cTangent vectors and arc length\u201d",
+     "a \u201cVelocity, acceleration and curvature\u201d",
+     "a \u201cCylindrical and spherical coordinates\u201d",
+     "a \u201cPartial derivatives\u201d",
+     "a \u201cTangent planes and local linearization\u201d",
+     "a \u201cThe gradient and directional derivatives\u201d",
+     "a \u201cThe multivariable chain rule\u201d",
+     "a \u201cThe Hessian and critical points\u201d",
+     "a \u201cExtreme values on a region\u201d",
+     "a \u201cLagrange multipliers\u201d",
+     "a \u201cDouble integrals as volume\u201d",
+     "a \u201cIterated integrals and the order of integration\u201d",
+     "a \u201cDouble integrals in polar coordinates\u201d",
+     "a \u201cTriple integrals\u201d",
+     "a \u201cThe Jacobian and changes of variables\u201d",
+     "a \u201cVolume, mass and centre of mass\u201d",
+     "a \u201cAll Calculo 3D explorers\u201d"
+    ]
+   },
+   "live": {
+    "afterExample": [
+     {
+      "t": 1109,
+      "id": "c3-cell",
+      "how": "polite",
+      "text": "At r \u2248 0.5, \u03b8 \u2248 3.14, z \u2248 0.75, with \u0394r \u2248 0.125, \u0394\u03b8 \u2248 0.785, \u0394z \u2248 0.0625: its volume is (r + \u0394r/2)\u00b7\u0394r\u00b7\u0394\u03b8\u00b7\u0394z \u2248 0.003451, while \u0394r\u00b7\u0394\u03b8\u00b7\u0394z \u2248 0.006136. The ratio is 0.5625, close to r \u2248 0.5. With finer steps the two agree more closely: that is t"
+     },
+     {
+      "t": 1151,
+      "id": "c3-live",
+      "how": "polite",
+      "text": "Cone. Volume exactly \u03c0/3: a third of the cylinder around it."
+     },
+     {
+      "t": 1256,
+      "id": "c3-int",
+      "how": "polite",
+      "text": "Exact \u03c0/3 \u2248 1.0471976Exact: the integrand and the bounds are polynomials, so the iterated integral as written was computed in exact arithmetic.That these bounds describe a region (each lower bound below its upper one) was shown by interval "
+     }
+    ],
+    "afterTypo": [
+     {
+      "t": 2558,
+      "id": "c3-f-msg",
+      "how": "assertive",
+      "text": "Incomplete expression"
+     }
+    ],
+    "afterCancel": null
+   },
+   "motion": {
+    "reduce": true,
+    "runningAnimations": []
+   },
+   "reflow": {
+    "320": {
+     "fits": true,
+     "scrollWidth": 320,
+     "window": 320,
+     "wide": []
+    },
+    "640": {
+     "fits": true,
+     "scrollWidth": 640,
+     "window": 640,
+     "wide": []
+    }
+   },
+   "forced": {
+    "screenshot": "C5-forced-colours.jpg"
+   },
+   "touch": {
+    "under24": [],
+    "under44": 21,
+    "examplesUnder44": [
+     "button \u201cReset view\u201d 56\u00d736",
+     "button \u201cFront (x across, z up)\u201d 56\u00d736",
+     "button \u201cSide (y across, z up)\u201d 49\u00d736",
+     "button \u201cTop (looking down z, y up)\u201d 46\u00d736",
+     "button \u201cTurn left\u201d 40\u00d736",
+     "button \u201cTurn right\u201d 40\u00d736"
+    ]
+   }
+  },
+  {
+   "page": "C6",
+   "slug": "jacobian-transformations",
+   "focus": {
+    "count": 81,
+    "withoutIndicator": [],
+    "offPage": [],
+    "order": [
+     "a \u201cKnovay\u201d",
+     "a \u201cCalculo 3D\u201d",
+     "input#c3-x \u201cx(u, v) =\u201d",
+     "input#c3-y \u201cy(u, v) =\u201d",
+     "input#c3-u0 \u201cu from\u201d",
+     "input#c3-u1 \u201cto\u201d",
+     "input#c3-v0 \u201cv from\u201d",
+     "input#c3-v1 \u201cto\u201d",
+     "button \u201cPolar coordinates\u201d",
+     "button \u201cPolar, twice around\u201d",
+     "button \u201cA linear map\u201d",
+     "button \u201cA reflection and a stretch\u201d",
+     "button \u201cA fold: (u, v\u00b2)\u201d",
+     "button \u201cSingular, no fold: (u\u00b3, v)\u201d",
+     "button \u201cSquaring: (u\u00b2 \u2212 v\u00b2, 2uv)\u201d",
+     "input#c3-pu \u201cu\u2080\u201d",
+     "input#c3-pv \u201cv\u2080\u201d",
+     "select#c3-h \u201cSquare side h 1/21/41/81/161/32\u201d",
+     "summary \u201cSmaller and smaller squares\u201d",
+     "input#c3-f \u201cAn integrand f(x, y) on T(D) =\u201d",
+     "button#c3-link \u201cCopy a link to this map\u201d",
+     "summary \u201cThe explanation: |det J| is the local area factor\u201d",
+     "a \u201cCalculo 3D pathway\u201d",
+     "a \u201cstep 20, coordinates that fit the solid\u201d",
+     "a \u201cstep 22, mass and balance\u201d",
+     "a \u201cUnwrap the disc\u201d",
+     "a \u201cCoordinates and distance in space\u201d",
+     "a \u201cFunctions of two variables\u201d",
+     "a \u201cTraces and quadric surfaces\u201d",
+     "a \u201cContour maps and level surfaces\u201d",
+     "a \u201cCurves in space\u201d",
+     "a \u201cTangent vectors and arc length\u201d",
+     "a \u201cVelocity, acceleration and curvature\u201d",
+     "a \u201cCylindrical and spherical coordinates\u201d",
+     "a \u201cPartial derivatives\u201d",
+     "a \u201cTangent planes and local linearization\u201d",
+     "a \u201cThe gradient and directional derivatives\u201d",
+     "a \u201cThe multivariable chain rule\u201d",
+     "a \u201cThe Hessian and critical points\u201d",
+     "a \u201cExtreme values on a region\u201d",
+     "a \u201cLagrange multipliers\u201d",
+     "a \u201cDouble integrals as volume\u201d",
+     "a \u201cIterated integrals and the order of integration\u201d",
+     "a \u201cDouble integrals in polar coordinates\u201d",
+     "a \u201cTriple integrals\u201d",
+     "a \u201cCylindrical and spherical integrals\u201d",
+     "a \u201cVolume, mass and centre of mass\u201d",
+     "a \u201cAll Calculo 3D explorers\u201d"
+    ]
+   },
+   "live": {
+    "afterExample": [
+     {
+      "t": 1035,
+      "id": "c3-sign",
+      "how": "polite",
+      "text": "Deciding the sign of det J on D\u2026"
+     },
+     {
+      "t": 1051,
+      "id": "c3-sign",
+      "how": "polite",
+      "text": "det J \u2265 0 on D (proved exactly), and it reaches 0 near (0, 0): singular points. Orientation never changes. A zero of det J alone does not make T fold: u \u21a6 u\u00b3 is one-to-one."
+     },
+     {
+      "t": 1075,
+      "id": "c3-live",
+      "how": "polite",
+      "text": "Polar, twice around. Not one-to-one: every point of the disc is covered twice, so \u222c|det J| = 2\u03c0, twice the area."
+     },
+     {
+      "t": 1156,
+      "id": "c3-fint",
+      "how": "polite",
+      "text": "Exact 2\u03c0 \u2248 6.2831853Exact: the integrand and the bounds are polynomials, so the iterated integral as written was computed in exact arithmetic.That these bounds describe a region (each lower bound below its upper one) was shown by interval a"
+     }
+    ],
+    "afterTypo": [
+     {
+      "t": 2512,
+      "id": "c3-f-msg",
+      "how": "assertive",
+      "text": "Incomplete expression"
+     }
+    ],
+    "afterCancel": null
+   },
+   "motion": {
+    "reduce": true,
+    "runningAnimations": []
+   },
+   "reflow": {
+    "320": {
+     "fits": true,
+     "scrollWidth": 320,
+     "window": 320,
+     "wide": []
+    },
+    "640": {
+     "fits": true,
+     "scrollWidth": 640,
+     "window": 640,
+     "wide": []
+    }
+   },
+   "forced": {
+    "screenshot": "C6-forced-colours.jpg"
+   },
+   "touch": {
+    "under24": [],
+    "under44": 8,
+    "examplesUnder44": [
+     "button \u201cPolar coordinates\u201d 139\u00d736",
+     "button \u201cPolar, twice around\u201d 150\u00d736",
+     "button \u201cA linear map\u201d 106\u00d736",
+     "button \u201cA reflection and a stretch\u201d 186\u00d736",
+     "button \u201cA fold: (u, v\u00b2)\u201d 108\u00d736",
+     "button \u201cSingular, no fold: (u\u00b3, v)\u201d 176\u00d736"
+    ]
+   }
+  },
+  {
+   "page": "C7",
+   "slug": "mass-centre-of-mass",
+   "focus": {
+    "count": 87,
+    "withoutIndicator": [],
+    "offPage": [],
+    "order": [
+     "a \u201cKnovay\u201d",
+     "a \u201cCalculo 3D\u201d",
+     "div[application] \u201cThe lamina, coloured by density, with its centre o\u201d",
+     "button \u201cReset view\u201d",
+     "button \u201cFront (x across, z up)\u201d",
+     "button \u201cSide (y across, z up)\u201d",
+     "button \u201cTop (looking down z, y up)\u201d",
+     "button \u201cTurn left\u201d",
+     "button \u201cTurn right\u201d",
+     "button \u201cTilt up\u201d",
+     "button \u201cTilt down\u201d",
+     "button \u201cZoom in\u201d",
+     "button \u201cZoom out\u201d",
+     "select#c3-sys \u201cDescribed in\u201d",
+     "input#c3-f \u201cDensity \u03b4 =\u201d",
+     "button \u201cHalf disc\u201d",
+     "button \u201cTriangle, density x\u201d",
+     "button \u201cQuarter disc, density r\u201d",
+     "button \u201cCardioid\u201d",
+     "button \u201cHalf ball\u201d",
+     "button \u201cCone\u201d",
+     "button \u201cTetrahedron, density x + y + z\u201d",
+     "button \u201cBowl, density z\u201d",
+     "input#c3-b-theta-lo \u201cLower bound for \u03b8 (a number)\u201d",
+     "input#c3-b-theta-hi \u201cUpper bound for \u03b8 (a number)\u201d",
+     "input#c3-b-r-lo \u201cLower bound for r (may use \u03b8)\u201d",
+     "input#c3-b-r-hi \u201cUpper bound for r (may use \u03b8)\u201d",
+     "summary \u201cThe moments\u201d",
+     "button#c3-link \u201cCopy a link to this body\u201d",
+     "summary \u201cThe explanation: mass, moments and the balance poi\u201d",
+     "a \u201cCalculo 3D pathway\u201d",
+     "a \u201cstep 21, the Jacobian\u201d",
+     "a \u201cCoordinates and distance in space\u201d",
+     "a \u201cFunctions of two variables\u201d",
+     "a \u201cTraces and quadric surfaces\u201d",
+     "a \u201cContour maps and level surfaces\u201d",
+     "a \u201cCurves in space\u201d",
+     "a \u201cTangent vectors and arc length\u201d",
+     "a \u201cVelocity, acceleration and curvature\u201d",
+     "a \u201cCylindrical and spherical coordinates\u201d",
+     "a \u201cPartial derivatives\u201d",
+     "a \u201cTangent planes and local linearization\u201d",
+     "a \u201cThe gradient and directional derivatives\u201d",
+     "a \u201cThe multivariable chain rule\u201d",
+     "a \u201cThe Hessian and critical points\u201d",
+     "a \u201cExtreme values on a region\u201d",
+     "a \u201cLagrange multipliers\u201d",
+     "a \u201cDouble integrals as volume\u201d",
+     "a \u201cIterated integrals and the order of integration\u201d",
+     "a \u201cDouble integrals in polar coordinates\u201d",
+     "a \u201cTriple integrals\u201d",
+     "a \u201cCylindrical and spherical integrals\u201d",
+     "a \u201cThe Jacobian and changes of variables\u201d",
+     "a \u201cAll Calculo 3D explorers\u201d"
+    ]
+   },
+   "live": {
+    "afterExample": [
+     {
+      "t": 1060,
+      "id": "c3-live",
+      "how": "polite",
+      "text": "Triangle, density x. Mass 1/3 and centre of mass (3/4, 3/8): pulled towards the heavy side."
+     },
+     {
+      "t": 1063,
+      "id": "c3-M",
+      "how": "polite",
+      "text": "Exact 1/3 \u2248 0.33333333Exact: the integrand and the bounds are polynomials, so the iterated integral as written was computed in exact arithmetic.That these bounds describe a region (each lower bound below its upper one) was shown exactly."
+     },
+     {
+      "t": 1063,
+      "id": "c3-com",
+      "how": "polite",
+      "text": "(3/4, 3/8) \u2248 (0.75, 0.375) exactly"
+     },
+     {
+      "t": 1063,
+      "id": "c3-notes",
+      "how": "polite",
+      "text": "Centre of mass (3/4, 3/8) \u2248 (0.75, 0.375) exactly."
+     }
+    ],
+    "afterTypo": [
+     {
+      "t": 2460,
+      "id": "c3-f-msg",
+      "how": "assertive",
+      "text": "Incomplete expression"
+     }
+    ],
+    "afterCancel": null
+   },
+   "motion": {
+    "reduce": true,
+    "runningAnimations": []
+   },
+   "reflow": {
+    "320": {
+     "fits": true,
+     "scrollWidth": 320,
+     "window": 320,
+     "wide": []
+    },
+    "640": {
+     "fits": true,
+     "scrollWidth": 640,
+     "window": 640,
+     "wide": []
+    }
+   },
+   "forced": {
+    "screenshot": "C7-forced-colours.jpg"
+   },
+   "touch": {
+    "under24": [],
+    "under44": 19,
+    "examplesUnder44": [
+     "button \u201cReset view\u201d 56\u00d736",
+     "button \u201cFront (x across, z up)\u201d 56\u00d736",
+     "button \u201cSide (y across, z up)\u201d 49\u00d736",
+     "button \u201cTop (looking down z, y up)\u201d 46\u00d736",
+     "button \u201cTurn left\u201d 40\u00d736",
+     "button \u201cTurn right\u201d 40\u00d736"
+    ]
+   }
+  }
+ ]
+}
