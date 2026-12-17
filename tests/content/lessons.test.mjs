@@ -14,6 +14,11 @@ import { helixState } from '../../assets/kv/learn/sims/helix.js';
 import { uphillState } from '../../assets/kv/learn/sims/uphill.js';
 import { saddleState } from '../../assets/kv/learn/sims/saddle.js';
 import { boxState } from '../../assets/kv/learn/sims/box.js';
+import { order2State } from '../../assets/kv/learn/sims/order2.js';
+import { unwrapState } from '../../assets/kv/learn/sims/unwrap.js';
+import { fluidState } from '../../assets/kv/learn/sims/fluid.js';
+import { pathsState } from '../../assets/kv/learn/sims/paths.js';
+import { boundaryState } from '../../assets/kv/learn/sims/boundary.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/registry.json'), 'utf8'));
@@ -27,7 +32,9 @@ test('the lessons are the eight from 2A to 2C plus the Milestone 2D activities, 
   const M2D = ['how-close-can-you-get', 'undo-the-tilt', 'which-directions-matter-most', 'when-volume-disappears'];
   // Milestone 3A: Calculo 3D's two activities, which belong to a development lab ("lab": "calculo-3d")
   // Milestone 3B: three more, in the same development lab
-  const M3A = ['read-the-mountain', 'ride-the-helix', 'walk-uphill-fastest', 'is-it-a-saddle', 'best-box-on-a-budget'];
+  // Milestone 3C: two more, for C2 and C3
+  // Milestone 3D: two more, for the vector calculus explorers
+  const M3A = ['read-the-mountain', 'ride-the-helix', 'walk-uphill-fastest', 'is-it-a-saddle', 'best-box-on-a-budget', 'turn-the-order-around', 'unwrap-the-disc', 'where-does-the-fluid-go', 'does-the-path-matter', 'the-boundary-tells-the-story'];
   assert.equal(ids0.length, 8 + ids0.filter((id) => M2D.includes(id) || M3A.includes(id)).length, 'no other lessons');
   for (const l of lessons) assert.equal(!!l.lab, M3A.includes(l.id), `${l.id}: only the Calculo 3D activities belong to a lab`);
   const ids = new Set(reg.items.map((i) => i.id));
@@ -90,6 +97,11 @@ function stateFor(sim, v) {
   if (sim === 'uphill') return { ...uphillState(v), changes: 0 };
   if (sim === 'saddle') return { ...saddleState(v), changes: 0 };
   if (sim === 'box') return { ...boxState(v), changes: 0 };
+  if (sim === 'order2') return { ...order2State(v), changes: 0 };
+  if (sim === 'unwrap') return { ...unwrapState(v), changes: 0 };
+  if (sim === 'fluid') return { ...fluidState(v), changes: 0 };
+  if (sim === 'paths') return { ...pathsState(v), changes: 0 };
+  if (sim === 'boundary') return { ...boundaryState(v), changes: 0 };
   const r = riemann(v.fn, v.n, v.method); return { fn: v.fn, method: v.method, n: r.n, approx: r.approx, exact: r.exact, error: r.error, absError: r.absError, ratio: errorRatio(v.fn, r.n, v.method), changes: 0 };
 }
 function holds(c, st) {
@@ -104,7 +116,10 @@ test('no experiment task is already complete when its simulation is set up (each
     fit2: { view: 'line', t: 0, data: 'A', c0: 0, c1: 1, showRes: true, showBest: false }, gs2: { view: 'tilt', a1x: 2, a1y: 1, a2x: 1, a2y: 3, c: 0, s: 1, swap: false, eps: 'e2' },
     svd2: { view: 'turn', a: 3, b: 0, c: 4, d: 5, theta: 0, showSV: false, showEig: false, pic: 'cross', k: 1 },
     vol3: { box: 'A', x: 0, y: 0, z: 1, s: 1 }, mountain: { h: 2, d: 1, c: 1, px: 0.5, py: 0.5, pick: 'none' }, helix: { a: 1, b: 0.25, t: 1, kind: 'steady', vectors: true },
-    uphill: { px: 1, py: 0.5, theta: 0, showGrad: false }, saddle: { surf: 'cubic', k: 1, which: 'right', verdict: 'none' }, box: { x: 1, y: 3, S: 12 } };
+    uphill: { px: 1, py: 0.5, theta: 0, showGrad: false }, saddle: { surf: 'cubic', k: 1, which: 'right', verdict: 'none' }, box: { x: 1, y: 3, S: 12 },
+    order2: { order: 'yx', lo: '0', hi: '1', s: 0.5 }, unwrap: { R: 1, n: 6, rule: 'inner', k: 3 },
+    fluid: { a: 0, b: 1, cx: 0.6, cy: 0.4, h: 0.6 }, paths: { field: 'vortex', path: 'short', r: 1, theta: 2 },
+    boundary: { k: 0.8, field: 'spin', mode: 'cap' } };
   for (const l of lessons) for (const s of l.stages) {
     let v = { ...defaults[l.sim] };
     for (const b of s.blocks) {

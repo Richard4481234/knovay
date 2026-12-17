@@ -1,0 +1,94 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw maps and compute their Jacobians. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">A grid in the (u, v) plane and its image under T</h2>
+    <div class="c3-maps2">
+      <figure>
+        <svg id="c3-dom" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-dom-t" aria-describedby="c3-dom-d"></svg>
+        <figcaption id="c3-dom-d"></figcaption>
+      </figure>
+      <figure>
+        <svg id="c3-img" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-img-t" aria-describedby="c3-img-d"></svg>
+        <figcaption id="c3-img-d"></figcaption>
+      </figure>
+    </div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> T(u, v) = (x(u, v), y(u, v)) on the rectangle D on the left. Its Jacobian matrix is J = [[∂x/∂u, ∂x/∂v], [∂y/∂u, ∂y/∂v]]. On the right, the images of D's grid lines, of D's edge, and of the small orange square. D is hatched and the square is cross-hatched, so each can be told from the other without colour; the arrow inside the square shows which way its boundary is traced, ↺ where T keeps orientation and ↻ where T reverses it. Thick red curves in a white casing: det J = 0 where it changes sign (orientation reverses across them; T may fold there); thin purple dotted: det J = 0 without a change of sign.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-p-h">
+    <h2 id="c3-p-h" class="la-h2">The map and its domain</h2>
+    <div class="c3-row">
+      <label>x(u, v) = <input class="c3-input" id="c3-x" value="u*cos(v)" autocomplete="off" spellcheck="false"></label>
+      <label>y(u, v) = <input class="c3-input" id="c3-y" value="u*sin(v)" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <p class="la-help" id="c3-T-read"></p>
+    <p class="la-msg" id="c3-T-msg" role="alert"></p>
+    <div class="c3-row">
+      <label>u from <input class="c3-input" id="c3-u0" value="0" autocomplete="off"></label>
+      <label>to <input class="c3-input" id="c3-u1" value="1" autocomplete="off"></label>
+      <label>v from <input class="c3-input" id="c3-v0" value="0" autocomplete="off"></label>
+      <label>to <input class="c3-input" id="c3-v1" value="2pi" autocomplete="off"></label>
+    </div>
+    <p class="la-msg" id="c3-D-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <h2 class="la-h2">At one point</h2>
+    <div class="c3-row">
+      <label>u₀ <input class="c3-input" id="c3-pu" value="1/2" autocomplete="off"></label>
+      <label>v₀ <input class="c3-input" id="c3-pv" value="pi/4" autocomplete="off"></label>
+      <label>Square side h <select id="c3-h" class="c3-select c3-iselect"><option value="2">1/2</option><option value="4">1/4</option><option value="8" selected>1/8</option><option value="16">1/16</option><option value="32">1/32</option></select></label>
+    </div>
+    <p class="la-msg" id="c3-p-msg" role="alert"></p>
+    <dl class="c3-readouts">
+      <dt>J(u₀, v₀)</dt><dd id="c3-J"></dd>
+      <dt>det J(u₀, v₀)</dt><dd id="c3-det" aria-live="polite"></dd>
+      <dt>The square's image</dt><dd id="c3-sq" aria-live="polite"></dd>
+      <dt>Linear maps</dt><dd id="c3-lin"></dd>
+    </dl>
+    <details class="la-more"><summary>Smaller and smaller squares</summary><div id="c3-shrink"></div></details>
+    <h2 class="la-h2">On all of D</h2>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt>The sign of det J</dt><dd id="c3-sign" aria-live="polite"></dd>
+      <dt>One-to-one?</dt><dd id="c3-inj"></dd>
+      <dt>∬_D |det J| du dv</dt><dd id="c3-absint"></dd>
+      <dt>∬_D det J du dv</dt><dd id="c3-sgnint"></dd>
+      <dt>Area of T(D), counted once</dt><dd id="c3-once"></dd>
+    </dl>
+    <label class="c3-label" for="c3-f">An integrand f(x, y) on T(D) =</label>
+    <input class="c3-input" id="c3-f" value="1" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg">
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt>∬_D f(T(u, v)) |det J| du dv</dt><dd id="c3-fint" aria-live="polite"></dd>
+      <dt>∬ f dA over T(D), directly</dt><dd id="c3-direct"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this map</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="flip"><b>Turn a square over.</b> Type a map whose Jacobian determinant is negative at (u₀, v₀). What happens to the orange square's corners? <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="fold"><b>Change the orientation.</b> Type a map, other than the examples, whose det J changes sign on D. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="singular"><b>Singular, without an orientation change.</b> Type a map, other than the examples, whose det J is 0 somewhere on D but never changes sign. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: |det J| is the local area factor</summary>
+  <h3>Small squares become small parallelograms</h3>
+  <p>Near a point, a differentiable map is close to its linearization: T(u₀ + a, v₀ + b) ≈ T(u₀, v₀) + J (a, b). So a small square of side h is mapped to nearly the parallelogram spanned by h·(∂x/∂u, ∂y/∂u) and h·(∂x/∂v, ∂y/∂v), whose area is |det J|·h². The table of smaller and smaller squares shows the ratio of the image's area to h² approaching |det J(u₀, v₀)|. For a linear map the image is exactly a parallelogram and the ratio is exactly |det| for every square: Linearia's determinants explorer shows the same idea with a unit cube.</p>
+  <h3>The sign: orientation, and folds</h3>
+  <p>When det J &gt; 0, T keeps the order of a square's corners (counter-clockwise stays counter-clockwise); when det J &lt; 0 it reverses it. If det J takes both signs on D, T is not one-to-one on D: a continuously differentiable one-to-one map of a rectangle keeps one orientation. The simplest way this happens is a <b>fold</b>, as for (u, v) ↦ (u, v²) along v = 0, where points on either side map to the same point; but a typed map can change orientation in other ways, so for those this page says "orientation change", not "fold". And det J = 0 alone changes nothing: u ↦ u³ has derivative 0 at 0 and is still one-to-one.</p>
+  <p>What the page says, and how it knows: "proved" when det J &gt; 0 or &lt; 0 (or ≥ 0) holds on all of D, shown exactly for polynomials (by their Bernstein coefficients) or by interval arithmetic; "orientation change detected" with two points where det J has opposite signs (computed exactly when det J is a polynomial with rational coefficients); "checked at sample points only" for thin cells near the zeros of det J that interval arithmetic cannot settle.</p>
+  <h3>The change of variables formula</h3>
+  <p>If T is one-to-one on D (except on a set of zero area) and continuously differentiable, then ∬_{T(D)} f dA = ∬_D f(T(u, v)) |det J| du dv. Three details matter. The absolute value: without it, regions where T reverses orientation count negatively. The bounds: the right-hand side is over D, the domain, not over T(D). And the factor belongs to the area element dA, not to f. If T is not one-to-one, the right-hand side counts every point of T(D) once for each of its preimages (the area formula, for continuously differentiable T): polar coordinates with θ from 0 to 4π give twice the disc's area. This page looks for overlaps on a grid of cells and refines a candidate with Newton's method: a reported overlap is a numerical result, accurate to about 10⁻⁹, not a proof that the two preimages are distinct; finding none is evidence that T is one-to-one, not a proof. For the examples, whether T is one-to-one is proved in words instead.</p>
+  <h3>Exact and numerical</h3>
+  <p>The Jacobian at an exact point is exact. The integrals over D are exact when f(T) and det J are polynomials and det J does not change sign (then |det J| is ±det J); otherwise numerical, with an estimate and, where possible, an interval bound. The area of T(D) counted once is measured from a picture of the images of the grid cells, so it is approximate; the image of a small square is measured from its outline.</p>
+  </details>
+</div></section>

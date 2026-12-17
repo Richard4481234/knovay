@@ -1,0 +1,14 @@
+
+Running 10 tests using 2 workers
+
+[1/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[2/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[3/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[4/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[5/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[6/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[7/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[8/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[9/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[10/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+  10 passed (18.7s)

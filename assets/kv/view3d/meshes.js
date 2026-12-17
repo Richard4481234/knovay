@@ -265,3 +265,26 @@ export function axesAndFloor(bounds, { floor = true, step = 1 } = {}) {
   }
   return segments(pairs);
 }
+
+// Columns (Milestone 3C): boxes standing on z = 0 (or hanging below it), for Riemann sums. list: [{ x: [x0, x1],
+// y: [y0, y1], h }], coloured by colorOf(item); each box has its own flat faces and dark edges as mesh lines.
+export function columns(list, { colorOf = () => [0.45, 0.62, 0.86], opacity = 1, edge = [0.1, 0.13, 0.2] } = {}) {
+  const pos = [], nrm = [], col = [], idx = [], pairs = [];
+  const quad = (a, b, c, d, n, k) => { const base = pos.length / 3; for (const q of [a, b, c, d]) { pos.push(...q); nrm.push(...n); col.push(...k); } idx.push(base, base + 1, base + 2, base, base + 2, base + 3); };
+  for (const it of list) {
+    const [x0, x1] = it.x, [y0, y1] = it.y, z0 = Math.min(0, it.h), z1 = Math.max(0, it.h), k = colorOf(it);
+    if (!(Number.isFinite(z0) && Number.isFinite(z1))) continue;
+    const P = (x, y, z) => [x, y, z];
+    quad(P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1), [0, 0, 1], k);
+    quad(P(x0, y0, z0), P(x0, y1, z0), P(x1, y1, z0), P(x1, y0, z0), [0, 0, -1], k);
+    quad(P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1), [0, -1, 0], k);
+    quad(P(x1, y1, z0), P(x0, y1, z0), P(x0, y1, z1), P(x1, y1, z1), [0, 1, 0], k);
+    quad(P(x0, y1, z0), P(x0, y0, z0), P(x0, y0, z1), P(x0, y1, z1), [-1, 0, 0], k);
+    quad(P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1), [1, 0, 0], k);
+    const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    for (let i = 0; i < 4; i++) { const [a, b] = [c[i], c[(i + 1) % 4]]; pairs.push([[...a, z1], [...b, z1]], [[...a, z0], [...b, z0]]); pairs.push([[...a, z0], [...a, z1]]); }
+  }
+  const out = triangles(pos, nrm, col, idx, opacity);
+  if (pairs.length && opacity >= 1) out.mesh = segments(pairs, { color: edge });
+  return out;
+}

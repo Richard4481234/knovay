@@ -1,0 +1,551 @@
+{
+  "$comment": "Guided activity (Milestone 3D), Calculo 3D: The boundary tells the story. Simulation 'boundary' (assets/kv/learn/sims/boundary.js): the caps S_k, z = k(1 − x² − y²) over the unit disc, which all share the unit circle in z = 0 as their boundary. Exactly: with r_x × r_y = (2kx, 2ky, 1), the spin field (−y, x, 0) has curl (0, 0, 2) and gives ∬ curl F · dS = 2π through every cap and ∮ F · dr = 2π round the circle; the lift field (0, 0, z) has curl 0 and divergence 1, the solid between the cap and the disc has volume π|k|/2, the flat disc carries no flux, and the cap carries π|k|/2 outward. Progress is kept in Calculo 3D's own store.",
+  "id": "the-boundary-tells-the-story",
+  "lab": "calculo-3d",
+  "title": "The boundary tells the story",
+  "summary": "Many surfaces, one circle. Change the surface as much as you like and the flux of the curl does not move — because the other side of Stokes' theorem never looks at the surface at all. Then close the surface up and watch the divergence theorem take over.",
+  "subject": "multivariable-calculus",
+  "level": "Advanced",
+  "minutes": 20,
+  "sim": "boundary",
+  "related": [
+    "calculo/stokes-theorem",
+    "calculo/divergence-theorem",
+    "calculo/surface-integrals"
+  ],
+  "prerequisites": [
+    "Flux through a surface, and the side a flux integral needs.",
+    "Line integrals and work round a closed curve.",
+    "Curl and divergence, from the vector fields explorer."
+  ],
+  "objectives": [
+    "Say why two surfaces with the same boundary give the same flux of the curl.",
+    "Use the boundary integral to get a flux without touching the surface.",
+    "Say what changes when the surface is closed up, and which theorem then applies.",
+    "Tell a flux of zero caused by cancellation from one caused by a field that never crosses."
+  ],
+  "misconceptions": [
+    {
+      "belief": "“a bigger surface must catch more of the curl.”",
+      "correction": "Not when the boundary is the same. The cap can bulge as far as you like and the flux of the curl does not move at all."
+    },
+    {
+      "belief": "“Stokes’ theorem and the divergence theorem are about different things.”",
+      "correction": "Both say that what happens inside shows up on the boundary. They differ in what inside and boundary mean: a surface and its edge curve, or a solid and its surface."
+    },
+    {
+      "belief": "“a closed surface has a boundary curve somewhere.”",
+      "correction": "It has none, which is exactly why the flux of a curl through a closed surface is zero: there is nothing left to integrate along."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "title": "One circle, many surfaces",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Draw the unit circle in the plane z = 0. Now span it with a surface. A flat disc will do; so will a dome bulging upward, or a bowl hanging below. Here they are the caps z = k(1 − x² − y²), one for each k, and every one of them has that same circle as its edge."
+        },
+        {
+          "type": "text",
+          "text": "Stokes’ theorem says the flux of curl F through such a surface equals the work round its boundary. The right-hand side only knows about the circle. So the left-hand side cannot depend on which cap you chose — and that is worth seeing rather than being told."
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "What the picture shows",
+          "text": "A cross-section through y = 0. The thick curve is the cap you have chosen; the faint ones are other members of the family. The two dots are where every one of them meets the plane z = 0: the boundary circle, seen end-on."
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "kind": "predict",
+      "title": "Make a prediction",
+      "blocks": [
+        {
+          "type": "predict",
+          "id": "p-bulge",
+          "kind": "choice",
+          "prompt": "With the spin field (−y, x, 0), you make the cap bulge further up. The flux of the curl through it…",
+          "options": [
+            "stays exactly the same",
+            "grows, because the surface has more area",
+            "shrinks, because the surface leans away from the curl"
+          ]
+        },
+        {
+          "type": "predict",
+          "id": "p-closed",
+          "kind": "choice",
+          "prompt": "Now close the cap up with the flat disc beneath it. The flux of the curl out of that closed surface is…",
+          "options": [
+            "0, for every field",
+            "2π, as before",
+            "twice what the cap alone gave"
+          ]
+        },
+        {
+          "type": "predict",
+          "id": "p-lift",
+          "kind": "choice",
+          "prompt": "The lift field (0, 0, z) has divergence 1. Out of the closed surface, its flux should be…",
+          "options": [
+            "the volume of the solid inside",
+            "the area of the surface",
+            "0, because what goes up comes down"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explore",
+      "kind": "explore",
+      "title": "Move the surface, not the edge",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Start with the spin field and the cap on its own. Change k and watch the two Stokes readouts."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "field": "spin",
+              "mode": "cap",
+              "k": 0.3
+            },
+            "hide": [
+              "volume",
+              "divVolume",
+              "fluxClosed"
+            ]
+          }
+        },
+        {
+          "type": "task",
+          "id": "t-bulge",
+          "text": "With the spin field and the cap alone, change the bulge to something well away from where it started, and check that the flux of the curl has not moved.",
+          "hint": "Drag k. Both Stokes readouts stay at 2π the whole way.",
+          "when": {
+            "all": [
+              {
+                "choice": "field",
+                "equals": "spin"
+              },
+              {
+                "choice": "mode",
+                "equals": "cap"
+              },
+              {
+                "expr": "abs(k - 0.3)",
+                "op": ">=",
+                "value": 0.6
+              },
+              {
+                "expr": "abs(fluxCurl - work)",
+                "op": "<=",
+                "value": 1e-09
+              }
+            ]
+          },
+          "done": "2π at every k, including the flat disc and the bowl hanging below. The integrand works out to 2 over the shadow the cap casts on the plane, and every one of these caps casts the same shadow."
+        },
+        {
+          "type": "task",
+          "id": "t-nocurl",
+          "text": "Switch to the lift field (0, 0, z), which has no curl at all, and find what Stokes’ theorem then says.",
+          "hint": "Look at the curl readout first, then the two sides.",
+          "when": {
+            "all": [
+              {
+                "choice": "field",
+                "equals": "lift"
+              },
+              {
+                "choice": "mode",
+                "equals": "cap"
+              },
+              {
+                "expr": "abs(fluxCurl)",
+                "op": "<=",
+                "value": 1e-09
+              },
+              {
+                "expr": "abs(work)",
+                "op": "<=",
+                "value": 1e-09
+              }
+            ]
+          },
+          "done": "Both sides are 0. The field climbs steadily, but it never circulates, and it is zero on the circle itself."
+        },
+        {
+          "type": "record",
+          "id": "r-caps",
+          "text": "Record the bulge and both sides of Stokes’ theorem for several caps, keeping the spin field.",
+          "min": 3,
+          "columns": [
+            {
+              "key": "k",
+              "label": "Bulge k",
+              "expr": "k",
+              "digits": 2
+            },
+            {
+              "key": "flux",
+              "label": "∬ curl F · dS",
+              "expr": "fluxCurl",
+              "digits": 5
+            },
+            {
+              "key": "work",
+              "label": "∮ F · dr",
+              "expr": "work",
+              "digits": 5
+            },
+            {
+              "key": "vol",
+              "label": "Volume under the cap",
+              "expr": "volume",
+              "digits": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Close it up",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Now add the flat disc underneath, so the cap and the disc together bound a solid. The surface has no edge any more, and the theorem that applies is the other one."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "field": "lift",
+              "mode": "closed",
+              "k": 0.6
+            },
+            "show": [
+              "volume",
+              "divVolume",
+              "fluxClosed"
+            ]
+          }
+        },
+        {
+          "type": "task",
+          "id": "t-volume",
+          "text": "With the lift field and the surface closed, make the flux out of the closed surface larger than 1.",
+          "hint": "div F = 1 here, so the flux is the volume. Make the solid bigger.",
+          "when": {
+            "all": [
+              {
+                "choice": "field",
+                "equals": "lift"
+              },
+              {
+                "choice": "mode",
+                "equals": "closed"
+              },
+              {
+                "expr": "fluxClosed",
+                "op": ">=",
+                "value": 1.0
+              },
+              {
+                "expr": "abs(fluxClosed - divVolume)",
+                "op": "<=",
+                "value": 1e-09
+              }
+            ]
+          },
+          "done": "The flux out and the integral of the divergence are the same number, and because div F = 1 that number is the volume π|k|/2. A volume, measured by what crosses the surface."
+        },
+        {
+          "type": "task",
+          "id": "t-spin-closed",
+          "text": "Keep the surface closed and switch to the spin field, whose curl is not zero. Get both sides to 0.",
+          "hint": "Switching the field is enough. Look at what div F has become.",
+          "when": {
+            "all": [
+              {
+                "choice": "field",
+                "equals": "spin"
+              },
+              {
+                "choice": "mode",
+                "equals": "closed"
+              },
+              {
+                "expr": "abs(fluxClosed)",
+                "op": "<=",
+                "value": 1e-09
+              },
+              {
+                "expr": "abs(divVolume)",
+                "op": "<=",
+                "value": 1e-09
+              }
+            ]
+          },
+          "done": "div F = 0 for the spin field, so nothing accumulates anywhere inside and nothing leaves. Its curl being large changes none of that: curl and divergence measure different things."
+        }
+      ]
+    },
+    {
+      "id": "observe",
+      "kind": "observe",
+      "title": "What you found",
+      "blocks": [
+        {
+          "type": "reveal",
+          "prediction": "p-bulge",
+          "after": [
+            "t-bulge"
+          ],
+          "text": "**It stays exactly the same.** More area, more lean, same answer: 2π for every cap. The work round the circle never asked which surface you chose."
+        },
+        {
+          "type": "reveal",
+          "prediction": "p-closed",
+          "after": [
+            "t-spin-closed"
+          ],
+          "text": "**0, for every field.** A closed surface has no boundary curve, so the right-hand side of Stokes’ theorem has nothing to integrate along — and the left-hand side must therefore be 0 too."
+        },
+        {
+          "type": "reveal",
+          "prediction": "p-lift",
+          "after": [
+            "t-volume"
+          ],
+          "text": "**The volume of the solid inside.** div F = 1, so the divergence theorem makes the flux out equal to ∭ 1 dV, which is the volume."
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-obs",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "The flux of the curl through every cap on this circle is 2π. The best reason is that…",
+            "options": [
+              "the other side of the theorem depends only on the boundary, which they share",
+              "all the caps have the same area",
+              "the curl is constant, so any surface gives the same answer"
+            ],
+            "correct": 0,
+            "feedback": [
+              "Right. Equal boundaries force equal answers, whatever the surfaces look like.",
+              "They do not: the dome has much more area than the flat disc, and the answer is the same anyway.",
+              "A constant curl is not enough on its own. Two surfaces with different boundaries would give different answers even for this field."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "kind": "explain",
+      "title": "Why it works",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Stokes’ theorem turns a surface integral into a boundary integral. Once it is written down, the fact that the surface does not matter is almost a triviality: if two surfaces S₁ and S₂ share a boundary curve C and are oriented to match it, then both fluxes equal the same ∮_C F · dr, so they equal each other."
+        },
+        {
+          "type": "math",
+          "display": "∬ (S1) curl F · dS = ∮ (C) F · dr = ∬ (S2) curl F · dS",
+          "label": "the integral over S one of curl F dot dS equals the integral round C of F dot dr, which equals the integral over S two of curl F dot dS"
+        },
+        {
+          "type": "text",
+          "text": "Glue S₁ and S₂ together along C, with one of them turned over, and you get a closed surface. The two fluxes now subtract instead of adding, so the flux of a curl out of any closed surface is 0. The divergence theorem says the same thing from the other side: that flux is ∭ div(curl F) dV, and div(curl F) is identically 0 for every field."
+        },
+        {
+          "type": "callout",
+          "kind": "misconception",
+          "title": "Zero for two different reasons",
+          "text": "A flux of zero can mean that nothing ever crosses the surface, or that as much crosses one way as the other. For the spin field on a closed surface here it is the first — the field runs along the surface. Add a lift and it becomes the second. The piece-by-piece readouts are what tell them apart; the total on its own cannot."
+        },
+        {
+          "type": "text",
+          "text": "This is also the practical use. Faced with a hard flux of a curl, swap the surface for the easiest one with the same edge — usually the flat one. Faced with a hard flux through a closed surface, swap it for a triple integral of the divergence, or the other way round when the divergence is simpler than the surface."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Practice",
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p1",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "A hemisphere and the flat disc under it are both oriented upward. For a field with continuous derivatives, the flux of its curl through the two…",
+            "options": [
+              "is the same, because they share a boundary circle",
+              "differs by the volume between them",
+              "is the same only when the curl is constant"
+            ],
+            "correct": 0,
+            "feedback": [
+              "Right, and it is the quickest way to compute the harder one.",
+              "Volume has nothing to do with Stokes’ theorem; that is the other one.",
+              "No extra condition is needed: equal boundaries are enough."
+            ]
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p2",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "div F = 0 everywhere, and S is a closed surface. The flux of F out through each piece of S…",
+            "options": [
+              "can be large, as long as the pieces cancel",
+              "must be zero on every piece",
+              "must be zero on at least one piece"
+            ],
+            "correct": 0,
+            "feedback": [
+              "Right. Only the total is forced to be 0; the pieces are free.",
+              "Not at all — a field can pour in through one piece and out through another.",
+              "There is no such rule."
+            ]
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "q-p3",
+            "kind": "choice",
+            "type": "concept",
+            "prompt": "Why is the flux of curl F out of any closed surface 0?",
+            "options": [
+              "because a closed surface has no boundary curve, so Stokes’ theorem leaves nothing to integrate",
+              "because the curl of every field is 0",
+              "because a closed surface has zero area"
+            ],
+            "correct": 0,
+            "feedback": [
+              "Right, and the divergence theorem gives the same answer through div(curl F) = 0.",
+              "The curl is usually not zero; this particular flux is.",
+              "Its area is not zero — the flux is."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "kind": "mastery",
+      "title": "Mastery check",
+      "blocks": [
+        {
+          "type": "mastery",
+          "id": "m-boundary",
+          "text": "Show that you can move between a surface and its boundary, and between a solid and its surface. Each question has new numbers.",
+          "items": 4,
+          "pass": 3,
+          "pool": [
+            {
+              "id": "m-cap",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "F has curl (0, 0, {c}). S is any surface whose boundary is the circle of radius 1 in z = 0, taken upward. What is ∬ curl F · dS? Give your answer to three decimal places.",
+              "params": {
+                "c": {
+                  "int": [
+                    1,
+                    4
+                  ]
+                }
+              },
+              "answer": "c*pi",
+              "tol": {
+                "rel": 0.004
+              }
+            },
+            {
+              "id": "m-closed",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "S is a closed surface and F has continuous derivatives on and inside it. What is ∯ curl F · dS?",
+              "params": {},
+              "answer": "0",
+              "tol": {
+                "abs": 0.001
+              }
+            },
+            {
+              "id": "m-vol",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "div F = 1 everywhere, and E is a solid of volume {v}. What is the flux of F out through the boundary of E?",
+              "params": {
+                "v": {
+                  "int": [
+                    2,
+                    9
+                  ]
+                }
+              },
+              "answer": "v",
+              "tol": {
+                "abs": 0.002
+              }
+            },
+            {
+              "id": "m-divconst",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "div F = {d} everywhere, and E is a ball of radius 1. What is the flux of F out through its surface? Give your answer to three decimal places.",
+              "params": {
+                "d": {
+                  "int": [
+                    1,
+                    5
+                  ]
+                }
+              },
+              "answer": "d*4*pi/3",
+              "tol": {
+                "rel": 0.004
+              }
+            },
+            {
+              "id": "m-work",
+              "kind": "number",
+              "type": "computation",
+              "prompt": "∬ curl F · dS over a surface S comes to {w}. What is ∮ F · dr round the boundary of S, travelled the matching way?",
+              "params": {
+                "w": {
+                  "int": [
+                    -6,
+                    6
+                  ]
+                }
+              },
+              "answer": "w",
+              "tol": {
+                "abs": 0.002
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

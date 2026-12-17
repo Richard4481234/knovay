@@ -1,0 +1,10 @@
+knovay-3c-orig run 0: 2921 ms, I: approx 0.35914091422619787  certified [0.34454914737995446,0.3733915744561539], region how: (3C: not reported)
+knovay-3c-orig run 1: 2790 ms, I: approx 0.35914091422619787  certified [0.34454914737995446,0.3733915744561539], region how: (3C: not reported)
+knovay-3c run 0: 985 ms, I: approx 0.35914091422619787 bound [0.3445491473800221,0.37339157445608456], region how: "exact"
+knovay-3c run 1: 946 ms, I: approx 0.35914091422619787 bound [0.3445491473800221,0.37339157445608456], region how: "exact"
+knovay-3c-orig run 0: 2765 ms, I: approx 0.35914091422619787  certified [0.34454914737995446,0.3733915744561539], region how: (3C: not reported)
+knovay-3c-orig run 1: 2560 ms, I: approx 0.35914091422619787  certified [0.34454914737995446,0.3733915744561539], region how: (3C: not reported)
+knovay-3c run 0: 935 ms, I: approx 0.35914091422619787 bound [0.3445491473800221,0.37339157445608456], region how: "exact"
+knovay-3c run 1: 952 ms, I: approx 0.35914091422619787 bound [0.3445491473800221,0.37339157445608456], region how: "exact"
+knovay-3c-orig: region check 325 ms; one integral of exp(x+y+z) (with its own check) 486 ms; one exact integral 296 ms
+knovay-3c: region check 1 ms; one integral of exp(x+y+z) (with its own check) 186 ms; one exact integral 2 ms

@@ -167,9 +167,21 @@ jobs:
         run: python -I tools/verify/calc3b1_check.py "$RUNNER_TEMP/calc3b1.json" --summary "$RUNNER_TEMP/calc3b1-summary.json"
       - name: Milestone 3B.1 scaling - planted errors must be caught (the delivered 3B solver's answer among them)
         run: python -I tools/verify/calc3b1_planted.py "$RUNNER_TEMP/calc3b1.json"
+      - name: Milestone 3C multiple integrals - export the engine's answers (seed 20261214)
+        run: node tools/verify/calc3c-export.mjs > "$RUNNER_TEMP/calc3c.json"
+      - name: Milestone 3C - independent check (SymPy exact, mpmath; certified bounds must contain the truth)
+        run: python -I tools/verify/calc3c_check.py "$RUNNER_TEMP/calc3c.json" --summary "$RUNNER_TEMP/calc3c-summary.json"
+      - name: Milestone 3C - planted errors must be caught
+        run: python -I tools/verify/calc3c_planted.py "$RUNNER_TEMP/calc3c.json"
+      - name: Milestone 3D vector calculus - export the engine's answers (seed 20261216)
+        run: node tools/verify/calc3d-export.mjs > "$RUNNER_TEMP/calc3d.json"
+      - name: Milestone 3D - independent check (SymPy exact, mpmath; each side worked out again, not compared with itself)
+        run: python -I tools/verify/calc3d_check.py "$RUNNER_TEMP/calc3d.json" --summary "$RUNNER_TEMP/calc3d-summary.json"
+      - name: Milestone 3D - planted errors must be caught
+        run: python -I tools/verify/calc3d_planted.py "$RUNNER_TEMP/calc3d.json"
       - name: Report
         if: always()
-        run: python -I -c "import json,os; [print(json.dumps(json.load(open(os.environ['RUNNER_TEMP']+f)), indent=1)) for f in ('/calc3a0-summary.json', '/calc3a-summary.json', '/calc3b-summary.json', '/calc3b1-summary.json') if os.path.exists(os.environ['RUNNER_TEMP']+f)]" >> "$GITHUB_STEP_SUMMARY" || true
+        run: python -I -c "import json,os; [print(json.dumps(json.load(open(os.environ['RUNNER_TEMP']+f)), indent=1)) for f in ('/calc3a0-summary.json', '/calc3a-summary.json', '/calc3b-summary.json', '/calc3b1-summary.json', '/calc3c-summary.json', '/calc3d-summary.json') if os.path.exists(os.environ['RUNNER_TEMP']+f)]" >> "$GITHUB_STEP_SUMMARY" || true
 
   firestore-rules:
     name: Proposed Firestore rules (emulator only)

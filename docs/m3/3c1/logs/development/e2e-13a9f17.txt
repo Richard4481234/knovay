@@ -1,0 +1,1221 @@
+
+Running 1215 tests using 2 workers
+
+[1/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /
+[2/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /explore/
+[3/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /explore/?q=electric+field
+[4/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /explore/?q=eigenvectors
+[5/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /subjects/
+[6/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /subjects/geometry/
+[7/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /subjects/academic-competitions/
+[8/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /about/
+[9/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /about/technology/
+[10/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /
+[11/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /explore/
+[12/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /explore/?q=electric+field
+[13/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /explore/?q=eigenvectors
+[14/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /subjects/
+[15/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /subjects/geometry/
+[16/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /subjects/academic-competitions/
+[17/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /about/
+[18/1215] [desktop] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /about/technology/
+[19/1215] [desktop] › tests/e2e/a11y.spec.mjs:29:1 › each lab tab panel passes too
+[20/1215] [desktop] › tests/e2e/a11y.spec.mjs:40:1 › focus is always visible when tabbing through the homepage header
+[21/1215] [desktop] › tests/e2e/analytics.spec.mjs:8:3 › analytics foundation › off by default: no events kept, no requests
+[22/1215] [desktop] › tests/e2e/analytics.spec.mjs:16:3 › analytics foundation › debug mode: search and selection recorded without the query text
+[23/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /explore/ declares the policy and loads without violations
+[24/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /subjects/ declares the policy and loads without violations
+[25/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /subjects/geometry/ declares the policy and loads without violations
+[26/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /subjects/mechanics/ declares the policy and loads without violations
+[27/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/ declares the policy and loads without violations
+[28/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/pythagorean-theorem/ declares the policy and loads without violations
+[29/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/projectile-motion/#experiment declares the policy and loads without violations
+[30/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/riemann-sums/#explore declares the policy and loads without violations
+[31/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/ declares the policy and loads without violations
+[32/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/matrix-transformations/ declares the policy and loads without violations
+[33/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/vectors-span/ declares the policy and loads without violations
+[34/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/row-reduction/ declares the policy and loads without violations
+[35/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/matrices-as-transformations/#explore declares the policy and loads without violations
+[36/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/fundamental-subspaces/ declares the policy and loads without violations
+[37/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/eigenvalues-eigenvectors/ declares the policy and loads without violations
+[38/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/composition-inverses/ declares the policy and loads without violations
+[39/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/change-of-basis/ declares the policy and loads without violations
+[40/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/where-does-the-dimension-go/#explore declares the policy and loads without violations
+[41/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/discover-an-eigenvector/#explore declares the policy and loads without violations
+[42/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/does-order-matter/#explore declares the policy and loads without violations
+[43/1215] [desktop] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/a-new-coordinate-system/#explore declares the policy and loads without violations
+[44/1215] [desktop] › tests/e2e/csp.spec.mjs:33:3 › Content Security Policy › search, filters, theme switch and an issue report all work under the policy
+[45/1215] [desktop] › tests/e2e/csp.spec.mjs:50:3 › Content Security Policy › the policy blocks an injected inline script (it is enforced, not decorative)
+[46/1215] [desktop] › tests/e2e/feedback.spec.mjs:34:3 › issue report and survey (mock Firestore) › a report is sent once, with the same fields as before, and confirmed
+[47/1215] [desktop] › tests/e2e/feedback.spec.mjs:48:3 › issue report and survey (mock Firestore) › the survey sends rating, message and email, then thanks the person
+[48/1215] [desktop] › tests/e2e/feedback.spec.mjs:61:3 › issue report and survey (mock Firestore) › repeated clicks on Send report send only once
+[49/1215] [desktop] › tests/e2e/feedback.spec.mjs:71:3 › issue report and survey (mock Firestore) › repeated clicks on the survey send only once
+[50/1215] [desktop] › tests/e2e/feedback.spec.mjs:80:3 › issue report and survey (mock Firestore) › invalid input is explained and nothing is sent
+[51/1215] [desktop] › tests/e2e/feedback.spec.mjs:96:3 › issue report and survey (mock Firestore) › a refusal from the server is reported, and the person can try again
+[52/1215] [desktop] › tests/e2e/feedback.spec.mjs:108:3 › issue report and survey (mock Firestore) › if the sending service cannot load, nothing is sent and the person is told
+[53/1215] [desktop] › tests/e2e/feedback.spec.mjs:117:3 › issue report and survey (mock Firestore) › offline: nothing is attempted and the message says so
+[54/1215] [desktop] › tests/e2e/feedback.spec.mjs:127:3 › issue report and survey (mock Firestore) › slow: "still sending", then an honest "not confirmed", and a late success still shows
+[55/1215] [desktop] › tests/e2e/feedback.spec.mjs:138:3 › issue report and survey (mock Firestore) › staging pages keep submissions as test data and never load Firebase
+[56/1215] [desktop] › tests/e2e/feedback.spec.mjs:158:3 › real Firebase SDK 10.12.2 (no network to Firestore) › the real SDK loads lazily, exposes what kv-feedback.js calls, and an unreachable server ends in "not confirmed"
+[57/1215] [desktop] › tests/e2e/home-video.spec.mjs:5:1 › the introduction video: only the poster at load; plays from knovay.com with captions
+[58/1215] [desktop] › tests/e2e/home-video.spec.mjs:32:1 › the introduction video fits every screen: 16:9, inside the page width
+[59/1215] [desktop] › tests/e2e/home.spec.mjs:9:3 › header › the Labs menu opens, lists the six labs, closes on Escape and returns focus
+[60/1215] [desktop] › tests/e2e/home.spec.mjs:26:3 › header › tabbing out of the open Labs menu closes it
+[61/1215] [desktop] › tests/e2e/home.spec.mjs:35:3 › header › on small screens the menu shows every destination, labs and Settings included
+[62/1215] [desktop] › tests/e2e/home.spec.mjs:44:3 › header › the same header is on every generated page, with the current section marked
+[63/1215] [desktop] › tests/e2e/home.spec.mjs:54:3 › homepage › the hero shows one demonstration at a time, switched by its tabs
+[64/1215] [desktop] › tests/e2e/home.spec.mjs:67:3 › homepage › the calls to action go where they say
+[65/1215] [desktop] › tests/e2e/home.spec.mjs:73:3 › homepage › every lab panel links to its lab and to real resources
+[66/1215] [desktop] › tests/e2e/home.spec.mjs:85:3 › homepage › flagship cards: preview, level, concepts, and a working "Behind the mathematics" link
+[67/1215] [desktop] › tests/e2e/home.spec.mjs:100:3 › homepage › the feedback invitation opens into the form by click, by keyboard and from a #feedback link
+[68/1215] [desktop] › tests/e2e/home.spec.mjs:117:3 › responsive layout › no page scrolls sideways at any of the eight checked widths
+[69/1215] [desktop] › tests/e2e/home.spec.mjs:132:3 › responsive layout › touch targets in the header and lab panels are at least 40 px tall on phones
+[70/1215] [desktop] › tests/e2e/labs.spec.mjs:15:3 › lab controls › Physica sliders say their unit, and the spoken value follows the slider
+[71/1215] [desktop] › tests/e2e/labs.spec.mjs:24:3 › lab controls › GeoProof diagram is reachable and operable from the keyboard
+[72/1215] [desktop] › tests/e2e/labs.spec.mjs:35:3 › lab controls › ε–δ: the reported largest δ really works (x², c = 1, ε = 0.6)
+[73/1215] [desktop] › tests/e2e/labs.spec.mjs:41:3 › lab controls › 3-D pages use the self-hosted three.js and draw (or explain why not)
+[74/1215] [desktop] › tests/e2e/labs.spec.mjs:53:3 › resilience › Physica works when Firebase cannot load: light theme, Labs menu, copy link
+[75/1215] [desktop] › tests/e2e/labs.spec.mjs:65:3 › Math Games › deep links open the game; pegs and cells have names
+[76/1215] [desktop] › tests/e2e/labs.spec.mjs:73:3 › Math Games › the page is visible after load (font gate releases)
+[77/1215] [desktop] › tests/e2e/labs.spec.mjs:81:3 › UIL Practice › a contest page loads with the Knovay labs menu and report button
+[78/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/LawOfCosines-Visual.html
+[79/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/StarAngleSum-Visual.html
+[80/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/ArchimedesRatio-Visual.html
+[81/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/paths.html
+[82/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: physica.knovay.com/projectile_simulator.html
+[83/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: physica.knovay.com/orbital_simulator.html
+[84/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: calculo.knovay.com/epsilon_delta.html
+[85/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: calculo.knovay.com/newtons_method.html
+[86/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: /games/#hanoi
+[87/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: /games/#mines
+[88/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: /games/#equation
+[89/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: uil.knovay.com/number-sense/
+[90/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/LawOfCosines-Visual.html
+[91/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/StarAngleSum-Visual.html
+[92/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/ArchimedesRatio-Visual.html
+[93/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/paths.html
+[94/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: physica.knovay.com/projectile_simulator.html
+[95/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: physica.knovay.com/orbital_simulator.html
+[96/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: calculo.knovay.com/epsilon_delta.html
+[97/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: calculo.knovay.com/newtons_method.html
+[98/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: /games/#hanoi
+[99/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: /games/#mines
+[100/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: /games/#equation
+[101/1215] [desktop] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: uil.knovay.com/number-sense/
+[102/1215] [desktop] › tests/e2e/learn.spec.mjs:20:3 › Pythagorean theorem lesson › a complete walk-through: predict, explore, experiment, observe, practise, master
+[103/1215] [desktop] › tests/e2e/learn.spec.mjs:125:3 › projectile and Riemann lessons › projectile: launches, kept paths, the angle table and the height challenge
+[104/1215] [desktop] › tests/e2e/learn.spec.mjs:153:3 › projectile and Riemann lessons › Riemann: exact errors, the comparison table and the shape of the function
+[105/1215] [desktop] › tests/e2e/learn.spec.mjs:171:3 › progress storage › damaged saved progress is set aside with a notice, and the lesson still works
+[106/1215] [desktop] › tests/e2e/learn.spec.mjs:182:3 › progress storage › export, import (merge) and erase on /learn/
+[107/1215] [desktop] › tests/e2e/learn.spec.mjs:206:5 › accessibility › lessons and /learn/ have no serious or critical axe issues (light)
+[108/1215] [desktop] › tests/e2e/learn.spec.mjs:206:5 › accessibility › lessons and /learn/ have no serious or critical axe issues (dark)
+[109/1215] [desktop] › tests/e2e/learn.spec.mjs:218:3 › accessibility › phone: no serious or critical axe issues on the stages with formulas and tables
+[110/1215] [desktop] › tests/e2e/learn.spec.mjs:228:3 › accessibility › keyboard only: move between stages, use the simulation, answer a question
+[111/1215] [desktop] › tests/e2e/learn.spec.mjs:262:3 › accessibility › reduced motion: a launch lands at once instead of animating
+[112/1215] [desktop] › tests/e2e/learn.spec.mjs:274:3 › accessibility › nothing scrolls sideways on a phone, and the sim fits
+[113/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:29:3 › Matrix transformations (flagship) › the drawing agrees with the entries, the determinant and the orientation
+[114/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:56:3 › Matrix transformations (flagship) › singular, nearly singular and approximate matrices are described honestly
+[115/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:109:3 › Matrix transformations (flagship) › keyboard: move the column tips with arrow keys; investigations count only the learner
+[116/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:133:3 › Matrix transformations (flagship) › reduced motion: Play jumps straight to the result
+[117/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:147:3 › Vectors, span and linear combinations › the combination arrow is a·u + b·v; dependent vectors span a line; targets are reached exactly
+[118/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:178:3 › Vectors, span and linear combinations › in space: a plane with its equation, a line, all of space; the view turns from the keyboard
+[119/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:205:3 › Gaussian elimination and RREF › learner row operations, undo and redo, echelon checks, and a contradiction
+[120/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:228:3 › Gaussian elimination and RREF › automatic steps reach the engine's RREF, and do not count as the learner's
+[121/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:265:3 › Lab pages on every screen › no sideways scrolling on phones
+[122/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:279:5 › Lab pages on every screen › axe: no serious or critical issues (light)
+[123/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:279:5 › Lab pages on every screen › axe: no serious or critical issues (dark)
+[124/1215] [desktop] › tests/e2e/linear-algebra.spec.mjs:303:3 › Lab pages on every screen › the hub lists the explorers, says the lab is not complete, and the Labs menu names Linearia
+[125/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:25:3 › Eigenvalues and eigenvectors › at an eigen-direction A·v is drawn on the line of v; complex cases draw no eigen-line; the zero vector is refused
+[126/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:47:3 › Eigenvalues and eigenvectors › an irrational example stays exact and symbolic; a link loads the matrix; a bad link is refused
+[127/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:62:3 › The four fundamental subspaces › rank + nullity = n for every example; the subspaces in each picture are at right angles
+[128/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[129/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:92:3 › Composition and inverses › each panel shows the product it names; the orders differ; determinants multiply; undo restores
+[130/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:117:3 › Change of basis and diagonalization › coordinates rebuild v; a dependent basis is refused; the eigenbasis makes [A]_B diagonal
+[131/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:136:3 › Links, the pathway and the interface › the flagship sends its exact matrix to the other explorers, and reads a link itself
+[132/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:152:3 › Links, the pathway and the interface › the hub shows the whole pathway and every explorer, and still says Linearia is not complete
+[133/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:166:3 › Links, the pathway and the interface › secondary readouts collapse on phones but stay open on desktop; Reset restores the start
+[134/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:188:3 › The new pages on every screen › no sideways scrolling on phones, 320 to 412 px
+[135/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:203:5 › The new pages: accessibility checks › axe: no serious or critical issues on the new pages (light)
+[136/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:203:5 › The new pages: accessibility checks › axe: no serious or critical issues on the new pages (dark)
+[137/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:229:3 › Linearia guided activities › Where does the dimension go? Tasks need the learner, the table counts ranks, and the mastery check passes only on right answers
+[138/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:272:3 › Linearia guided activities › Discover an eigenvector: positive, negative, zero, and none; the drawn line turns green only on an exact hit
+[139/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:295:3 › Linearia guided activities › Does order matter? The other order stays hidden until the learner shows it; determinants multiply in the table
+[140/1215] [desktop] › tests/e2e/linearia-2c.spec.mjs:316:3 › Linearia guided activities › A new coordinate system: v never moves, a dependent basis has no coordinates, and only eigenvectors diagonalize
+[141/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:35:3 › Orthogonality and projections › in the plane: p lies on the line, r is at a right angle, and the numbers are exact
+[142/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:59:3 › Orthogonality and projections › in space: a plane, dependent spanning vectors, approximate entries with a warning
+[143/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:79:3 › Orthogonality and projections › investigations complete only from the learner; an oblique projection is idempotent but not symmetric
+[144/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:102:3 › Orthogonality and projections › links: out to Gram–Schmidt with the exact spanning vectors, in from a hash, and bad links refused
+[145/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:120:3 › Gram–Schmidt and QR › manual steps end in an exact A = QR with radicals; Previous goes back
+[146/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:142:3 › Gram–Schmidt and QR › Play runs the steps by itself and can be paused
+[147/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:159:3 › Gram–Schmidt and QR › dependent and zero columns are skipped, never divided by, and the QR is not called unique
+[148/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:181:3 › Gram–Schmidt and QR › investigations need the learner; the comparison shows classical Gram–Schmidt losing orthogonality
+[149/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:205:3 › Least squares › fitting data: an exact line, its residuals, keyboard moves and Delete
+[150/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:231:3 › Least squares › non-unique fits are named and answered with the minimum-norm solution; a parabola never does worse
+[151/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:250:3 › Least squares › data far from 0: κ(AᵀA) = κ(A)², and the floating-point normal equations lose accuracy that QR keeps
+[152/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:264:3 › Least squares › the geometry view: x̂, the residual at a right angle, b in the column space, dependent columns, links
+[153/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:295:3 › The singular value decomposition › 2 × 2: exact σ, the semi-axes drawn as σᵢuᵢ, and the three steps
+[154/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:317:3 › The singular value decomposition › rank, repeated σ, the zero matrix and rectangular sizes are reported honestly
+[155/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:353:3 › Low-rank approximation › the picture: computed in a worker; errors from σ agree with A − Aₖ; storage; noise
+[156/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:371:3 › Low-rank approximation › your own image is read in the browser only, and a non-image is refused
+[157/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:386:3 › Low-rank approximation › image safety: huge, damaged and repeated files, rapid switching, Stop (release review)
+[158/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:419:5 › Low-rank approximation › without a working background thread (no Web Workers) the picture is reduced and the page stays usable
+[159/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:419:5 › Low-rank approximation › without a working background thread (a worker that fails) the picture is reduced and the page stays usable
+[160/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:437:3 › Low-rank approximation › matrix mode: Eckart–Young errors checked directly, exact at the rank, the zero matrix, ties flagged
+[161/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:464:3 › Determinants and volume in three dimensions › exact det three ways, orientation, and the collapse to a plane, a line and a point
+[162/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:497:3 › Determinants and volume in three dimensions › a rank-2 cube image is a hexagon when the three columns have different directions (release review)
+[163/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:514:3 › The Linearia hub and pathway (Milestone 2D) › grouped quick-launch with the three flagships, the 14-step pathway, and "continue" from this browser only
+[164/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:539:3 › The Linearia hub and pathway (Milestone 2D) › §13 links: subspaces to projections and least squares, transformations to the SVD
+[165/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:567:3 › Linearia guided activities (Milestone 2D) › How close can you get? Only the exact closest point and the exact best lines complete the tasks; mastery needs right answers
+[166/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:612:3 › Linearia guided activities (Milestone 2D) › Undo the tilt: one exact Gram–Schmidt step, normalizing, order, dependence, and rounding in three methods
+[167/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:639:3 › Linearia guided activities (Milestone 2D) › When volume disappears: height, shear, mirror, flat, scale and line, each from the learner
+[168/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:660:3 › Linearia guided activities (Milestone 2D) › Which directions matter most? Only the exact extreme directions count; eigen-directions are different; pictures rebuild
+[169/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:687:3 › Milestone 2D pages on every screen › every id is unique, and every aria reference points to one element
+[170/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:704:3 › Milestone 2D pages on every screen › no sideways scrolling on phones, 320 to 412 px
+[171/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:721:5 › Milestone 2D pages: accessibility checks › axe: no serious or critical issues (light)
+[172/1215] [desktop] › tests/e2e/linearia-2d.spec.mjs:721:5 › Milestone 2D pages: accessibility checks › axe: no serious or critical issues (dark)
+[173/1215] [desktop] › tests/e2e/site.spec.mjs:7:1 › homepage renders the essentials with no script errors
+[174/1215] [desktop] › tests/e2e/site.spec.mjs:34:1 › the Firebase SDK is not downloaded until someone sends feedback
+[175/1215] [desktop] › tests/e2e/site.spec.mjs:39:1 › hero search suggests as you type and opens the chosen result
+[176/1215] [desktop] › tests/e2e/site.spec.mjs:54:1 › search forgives typos and shows a clear message for planned topics
+[177/1215] [desktop] › tests/e2e/site.spec.mjs:70:1 › pressing Enter without choosing a suggestion opens Explore with that query, and it is remembered
+[178/1215] [desktop] › tests/e2e/site.spec.mjs:84:1 › search palette: "/" opens it, Escape closes it and focus returns
+[179/1215] [desktop] › tests/e2e/site.spec.mjs:97:1 › search button opens the palette on every viewport
+[180/1215] [desktop] › tests/e2e/site.spec.mjs:104:1 › explore: deep links restore query and filters, and filter changes update the URL
+[181/1215] [desktop] › tests/e2e/site.spec.mjs:116:1 › explore: no-results state offers a way out
+[182/1215] [desktop] › tests/e2e/site.spec.mjs:125:3 › without JavaScript › explore still lists every resource
+[183/1215] [desktop] › tests/e2e/site.spec.mjs:129:3 › without JavaScript › the hero search box submits to Explore
+[184/1215] [desktop] › tests/e2e/site.spec.mjs:137:1 › geometry lab: dragging a corner changes the angles but never the 180° total
+[185/1215] [desktop] › tests/e2e/site.spec.mjs:152:1 › geometry lab works from the keyboard
+[186/1215] [desktop] › tests/e2e/site.spec.mjs:162:1 › calculus lab: sums approach the exact area and the error is shown honestly
+[187/1215] [desktop] › tests/e2e/site.spec.mjs:178:1 › physics lab: complementary launch angles land at the same range
+[188/1215] [desktop] › tests/e2e/site.spec.mjs:192:1 › lab tabs follow the ARIA tabs pattern
+[189/1215] [desktop] › tests/e2e/site.spec.mjs:203:1 › theme button cycles device → light → dark and shares the settings cookie
+[190/1215] [desktop] › tests/e2e/site.spec.mjs:217:1 › small screens: the menu opens, closes with Escape, and nothing scrolls sideways
+[191/1215] [desktop] › tests/e2e/site.spec.mjs:234:1 › report an issue opens an accessible dialog and returns focus when closed
+[192/1215] [desktop] › tests/e2e/site.spec.mjs:247:1 › feedback form asks for a rating before sending
+[193/1215] [desktop] › tests/e2e/site.spec.mjs:255:1 › subject pages list their resources by topic with breadcrumbs
+[194/1215] [desktop] › tests/e2e/site.spec.mjs:263:1 › existing URLs and anchors keep working
+[195/1215] [desktop] › tests/e2e/site.spec.mjs:272:1 › launching a simulation from a card opens the lab itself
+[196/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/ opens from staging only, noindex, no ads
+[197/1215] [desktop] › tests/e2e/uil.spec.mjs:20:3 › UIL Practice start page › every contest card is in place, the level tabs switch, and loading moves nothing
+[198/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/explore/?q=heron opens from staging only, noindex, no ads
+[199/1215] [desktop] › tests/e2e/uil.spec.mjs:36:3 › UIL Practice start page › a remembered grades 2–8 level is shown from the first paint
+[200/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/subjects/geometry/ opens from staging only, noindex, no ads
+[201/1215] [desktop] › tests/e2e/uil.spec.mjs:47:1 › UIL post-generation check: every Knovay change is in place and the first-paint cards match what the page draws
+[202/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/games/#hanoi opens from staging only, noindex, no ads
+[203/1215] [desktop] › tests/e2e/uil.spec.mjs:59:3 › UIL Practice contest page › practice by topic: an answer is graded and counted
+[204/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/learn/ opens from staging only, noindex, no ads
+[205/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/learn/projectile-motion/ opens from staging only, noindex, no ads
+[206/1215] [desktop] › tests/e2e/uil.spec.mjs:76:3 › UIL Practice contest page › the address picks the view: #test-guide opens the guide, #mock the mock test
+[207/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › geoproof.knovay.localhost/ opens from staging only, noindex, no ads
+[208/1215] [desktop] › tests/e2e/uil.spec.mjs:85:3 › UIL Practice contest page › loading moves nothing on representative contest pages
+[209/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › geoproof.knovay.localhost/LawOfCosines-Visual.html opens from staging only, noindex, no ads
+[210/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › physica.knovay.localhost/ opens from staging only, noindex, no ads
+[211/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › physica.knovay.localhost/projectile_simulator.html opens from staging only, noindex, no ads
+[212/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › calculo.knovay.localhost/ opens from staging only, noindex, no ads
+[213/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › calculo.knovay.localhost/newtons_method.html opens from staging only, noindex, no ads
+[214/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › uil.knovay.localhost/ opens from staging only, noindex, no ads
+[215/1215] [desktop] › tests/e2e/staging.spec.mjs:77:5 › staging copy › uil.knovay.localhost/number-sense/ opens from staging only, noindex, no ads
+[216/1215] [desktop] › tests/e2e/staging.spec.mjs:94:3 › staging copy › a guided lesson runs on the staging copy, and its links stay on staging
+[217/1215] [desktop] › tests/e2e/staging.spec.mjs:104:3 › staging copy › the shared strip moves between the five staging sites
+[218/1215] [desktop] › tests/e2e/visual.spec.mjs:6:3 › looks right: home
+[219/1215] [desktop] › tests/e2e/staging.spec.mjs:119:3 › staging copy › the strip on phones: a search icon with its name, focus ring and touch area; scrolling when needed
+[220/1215] [desktop] › tests/e2e/visual.spec.mjs:6:3 › looks right: explore
+[221/1215] [desktop] › tests/e2e/visual.spec.mjs:6:3 › looks right: subjects
+[222/1215] [desktop] › tests/e2e/visual.spec.mjs:6:3 › looks right: subject-mechanics
+[223/1215] [desktop] › tests/e2e/visual.spec.mjs:12:1 › looks right: dark homepage
+[224/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:15:1 › B1: partial derivatives exactly, the step h by keyboard, and the mixed partials that differ
+[225/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:33:1 › B2: the plane is a tangent plane only where differentiability is proved; √|xy| has partials but no plane
+[226/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:50:1 › B3: D_u f from the definition, the typed vector normalised, and directional derivatives without a gradient formula
+[227/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:65:1 › B4: the chain rule against the composite, through the cone tip; the Jacobian product; a singular point
+[228/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:84:1 › B5: the second-derivative test by eigenvalues, its inconclusive case, and a numerical search that claims nothing more
+[229/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:102:1 › B6: exact candidates on a rectangle; a typed function is "the largest value found", never a complete list
+[230/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:113:1 › B7: the Lagrange solutions exactly, λ as a rate, and the cusp the method misses
+[231/1215] [desktop] › tests/e2e/staging.spec.mjs:156:3 › staging copy › search opens a staged lab, not production
+[232/1215] [desktop] › tests/e2e/staging.spec.mjs:165:3 › staging copy › issue reports are kept as test data: home page and GeoProof
+[233/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:132:1 › 3B.1, B7: the scaled review case gives exactly two solutions and no singular points
+[234/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:145:1 › 3B.1, B6 and B7: "Calculating…" while the worker runs; the newest example wins; a curve of solutions is unconfirmed
+[235/1215] [desktop] › tests/e2e/staging.spec.mjs:179:3 › staging copy › robots.txt disallows everything and there is no sitemap
+[236/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:179:1 › the three new activities: nothing done on opening, answers not shown while a task asks for them, progress local
+[237/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:167:1 › 3B.1: without workers, B6 and B7 compute the same results on the page
+[238/1215] [desktop] › tests/e2e/calc3d-3b.spec.mjs:198:1 › reduced motion: the new explorers draw and answer without animation
+[239/1215] [desktop] › tests/e2e/calc3d-3c.spec.mjs:21:1 › C1: Riemann sums exactly, the integral exactly, midpoint sums of a plane, and a link
+[240/1215] [desktop] › tests/e2e/calc3d-3c.spec.mjs:38:1 › C2: both orders agree on the same region; the swapped letters do not; Fubini's counterexample is refused
+[241/1215] [desktop] › tests/e2e/calc3d-3c.spec.mjs:56:1 › C3: the factor r, the area without it, a cardioid exactly, and the polar cell by keyboard
+[242/1215] [desktop] › tests/e2e/calc3d-3c.spec.mjs:71:1 › C4: a tetrahedron in six orders, a wedge that gives 1/3 in every order, and a link to another order
+[243/1215] [desktop] › tests/e2e/calc3d-3c.spec.mjs:85:1 › C5: the factor in dV, the integral without it, the ice-cream cone, and the systems by keyboard
+[244/1215] [desktop] › tests/e2e/calc3d-3c.spec.mjs:98:1 › C6: the Jacobian, a fold that covers its image twice, and the link to Linearia for a linear map
+[245/1215] [desktop] › tests/e2e/calc3d-3c.spec.mjs:122:1 › C7: an exact centre of mass, symmetry stated and checked, a half ball, and a link
+[246/1215] [desktop] › tests/e2e/calc3d-3c.spec.mjs:138:1 › Cancel: a long numerical integral stops when cancelled and never reports back
+[247/1215] [desktop] › tests/e2e/calc3d-3c.spec.mjs:157:1 › the 3C activities: progress in Calculo 3D's own store, tasks only from the learner's actions
+[248/1215] [desktop] › tests/e2e/calc3d-3c.spec.mjs:171:1 › 3C.1: scale badge, C7 labels, C6 image fill, the ball hint, and result notes as a list
+[249/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:20:1 › the lab has exactly the twenty-two explorers A1–A8, B1–B7 and C1–C7 of the specifications, in pathway order
+[250/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:31:3 › jacobian-transformations (flat maps): draws both maps, fills its readouts and descriptions, no errors
+[251/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › coordinates-distance (ogl): draws, fills its readouts and description, no errors
+[252/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › functions-of-two-variables (ogl): draws, fills its readouts and description, no errors
+[253/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › traces-quadrics (ogl): draws, fills its readouts and description, no errors
+[254/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › contour-maps (ogl): draws, fills its readouts and description, no errors
+[255/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › space-curves (ogl): draws, fills its readouts and description, no errors
+[256/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangents-arc-length (ogl): draws, fills its readouts and description, no errors
+[257/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › velocity-curvature (ogl): draws, fills its readouts and description, no errors
+[258/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical (ogl): draws, fills its readouts and description, no errors
+[259/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › partial-derivatives (ogl): draws, fills its readouts and description, no errors
+[260/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangent-planes (ogl): draws, fills its readouts and description, no errors
+[261/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › gradient-directional (ogl): draws, fills its readouts and description, no errors
+[262/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › multivariable-chain-rule (ogl): draws, fills its readouts and description, no errors
+[263/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › hessian-critical-points (ogl): draws, fills its readouts and description, no errors
+[264/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › extreme-values (ogl): draws, fills its readouts and description, no errors
+[265/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › lagrange-multipliers (ogl): draws, fills its readouts and description, no errors
+[266/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › double-integrals-volume (ogl): draws, fills its readouts and description, no errors
+[267/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › iterated-integrals (ogl): draws, fills its readouts and description, no errors
+[268/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › polar-double-integrals (ogl): draws, fills its readouts and description, no errors
+[269/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › triple-integrals (ogl): draws, fills its readouts and description, no errors
+[270/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical-integrals (ogl): draws, fills its readouts and description, no errors
+[271/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › mass-centre-of-mass (ogl): draws, fills its readouts and description, no errors
+[272/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › coordinates-distance (canvas): draws, fills its readouts and description, no errors
+[273/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › functions-of-two-variables (canvas): draws, fills its readouts and description, no errors
+[274/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › traces-quadrics (canvas): draws, fills its readouts and description, no errors
+[275/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › contour-maps (canvas): draws, fills its readouts and description, no errors
+[276/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › space-curves (canvas): draws, fills its readouts and description, no errors
+[277/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangents-arc-length (canvas): draws, fills its readouts and description, no errors
+[278/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › velocity-curvature (canvas): draws, fills its readouts and description, no errors
+[279/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical (canvas): draws, fills its readouts and description, no errors
+[280/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › partial-derivatives (canvas): draws, fills its readouts and description, no errors
+[281/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangent-planes (canvas): draws, fills its readouts and description, no errors
+[282/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › gradient-directional (canvas): draws, fills its readouts and description, no errors
+[283/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › multivariable-chain-rule (canvas): draws, fills its readouts and description, no errors
+[284/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › hessian-critical-points (canvas): draws, fills its readouts and description, no errors
+[285/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › lagrange-multipliers (canvas): draws, fills its readouts and description, no errors
+[286/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › extreme-values (canvas): draws, fills its readouts and description, no errors
+[287/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › double-integrals-volume (canvas): draws, fills its readouts and description, no errors
+[288/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › iterated-integrals (canvas): draws, fills its readouts and description, no errors
+[289/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › polar-double-integrals (canvas): draws, fills its readouts and description, no errors
+[290/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › triple-integrals (canvas): draws, fills its readouts and description, no errors
+[291/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical-integrals (canvas): draws, fills its readouts and description, no errors
+[292/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › mass-centre-of-mass (canvas): draws, fills its readouts and description, no errors
+[293/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:63:1 › A1: exact distances, keyboard drag of P, and an investigation saved only in the lab's store
+[294/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:80:1 › A2: the domain of a typed function, a hole above the origin, and links
+[295/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:92:1 › A3: one sign turns one sheet into two, by keyboard, with exact traces
+[296/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:106:1 › A4: the saddle level found from the map by keyboard; a level surface computed in the background, cancellable
+[297/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:129:1 › A5–A7: reparametrization, the tangent, and a frame that is undefined where κ = 0
+[298/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:148:1 › A8: tabs by keyboard, undefined angles, and the ice-cream cone
+[299/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:166:1 › the activities: progress in Calculo 3D's own store, tasks only from the learner's actions
+[300/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:182:1 › phone width: no Calculo 3D page is wider than the screen
+[301/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/coordinates-distance/
+[302/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/coordinates-distance/
+[303/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/functions-of-two-variables/
+[304/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/functions-of-two-variables/
+[305/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/traces-quadrics/
+[306/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/traces-quadrics/
+[307/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/contour-maps/
+[308/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/contour-maps/
+[309/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/space-curves/
+[310/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/space-curves/
+[311/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/tangents-arc-length/
+[312/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/tangents-arc-length/
+[313/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/velocity-curvature/
+[314/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/velocity-curvature/
+[315/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/cylindrical-spherical/
+[316/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/cylindrical-spherical/
+[317/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/partial-derivatives/
+[318/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/partial-derivatives/
+[319/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/tangent-planes/
+[320/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/tangent-planes/
+[321/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/gradient-directional/
+[322/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/gradient-directional/
+[323/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/multivariable-chain-rule/
+[324/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/multivariable-chain-rule/
+[325/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/hessian-critical-points/
+[326/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/hessian-critical-points/
+[327/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/extreme-values/
+[328/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/extreme-values/
+[329/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/lagrange-multipliers/
+[330/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/lagrange-multipliers/
+[331/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/double-integrals-volume/
+[332/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/double-integrals-volume/
+[333/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/iterated-integrals/
+[334/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/iterated-integrals/
+[335/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/polar-double-integrals/
+[336/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/polar-double-integrals/
+[337/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/triple-integrals/
+[338/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/triple-integrals/
+[339/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/cylindrical-spherical-integrals/
+[340/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/cylindrical-spherical-integrals/
+[341/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/jacobian-transformations/
+[342/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/jacobian-transformations/
+[343/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/mass-centre-of-mass/
+[344/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/mass-centre-of-mass/
+[345/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/
+[346/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/
+[347/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/read-the-mountain/
+[348/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/read-the-mountain/
+[349/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/ride-the-helix/
+[350/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/ride-the-helix/
+[351/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/walk-uphill-fastest/
+[352/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/walk-uphill-fastest/
+[353/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/is-it-a-saddle/
+[354/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/is-it-a-saddle/
+[355/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/best-box-on-a-budget/
+[356/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/best-box-on-a-budget/
+[357/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/turn-the-order-around/
+[358/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/turn-the-order-around/
+[359/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/unwrap-the-disc/
+[360/1215] [desktop] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/unwrap-the-disc/
+[361/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › surface: draws, fills its readouts, and runs no loop when still
+[362/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › tangent-plane: draws, fills its readouts, and runs no loop when still
+[363/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › contour-map: draws, fills its readouts, and runs no loop when still
+[364/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › space-curve: draws, fills its readouts, and runs no loop when still
+[365/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › vector-field: draws, fills its readouts, and runs no loop when still
+[366/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › surface: draws, fills its readouts, and runs no loop when still
+[367/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › tangent-plane: draws, fills its readouts, and runs no loop when still
+[368/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › contour-map: draws, fills its readouts, and runs no loop when still
+[369/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › space-curve: draws, fills its readouts, and runs no loop when still
+[370/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › vector-field: draws, fills its readouts, and runs no loop when still
+[371/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › surface: draws, fills its readouts, and runs no loop when still
+[372/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › tangent-plane: draws, fills its readouts, and runs no loop when still
+[373/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › contour-map: draws, fills its readouts, and runs no loop when still
+[374/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › space-curve: draws, fills its readouts, and runs no loop when still
+[375/1215] [desktop] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › vector-field: draws, fills its readouts, and runs no loop when still
+[376/1215] [desktop] › tests/e2e/calc3d.spec.mjs:40:1 › keyboard: arrows turn the view, + and − zoom, 0 resets, and each change is announced
+[377/1215] [desktop] › tests/e2e/calc3d.spec.mjs:55:1 › a draggable point moves by keyboard and by mouse, and its values follow, exactly
+[378/1215] [desktop] › tests/e2e/calc3d.spec.mjs:69:1 › picking: clicking the surface puts the probe where the click lands
+[379/1215] [desktop] › tests/e2e/calc3d.spec.mjs:78:1 › touch: one pointer turns, two pointers pinch to zoom
+[380/1215] [desktop] › tests/e2e/calc3d.spec.mjs:95:1 › WebGL context loss: the view is rebuilt from its scene when the context comes back
+[381/1215] [desktop] › tests/e2e/calc3d.spec.mjs:109:1 › WebGL context loss that is never restored: the view falls back to Canvas 2D and says so
+[382/1215] [desktop] › tests/e2e/calc3d.spec.mjs:120:1 › no WebGL at all: Canvas 2D from the start, with the note
+[383/1215] [desktop] › tests/e2e/calc3d.spec.mjs:128:1 › WebGL 1 only: OGL still draws with WebGL; three.js 0.187 cannot and the view falls back to Canvas 2D
+[384/1215] [desktop] › tests/e2e/calc3d.spec.mjs:137:1 › a hidden tab draws nothing, and draws once when shown again
+[385/1215] [desktop] › tests/e2e/calc3d.spec.mjs:149:1 › creating and destroying views repeatedly leaks no WebGL contexts or memory
+[386/1215] [desktop] › tests/e2e/calc3d.spec.mjs:170:1 › shared links: a valid link is used; an invalid or hostile one is refused with a message and changes nothing
+[387/1215] [desktop] › tests/e2e/calc3d.spec.mjs:182:1 › derivatives page: every table filled, every kind of result shown, no page errors
+[388/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: surface
+[389/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: tangent-plane
+[390/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: contour-map
+[391/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: space-curve
+[392/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: vector-field
+[393/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: derivatives
+[394/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: reference lab hub
+[395/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: surface
+[396/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: tangent-plane
+[397/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: contour-map
+[398/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: space-curve
+[399/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: vector-field
+[400/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: derivatives
+[401/1215] [desktop] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: reference lab hub
+[402/1215] [desktop] › tests/e2e/calc3d.spec.mjs:209:1 › device check page (3B.1): describes the device, warns without WebGL, checks a route page, and gives a summary and a JSON report
+[403/1215] [desktop] › tests/e2e/calc3d.spec.mjs:234:1 › device check page, copy mode (a claude.ai copy): pages tried in a frame on the page; the results file saved through the host, or shown as text
+[404/1215] [desktop] › tests/e2e/calc3d.spec.mjs:270:1 › derivative existence: the tangent plane is drawn only where f is shown to be differentiable; the existence table is filled
+[405/1215] [desktop] › tests/e2e/calc3d.spec.mjs:295:1 › contour map: the level curves on the surface can be hidden (for the Canvas fallback, where hidden ones show)
+[406/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /
+[407/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /explore/
+[408/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /explore/?q=electric+field
+[409/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /explore/?q=eigenvectors
+[410/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /subjects/
+[411/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /subjects/geometry/
+[412/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /subjects/academic-competitions/
+[413/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /about/
+[414/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /about/technology/
+[415/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /
+[416/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /explore/
+[417/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /explore/?q=electric+field
+[418/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /explore/?q=eigenvectors
+[419/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /subjects/
+[420/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /subjects/geometry/
+[421/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /subjects/academic-competitions/
+[422/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /about/
+[423/1215] [tablet] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /about/technology/
+[424/1215] [tablet] › tests/e2e/a11y.spec.mjs:29:1 › each lab tab panel passes too
+[425/1215] [tablet] › tests/e2e/a11y.spec.mjs:40:1 › focus is always visible when tabbing through the homepage header
+[426/1215] [tablet] › tests/e2e/analytics.spec.mjs:8:3 › analytics foundation › off by default: no events kept, no requests
+[427/1215] [tablet] › tests/e2e/analytics.spec.mjs:16:3 › analytics foundation › debug mode: search and selection recorded without the query text
+[428/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /explore/ declares the policy and loads without violations
+[429/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /subjects/ declares the policy and loads without violations
+[430/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /subjects/geometry/ declares the policy and loads without violations
+[431/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /subjects/mechanics/ declares the policy and loads without violations
+[432/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/ declares the policy and loads without violations
+[433/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/pythagorean-theorem/ declares the policy and loads without violations
+[434/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/projectile-motion/#experiment declares the policy and loads without violations
+[435/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/riemann-sums/#explore declares the policy and loads without violations
+[436/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/matrix-transformations/ declares the policy and loads without violations
+[437/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/ declares the policy and loads without violations
+[438/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/vectors-span/ declares the policy and loads without violations
+[439/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/row-reduction/ declares the policy and loads without violations
+[440/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/matrices-as-transformations/#explore declares the policy and loads without violations
+[441/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/fundamental-subspaces/ declares the policy and loads without violations
+[442/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/eigenvalues-eigenvectors/ declares the policy and loads without violations
+[443/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/composition-inverses/ declares the policy and loads without violations
+[444/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/change-of-basis/ declares the policy and loads without violations
+[445/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/where-does-the-dimension-go/#explore declares the policy and loads without violations
+[446/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/discover-an-eigenvector/#explore declares the policy and loads without violations
+[447/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/does-order-matter/#explore declares the policy and loads without violations
+[448/1215] [tablet] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/a-new-coordinate-system/#explore declares the policy and loads without violations
+[449/1215] [tablet] › tests/e2e/csp.spec.mjs:33:3 › Content Security Policy › search, filters, theme switch and an issue report all work under the policy
+[450/1215] [tablet] › tests/e2e/csp.spec.mjs:50:3 › Content Security Policy › the policy blocks an injected inline script (it is enforced, not decorative)
+[451/1215] [tablet] › tests/e2e/feedback.spec.mjs:48:3 › issue report and survey (mock Firestore) › the survey sends rating, message and email, then thanks the person
+[452/1215] [tablet] › tests/e2e/feedback.spec.mjs:34:3 › issue report and survey (mock Firestore) › a report is sent once, with the same fields as before, and confirmed
+[453/1215] [tablet] › tests/e2e/feedback.spec.mjs:61:3 › issue report and survey (mock Firestore) › repeated clicks on Send report send only once
+[454/1215] [tablet] › tests/e2e/feedback.spec.mjs:71:3 › issue report and survey (mock Firestore) › repeated clicks on the survey send only once
+[455/1215] [tablet] › tests/e2e/feedback.spec.mjs:80:3 › issue report and survey (mock Firestore) › invalid input is explained and nothing is sent
+[456/1215] [tablet] › tests/e2e/feedback.spec.mjs:96:3 › issue report and survey (mock Firestore) › a refusal from the server is reported, and the person can try again
+[457/1215] [tablet] › tests/e2e/feedback.spec.mjs:108:3 › issue report and survey (mock Firestore) › if the sending service cannot load, nothing is sent and the person is told
+[458/1215] [tablet] › tests/e2e/feedback.spec.mjs:117:3 › issue report and survey (mock Firestore) › offline: nothing is attempted and the message says so
+[459/1215] [tablet] › tests/e2e/feedback.spec.mjs:127:3 › issue report and survey (mock Firestore) › slow: "still sending", then an honest "not confirmed", and a late success still shows
+[460/1215] [tablet] › tests/e2e/feedback.spec.mjs:158:3 › real Firebase SDK 10.12.2 (no network to Firestore) › the real SDK loads lazily, exposes what kv-feedback.js calls, and an unreachable server ends in "not confirmed"
+[461/1215] [tablet] › tests/e2e/feedback.spec.mjs:138:3 › issue report and survey (mock Firestore) › staging pages keep submissions as test data and never load Firebase
+[462/1215] [tablet] › tests/e2e/home-video.spec.mjs:5:1 › the introduction video: only the poster at load; plays from knovay.com with captions
+[463/1215] [tablet] › tests/e2e/home-video.spec.mjs:32:1 › the introduction video fits every screen: 16:9, inside the page width
+[464/1215] [tablet] › tests/e2e/home.spec.mjs:9:3 › header › the Labs menu opens, lists the six labs, closes on Escape and returns focus
+[465/1215] [tablet] › tests/e2e/home.spec.mjs:26:3 › header › tabbing out of the open Labs menu closes it
+[466/1215] [tablet] › tests/e2e/home.spec.mjs:35:3 › header › on small screens the menu shows every destination, labs and Settings included
+[467/1215] [tablet] › tests/e2e/home.spec.mjs:44:3 › header › the same header is on every generated page, with the current section marked
+[468/1215] [tablet] › tests/e2e/home.spec.mjs:54:3 › homepage › the hero shows one demonstration at a time, switched by its tabs
+[469/1215] [tablet] › tests/e2e/home.spec.mjs:67:3 › homepage › the calls to action go where they say
+[470/1215] [tablet] › tests/e2e/home.spec.mjs:73:3 › homepage › every lab panel links to its lab and to real resources
+[471/1215] [tablet] › tests/e2e/home.spec.mjs:85:3 › homepage › flagship cards: preview, level, concepts, and a working "Behind the mathematics" link
+[472/1215] [tablet] › tests/e2e/home.spec.mjs:100:3 › homepage › the feedback invitation opens into the form by click, by keyboard and from a #feedback link
+[473/1215] [tablet] › tests/e2e/home.spec.mjs:117:3 › responsive layout › no page scrolls sideways at any of the eight checked widths
+[474/1215] [tablet] › tests/e2e/home.spec.mjs:132:3 › responsive layout › touch targets in the header and lab panels are at least 40 px tall on phones
+[475/1215] [tablet] › tests/e2e/labs.spec.mjs:15:3 › lab controls › Physica sliders say their unit, and the spoken value follows the slider
+[476/1215] [tablet] › tests/e2e/labs.spec.mjs:24:3 › lab controls › GeoProof diagram is reachable and operable from the keyboard
+[477/1215] [tablet] › tests/e2e/labs.spec.mjs:35:3 › lab controls › ε–δ: the reported largest δ really works (x², c = 1, ε = 0.6)
+[478/1215] [tablet] › tests/e2e/labs.spec.mjs:41:3 › lab controls › 3-D pages use the self-hosted three.js and draw (or explain why not)
+[479/1215] [tablet] › tests/e2e/labs.spec.mjs:53:3 › resilience › Physica works when Firebase cannot load: light theme, Labs menu, copy link
+[480/1215] [tablet] › tests/e2e/labs.spec.mjs:65:3 › Math Games › deep links open the game; pegs and cells have names
+[481/1215] [tablet] › tests/e2e/labs.spec.mjs:73:3 › Math Games › the page is visible after load (font gate releases)
+[482/1215] [tablet] › tests/e2e/labs.spec.mjs:81:3 › UIL Practice › a contest page loads with the Knovay labs menu and report button
+[483/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/LawOfCosines-Visual.html
+[484/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/StarAngleSum-Visual.html
+[485/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/ArchimedesRatio-Visual.html
+[486/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/paths.html
+[487/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: physica.knovay.com/projectile_simulator.html
+[488/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: physica.knovay.com/orbital_simulator.html
+[489/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: calculo.knovay.com/epsilon_delta.html
+[490/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: calculo.knovay.com/newtons_method.html
+[491/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: /games/#hanoi
+[492/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: /games/#mines
+[493/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: /games/#equation
+[494/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: uil.knovay.com/number-sense/
+[495/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/LawOfCosines-Visual.html
+[496/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/StarAngleSum-Visual.html
+[497/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/ArchimedesRatio-Visual.html
+[498/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/paths.html
+[499/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: physica.knovay.com/projectile_simulator.html
+[500/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: physica.knovay.com/orbital_simulator.html
+[501/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: calculo.knovay.com/epsilon_delta.html
+[502/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: calculo.knovay.com/newtons_method.html
+[503/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: /games/#hanoi
+[504/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: /games/#mines
+[505/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: /games/#equation
+[506/1215] [tablet] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: uil.knovay.com/number-sense/
+[507/1215] [tablet] › tests/e2e/learn.spec.mjs:20:3 › Pythagorean theorem lesson › a complete walk-through: predict, explore, experiment, observe, practise, master
+[508/1215] [tablet] › tests/e2e/learn.spec.mjs:125:3 › projectile and Riemann lessons › projectile: launches, kept paths, the angle table and the height challenge
+[509/1215] [tablet] › tests/e2e/learn.spec.mjs:153:3 › projectile and Riemann lessons › Riemann: exact errors, the comparison table and the shape of the function
+[510/1215] [tablet] › tests/e2e/learn.spec.mjs:171:3 › progress storage › damaged saved progress is set aside with a notice, and the lesson still works
+[511/1215] [tablet] › tests/e2e/learn.spec.mjs:182:3 › progress storage › export, import (merge) and erase on /learn/
+[512/1215] [tablet] › tests/e2e/learn.spec.mjs:206:5 › accessibility › lessons and /learn/ have no serious or critical axe issues (light)
+[513/1215] [tablet] › tests/e2e/learn.spec.mjs:206:5 › accessibility › lessons and /learn/ have no serious or critical axe issues (dark)
+[514/1215] [tablet] › tests/e2e/learn.spec.mjs:218:3 › accessibility › phone: no serious or critical axe issues on the stages with formulas and tables
+[515/1215] [tablet] › tests/e2e/learn.spec.mjs:228:3 › accessibility › keyboard only: move between stages, use the simulation, answer a question
+[516/1215] [tablet] › tests/e2e/learn.spec.mjs:262:3 › accessibility › reduced motion: a launch lands at once instead of animating
+[517/1215] [tablet] › tests/e2e/learn.spec.mjs:274:3 › accessibility › nothing scrolls sideways on a phone, and the sim fits
+[518/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:29:3 › Matrix transformations (flagship) › the drawing agrees with the entries, the determinant and the orientation
+[519/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:56:3 › Matrix transformations (flagship) › singular, nearly singular and approximate matrices are described honestly
+[520/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:109:3 › Matrix transformations (flagship) › keyboard: move the column tips with arrow keys; investigations count only the learner
+[521/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:133:3 › Matrix transformations (flagship) › reduced motion: Play jumps straight to the result
+[522/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:147:3 › Vectors, span and linear combinations › the combination arrow is a·u + b·v; dependent vectors span a line; targets are reached exactly
+[523/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:178:3 › Vectors, span and linear combinations › in space: a plane with its equation, a line, all of space; the view turns from the keyboard
+[524/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:205:3 › Gaussian elimination and RREF › learner row operations, undo and redo, echelon checks, and a contradiction
+[525/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:228:3 › Gaussian elimination and RREF › automatic steps reach the engine's RREF, and do not count as the learner's
+[526/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:265:3 › Lab pages on every screen › no sideways scrolling on phones
+[527/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:279:5 › Lab pages on every screen › axe: no serious or critical issues (light)
+[528/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:279:5 › Lab pages on every screen › axe: no serious or critical issues (dark)
+[529/1215] [tablet] › tests/e2e/linear-algebra.spec.mjs:303:3 › Lab pages on every screen › the hub lists the explorers, says the lab is not complete, and the Labs menu names Linearia
+[530/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:25:3 › Eigenvalues and eigenvectors › at an eigen-direction A·v is drawn on the line of v; complex cases draw no eigen-line; the zero vector is refused
+[531/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:47:3 › Eigenvalues and eigenvectors › an irrational example stays exact and symbolic; a link loads the matrix; a bad link is refused
+[532/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:62:3 › The four fundamental subspaces › rank + nullity = n for every example; the subspaces in each picture are at right angles
+[533/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[534/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:92:3 › Composition and inverses › each panel shows the product it names; the orders differ; determinants multiply; undo restores
+[535/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:117:3 › Change of basis and diagonalization › coordinates rebuild v; a dependent basis is refused; the eigenbasis makes [A]_B diagonal
+[536/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:136:3 › Links, the pathway and the interface › the flagship sends its exact matrix to the other explorers, and reads a link itself
+[537/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:152:3 › Links, the pathway and the interface › the hub shows the whole pathway and every explorer, and still says Linearia is not complete
+[538/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:166:3 › Links, the pathway and the interface › secondary readouts collapse on phones but stay open on desktop; Reset restores the start
+[539/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:188:3 › The new pages on every screen › no sideways scrolling on phones, 320 to 412 px
+[540/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:203:5 › The new pages: accessibility checks › axe: no serious or critical issues on the new pages (light)
+[541/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:203:5 › The new pages: accessibility checks › axe: no serious or critical issues on the new pages (dark)
+[542/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:229:3 › Linearia guided activities › Where does the dimension go? Tasks need the learner, the table counts ranks, and the mastery check passes only on right answers
+[543/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:272:3 › Linearia guided activities › Discover an eigenvector: positive, negative, zero, and none; the drawn line turns green only on an exact hit
+[544/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:295:3 › Linearia guided activities › Does order matter? The other order stays hidden until the learner shows it; determinants multiply in the table
+[545/1215] [tablet] › tests/e2e/linearia-2c.spec.mjs:316:3 › Linearia guided activities › A new coordinate system: v never moves, a dependent basis has no coordinates, and only eigenvectors diagonalize
+[546/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:35:3 › Orthogonality and projections › in the plane: p lies on the line, r is at a right angle, and the numbers are exact
+[547/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:79:3 › Orthogonality and projections › investigations complete only from the learner; an oblique projection is idempotent but not symmetric
+[548/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:59:3 › Orthogonality and projections › in space: a plane, dependent spanning vectors, approximate entries with a warning
+[549/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:102:3 › Orthogonality and projections › links: out to Gram–Schmidt with the exact spanning vectors, in from a hash, and bad links refused
+[550/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:120:3 › Gram–Schmidt and QR › manual steps end in an exact A = QR with radicals; Previous goes back
+[551/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:142:3 › Gram–Schmidt and QR › Play runs the steps by itself and can be paused
+[552/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:159:3 › Gram–Schmidt and QR › dependent and zero columns are skipped, never divided by, and the QR is not called unique
+[553/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:181:3 › Gram–Schmidt and QR › investigations need the learner; the comparison shows classical Gram–Schmidt losing orthogonality
+[554/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:205:3 › Least squares › fitting data: an exact line, its residuals, keyboard moves and Delete
+[555/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:231:3 › Least squares › non-unique fits are named and answered with the minimum-norm solution; a parabola never does worse
+[556/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:250:3 › Least squares › data far from 0: κ(AᵀA) = κ(A)², and the floating-point normal equations lose accuracy that QR keeps
+[557/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:264:3 › Least squares › the geometry view: x̂, the residual at a right angle, b in the column space, dependent columns, links
+[558/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:295:3 › The singular value decomposition › 2 × 2: exact σ, the semi-axes drawn as σᵢuᵢ, and the three steps
+[559/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:317:3 › The singular value decomposition › rank, repeated σ, the zero matrix and rectangular sizes are reported honestly
+[560/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:353:3 › Low-rank approximation › the picture: computed in a worker; errors from σ agree with A − Aₖ; storage; noise
+[561/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:371:3 › Low-rank approximation › your own image is read in the browser only, and a non-image is refused
+[562/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:386:3 › Low-rank approximation › image safety: huge, damaged and repeated files, rapid switching, Stop (release review)
+[563/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:419:5 › Low-rank approximation › without a working background thread (no Web Workers) the picture is reduced and the page stays usable
+[564/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:419:5 › Low-rank approximation › without a working background thread (a worker that fails) the picture is reduced and the page stays usable
+[565/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:437:3 › Low-rank approximation › matrix mode: Eckart–Young errors checked directly, exact at the rank, the zero matrix, ties flagged
+[566/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:464:3 › Determinants and volume in three dimensions › exact det three ways, orientation, and the collapse to a plane, a line and a point
+[567/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:497:3 › Determinants and volume in three dimensions › a rank-2 cube image is a hexagon when the three columns have different directions (release review)
+[568/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:514:3 › The Linearia hub and pathway (Milestone 2D) › grouped quick-launch with the three flagships, the 14-step pathway, and "continue" from this browser only
+[569/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:539:3 › The Linearia hub and pathway (Milestone 2D) › §13 links: subspaces to projections and least squares, transformations to the SVD
+[570/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:612:3 › Linearia guided activities (Milestone 2D) › Undo the tilt: one exact Gram–Schmidt step, normalizing, order, dependence, and rounding in three methods
+[571/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:567:3 › Linearia guided activities (Milestone 2D) › How close can you get? Only the exact closest point and the exact best lines complete the tasks; mastery needs right answers
+[572/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:639:3 › Linearia guided activities (Milestone 2D) › When volume disappears: height, shear, mirror, flat, scale and line, each from the learner
+[573/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:660:3 › Linearia guided activities (Milestone 2D) › Which directions matter most? Only the exact extreme directions count; eigen-directions are different; pictures rebuild
+[574/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:687:3 › Milestone 2D pages on every screen › every id is unique, and every aria reference points to one element
+[575/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:704:3 › Milestone 2D pages on every screen › no sideways scrolling on phones, 320 to 412 px
+[576/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:721:5 › Milestone 2D pages: accessibility checks › axe: no serious or critical issues (light)
+[577/1215] [tablet] › tests/e2e/linearia-2d.spec.mjs:721:5 › Milestone 2D pages: accessibility checks › axe: no serious or critical issues (dark)
+[578/1215] [tablet] › tests/e2e/site.spec.mjs:7:1 › homepage renders the essentials with no script errors
+[579/1215] [tablet] › tests/e2e/site.spec.mjs:34:1 › the Firebase SDK is not downloaded until someone sends feedback
+[580/1215] [tablet] › tests/e2e/site.spec.mjs:39:1 › hero search suggests as you type and opens the chosen result
+[581/1215] [tablet] › tests/e2e/site.spec.mjs:54:1 › search forgives typos and shows a clear message for planned topics
+[582/1215] [tablet] › tests/e2e/site.spec.mjs:70:1 › pressing Enter without choosing a suggestion opens Explore with that query, and it is remembered
+[583/1215] [tablet] › tests/e2e/site.spec.mjs:84:1 › search palette: "/" opens it, Escape closes it and focus returns
+[584/1215] [tablet] › tests/e2e/site.spec.mjs:97:1 › search button opens the palette on every viewport
+[585/1215] [tablet] › tests/e2e/site.spec.mjs:104:1 › explore: deep links restore query and filters, and filter changes update the URL
+[586/1215] [tablet] › tests/e2e/site.spec.mjs:116:1 › explore: no-results state offers a way out
+[587/1215] [tablet] › tests/e2e/site.spec.mjs:125:3 › without JavaScript › explore still lists every resource
+[588/1215] [tablet] › tests/e2e/site.spec.mjs:129:3 › without JavaScript › the hero search box submits to Explore
+[589/1215] [tablet] › tests/e2e/site.spec.mjs:137:1 › geometry lab: dragging a corner changes the angles but never the 180° total
+[590/1215] [tablet] › tests/e2e/site.spec.mjs:152:1 › geometry lab works from the keyboard
+[591/1215] [tablet] › tests/e2e/site.spec.mjs:162:1 › calculus lab: sums approach the exact area and the error is shown honestly
+[592/1215] [tablet] › tests/e2e/site.spec.mjs:178:1 › physics lab: complementary launch angles land at the same range
+[593/1215] [tablet] › tests/e2e/site.spec.mjs:192:1 › lab tabs follow the ARIA tabs pattern
+[594/1215] [tablet] › tests/e2e/site.spec.mjs:203:1 › theme button cycles device → light → dark and shares the settings cookie
+[595/1215] [tablet] › tests/e2e/site.spec.mjs:217:1 › small screens: the menu opens, closes with Escape, and nothing scrolls sideways
+[596/1215] [tablet] › tests/e2e/site.spec.mjs:234:1 › report an issue opens an accessible dialog and returns focus when closed
+[597/1215] [tablet] › tests/e2e/site.spec.mjs:247:1 › feedback form asks for a rating before sending
+[598/1215] [tablet] › tests/e2e/site.spec.mjs:255:1 › subject pages list their resources by topic with breadcrumbs
+[599/1215] [tablet] › tests/e2e/site.spec.mjs:263:1 › existing URLs and anchors keep working
+[600/1215] [tablet] › tests/e2e/site.spec.mjs:272:1 › launching a simulation from a card opens the lab itself
+[601/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/ opens from staging only, noindex, no ads
+[602/1215] [tablet] › tests/e2e/uil.spec.mjs:20:3 › UIL Practice start page › every contest card is in place, the level tabs switch, and loading moves nothing
+[603/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/explore/?q=heron opens from staging only, noindex, no ads
+[604/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/subjects/geometry/ opens from staging only, noindex, no ads
+[605/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/games/#hanoi opens from staging only, noindex, no ads
+[606/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/learn/ opens from staging only, noindex, no ads
+[607/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/learn/projectile-motion/ opens from staging only, noindex, no ads
+[608/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › geoproof.knovay.localhost/ opens from staging only, noindex, no ads
+[609/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › geoproof.knovay.localhost/LawOfCosines-Visual.html opens from staging only, noindex, no ads
+[610/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › physica.knovay.localhost/ opens from staging only, noindex, no ads
+[611/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › physica.knovay.localhost/projectile_simulator.html opens from staging only, noindex, no ads
+[612/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › calculo.knovay.localhost/ opens from staging only, noindex, no ads
+[613/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › calculo.knovay.localhost/newtons_method.html opens from staging only, noindex, no ads
+[614/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › uil.knovay.localhost/ opens from staging only, noindex, no ads
+[615/1215] [tablet] › tests/e2e/staging.spec.mjs:77:5 › staging copy › uil.knovay.localhost/number-sense/ opens from staging only, noindex, no ads
+[616/1215] [tablet] › tests/e2e/staging.spec.mjs:94:3 › staging copy › a guided lesson runs on the staging copy, and its links stay on staging
+[617/1215] [tablet] › tests/e2e/staging.spec.mjs:104:3 › staging copy › the shared strip moves between the five staging sites
+[618/1215] [tablet] › tests/e2e/staging.spec.mjs:119:3 › staging copy › the strip on phones: a search icon with its name, focus ring and touch area; scrolling when needed
+[619/1215] [tablet] › tests/e2e/staging.spec.mjs:156:3 › staging copy › search opens a staged lab, not production
+[620/1215] [tablet] › tests/e2e/staging.spec.mjs:165:3 › staging copy › issue reports are kept as test data: home page and GeoProof
+[621/1215] [tablet] › tests/e2e/staging.spec.mjs:179:3 › staging copy › robots.txt disallows everything and there is no sitemap
+[622/1215] [tablet] › tests/e2e/uil.spec.mjs:36:3 › UIL Practice start page › a remembered grades 2–8 level is shown from the first paint
+[623/1215] [tablet] › tests/e2e/uil.spec.mjs:47:1 › UIL post-generation check: every Knovay change is in place and the first-paint cards match what the page draws
+[624/1215] [tablet] › tests/e2e/uil.spec.mjs:59:3 › UIL Practice contest page › practice by topic: an answer is graded and counted
+[625/1215] [tablet] › tests/e2e/uil.spec.mjs:76:3 › UIL Practice contest page › the address picks the view: #test-guide opens the guide, #mock the mock test
+[626/1215] [tablet] › tests/e2e/uil.spec.mjs:85:3 › UIL Practice contest page › loading moves nothing on representative contest pages
+[627/1215] [tablet] › tests/e2e/visual.spec.mjs:6:3 › looks right: home
+[628/1215] [tablet] › tests/e2e/visual.spec.mjs:6:3 › looks right: explore
+[629/1215] [tablet] › tests/e2e/visual.spec.mjs:6:3 › looks right: subjects
+[630/1215] [tablet] › tests/e2e/visual.spec.mjs:6:3 › looks right: subject-mechanics
+[631/1215] [tablet] › tests/e2e/visual.spec.mjs:12:1 › looks right: dark homepage
+[632/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:15:1 › B1: partial derivatives exactly, the step h by keyboard, and the mixed partials that differ
+[633/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:33:1 › B2: the plane is a tangent plane only where differentiability is proved; √|xy| has partials but no plane
+[634/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:50:1 › B3: D_u f from the definition, the typed vector normalised, and directional derivatives without a gradient formula
+[635/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:65:1 › B4: the chain rule against the composite, through the cone tip; the Jacobian product; a singular point
+[636/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:84:1 › B5: the second-derivative test by eigenvalues, its inconclusive case, and a numerical search that claims nothing more
+[637/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:102:1 › B6: exact candidates on a rectangle; a typed function is "the largest value found", never a complete list
+[638/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:113:1 › B7: the Lagrange solutions exactly, λ as a rate, and the cusp the method misses
+[639/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:132:1 › 3B.1, B7: the scaled review case gives exactly two solutions and no singular points
+[640/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:145:1 › 3B.1, B6 and B7: "Calculating…" while the worker runs; the newest example wins; a curve of solutions is unconfirmed
+[641/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:167:1 › 3B.1: without workers, B6 and B7 compute the same results on the page
+[642/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:179:1 › the three new activities: nothing done on opening, answers not shown while a task asks for them, progress local
+[643/1215] [tablet] › tests/e2e/calc3d-3b.spec.mjs:198:1 › reduced motion: the new explorers draw and answer without animation
+[644/1215] [tablet] › tests/e2e/calc3d-3c.spec.mjs:21:1 › C1: Riemann sums exactly, the integral exactly, midpoint sums of a plane, and a link
+[645/1215] [tablet] › tests/e2e/calc3d-3c.spec.mjs:38:1 › C2: both orders agree on the same region; the swapped letters do not; Fubini's counterexample is refused
+[646/1215] [tablet] › tests/e2e/calc3d-3c.spec.mjs:56:1 › C3: the factor r, the area without it, a cardioid exactly, and the polar cell by keyboard
+[647/1215] [tablet] › tests/e2e/calc3d-3c.spec.mjs:71:1 › C4: a tetrahedron in six orders, a wedge that gives 1/3 in every order, and a link to another order
+[648/1215] [tablet] › tests/e2e/calc3d-3c.spec.mjs:85:1 › C5: the factor in dV, the integral without it, the ice-cream cone, and the systems by keyboard
+[649/1215] [tablet] › tests/e2e/calc3d-3c.spec.mjs:98:1 › C6: the Jacobian, a fold that covers its image twice, and the link to Linearia for a linear map
+[650/1215] [tablet] › tests/e2e/calc3d-3c.spec.mjs:122:1 › C7: an exact centre of mass, symmetry stated and checked, a half ball, and a link
+[651/1215] [tablet] › tests/e2e/calc3d-3c.spec.mjs:138:1 › Cancel: a long numerical integral stops when cancelled and never reports back
+[652/1215] [tablet] › tests/e2e/calc3d-3c.spec.mjs:157:1 › the 3C activities: progress in Calculo 3D's own store, tasks only from the learner's actions
+[653/1215] [tablet] › tests/e2e/calc3d-3c.spec.mjs:171:1 › 3C.1: scale badge, C7 labels, C6 image fill, the ball hint, and result notes as a list
+[654/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:20:1 › the lab has exactly the twenty-two explorers A1–A8, B1–B7 and C1–C7 of the specifications, in pathway order
+[655/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:31:3 › jacobian-transformations (flat maps): draws both maps, fills its readouts and descriptions, no errors
+[656/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › coordinates-distance (ogl): draws, fills its readouts and description, no errors
+[657/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › traces-quadrics (ogl): draws, fills its readouts and description, no errors
+[658/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › functions-of-two-variables (ogl): draws, fills its readouts and description, no errors
+[659/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › contour-maps (ogl): draws, fills its readouts and description, no errors
+[660/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › space-curves (ogl): draws, fills its readouts and description, no errors
+[661/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangents-arc-length (ogl): draws, fills its readouts and description, no errors
+[662/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › velocity-curvature (ogl): draws, fills its readouts and description, no errors
+[663/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical (ogl): draws, fills its readouts and description, no errors
+[664/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › partial-derivatives (ogl): draws, fills its readouts and description, no errors
+[665/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangent-planes (ogl): draws, fills its readouts and description, no errors
+[666/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › gradient-directional (ogl): draws, fills its readouts and description, no errors
+[667/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › multivariable-chain-rule (ogl): draws, fills its readouts and description, no errors
+[668/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › hessian-critical-points (ogl): draws, fills its readouts and description, no errors
+[669/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › extreme-values (ogl): draws, fills its readouts and description, no errors
+[670/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › lagrange-multipliers (ogl): draws, fills its readouts and description, no errors
+[671/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › double-integrals-volume (ogl): draws, fills its readouts and description, no errors
+[672/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › iterated-integrals (ogl): draws, fills its readouts and description, no errors
+[673/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › polar-double-integrals (ogl): draws, fills its readouts and description, no errors
+[674/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › triple-integrals (ogl): draws, fills its readouts and description, no errors
+[675/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical-integrals (ogl): draws, fills its readouts and description, no errors
+[676/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › mass-centre-of-mass (ogl): draws, fills its readouts and description, no errors
+[677/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › coordinates-distance (canvas): draws, fills its readouts and description, no errors
+[678/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › functions-of-two-variables (canvas): draws, fills its readouts and description, no errors
+[679/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › traces-quadrics (canvas): draws, fills its readouts and description, no errors
+[680/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › contour-maps (canvas): draws, fills its readouts and description, no errors
+[681/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › space-curves (canvas): draws, fills its readouts and description, no errors
+[682/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangents-arc-length (canvas): draws, fills its readouts and description, no errors
+[683/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › velocity-curvature (canvas): draws, fills its readouts and description, no errors
+[684/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical (canvas): draws, fills its readouts and description, no errors
+[685/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › partial-derivatives (canvas): draws, fills its readouts and description, no errors
+[686/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangent-planes (canvas): draws, fills its readouts and description, no errors
+[687/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › gradient-directional (canvas): draws, fills its readouts and description, no errors
+[688/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › multivariable-chain-rule (canvas): draws, fills its readouts and description, no errors
+[689/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › hessian-critical-points (canvas): draws, fills its readouts and description, no errors
+[690/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › extreme-values (canvas): draws, fills its readouts and description, no errors
+[691/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › lagrange-multipliers (canvas): draws, fills its readouts and description, no errors
+[692/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › double-integrals-volume (canvas): draws, fills its readouts and description, no errors
+[693/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › iterated-integrals (canvas): draws, fills its readouts and description, no errors
+[694/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › polar-double-integrals (canvas): draws, fills its readouts and description, no errors
+[695/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › triple-integrals (canvas): draws, fills its readouts and description, no errors
+[696/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical-integrals (canvas): draws, fills its readouts and description, no errors
+[697/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › mass-centre-of-mass (canvas): draws, fills its readouts and description, no errors
+[698/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:63:1 › A1: exact distances, keyboard drag of P, and an investigation saved only in the lab's store
+[699/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:80:1 › A2: the domain of a typed function, a hole above the origin, and links
+[700/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:92:1 › A3: one sign turns one sheet into two, by keyboard, with exact traces
+[701/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:106:1 › A4: the saddle level found from the map by keyboard; a level surface computed in the background, cancellable
+[702/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:129:1 › A5–A7: reparametrization, the tangent, and a frame that is undefined where κ = 0
+[703/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:148:1 › A8: tabs by keyboard, undefined angles, and the ice-cream cone
+[704/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:166:1 › the activities: progress in Calculo 3D's own store, tasks only from the learner's actions
+[705/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:182:1 › phone width: no Calculo 3D page is wider than the screen
+[706/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/coordinates-distance/
+[707/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/coordinates-distance/
+[708/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/functions-of-two-variables/
+[709/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/functions-of-two-variables/
+[710/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/traces-quadrics/
+[711/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/traces-quadrics/
+[712/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/contour-maps/
+[713/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/contour-maps/
+[714/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/space-curves/
+[715/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/space-curves/
+[716/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/tangents-arc-length/
+[717/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/tangents-arc-length/
+[718/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/velocity-curvature/
+[719/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/velocity-curvature/
+[720/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/cylindrical-spherical/
+[721/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/cylindrical-spherical/
+[722/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/partial-derivatives/
+[723/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/partial-derivatives/
+[724/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/tangent-planes/
+[725/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/tangent-planes/
+[726/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/gradient-directional/
+[727/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/gradient-directional/
+[728/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/multivariable-chain-rule/
+[729/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/multivariable-chain-rule/
+[730/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/hessian-critical-points/
+[731/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/hessian-critical-points/
+[732/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/extreme-values/
+[733/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/extreme-values/
+[734/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/lagrange-multipliers/
+[735/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/lagrange-multipliers/
+[736/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/double-integrals-volume/
+[737/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/double-integrals-volume/
+[738/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/iterated-integrals/
+[739/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/iterated-integrals/
+[740/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/polar-double-integrals/
+[741/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/polar-double-integrals/
+[742/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/triple-integrals/
+[743/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/triple-integrals/
+[744/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/cylindrical-spherical-integrals/
+[745/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/cylindrical-spherical-integrals/
+[746/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/jacobian-transformations/
+[747/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/jacobian-transformations/
+[748/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/mass-centre-of-mass/
+[749/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/mass-centre-of-mass/
+[750/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/
+[751/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/
+[752/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/read-the-mountain/
+[753/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/read-the-mountain/
+[754/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/ride-the-helix/
+[755/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/ride-the-helix/
+[756/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/walk-uphill-fastest/
+[757/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/walk-uphill-fastest/
+[758/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/is-it-a-saddle/
+[759/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/is-it-a-saddle/
+[760/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/best-box-on-a-budget/
+[761/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/best-box-on-a-budget/
+[762/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/turn-the-order-around/
+[763/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/turn-the-order-around/
+[764/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/unwrap-the-disc/
+[765/1215] [tablet] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/unwrap-the-disc/
+[766/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › surface: draws, fills its readouts, and runs no loop when still
+[767/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › tangent-plane: draws, fills its readouts, and runs no loop when still
+[768/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › contour-map: draws, fills its readouts, and runs no loop when still
+[769/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › space-curve: draws, fills its readouts, and runs no loop when still
+[770/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › vector-field: draws, fills its readouts, and runs no loop when still
+[771/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › surface: draws, fills its readouts, and runs no loop when still
+[772/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › tangent-plane: draws, fills its readouts, and runs no loop when still
+[773/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › contour-map: draws, fills its readouts, and runs no loop when still
+[774/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › space-curve: draws, fills its readouts, and runs no loop when still
+[775/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › vector-field: draws, fills its readouts, and runs no loop when still
+[776/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › surface: draws, fills its readouts, and runs no loop when still
+[777/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › tangent-plane: draws, fills its readouts, and runs no loop when still
+[778/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › contour-map: draws, fills its readouts, and runs no loop when still
+[779/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › space-curve: draws, fills its readouts, and runs no loop when still
+[780/1215] [tablet] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › vector-field: draws, fills its readouts, and runs no loop when still
+[781/1215] [tablet] › tests/e2e/calc3d.spec.mjs:40:1 › keyboard: arrows turn the view, + and − zoom, 0 resets, and each change is announced
+[782/1215] [tablet] › tests/e2e/calc3d.spec.mjs:55:1 › a draggable point moves by keyboard and by mouse, and its values follow, exactly
+[783/1215] [tablet] › tests/e2e/calc3d.spec.mjs:69:1 › picking: clicking the surface puts the probe where the click lands
+[784/1215] [tablet] › tests/e2e/calc3d.spec.mjs:78:1 › touch: one pointer turns, two pointers pinch to zoom
+[785/1215] [tablet] › tests/e2e/calc3d.spec.mjs:95:1 › WebGL context loss: the view is rebuilt from its scene when the context comes back
+[786/1215] [tablet] › tests/e2e/calc3d.spec.mjs:109:1 › WebGL context loss that is never restored: the view falls back to Canvas 2D and says so
+[787/1215] [tablet] › tests/e2e/calc3d.spec.mjs:120:1 › no WebGL at all: Canvas 2D from the start, with the note
+[788/1215] [tablet] › tests/e2e/calc3d.spec.mjs:128:1 › WebGL 1 only: OGL still draws with WebGL; three.js 0.187 cannot and the view falls back to Canvas 2D
+[789/1215] [tablet] › tests/e2e/calc3d.spec.mjs:137:1 › a hidden tab draws nothing, and draws once when shown again
+[790/1215] [tablet] › tests/e2e/calc3d.spec.mjs:149:1 › creating and destroying views repeatedly leaks no WebGL contexts or memory
+[791/1215] [tablet] › tests/e2e/calc3d.spec.mjs:170:1 › shared links: a valid link is used; an invalid or hostile one is refused with a message and changes nothing
+[792/1215] [tablet] › tests/e2e/calc3d.spec.mjs:182:1 › derivatives page: every table filled, every kind of result shown, no page errors
+[793/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: surface
+[794/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: tangent-plane
+[795/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: contour-map
+[796/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: space-curve
+[797/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: vector-field
+[798/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: derivatives
+[799/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: reference lab hub
+[800/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: surface
+[801/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: tangent-plane
+[802/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: contour-map
+[803/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: space-curve
+[804/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: vector-field
+[805/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: derivatives
+[806/1215] [tablet] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: reference lab hub
+[807/1215] [tablet] › tests/e2e/calc3d.spec.mjs:209:1 › device check page (3B.1): describes the device, warns without WebGL, checks a route page, and gives a summary and a JSON report
+[808/1215] [tablet] › tests/e2e/calc3d.spec.mjs:234:1 › device check page, copy mode (a claude.ai copy): pages tried in a frame on the page; the results file saved through the host, or shown as text
+[809/1215] [tablet] › tests/e2e/calc3d.spec.mjs:270:1 › derivative existence: the tangent plane is drawn only where f is shown to be differentiable; the existence table is filled
+[810/1215] [tablet] › tests/e2e/calc3d.spec.mjs:295:1 › contour map: the level curves on the surface can be hidden (for the Canvas fallback, where hidden ones show)
+[811/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /
+[812/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /explore/
+[813/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /explore/?q=electric+field
+[814/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /explore/?q=eigenvectors
+[815/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /subjects/
+[816/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /subjects/geometry/
+[817/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /subjects/academic-competitions/
+[818/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /about/
+[819/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › light theme › no serious or critical violations on /about/technology/
+[820/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /
+[821/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /explore/
+[822/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /explore/?q=electric+field
+[823/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /explore/?q=eigenvectors
+[824/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /subjects/
+[825/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /subjects/geometry/
+[826/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /subjects/academic-competitions/
+[827/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /about/
+[828/1215] [mobile] › tests/e2e/a11y.spec.mjs:16:7 › dark theme › no serious or critical violations on /about/technology/
+[829/1215] [mobile] › tests/e2e/a11y.spec.mjs:29:1 › each lab tab panel passes too
+[830/1215] [mobile] › tests/e2e/a11y.spec.mjs:40:1 › focus is always visible when tabbing through the homepage header
+[831/1215] [mobile] › tests/e2e/analytics.spec.mjs:8:3 › analytics foundation › off by default: no events kept, no requests
+[832/1215] [mobile] › tests/e2e/analytics.spec.mjs:16:3 › analytics foundation › debug mode: search and selection recorded without the query text
+[833/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /explore/ declares the policy and loads without violations
+[834/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /subjects/ declares the policy and loads without violations
+[835/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /subjects/geometry/ declares the policy and loads without violations
+[836/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /subjects/mechanics/ declares the policy and loads without violations
+[837/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/ declares the policy and loads without violations
+[838/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/pythagorean-theorem/ declares the policy and loads without violations
+[839/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/projectile-motion/#experiment declares the policy and loads without violations
+[840/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/riemann-sums/#explore declares the policy and loads without violations
+[841/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/ declares the policy and loads without violations
+[842/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/vectors-span/ declares the policy and loads without violations
+[843/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/matrix-transformations/ declares the policy and loads without violations
+[844/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/row-reduction/ declares the policy and loads without violations
+[845/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/matrices-as-transformations/#explore declares the policy and loads without violations
+[846/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/fundamental-subspaces/ declares the policy and loads without violations
+[847/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/eigenvalues-eigenvectors/ declares the policy and loads without violations
+[848/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/composition-inverses/ declares the policy and loads without violations
+[849/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /linear-algebra/change-of-basis/ declares the policy and loads without violations
+[850/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/where-does-the-dimension-go/#explore declares the policy and loads without violations
+[851/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/discover-an-eigenvector/#explore declares the policy and loads without violations
+[852/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/does-order-matter/#explore declares the policy and loads without violations
+[853/1215] [mobile] › tests/e2e/csp.spec.mjs:20:5 › Content Security Policy › /learn/a-new-coordinate-system/#explore declares the policy and loads without violations
+[854/1215] [mobile] › tests/e2e/csp.spec.mjs:33:3 › Content Security Policy › search, filters, theme switch and an issue report all work under the policy
+[855/1215] [mobile] › tests/e2e/csp.spec.mjs:50:3 › Content Security Policy › the policy blocks an injected inline script (it is enforced, not decorative)
+[856/1215] [mobile] › tests/e2e/feedback.spec.mjs:34:3 › issue report and survey (mock Firestore) › a report is sent once, with the same fields as before, and confirmed
+[857/1215] [mobile] › tests/e2e/feedback.spec.mjs:61:3 › issue report and survey (mock Firestore) › repeated clicks on Send report send only once
+[858/1215] [mobile] › tests/e2e/feedback.spec.mjs:48:3 › issue report and survey (mock Firestore) › the survey sends rating, message and email, then thanks the person
+[859/1215] [mobile] › tests/e2e/feedback.spec.mjs:71:3 › issue report and survey (mock Firestore) › repeated clicks on the survey send only once
+[860/1215] [mobile] › tests/e2e/feedback.spec.mjs:80:3 › issue report and survey (mock Firestore) › invalid input is explained and nothing is sent
+[861/1215] [mobile] › tests/e2e/feedback.spec.mjs:96:3 › issue report and survey (mock Firestore) › a refusal from the server is reported, and the person can try again
+[862/1215] [mobile] › tests/e2e/feedback.spec.mjs:108:3 › issue report and survey (mock Firestore) › if the sending service cannot load, nothing is sent and the person is told
+[863/1215] [mobile] › tests/e2e/feedback.spec.mjs:117:3 › issue report and survey (mock Firestore) › offline: nothing is attempted and the message says so
+[864/1215] [mobile] › tests/e2e/feedback.spec.mjs:127:3 › issue report and survey (mock Firestore) › slow: "still sending", then an honest "not confirmed", and a late success still shows
+[865/1215] [mobile] › tests/e2e/feedback.spec.mjs:158:3 › real Firebase SDK 10.12.2 (no network to Firestore) › the real SDK loads lazily, exposes what kv-feedback.js calls, and an unreachable server ends in "not confirmed"
+[866/1215] [mobile] › tests/e2e/feedback.spec.mjs:138:3 › issue report and survey (mock Firestore) › staging pages keep submissions as test data and never load Firebase
+[867/1215] [mobile] › tests/e2e/home-video.spec.mjs:5:1 › the introduction video: only the poster at load; plays from knovay.com with captions
+[868/1215] [mobile] › tests/e2e/home-video.spec.mjs:32:1 › the introduction video fits every screen: 16:9, inside the page width
+[869/1215] [mobile] › tests/e2e/home.spec.mjs:9:3 › header › the Labs menu opens, lists the six labs, closes on Escape and returns focus
+[870/1215] [mobile] › tests/e2e/home.spec.mjs:26:3 › header › tabbing out of the open Labs menu closes it
+[871/1215] [mobile] › tests/e2e/home.spec.mjs:35:3 › header › on small screens the menu shows every destination, labs and Settings included
+[872/1215] [mobile] › tests/e2e/home.spec.mjs:44:3 › header › the same header is on every generated page, with the current section marked
+[873/1215] [mobile] › tests/e2e/home.spec.mjs:54:3 › homepage › the hero shows one demonstration at a time, switched by its tabs
+[874/1215] [mobile] › tests/e2e/home.spec.mjs:67:3 › homepage › the calls to action go where they say
+[875/1215] [mobile] › tests/e2e/home.spec.mjs:73:3 › homepage › every lab panel links to its lab and to real resources
+[876/1215] [mobile] › tests/e2e/home.spec.mjs:85:3 › homepage › flagship cards: preview, level, concepts, and a working "Behind the mathematics" link
+[877/1215] [mobile] › tests/e2e/home.spec.mjs:100:3 › homepage › the feedback invitation opens into the form by click, by keyboard and from a #feedback link
+[878/1215] [mobile] › tests/e2e/home.spec.mjs:117:3 › responsive layout › no page scrolls sideways at any of the eight checked widths
+[879/1215] [mobile] › tests/e2e/home.spec.mjs:132:3 › responsive layout › touch targets in the header and lab panels are at least 40 px tall on phones
+[880/1215] [mobile] › tests/e2e/labs.spec.mjs:15:3 › lab controls › Physica sliders say their unit, and the spoken value follows the slider
+[881/1215] [mobile] › tests/e2e/labs.spec.mjs:24:3 › lab controls › GeoProof diagram is reachable and operable from the keyboard
+[882/1215] [mobile] › tests/e2e/labs.spec.mjs:35:3 › lab controls › ε–δ: the reported largest δ really works (x², c = 1, ε = 0.6)
+[883/1215] [mobile] › tests/e2e/labs.spec.mjs:41:3 › lab controls › 3-D pages use the self-hosted three.js and draw (or explain why not)
+[884/1215] [mobile] › tests/e2e/labs.spec.mjs:53:3 › resilience › Physica works when Firebase cannot load: light theme, Labs menu, copy link
+[885/1215] [mobile] › tests/e2e/labs.spec.mjs:65:3 › Math Games › deep links open the game; pegs and cells have names
+[886/1215] [mobile] › tests/e2e/labs.spec.mjs:73:3 › Math Games › the page is visible after load (font gate releases)
+[887/1215] [mobile] › tests/e2e/labs.spec.mjs:81:3 › UIL Practice › a contest page loads with the Knovay labs menu and report button
+[888/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/LawOfCosines-Visual.html
+[889/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/StarAngleSum-Visual.html
+[890/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/ArchimedesRatio-Visual.html
+[891/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: geoproof.knovay.com/paths.html
+[892/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: physica.knovay.com/projectile_simulator.html
+[893/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: physica.knovay.com/orbital_simulator.html
+[894/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: calculo.knovay.com/epsilon_delta.html
+[895/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: calculo.knovay.com/newtons_method.html
+[896/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: /games/#hanoi
+[897/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: /games/#mines
+[898/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: /games/#equation
+[899/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, light theme › no serious or critical violations: uil.knovay.com/number-sense/
+[900/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/LawOfCosines-Visual.html
+[901/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/StarAngleSum-Visual.html
+[902/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/ArchimedesRatio-Visual.html
+[903/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: geoproof.knovay.com/paths.html
+[904/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: physica.knovay.com/projectile_simulator.html
+[905/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: physica.knovay.com/orbital_simulator.html
+[906/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: calculo.knovay.com/epsilon_delta.html
+[907/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: calculo.knovay.com/newtons_method.html
+[908/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: /games/#hanoi
+[909/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: /games/#mines
+[910/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: /games/#equation
+[911/1215] [mobile] › tests/e2e/labs.spec.mjs:103:7 › lab pages, dark theme › no serious or critical violations: uil.knovay.com/number-sense/
+[912/1215] [mobile] › tests/e2e/learn.spec.mjs:20:3 › Pythagorean theorem lesson › a complete walk-through: predict, explore, experiment, observe, practise, master
+[913/1215] [mobile] › tests/e2e/learn.spec.mjs:125:3 › projectile and Riemann lessons › projectile: launches, kept paths, the angle table and the height challenge
+[914/1215] [mobile] › tests/e2e/learn.spec.mjs:153:3 › projectile and Riemann lessons › Riemann: exact errors, the comparison table and the shape of the function
+[915/1215] [mobile] › tests/e2e/learn.spec.mjs:171:3 › progress storage › damaged saved progress is set aside with a notice, and the lesson still works
+[916/1215] [mobile] › tests/e2e/learn.spec.mjs:182:3 › progress storage › export, import (merge) and erase on /learn/
+[917/1215] [mobile] › tests/e2e/learn.spec.mjs:206:5 › accessibility › lessons and /learn/ have no serious or critical axe issues (light)
+[918/1215] [mobile] › tests/e2e/learn.spec.mjs:206:5 › accessibility › lessons and /learn/ have no serious or critical axe issues (dark)
+[919/1215] [mobile] › tests/e2e/learn.spec.mjs:218:3 › accessibility › phone: no serious or critical axe issues on the stages with formulas and tables
+[920/1215] [mobile] › tests/e2e/learn.spec.mjs:228:3 › accessibility › keyboard only: move between stages, use the simulation, answer a question
+[921/1215] [mobile] › tests/e2e/learn.spec.mjs:262:3 › accessibility › reduced motion: a launch lands at once instead of animating
+[922/1215] [mobile] › tests/e2e/learn.spec.mjs:274:3 › accessibility › nothing scrolls sideways on a phone, and the sim fits
+[923/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:29:3 › Matrix transformations (flagship) › the drawing agrees with the entries, the determinant and the orientation
+[924/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:56:3 › Matrix transformations (flagship) › singular, nearly singular and approximate matrices are described honestly
+[925/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:109:3 › Matrix transformations (flagship) › keyboard: move the column tips with arrow keys; investigations count only the learner
+[926/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:133:3 › Matrix transformations (flagship) › reduced motion: Play jumps straight to the result
+[927/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:147:3 › Vectors, span and linear combinations › the combination arrow is a·u + b·v; dependent vectors span a line; targets are reached exactly
+[928/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:178:3 › Vectors, span and linear combinations › in space: a plane with its equation, a line, all of space; the view turns from the keyboard
+[929/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:205:3 › Gaussian elimination and RREF › learner row operations, undo and redo, echelon checks, and a contradiction
+[930/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:228:3 › Gaussian elimination and RREF › automatic steps reach the engine's RREF, and do not count as the learner's
+[931/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:265:3 › Lab pages on every screen › no sideways scrolling on phones
+[932/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:279:5 › Lab pages on every screen › axe: no serious or critical issues (light)
+[933/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:279:5 › Lab pages on every screen › axe: no serious or critical issues (dark)
+[934/1215] [mobile] › tests/e2e/linear-algebra.spec.mjs:303:3 › Lab pages on every screen › the hub lists the explorers, says the lab is not complete, and the Labs menu names Linearia
+[935/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:25:3 › Eigenvalues and eigenvectors › at an eigen-direction A·v is drawn on the line of v; complex cases draw no eigen-line; the zero vector is refused
+[936/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:47:3 › Eigenvalues and eigenvectors › an irrational example stays exact and symbolic; a link loads the matrix; a bad link is refused
+[937/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:62:3 › The four fundamental subspaces › rank + nullity = n for every example; the subspaces in each picture are at right angles
+[938/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[939/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:92:3 › Composition and inverses › each panel shows the product it names; the orders differ; determinants multiply; undo restores
+[940/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:117:3 › Change of basis and diagonalization › coordinates rebuild v; a dependent basis is refused; the eigenbasis makes [A]_B diagonal
+[941/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:136:3 › Links, the pathway and the interface › the flagship sends its exact matrix to the other explorers, and reads a link itself
+[942/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:152:3 › Links, the pathway and the interface › the hub shows the whole pathway and every explorer, and still says Linearia is not complete
+[943/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:166:3 › Links, the pathway and the interface › secondary readouts collapse on phones but stay open on desktop; Reset restores the start
+[944/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:188:3 › The new pages on every screen › no sideways scrolling on phones, 320 to 412 px
+[945/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:203:5 › The new pages: accessibility checks › axe: no serious or critical issues on the new pages (light)
+[946/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:203:5 › The new pages: accessibility checks › axe: no serious or critical issues on the new pages (dark)
+[947/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:229:3 › Linearia guided activities › Where does the dimension go? Tasks need the learner, the table counts ranks, and the mastery check passes only on right answers
+[948/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:272:3 › Linearia guided activities › Discover an eigenvector: positive, negative, zero, and none; the drawn line turns green only on an exact hit
+[949/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:295:3 › Linearia guided activities › Does order matter? The other order stays hidden until the learner shows it; determinants multiply in the table
+[950/1215] [mobile] › tests/e2e/linearia-2c.spec.mjs:316:3 › Linearia guided activities › A new coordinate system: v never moves, a dependent basis has no coordinates, and only eigenvectors diagonalize
+[951/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:35:3 › Orthogonality and projections › in the plane: p lies on the line, r is at a right angle, and the numbers are exact
+[952/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:59:3 › Orthogonality and projections › in space: a plane, dependent spanning vectors, approximate entries with a warning
+[953/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:79:3 › Orthogonality and projections › investigations complete only from the learner; an oblique projection is idempotent but not symmetric
+[954/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:102:3 › Orthogonality and projections › links: out to Gram–Schmidt with the exact spanning vectors, in from a hash, and bad links refused
+[955/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:120:3 › Gram–Schmidt and QR › manual steps end in an exact A = QR with radicals; Previous goes back
+[956/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:142:3 › Gram–Schmidt and QR › Play runs the steps by itself and can be paused
+[957/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:159:3 › Gram–Schmidt and QR › dependent and zero columns are skipped, never divided by, and the QR is not called unique
+[958/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:181:3 › Gram–Schmidt and QR › investigations need the learner; the comparison shows classical Gram–Schmidt losing orthogonality
+[959/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:205:3 › Least squares › fitting data: an exact line, its residuals, keyboard moves and Delete
+[960/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:231:3 › Least squares › non-unique fits are named and answered with the minimum-norm solution; a parabola never does worse
+[961/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:250:3 › Least squares › data far from 0: κ(AᵀA) = κ(A)², and the floating-point normal equations lose accuracy that QR keeps
+[962/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:264:3 › Least squares › the geometry view: x̂, the residual at a right angle, b in the column space, dependent columns, links
+[963/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:295:3 › The singular value decomposition › 2 × 2: exact σ, the semi-axes drawn as σᵢuᵢ, and the three steps
+[964/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:317:3 › The singular value decomposition › rank, repeated σ, the zero matrix and rectangular sizes are reported honestly
+[965/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:353:3 › Low-rank approximation › the picture: computed in a worker; errors from σ agree with A − Aₖ; storage; noise
+[966/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:371:3 › Low-rank approximation › your own image is read in the browser only, and a non-image is refused
+[967/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:386:3 › Low-rank approximation › image safety: huge, damaged and repeated files, rapid switching, Stop (release review)
+[968/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:419:5 › Low-rank approximation › without a working background thread (no Web Workers) the picture is reduced and the page stays usable
+[969/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:419:5 › Low-rank approximation › without a working background thread (a worker that fails) the picture is reduced and the page stays usable
+[970/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:437:3 › Low-rank approximation › matrix mode: Eckart–Young errors checked directly, exact at the rank, the zero matrix, ties flagged
+[971/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:464:3 › Determinants and volume in three dimensions › exact det three ways, orientation, and the collapse to a plane, a line and a point
+[972/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:497:3 › Determinants and volume in three dimensions › a rank-2 cube image is a hexagon when the three columns have different directions (release review)
+[973/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:514:3 › The Linearia hub and pathway (Milestone 2D) › grouped quick-launch with the three flagships, the 14-step pathway, and "continue" from this browser only
+[974/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:539:3 › The Linearia hub and pathway (Milestone 2D) › §13 links: subspaces to projections and least squares, transformations to the SVD
+[975/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:567:3 › Linearia guided activities (Milestone 2D) › How close can you get? Only the exact closest point and the exact best lines complete the tasks; mastery needs right answers
+[976/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:612:3 › Linearia guided activities (Milestone 2D) › Undo the tilt: one exact Gram–Schmidt step, normalizing, order, dependence, and rounding in three methods
+[977/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:639:3 › Linearia guided activities (Milestone 2D) › When volume disappears: height, shear, mirror, flat, scale and line, each from the learner
+[978/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:660:3 › Linearia guided activities (Milestone 2D) › Which directions matter most? Only the exact extreme directions count; eigen-directions are different; pictures rebuild
+[979/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:687:3 › Milestone 2D pages on every screen › every id is unique, and every aria reference points to one element
+[980/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:704:3 › Milestone 2D pages on every screen › no sideways scrolling on phones, 320 to 412 px
+[981/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:721:5 › Milestone 2D pages: accessibility checks › axe: no serious or critical issues (light)
+[982/1215] [mobile] › tests/e2e/linearia-2d.spec.mjs:721:5 › Milestone 2D pages: accessibility checks › axe: no serious or critical issues (dark)
+[983/1215] [mobile] › tests/e2e/site.spec.mjs:7:1 › homepage renders the essentials with no script errors
+[984/1215] [mobile] › tests/e2e/site.spec.mjs:34:1 › the Firebase SDK is not downloaded until someone sends feedback
+[985/1215] [mobile] › tests/e2e/site.spec.mjs:39:1 › hero search suggests as you type and opens the chosen result
+[986/1215] [mobile] › tests/e2e/site.spec.mjs:54:1 › search forgives typos and shows a clear message for planned topics
+[987/1215] [mobile] › tests/e2e/site.spec.mjs:70:1 › pressing Enter without choosing a suggestion opens Explore with that query, and it is remembered
+[988/1215] [mobile] › tests/e2e/site.spec.mjs:84:1 › search palette: "/" opens it, Escape closes it and focus returns
+[989/1215] [mobile] › tests/e2e/site.spec.mjs:97:1 › search button opens the palette on every viewport
+[990/1215] [mobile] › tests/e2e/site.spec.mjs:104:1 › explore: deep links restore query and filters, and filter changes update the URL
+[991/1215] [mobile] › tests/e2e/site.spec.mjs:116:1 › explore: no-results state offers a way out
+[992/1215] [mobile] › tests/e2e/site.spec.mjs:125:3 › without JavaScript › explore still lists every resource
+[993/1215] [mobile] › tests/e2e/site.spec.mjs:129:3 › without JavaScript › the hero search box submits to Explore
+[994/1215] [mobile] › tests/e2e/site.spec.mjs:137:1 › geometry lab: dragging a corner changes the angles but never the 180° total
+[995/1215] [mobile] › tests/e2e/site.spec.mjs:152:1 › geometry lab works from the keyboard
+[996/1215] [mobile] › tests/e2e/site.spec.mjs:162:1 › calculus lab: sums approach the exact area and the error is shown honestly
+[997/1215] [mobile] › tests/e2e/site.spec.mjs:178:1 › physics lab: complementary launch angles land at the same range
+[998/1215] [mobile] › tests/e2e/site.spec.mjs:192:1 › lab tabs follow the ARIA tabs pattern
+[999/1215] [mobile] › tests/e2e/site.spec.mjs:203:1 › theme button cycles device → light → dark and shares the settings cookie
+[1000/1215] [mobile] › tests/e2e/site.spec.mjs:217:1 › small screens: the menu opens, closes with Escape, and nothing scrolls sideways
+[1001/1215] [mobile] › tests/e2e/site.spec.mjs:234:1 › report an issue opens an accessible dialog and returns focus when closed
+[1002/1215] [mobile] › tests/e2e/site.spec.mjs:247:1 › feedback form asks for a rating before sending
+[1003/1215] [mobile] › tests/e2e/site.spec.mjs:255:1 › subject pages list their resources by topic with breadcrumbs
+[1004/1215] [mobile] › tests/e2e/site.spec.mjs:263:1 › existing URLs and anchors keep working
+[1005/1215] [mobile] › tests/e2e/site.spec.mjs:272:1 › launching a simulation from a card opens the lab itself
+[1006/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/ opens from staging only, noindex, no ads
+[1007/1215] [mobile] › tests/e2e/uil.spec.mjs:20:3 › UIL Practice start page › every contest card is in place, the level tabs switch, and loading moves nothing
+[1008/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/explore/?q=heron opens from staging only, noindex, no ads
+[1009/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/subjects/geometry/ opens from staging only, noindex, no ads
+[1010/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/games/#hanoi opens from staging only, noindex, no ads
+[1011/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/learn/ opens from staging only, noindex, no ads
+[1012/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › knovay.localhost/learn/projectile-motion/ opens from staging only, noindex, no ads
+[1013/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › geoproof.knovay.localhost/ opens from staging only, noindex, no ads
+[1014/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › geoproof.knovay.localhost/LawOfCosines-Visual.html opens from staging only, noindex, no ads
+[1015/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › physica.knovay.localhost/ opens from staging only, noindex, no ads
+[1016/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › physica.knovay.localhost/projectile_simulator.html opens from staging only, noindex, no ads
+[1017/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › calculo.knovay.localhost/ opens from staging only, noindex, no ads
+[1018/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › calculo.knovay.localhost/newtons_method.html opens from staging only, noindex, no ads
+[1019/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › uil.knovay.localhost/ opens from staging only, noindex, no ads
+[1020/1215] [mobile] › tests/e2e/staging.spec.mjs:77:5 › staging copy › uil.knovay.localhost/number-sense/ opens from staging only, noindex, no ads
+[1021/1215] [mobile] › tests/e2e/staging.spec.mjs:94:3 › staging copy › a guided lesson runs on the staging copy, and its links stay on staging
+[1022/1215] [mobile] › tests/e2e/staging.spec.mjs:104:3 › staging copy › the shared strip moves between the five staging sites
+[1023/1215] [mobile] › tests/e2e/staging.spec.mjs:119:3 › staging copy › the strip on phones: a search icon with its name, focus ring and touch area; scrolling when needed
+[1024/1215] [mobile] › tests/e2e/staging.spec.mjs:156:3 › staging copy › search opens a staged lab, not production
+[1025/1215] [mobile] › tests/e2e/staging.spec.mjs:165:3 › staging copy › issue reports are kept as test data: home page and GeoProof
+[1026/1215] [mobile] › tests/e2e/staging.spec.mjs:179:3 › staging copy › robots.txt disallows everything and there is no sitemap
+[1027/1215] [mobile] › tests/e2e/uil.spec.mjs:36:3 › UIL Practice start page › a remembered grades 2–8 level is shown from the first paint
+[1028/1215] [mobile] › tests/e2e/uil.spec.mjs:47:1 › UIL post-generation check: every Knovay change is in place and the first-paint cards match what the page draws
+[1029/1215] [mobile] › tests/e2e/uil.spec.mjs:59:3 › UIL Practice contest page › practice by topic: an answer is graded and counted
+[1030/1215] [mobile] › tests/e2e/uil.spec.mjs:76:3 › UIL Practice contest page › the address picks the view: #test-guide opens the guide, #mock the mock test
+[1031/1215] [mobile] › tests/e2e/uil.spec.mjs:85:3 › UIL Practice contest page › loading moves nothing on representative contest pages
+[1032/1215] [mobile] › tests/e2e/visual.spec.mjs:6:3 › looks right: home
+[1033/1215] [mobile] › tests/e2e/visual.spec.mjs:6:3 › looks right: explore
+[1034/1215] [mobile] › tests/e2e/visual.spec.mjs:6:3 › looks right: subjects
+[1035/1215] [mobile] › tests/e2e/visual.spec.mjs:6:3 › looks right: subject-mechanics
+[1036/1215] [mobile] › tests/e2e/visual.spec.mjs:12:1 › looks right: dark homepage
+[1037/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:15:1 › B1: partial derivatives exactly, the step h by keyboard, and the mixed partials that differ
+[1038/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:33:1 › B2: the plane is a tangent plane only where differentiability is proved; √|xy| has partials but no plane
+[1039/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:50:1 › B3: D_u f from the definition, the typed vector normalised, and directional derivatives without a gradient formula
+[1040/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:65:1 › B4: the chain rule against the composite, through the cone tip; the Jacobian product; a singular point
+[1041/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:84:1 › B5: the second-derivative test by eigenvalues, its inconclusive case, and a numerical search that claims nothing more
+[1042/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:102:1 › B6: exact candidates on a rectangle; a typed function is "the largest value found", never a complete list
+[1043/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:113:1 › B7: the Lagrange solutions exactly, λ as a rate, and the cusp the method misses
+[1044/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:132:1 › 3B.1, B7: the scaled review case gives exactly two solutions and no singular points
+[1045/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:145:1 › 3B.1, B6 and B7: "Calculating…" while the worker runs; the newest example wins; a curve of solutions is unconfirmed
+[1046/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:167:1 › 3B.1: without workers, B6 and B7 compute the same results on the page
+[1047/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:179:1 › the three new activities: nothing done on opening, answers not shown while a task asks for them, progress local
+[1048/1215] [mobile] › tests/e2e/calc3d-3b.spec.mjs:198:1 › reduced motion: the new explorers draw and answer without animation
+[1049/1215] [mobile] › tests/e2e/calc3d-3c.spec.mjs:21:1 › C1: Riemann sums exactly, the integral exactly, midpoint sums of a plane, and a link
+[1050/1215] [mobile] › tests/e2e/calc3d-3c.spec.mjs:38:1 › C2: both orders agree on the same region; the swapped letters do not; Fubini's counterexample is refused
+[1051/1215] [mobile] › tests/e2e/calc3d-3c.spec.mjs:56:1 › C3: the factor r, the area without it, a cardioid exactly, and the polar cell by keyboard
+[1052/1215] [mobile] › tests/e2e/calc3d-3c.spec.mjs:71:1 › C4: a tetrahedron in six orders, a wedge that gives 1/3 in every order, and a link to another order
+[1053/1215] [mobile] › tests/e2e/calc3d-3c.spec.mjs:85:1 › C5: the factor in dV, the integral without it, the ice-cream cone, and the systems by keyboard
+[1054/1215] [mobile] › tests/e2e/calc3d-3c.spec.mjs:98:1 › C6: the Jacobian, a fold that covers its image twice, and the link to Linearia for a linear map
+[1055/1215] [mobile] › tests/e2e/calc3d-3c.spec.mjs:122:1 › C7: an exact centre of mass, symmetry stated and checked, a half ball, and a link
+[1056/1215] [mobile] › tests/e2e/calc3d-3c.spec.mjs:138:1 › Cancel: a long numerical integral stops when cancelled and never reports back
+[1057/1215] [mobile] › tests/e2e/calc3d-3c.spec.mjs:157:1 › the 3C activities: progress in Calculo 3D's own store, tasks only from the learner's actions
+[1058/1215] [mobile] › tests/e2e/calc3d-3c.spec.mjs:171:1 › 3C.1: scale badge, C7 labels, C6 image fill, the ball hint, and result notes as a list
+[1059/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:20:1 › the lab has exactly the twenty-two explorers A1–A8, B1–B7 and C1–C7 of the specifications, in pathway order
+[1060/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:31:3 › jacobian-transformations (flat maps): draws both maps, fills its readouts and descriptions, no errors
+[1061/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › coordinates-distance (ogl): draws, fills its readouts and description, no errors
+[1062/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › functions-of-two-variables (ogl): draws, fills its readouts and description, no errors
+[1063/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › contour-maps (ogl): draws, fills its readouts and description, no errors
+[1064/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › traces-quadrics (ogl): draws, fills its readouts and description, no errors
+[1065/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › space-curves (ogl): draws, fills its readouts and description, no errors
+[1066/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangents-arc-length (ogl): draws, fills its readouts and description, no errors
+[1067/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › velocity-curvature (ogl): draws, fills its readouts and description, no errors
+[1068/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical (ogl): draws, fills its readouts and description, no errors
+[1069/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › partial-derivatives (ogl): draws, fills its readouts and description, no errors
+[1070/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangent-planes (ogl): draws, fills its readouts and description, no errors
+[1071/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › gradient-directional (ogl): draws, fills its readouts and description, no errors
+[1072/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › multivariable-chain-rule (ogl): draws, fills its readouts and description, no errors
+[1073/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › hessian-critical-points (ogl): draws, fills its readouts and description, no errors
+[1074/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › extreme-values (ogl): draws, fills its readouts and description, no errors
+[1075/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › lagrange-multipliers (ogl): draws, fills its readouts and description, no errors
+[1076/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › double-integrals-volume (ogl): draws, fills its readouts and description, no errors
+[1077/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › iterated-integrals (ogl): draws, fills its readouts and description, no errors
+[1078/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › polar-double-integrals (ogl): draws, fills its readouts and description, no errors
+[1079/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › triple-integrals (ogl): draws, fills its readouts and description, no errors
+[1080/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical-integrals (ogl): draws, fills its readouts and description, no errors
+[1081/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › mass-centre-of-mass (ogl): draws, fills its readouts and description, no errors
+[1082/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › coordinates-distance (canvas): draws, fills its readouts and description, no errors
+[1083/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › functions-of-two-variables (canvas): draws, fills its readouts and description, no errors
+[1084/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › traces-quadrics (canvas): draws, fills its readouts and description, no errors
+[1085/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › contour-maps (canvas): draws, fills its readouts and description, no errors
+[1086/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › space-curves (canvas): draws, fills its readouts and description, no errors
+[1087/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangents-arc-length (canvas): draws, fills its readouts and description, no errors
+[1088/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › velocity-curvature (canvas): draws, fills its readouts and description, no errors
+[1089/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical (canvas): draws, fills its readouts and description, no errors
+[1090/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › partial-derivatives (canvas): draws, fills its readouts and description, no errors
+[1091/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › tangent-planes (canvas): draws, fills its readouts and description, no errors
+[1092/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › gradient-directional (canvas): draws, fills its readouts and description, no errors
+[1093/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › multivariable-chain-rule (canvas): draws, fills its readouts and description, no errors
+[1094/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › hessian-critical-points (canvas): draws, fills its readouts and description, no errors
+[1095/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › extreme-values (canvas): draws, fills its readouts and description, no errors
+[1096/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › lagrange-multipliers (canvas): draws, fills its readouts and description, no errors
+[1097/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › double-integrals-volume (canvas): draws, fills its readouts and description, no errors
+[1098/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › iterated-integrals (canvas): draws, fills its readouts and description, no errors
+[1099/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › polar-double-integrals (canvas): draws, fills its readouts and description, no errors
+[1100/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › triple-integrals (canvas): draws, fills its readouts and description, no errors
+[1101/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › cylindrical-spherical-integrals (canvas): draws, fills its readouts and description, no errors
+[1102/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:44:5 › mass-centre-of-mass (canvas): draws, fills its readouts and description, no errors
+[1103/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:63:1 › A1: exact distances, keyboard drag of P, and an investigation saved only in the lab's store
+[1104/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:80:1 › A2: the domain of a typed function, a hole above the origin, and links
+[1105/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:92:1 › A3: one sign turns one sheet into two, by keyboard, with exact traces
+[1106/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:106:1 › A4: the saddle level found from the map by keyboard; a level surface computed in the background, cancellable
+[1107/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:129:1 › A5–A7: reparametrization, the tangent, and a frame that is undefined where κ = 0
+[1108/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:148:1 › A8: tabs by keyboard, undefined angles, and the ice-cream cone
+[1109/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:166:1 › the activities: progress in Calculo 3D's own store, tasks only from the learner's actions
+[1110/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:182:1 › phone width: no Calculo 3D page is wider than the screen
+[1111/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/coordinates-distance/
+[1112/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/coordinates-distance/
+[1113/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/functions-of-two-variables/
+[1114/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/functions-of-two-variables/
+[1115/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/traces-quadrics/
+[1116/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/traces-quadrics/
+[1117/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/contour-maps/
+[1118/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/contour-maps/
+[1119/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/space-curves/
+[1120/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/space-curves/
+[1121/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/tangents-arc-length/
+[1122/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/tangents-arc-length/
+[1123/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/velocity-curvature/
+[1124/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/velocity-curvature/
+[1125/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/cylindrical-spherical/
+[1126/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/cylindrical-spherical/
+[1127/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/partial-derivatives/
+[1128/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/partial-derivatives/
+[1129/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/tangent-planes/
+[1130/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/tangent-planes/
+[1131/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/gradient-directional/
+[1132/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/gradient-directional/
+[1133/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/multivariable-chain-rule/
+[1134/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/multivariable-chain-rule/
+[1135/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/hessian-critical-points/
+[1136/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/hessian-critical-points/
+[1137/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/extreme-values/
+[1138/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/extreme-values/
+[1139/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/lagrange-multipliers/
+[1140/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/lagrange-multipliers/
+[1141/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/double-integrals-volume/
+[1142/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/double-integrals-volume/
+[1143/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/iterated-integrals/
+[1144/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/iterated-integrals/
+[1145/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/polar-double-integrals/
+[1146/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/polar-double-integrals/
+[1147/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/triple-integrals/
+[1148/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/triple-integrals/
+[1149/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/cylindrical-spherical-integrals/
+[1150/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/cylindrical-spherical-integrals/
+[1151/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/jacobian-transformations/
+[1152/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/jacobian-transformations/
+[1153/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/mass-centre-of-mass/
+[1154/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/mass-centre-of-mass/
+[1155/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /calculo-3d/
+[1156/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /calculo-3d/
+[1157/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/read-the-mountain/
+[1158/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/read-the-mountain/
+[1159/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/ride-the-helix/
+[1160/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/ride-the-helix/
+[1161/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/walk-uphill-fastest/
+[1162/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/walk-uphill-fastest/
+[1163/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/is-it-a-saddle/
+[1164/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/is-it-a-saddle/
+[1165/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/best-box-on-a-budget/
+[1166/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/best-box-on-a-budget/
+[1167/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/turn-the-order-around/
+[1168/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/turn-the-order-around/
+[1169/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (light): /learn/unwrap-the-disc/
+[1170/1215] [mobile] › tests/e2e/calc3d-explorers.spec.mjs:197:5 › accessibility scans › axe (dark): /learn/unwrap-the-disc/
+[1171/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › surface: draws, fills its readouts, and runs no loop when still
+[1172/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › tangent-plane: draws, fills its readouts, and runs no loop when still
+[1173/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › contour-map: draws, fills its readouts, and runs no loop when still
+[1174/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › space-curve: draws, fills its readouts, and runs no loop when still
+[1175/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with ogl › vector-field: draws, fills its readouts, and runs no loop when still
+[1176/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › surface: draws, fills its readouts, and runs no loop when still
+[1177/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › tangent-plane: draws, fills its readouts, and runs no loop when still
+[1178/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › contour-map: draws, fills its readouts, and runs no loop when still
+[1179/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › space-curve: draws, fills its readouts, and runs no loop when still
+[1180/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with three › vector-field: draws, fills its readouts, and runs no loop when still
+[1181/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › tangent-plane: draws, fills its readouts, and runs no loop when still
+[1182/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › contour-map: draws, fills its readouts, and runs no loop when still
+[1183/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › space-curve: draws, fills its readouts, and runs no loop when still
+[1184/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › vector-field: draws, fills its readouts, and runs no loop when still
+[1185/1215] [mobile] › tests/e2e/calc3d.spec.mjs:40:1 › keyboard: arrows turn the view, + and − zoom, 0 resets, and each change is announced
+[1186/1215] [mobile] › tests/e2e/calc3d.spec.mjs:55:1 › a draggable point moves by keyboard and by mouse, and its values follow, exactly
+[1187/1215] [mobile] › tests/e2e/calc3d.spec.mjs:69:1 › picking: clicking the surface puts the probe where the click lands
+[1188/1215] [mobile] › tests/e2e/calc3d.spec.mjs:22:7 › drawn with canvas › surface: draws, fills its readouts, and runs no loop when still
+[1189/1215] [mobile] › tests/e2e/calc3d.spec.mjs:78:1 › touch: one pointer turns, two pointers pinch to zoom
+[1190/1215] [mobile] › tests/e2e/calc3d.spec.mjs:95:1 › WebGL context loss: the view is rebuilt from its scene when the context comes back
+[1191/1215] [mobile] › tests/e2e/calc3d.spec.mjs:109:1 › WebGL context loss that is never restored: the view falls back to Canvas 2D and says so
+[1192/1215] [mobile] › tests/e2e/calc3d.spec.mjs:120:1 › no WebGL at all: Canvas 2D from the start, with the note
+[1193/1215] [mobile] › tests/e2e/calc3d.spec.mjs:128:1 › WebGL 1 only: OGL still draws with WebGL; three.js 0.187 cannot and the view falls back to Canvas 2D
+[1194/1215] [mobile] › tests/e2e/calc3d.spec.mjs:137:1 › a hidden tab draws nothing, and draws once when shown again
+[1195/1215] [mobile] › tests/e2e/calc3d.spec.mjs:149:1 › creating and destroying views repeatedly leaks no WebGL contexts or memory
+[1196/1215] [mobile] › tests/e2e/calc3d.spec.mjs:170:1 › shared links: a valid link is used; an invalid or hostile one is refused with a message and changes nothing
+[1197/1215] [mobile] › tests/e2e/calc3d.spec.mjs:182:1 › derivatives page: every table filled, every kind of result shown, no page errors
+[1198/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: tangent-plane
+[1199/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: surface
+[1200/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: contour-map
+[1201/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: space-curve
+[1202/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: vector-field
+[1203/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: derivatives
+[1204/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › light: reference lab hub
+[1205/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: surface
+[1206/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: tangent-plane
+[1207/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: contour-map
+[1208/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: space-curve
+[1209/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: vector-field
+[1210/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: derivatives
+[1211/1215] [mobile] › tests/e2e/calc3d.spec.mjs:197:7 › accessibility (axe-core, WCAG 2.2 A and AA) › dark: reference lab hub
+[1212/1215] [mobile] › tests/e2e/calc3d.spec.mjs:209:1 › device check page (3B.1): describes the device, warns without WebGL, checks a route page, and gives a summary and a JSON report
+[1213/1215] [mobile] › tests/e2e/calc3d.spec.mjs:234:1 › device check page, copy mode (a claude.ai copy): pages tried in a frame on the page; the results file saved through the host, or shown as text
+[1214/1215] [mobile] › tests/e2e/calc3d.spec.mjs:270:1 › derivative existence: the tangent plane is drawn only where f is shown to be differentiable; the existence table is filled
+[1215/1215] [mobile] › tests/e2e/calc3d.spec.mjs:295:1 › contour map: the level curves on the surface can be hidden (for the Canvas fallback, where hidden ones show)
+  587 skipped
+  628 passed (11.7m)
+exit 0

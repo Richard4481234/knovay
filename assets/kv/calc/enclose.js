@@ -17,15 +17,32 @@ const up = (v) => (Number.isFinite(v) ? v + Math.abs(v) * W + TINY : v);
 const I = (lo, hi) => (Number.isNaN(lo) || Number.isNaN(hi) ? WHOLE : [down(lo), up(hi)]);
 const m0 = (a, b) => (a === 0 || b === 0 ? 0 : a * b);   // 0 · ∞ = 0 for bounds
 
-function iadd(A, B) { return I(A[0] + B[0], A[1] + B[1]); }
-function imul(A, B) { const p = [m0(A[0], B[0]), m0(A[0], B[1]), m0(A[1], B[0]), m0(A[1], B[1])]; return I(Math.min(...p), Math.max(...p)); }
+// A floating-point sum that comes out exactly 0 is exact (x + y rounds to 0 only when x = −y), so a 0 end of a sum
+// needs no widening: then 1 + cos θ ≥ 0 can be decided where it touches 0 (3C.1).
+const dn0 = (v) => (v === 0 ? 0 : down(v)), up0 = (v) => (v === 0 ? 0 : up(v));
+function iadd(A, B) { const lo = A[0] + B[0], hi = A[1] + B[1]; return Number.isNaN(lo) || Number.isNaN(hi) ? WHOLE : [dn0(lo), up0(hi)]; }
+function imul(A, B) {
+  // multiplying by exactly ±1 is exact
+  if (A[0] === A[1] && Math.abs(A[0]) === 1) return A[0] === 1 ? B : [-B[1], -B[0]];
+  if (B[0] === B[1] && Math.abs(B[0]) === 1) return B[0] === 1 ? A : [-A[1], -A[0]];
+  const p = [m0(A[0], B[0]), m0(A[0], B[1]), m0(A[1], B[0]), m0(A[1], B[1])];
+  const lo = Math.min(...p), hi = Math.max(...p);
+  if (Number.isNaN(lo) || Number.isNaN(hi)) return WHOLE;
+  // a 0 that comes from a factor 0 is exact; a 0 that could come from underflow is widened like any other value
+  const exactZero = (v) => v === 0 && [[A[0], B[0]], [A[0], B[1]], [A[1], B[0]], [A[1], B[1]]].every(([a, b]) => m0(a, b) !== 0 || a === 0 || b === 0);
+  return [exactZero(lo) ? 0 : down(lo), exactZero(hi) ? 0 : up(hi)];
+}
 function ipowInt(A, n) {   // n ≥ 0, an integer
   if (n === 0) return [1, 1];
   const [a, b] = A, pa = Math.pow(a, n), pb = Math.pow(b, n);
-  if (n % 2 === 1 || a >= 0) return I(pa, pb);
-  if (b <= 0) return I(pb, pa);
-  return I(0, Math.max(pa, pb));
+  if (n === 1) return A;   // nothing to round
+  if (n % 2 === 1) return a >= 0 ? nonneg(I(pa, pb)) : I(pa, pb);
+  // an even power is ≥ 0: the widened lower end is clamped at 0, which is still a valid bound (3C.1)
+  if (a >= 0) return nonneg(I(pa, pb));
+  if (b <= 0) return nonneg(I(pb, pa));
+  return nonneg(I(0, Math.max(pa, pb)));
 }
+const nonneg = (A) => [Math.max(0, A[0]), A[1]];
 function recip(A) {
   const [a, b] = A;
   if (a > 0 || b < 0) return I(1 / b, 1 / a);
@@ -38,9 +55,9 @@ function iroot(A, q) {   // the real q-th root (odd q: of every real; even q: of
   const r = (v) => (v === Infinity ? Infinity : v === -Infinity ? -Infinity : Math.sign(v) * Math.pow(Math.abs(v), 1 / q));
   if (q % 2 === 1) return I(r(A[0]), r(A[1]));
   if (A[1] < 0) return null;
-  return I(r(Math.max(A[0], 0)), r(A[1]));
+  return nonneg(I(r(Math.max(A[0], 0)), r(A[1])));   // an even root is ≥ 0
 }
-function iexp(A) { return I(Math.exp(A[0]), Math.exp(A[1])); }
+function iexp(A) { return nonneg(I(Math.exp(A[0]), Math.exp(A[1]))); }   // exp is > 0
 function ilog(A, log) { if (A[1] <= 0) return null; return I(A[0] <= 0 ? -Infinity : log(A[0]), log(A[1])); }
 const TAU = 2 * Math.PI;
 // Is there a point c + 2kπ (period p) in [a, b]? Tested with a margin, so a turning point at an end is included.
@@ -61,13 +78,19 @@ function itan(A) {
 }
 function iabs(A) { const [a, b] = A; return a >= 0 ? A : b <= 0 ? [-b, -a] : [0, Math.max(-a, b)]; }
 
+function exactDouble(q, v) {
+  if (!Number.isFinite(v)) return false;
+  const d = q.d; if ((d & (d - 1n)) !== 0n) return false;   // the denominator must be a power of 2
+  const n = q.n < 0n ? -q.n : q.n; return n < 2n ** 53n && d <= 2n ** 1000n;
+}
 // compileEnclosure(expr, order) → (box) → [lo, hi] or null. box: one [lo, hi] per variable, in the given order.
 export function compileEnclosure(expr, order) {
   const idx = Object.fromEntries(order.map((v, i) => [v, i]));
   const lift = (h) => (A) => (A === null ? null : h(A));
   const build = (x) => {
     switch (x.t) {
-      case 'n': { const v = x.q.toNumber(), c = I(v, v); return () => c; }
+      // a rational that is exactly a double (an integer below 2⁵³, or one over a power of 2) needs no widening
+      case 'n': { const v = x.q.toNumber(), c = exactDouble(x.q, v) ? [v, v] : I(v, v); return () => c; }
       case 'c': { const v = x.name === 'pi' ? Math.PI : Math.E, c = I(v, v); return () => c; }
       case 'v': { const i = idx[x.name]; if (i === undefined) throw new Error(`Unknown variable ${x.name}`); return (box) => box[i]; }
       case 'add': case 'mul': {
