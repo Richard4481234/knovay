@@ -1,0 +1,98 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the field and compute its divergence and curl. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The vector field, with its flow lines and the probe</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> An arrow is drawn at each point of a grid. <b id="c3-style-read">Arrow lengths are proportional to |F|</b>, and the readout under the drawing says which of the two styles is in use. Colour shows |F| in both styles, light for small and dark for large. The orange dot (●) is the probe, where the vector, the Jacobian, the divergence and the curl are reported. Blue curves are flow lines: a flow line follows the field, so its tangent at every point is the direction of F there.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-F-h">
+    <h2 id="c3-F-h" class="la-h2">The field F</h2>
+    <label class="c3-label" for="c3-dim">In</label>
+    <select id="c3-dim" class="c3-select c3-iselect">
+      <option value="2">The plane: F(x, y) = (P, Q)</option>
+      <option value="3">Space: F(x, y, z) = (P, Q, R)</option>
+    </select>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-P">P =</label>
+    <input class="c3-input" id="c3-P" value="-y" autocomplete="off" spellcheck="false" aria-describedby="c3-F-read c3-F-msg">
+    <label class="c3-label" for="c3-Q">Q =</label>
+    <input class="c3-input" id="c3-Q" value="x" autocomplete="off" spellcheck="false" aria-describedby="c3-F-read c3-F-msg">
+    <p id="c3-Rwrap" hidden><label class="c3-label" for="c3-R">R =</label>
+    <input class="c3-input" id="c3-R" value="0" autocomplete="off" spellcheck="false" aria-describedby="c3-F-read c3-F-msg"></p>
+    <p class="la-help" id="c3-F-read"></p>
+    <p class="la-msg" id="c3-F-msg" role="alert"></p>
+
+    <fieldset class="c3-radios"><legend>The family F = (ax − by, bx + ay)</legend>
+      <p class="la-help" id="c3-ab-help">Its divergence is 2a everywhere and its scalar curl is 2b everywhere, whatever the other is. Set them apart from each other.</p>
+      <div class="c3-brow">
+        <label>a (expansion) <input class="c3-input" id="c3-a" value="0" inputmode="decimal" autocomplete="off" aria-describedby="c3-ab-help"></label>
+        <label>b (rotation) <input class="c3-input" id="c3-b" value="1" inputmode="decimal" autocomplete="off" aria-describedby="c3-ab-help"></label>
+      </div>
+      <p><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-ab-go">Use this family</button> <span id="c3-ab-msg" class="la-help"></span></p>
+    </fieldset>
+
+    <h2 class="la-h2">The drawing</h2>
+    <label class="c3-label" for="c3-style">Arrow lengths</label>
+    <select id="c3-style" class="c3-select c3-iselect">
+      <option value="prop">Proportional to |F| (long where the field is strong)</option>
+      <option value="unit">All the same length; only colour shows |F|</option>
+    </select>
+    <label class="c3-label" for="c3-n">Arrows across the grid: <span id="c3-n-read">9</span></label>
+    <input type="range" id="c3-n" min="4" max="17" step="1" value="9" class="c3-range">
+    <p class="c3-check c3-tap"><label><input type="checkbox" id="c3-show-lines" checked> Draw flow lines</label></p>
+
+    <h2 class="la-h2">At the probe</h2>
+    <p class="la-help">Type the coordinates, or move the orange dot: with it focused, the arrow keys move it in x and y, and Shift with up or down moves it in z.</p>
+    <div class="c3-brow">
+      <label>x₀ <input class="c3-input" id="c3-px" value="1/2" autocomplete="off" spellcheck="false"></label>
+      <label>y₀ <input class="c3-input" id="c3-py" value="1/2" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <p id="c3-pzwrap" hidden><label class="c3-label" for="c3-pz">z₀</label><input class="c3-input" id="c3-pz" value="0" autocomplete="off" spellcheck="false"></p>
+    <p class="la-msg" id="c3-p-msg" role="alert"></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt>F at the probe</dt><dd id="c3-Fv" aria-live="polite"></dd>
+      <dt>|F| there</dt><dd id="c3-Fl"></dd>
+      <dt>div F = trace J</dt><dd id="c3-div" aria-live="polite"></dd>
+      <dt id="c3-curl-name">curl F (scalar)</dt><dd id="c3-curl" aria-live="polite"></dd>
+      <dt>The flow line through the probe</dt><dd id="c3-line"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <details class="la-more"><summary>The Jacobian matrix at the probe, and its two parts</summary>
+      <div id="c3-jac"></div>
+      <p class="la-help" id="c3-jac-note"></p>
+    </details>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this field</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="spin-no-spread"><b>Turn without spreading.</b> Type a field of your own, not from the examples, whose divergence is 0 everywhere and whose curl is not. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="spread-no-spin"><b>Spread without turning.</b> Now the other way round: divergence not zero everywhere, curl zero everywhere. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="straight-but-turning"><b>Straight lines, and still turning.</b> Find a field whose flow lines are straight and whose curl is not zero, and say at the probe what the curl is. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: a field, its derivative, and what divergence and curl measure</summary>
+  <h3>A field is a vector at every point</h3>
+  <p>F assigns a vector to each point: the velocity of a fluid there, the force on a unit charge, the slope of a hill turned into a direction. The picture can only show a grid of them. Where the field is not defined — the vortex at the origin — no arrow is drawn, and the count of such points is reported under the drawing.</p>
+  <h3>Two ways to draw the same field</h3>
+  <p>Arrows proportional to |F| show where the field is strong, but near a singularity one arrow swamps the picture, and where the field is weak the arrows vanish. Arrows of equal length show direction everywhere and say nothing about strength by length alone, so colour carries it instead. Neither is the field: both are the same field drawn differently, and the page always says which is in use.</p>
+  <h3>The derivative of a field is a matrix</h3>
+  <p>Near a point, F(x + h) ≈ F(x) + J h, where J is the Jacobian matrix of partial derivatives, J<sub>ij</sub> = ∂F<sub>i</sub>/∂x<sub>j</sub>. Every matrix splits into a symmetric part (J + Jᵀ)/2 and an antisymmetric part (J − Jᵀ)/2. The symmetric part stretches and shears; the antisymmetric part turns. <b>The divergence is the trace of J</b>, the sum of its diagonal entries, and measures how fast a small blob's volume grows. <b>The curl comes from the antisymmetric part</b>: in space its components are twice the entries (J−Jᵀ)/2 above the diagonal, read in the right order, and in the plane the single number ∂Q/∂x − ∂P/∂y, which is the z component of the curl of (P, Q, 0). Linearia's <a href="/linear-algebra/determinants-volume/">Determinants and volume</a> is the same matrix seen as a change of area or volume.</p>
+  <h3>Two things curl is not</h3>
+  <p><b>Curl is not the curvature of a flow line.</b> The shear field (y, 0) has perfectly straight flow lines and curl −1: a small paddle wheel dropped in it turns, because the fluid above moves faster than the fluid below. The vortex (−y, x)/(x² + y²) has flow lines that are circles and curl 0 wherever it is defined: a paddle wheel carried round that field does not spin about its own axis.</p>
+  <p><b>Positive divergence does not mean arrows pointing out of one centre.</b> The field (x, 0) has divergence 1 everywhere and points along the x axis, away from the plane x = 0 rather than from a point. Divergence is local: it is about a small blob at the point in question, not about the picture as a whole.</p>
+  <h3>Flow lines</h3>
+  <p>A flow line solves r′(s) = F(r(s)): it follows the field. This page integrates it in arc length by a fourth-order Runge–Kutta step taken once whole and twice at half size, so that the difference sets the next step. Every line is bounded — by a step count, by a total length, by the drawing box and by the field's own domain — and the page says why each one stopped: at a stationary point, where the field is not defined, at the edge, or at a limit. The domain is tested over the whole box a step spans, not only at its ends, so a line cannot jump across a place where the field is undefined.</p>
+  <h3>Exact and numerical</h3>
+  <p>The divergence and the curl are computed symbolically and shown as formulas; at an exact probe (1/2, π/4) their values are exact. "Is this zero everywhere?" is settled exactly where the expression can be written as one quotient of polynomials — which is how the vortex's zero curl is proved rather than sampled — and is left open, and said to be open, where it cannot.</p>
+  </details>
+</div></section>

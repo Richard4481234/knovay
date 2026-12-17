@@ -1,0 +1,81 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the surface and work out its tangent vectors. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface, the point, and the patch a small rectangle of parameters becomes</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> The surface carries the grid of its own parameters. At the point you choose, <b>the two tangent vectors are drawn in blue</b>: r<sub>u</sub> solid and r<sub>v</sub> dashed. <b>The normal r<sub>u</sub> × r<sub>v</sub> is orange</b>, and it points to whichever side the parameterization chooses. The orange patch is what the small rectangle of parameters below becomes on the surface; its area is about ‖r<sub>u</sub> × r<sub>v</sub>‖ times the rectangle's area.</p>
+    <figure class="c3-maps1"><figcaption id="c3-uv-cap">The parameters (u, v), with the small rectangle marked</figcaption>
+      <svg id="c3-uv" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-uv-t" aria-describedby="c3-uv-d"><title id="c3-uv-t">The rectangle of parameters</title></svg>
+      <p class="la-help" id="c3-uv-d"></p>
+    </figure>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-s-h">
+    <h2 id="c3-s-h" class="la-h2">The surface r(u, v)</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-x">x(u, v) =</label><input class="c3-input" id="c3-x" value="sin(u)*cos(v)" autocomplete="off" spellcheck="false" aria-describedby="c3-s-msg">
+    <label class="c3-label" for="c3-y">y(u, v) =</label><input class="c3-input" id="c3-y" value="sin(u)*sin(v)" autocomplete="off" spellcheck="false" aria-describedby="c3-s-msg">
+    <label class="c3-label" for="c3-z">z(u, v) =</label><input class="c3-input" id="c3-z" value="cos(u)" autocomplete="off" spellcheck="false" aria-describedby="c3-s-msg">
+    <div class="c3-brow">
+      <label>u from <input class="c3-input c3-narrow" id="c3-u0" value="0"></label>
+      <label>to <input class="c3-input c3-narrow" id="c3-u1" value="pi"></label>
+    </div>
+    <div class="c3-brow">
+      <label>v from <input class="c3-input c3-narrow" id="c3-v0" value="0"></label>
+      <label>to <input class="c3-input c3-narrow" id="c3-v1" value="2*pi"></label>
+    </div>
+    <p class="la-msg" id="c3-s-msg" role="alert"></p>
+    <p class="la-help" id="c3-s-read"></p>
+
+    <h2 class="la-h2">The point</h2>
+    <div class="c3-brow">
+      <label>u₀ <input class="c3-input" id="c3-pu" value="pi/3" autocomplete="off" spellcheck="false"></label>
+      <label>v₀ <input class="c3-input" id="c3-pv" value="pi/4" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <label class="c3-label" for="c3-h">Side of the small rectangle: <span id="c3-h-read">0.3</span></label>
+    <input type="range" id="c3-h" min="0.05" max="0.8" step="0.05" value="0.3" class="c3-range">
+    <p class="la-msg" id="c3-p-msg" role="alert"></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt>r(u₀, v₀)</dt><dd id="c3-point" aria-live="polite"></dd>
+      <dt>r<sub>u</sub></dt><dd id="c3-ru"></dd>
+      <dt>r<sub>v</sub></dt><dd id="c3-rv"></dd>
+      <dt>r<sub>u</sub> × r<sub>v</sub></dt><dd id="c3-cross" aria-live="polite"></dd>
+      <dt>‖r<sub>u</sub> × r<sub>v</sub>‖, the stretch</dt><dd id="c3-stretch"></dd>
+      <dt>The patch, measured and predicted</dt><dd id="c3-patch"></dd>
+      <dt>Is the parameterization regular here?</dt><dd id="c3-sing"></dd>
+      <dt>What this parameterization covers</dt><dd id="c3-area"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span></p>
+    <p class="la-help c3-status"><span id="c3-status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this surface</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="stretch-matches"><b>Predict the patch.</b> On a surface of your own, shrink the small rectangle until the patch it becomes agrees with ‖r<sub>u</sub> × r<sub>v</sub>‖ times its area to within a percent. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="singular-smooth"><b>A singular parameterization of a smooth surface.</b> Put the point where r<sub>u</sub> × r<sub>v</sub> is zero on a surface that is perfectly smooth there. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="covered-twice"><b>Cover something twice.</b> Make a parameter rectangle that covers its surface twice, and watch ∬ 1 dS come out at twice the area. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: the tangent plane, the stretch, and the two things that are easy to confuse</summary>
+  <h3>Two curves through every point</h3>
+  <p>Hold v fixed and let u run: you get a curve on the surface, and its velocity is r<sub>u</sub>. Hold u fixed and let v run: another curve, with velocity r<sub>v</sub>. Those two vectors are the grid lines you can see on the surface, and together they span the tangent plane — as long as they are not parallel.</p>
+  <h3>The stretch is a cross product</h3>
+  <p>A small rectangle of parameters, Δu by Δv, maps to a patch that is nearly a parallelogram with sides r<sub>u</sub>Δu and r<sub>v</sub>Δv. The area of a parallelogram spanned by two vectors is the length of their cross product, so the patch has area about ‖r<sub>u</sub> × r<sub>v</sub>‖ ΔuΔv. That is the whole of the surface area element, and the readout above compares the predicted area with the patch actually drawn: shrink the rectangle and the two come together.</p>
+  <p>This is the same idea as Linearia's <a href="/linear-algebra/determinants-volume/">Determinants and volume</a>, where a matrix stretches area by the size of its determinant, and the same idea as the <a href="/calculo-3d/jacobian-transformations/">Jacobian explorer</a>, where a curved map stretches area by |det J| point by point. Here the map goes from two dimensions into three, so a determinant will not do and a cross product takes its place.</p>
+  <h3>A singular parameterization is not a singular surface</h3>
+  <p>At the pole of a sphere, parameterized by u from 0 to π, r<sub>v</sub> is zero: every value of v gives the same point. The cross product vanishes and the parameterization has nothing to say about the tangent plane there. But the sphere is as smooth at its pole as anywhere else — the fault is in the description, not in the thing described. The same happens at the tip of a cone, where the parameterization is singular and the surface really does have a corner. <b>So the vanishing of r<sub>u</sub> × r<sub>v</sub> tells you about the parameterization and nothing by itself about the surface.</b> The page says only what it can see.</p>
+  <h3>Seams, and covering a thing twice</h3>
+  <p>On a sphere, v = 0 and v = 2π give the same points: the parameter rectangle is glued along that seam. Nothing goes wrong, but the parameterization is not one-to-one there. Let v run to 4π instead and the whole surface is covered twice — and then ∬ 1 dS comes out at twice the area, because these integrals add up what is covered, with its multiplicity, not what the surface geometrically is. The page reports the covering it was given and does not quietly divide by two.</p>
+  <h3>Orientation</h3>
+  <p>r<sub>u</sub> × r<sub>v</sub> points to one side of the surface, and which side depends on the order: swapping u and v flips it. There is nothing intrinsic about the choice, and that is exactly why flux integrals have to say which side they mean.</p>
+  </details>
+</div></section>

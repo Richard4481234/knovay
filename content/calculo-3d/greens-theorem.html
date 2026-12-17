@@ -1,0 +1,75 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to work out both sides of Green's theorem. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The region, its oriented boundary and the field</h2>
+    <figure class="c3-maps1"><figcaption id="c3-map-cap">The region D, its boundary and the field</figcaption>
+      <svg id="c3-map" class="c3-map" viewBox="0 0 400 400" role="img" aria-labelledby="c3-map-t" aria-describedby="c3-map-d"><title id="c3-map-t">The region with its oriented boundary</title></svg>
+      <p class="la-help" id="c3-map-d"></p>
+    </figure>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> The region D is green and hatched. Its boundary is a solid green line, with arrowheads showing the direction it is travelled; a hole's boundary is dashed, and is travelled the other way, so that D is always on your left. Grey arrows are the field. Red dots mark places inside the picture where the field is not defined: if one of them is inside D, the theorem does not apply there, and the page says so instead of comparing two numbers.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-set-h">
+    <h2 id="c3-set-h" class="la-h2">What to compare</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-form">Form of the theorem</label>
+    <select id="c3-form" class="c3-select c3-iselect">
+      <option value="circ">Circulation: ∮ P dx + Q dy = ∬ (∂Q/∂x − ∂P/∂y) dA</option>
+      <option value="flux">Flux: ∮ P dy − Q dx = ∬ (∂P/∂x + ∂Q/∂y) dA</option>
+    </select>
+    <label class="c3-label" for="c3-P">P =</label><input class="c3-input" id="c3-P" value="-y" autocomplete="off" spellcheck="false" aria-describedby="c3-F-msg">
+    <label class="c3-label" for="c3-Q">Q =</label><input class="c3-input" id="c3-Q" value="x" autocomplete="off" spellcheck="false" aria-describedby="c3-F-msg">
+    <p class="la-msg" id="c3-F-msg" role="alert"></p>
+
+    <h2 class="la-h2">The region D</h2>
+    <label class="c3-label" for="c3-kind">Shape</label>
+    <select id="c3-kind" class="c3-select c3-iselect">
+      <option value="disc">A disc about the origin</option>
+      <option value="rect">A rectangle</option>
+      <option value="triangle">A triangle</option>
+      <option value="annulus">A ring: a disc with a hole in the middle</option>
+    </select>
+    <div id="c3-params"></div>
+    <p class="la-msg" id="c3-r-msg" role="alert"></p>
+    <p class="c3-check c3-tap"><label><input type="checkbox" id="c3-reverse"> Travel the boundary the other way round</label></p>
+    <label class="c3-label" for="c3-budget">Work allowed for the area integral: <span id="c3-budget-read">medium</span></label>
+    <input type="range" id="c3-budget" min="0" max="3" step="1" value="1" class="c3-range">
+
+    <dl class="c3-readouts c3-intreadouts">
+      <dt id="c3-left-name">Round the boundary</dt><dd id="c3-left" aria-live="polite"></dd>
+      <dt id="c3-right-name">Over the region</dt><dd id="c3-right" aria-live="polite"></dd>
+      <dt>Do they agree?</dt><dd id="c3-cmp" aria-live="polite"></dd>
+      <dt>Are the theorem's hypotheses met?</dt><dd id="c3-hyp"></dd>
+      <dt>Piece by piece, round the boundary</dt><dd id="c3-pieces"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span></p>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this comparison</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="both-sides"><b>Both sides, your own field.</b> Type a field of your own and a region, and get the two sides to agree. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="orientation"><b>Turn it round.</b> Travel the same boundary the other way and watch the boundary integral change sign while the area integral does not. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="hypotheses"><b>Break it on purpose.</b> Put a point where the field is undefined inside D, and see the page refuse to compare. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: two forms, the orientation, holes, and what a numerical match does and does not show</summary>
+  <h3>Two statements, one idea</h3>
+  <p>Green's theorem turns a journey round the edge of a flat region into a sum over the inside of it. In the <b>circulation form</b>, ∮<sub>∂D</sub> (P dx + Q dy) = ∬<sub>D</sub> (∂Q/∂x − ∂P/∂y) dA: going round the edge in the direction of travel adds up the same total as the curl does over the inside. In the <b>flux form</b>, ∮<sub>∂D</sub> (P dy − Q dx) = ∬<sub>D</sub> (∂P/∂x + ∂Q/∂y) dA: what crosses the edge outwards adds up to what the divergence makes inside. They are the same theorem written with the field turned a quarter turn.</p>
+  <h3>Which way round the boundary goes</h3>
+  <p>The theorem is stated for the <b>positively oriented</b> boundary: you walk along it with the region on your left. For a region with no holes that is anticlockwise. For a region with a hole, the outside is still anticlockwise, but <b>the hole is travelled clockwise</b> — walk round the hole with the ring still on your left and you are going the other way. The page draws arrowheads so you can see it, and the hole's boundary is dashed. Turn the boundary round and ∮ changes sign while ∬ does not: that is not a failure of the theorem, it is the theorem being stated for one particular orientation.</p>
+  <h3>The hypotheses, which are not decoration</h3>
+  <p>P and Q must have continuous partial derivatives on an open set containing D and its boundary. Take the field (−y, x)/(x² + y²) and the unit disc: round the boundary the integral is 2π, while the curl is 0 everywhere the field is defined, so a naive reading of the theorem would give 0 — but the field is not defined at the origin, which is inside D, and the theorem never applied. This page checks for that <b>before</b> comparing: it tests small boxes that lie wholly inside the region with interval arithmetic, and if any of them may contain a point the field misses, it says so and does not pretend the two numbers ought to match.</p>
+  <p>Put the same field over a <b>ring</b> that leaves the origin out, and everything is in order again: the boundary is now two circles, the inner one travelled the other way, and the two sides agree at 0.</p>
+  <h3>What is computed, and how honestly</h3>
+  <p>The two sides are worked out <b>separately</b>. The boundary integral is a sum of line integrals over the boundary pieces, each exact where its integrand and ends are polynomials over Q(√2, √3) with π. The area integral goes through the same machinery as the multiple-integral explorers: exact where it can be, and otherwise a numerical estimate with an error. Neither side is ever derived from the other, so when they agree, that is a real check.</p>
+  <p>But a numerical match is <b>not a proof of the theorem</b>, and the page never says it is. Two numbers agreeing to eight places is evidence that nothing here contradicts Green's theorem; the proof is a piece of mathematics, not a measurement.</p>
+  </details>
+</div></section>

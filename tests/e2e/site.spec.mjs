@@ -55,8 +55,10 @@ test('search forgives typos and shows a clear message for planned topics', async
   await page.goto('/');
   await page.locator('#hero-q').fill('projectle motion');
   await expect(page.locator('#hero-q-list [role="option"]').first()).toContainText('Projectile Motion');
-  await page.locator('#hero-q').fill('stokes theorem');
-  await expect(page.locator('#hero-q-list')).toContainText('Vector calculus is planned but not available yet');
+  await page.locator('#hero-q').fill('hypothesis test');
+  await expect(page.locator('#hero-q-list')).toContainText('A statistics module is planned but not available yet');
+  await page.locator('#hero-q').fill('stokes theorem');   // available since Milestone 3D
+  await expect(page.locator('#hero-q-list [role="option"]').first()).toContainText('Stokes');
   await page.locator('#hero-q').fill('double integral');   // available since Milestone 3C
   await expect(page.locator('#hero-q-list [role="option"]').first()).toContainText('Double integrals as volume');
   await page.locator('#hero-q').fill('gram schmidt');   // available since Milestone 2D
