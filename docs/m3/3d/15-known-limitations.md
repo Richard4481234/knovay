@@ -32,10 +32,11 @@ than worked around.
 
 ## 5. Two pages still block the main thread
 
-D1 (vector fields) blocks for up to 0.8 s at 4× CPU throttling when an example changes, rebuilding 729 arrows; D4
-(Green's theorem) for up to 0.3 s, computing its area integrals on the page. Neither is new in 3D.3 or 3D.4 and
-neither has been changed, because both would alter a page already accepted. `06-performance-report.md` §6.5 has the
-measurements and what fixing them would involve.
+D1 (vector fields) and D4 (Green's theorem) compute and redraw on the page rather than in a worker. On this
+workspace at 4× CPU throttling that showed as 0.8 s and 0.3 s of blocking; **on a real laptop it is 83 ms and
+under 16 ms** (`06-performance-report.md` §6.7), so the 4× figures overstated it. Neither is new in 3D.3 or 3D.4
+and neither has been changed, because both would alter a page already accepted. D1 is still the heaviest of the
+eight to redraw, and D6 is the slowest to answer a tap, at 198 ms, because its work goes to a worker and back.
 
 ## 6. The singular test answers about the parameterization
 
@@ -51,8 +52,9 @@ root and are almost always estimates. Every page says which it has given and rep
 
 ## 8. Not measured, not heard, not seen
 
-- **No physical device.** Every performance figure is from headless Chrome on a two-core cloud machine with
-  software WebGL. No phone, no tablet, no real GPU.
+- **No phone or tablet.** A Windows laptop with a real GPU has now been measured and passes everywhere
+  (`06-performance-report.md` §6.7); no touch device has, and the twenty by-hand questions of the device check have
+  not been answered on any machine.
 - **No screen reader.** The accessibility work is automated. Human testing is outstanding; the checklist is
   `09-screen-reader-checklist.md`.
 - **Chromium only.** No Safari, no Firefox. Long tasks are not reported by either, which the device check states.

@@ -1,7 +1,8 @@
 # 8. Physical-device testing: the kit and instructions (Milestone 3D)
 
-**No physical device has been tested for 3D, and this package contains no device results.** Every figure in
-`06-performance-report.md` comes from headless Chrome on Linux with software WebGL.
+**A Windows laptop has now been measured** (§8.5 and `06-performance-report.md` §6.7). **No phone or tablet has**,
+and the twenty by-hand questions have not been answered. Everything else in `06-performance-report.md` comes from
+headless Chrome on Linux with software WebGL.
 
 The 3C checklist is still outstanding too: its seventeen by-hand items have never been answered, and no phone run
 has been made. Those are tracked separately and are not replaced by this.
@@ -90,35 +91,43 @@ What the dry run reported, for the record (this machine, software WebGL, two cor
 
 All eleven fit the screen; the graphics reset passed on every 3D page; no page reported an error.
 
-## 8.5 The first run on real hardware, 16 December
+## 8.5 The runs on real hardware, 16 December
 
 A Windows laptop through the claude.ai copy: Chrome 156, Intel integrated graphics, 14 threads, 16 GB, window
-835 × 682. **The window was in the background for much of it**, and the check said so for nine of the twenty pages
-— 62 minutes of it on D5 alone. A page that is hidden or scrolled out of view is not drawn, and its timers are
-slowed to about one tick a second, which is where "settled in 93998 ms" and "slowest calculation 1003 ms" come
-from. Those nine need running again with the window in front, one page at a time if that is easier: put
-`#only-d1` (or `-d2`, `-d4`, `-d5`, `-d8`, `-a1`, `-a2`, `-a3`) at the end of the check's address.
+835 × 682. Two runs.
 
-What was valid:
+**The first run is not usable.** The window was in the background for much of it, and the check said so for nine of
+the twenty pages — 62 minutes of it on D5 alone. A page that is hidden or scrolled out of view is not drawn, and its
+timers are slowed to about one tick a second, which is where "settled in 93998 ms" and "slowest calculation
+1003 ms" came from. It did one useful thing: its Canvas figures were unaffected, and they found the defect below.
 
-- **D6, D7 and D3 in full.** D6 first picture 449 ms, 60.1 frames/s, slowest calculation 378 ms; D7 425 ms,
-  60.7 frames/s, 300 ms; D3 814 ms, 77 ms. No errors on any page; everything fitted the screen; the graphics reset
-  passed on D2, D5, D6 and D7.
-- **The Canvas fallback**, which was not affected by the hiding, and which found a real defect: D5 at 23 frames/s.
-  See `06-performance-report.md` §6.7 — all four new pages were asking the drawing profile for a key that does not
-  exist, and so drew six times the triangles they should have without WebGL. Fixed.
+**The second run, with the window in front, carries no such warning on any page, and everything passes.** The
+figures are in `06-performance-report.md` §6.7. In short: every page drew inside 1.4 s, turned at 60 frames a
+second, fitted the screen, came back from a simulated graphics reset inside 31 ms, and reported no errors; D6's
+Cancel stopped a calculation in under 16 ms; all three activities' simulations answered a control in under 16 ms.
 
-Three more defects in the check itself, all now fixed:
+### One defect in the pages, found by the first run and confirmed fixed by the second
+
+Without WebGL, D5 turned at **23 frames a second** with 13.4 ms of JavaScript a frame. All four new pages were
+asking the drawing profile for a key that does not exist, so they drew six times the triangles they should have.
+Fixed; the second run gives D5 **60.6 frames a second at 1.1 ms a frame**, and every page is now at 60 without
+WebGL.
+
+### Three defects in the check itself, all fixed between the runs
 
 1. **Two of the twenty by-hand questions still named 3C's pages** ("On C4, C5 and C6…", "On C1, Cancel…"), which
    are not in this route. They now name D6, D7 and D8, and the Cancel question is phrased so that "it was always
    too quick for the button to appear" is a valid answer.
 2. **The Cancel check never ran.** It was written for C1's input and no page in the 3D route asked for it. It now
-   runs on D6, typing a surface hard enough to take a moment and pressing Cancel: here it passes, stopping in under
-   16 ms.
+   runs on D6, typing a surface hard enough to take a moment and pressing Cancel. It passes on both machines.
 3. **"graphics reset: fail" was reported for pages that were hidden.** Coming back from a reset needs a frame, and a
    page that is not being drawn cannot produce one, so the verdict said nothing about the page. It now reports
-   "not valid" with the time the page was held back. (Run in front, D1 and D8 both pass, in 50 ms and 49 ms.)
+   "not valid" with the time the page was held back. In the second run every reset passes.
+
+### Still outstanding
+
+The twenty by-hand questions have not been answered in either run, and **no phone or tablet has been tried**. Those
+are the two things the check exists for that no automatic measurement can replace.
 
 ## 8.6 Two things worth measuring deliberately
 

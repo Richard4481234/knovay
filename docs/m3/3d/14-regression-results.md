@@ -47,10 +47,17 @@ during 3D.4, and both are covered:
 previous page is still settling, not a page defect. The test now retries such a navigation once and has a timeout
 that matches the number of pages. It has passed on every run since, including in CI.
 
-## 14.5 What the suite does not cover
+## 14.5 On real hardware
 
-- Any browser other than Chromium: this workspace has no Safari or Firefox.
-- Any physical device: the phone and tablet projects are emulated viewports.
+A Windows laptop with Chrome 156 and an Intel GPU ran the device check over all eleven pages, with and without
+WebGL, on 16 December: everything passes, with no error reported on any page. The figures are in
+`06-performance-report.md` §6.7. That run also confirmed the fallback-drawing fix made after the first run.
+
+## 14.6 What the suite does not cover
+
+- Any browser other than Chromium: this workspace has no Safari or Firefox, and the laptop run was Chrome.
+- Any phone or tablet: the phone and tablet projects here are emulated viewports, and the machine in §14.5 is a
+  laptop with a mouse.
 - A screen reader: the axe scans are mechanical.
 - The production Firestore rules: the emulator job tests the **proposed** rules. The production security review is
   tracked separately and is **not** complete.
