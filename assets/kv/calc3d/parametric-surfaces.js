@@ -132,15 +132,16 @@ function measurePatch() {
 function draw() {
   if (!view || !srf) return;
   const R = range();
-  const nu = Math.min(64, view.detail.surfaceSteps || 40), nv = nu;
+  const nu = Math.min(64, view.detail.surface), nv = nu;
   const p = (u, v) => srf.r(u, v);
   view.set('surface', paramSurface(p, R.u, R.v, nu, nv, { opacity: 0.8, color: hex('#6D9BD1'), mesh: true }));
-  // the grid lines of the parameters themselves, so the two families of curves can be seen on the surface
-  const lines = [];
-  for (let i = 0; i <= 8; i++) {
-    const u = R.u[0] + ((R.u[1] - R.u[0]) * i) / 8, v = R.v[0] + ((R.v[1] - R.v[0]) * i) / 8;
-    lines.push([...Array(49)].map((_, k) => p(u, R.v[0] + ((R.v[1] - R.v[0]) * k) / 48)));
-    lines.push([...Array(49)].map((_, k) => p(R.u[0] + ((R.u[1] - R.u[0]) * k) / 48, v)));
+  // the grid lines of the parameters themselves, so the two families of curves can be seen on the surface. Without
+  // WebGL every segment of these is drawn one at a time, so there are fewer of them and they are coarser.
+  const lines = [], gl = view.detail.lines ? 5 : 8, gp = view.detail.lines ? 24 : 48;
+  for (let i = 0; i <= gl; i++) {
+    const u = R.u[0] + ((R.u[1] - R.u[0]) * i) / gl, v = R.v[0] + ((R.v[1] - R.v[0]) * i) / gl;
+    lines.push([...Array(gp + 1)].map((_, k) => p(u, R.v[0] + ((R.v[1] - R.v[0]) * k) / gp)));
+    lines.push([...Array(gp + 1)].map((_, k) => p(R.u[0] + ((R.u[1] - R.u[0]) * k) / gp, v)));
   }
   view.set('grid', Object.assign(polylines(lines.filter((pl) => pl.every((q) => q.every(Number.isFinite))), { color: hex('#2F4F74') }), { width: 1 }));
   const [u0, v0] = nums(), base = srf.r(u0, v0), n = srf.normal(u0, v0);
@@ -165,7 +166,7 @@ function draw() {
   // the patch is lifted a little along the normal, so it is not drawn inside the surface it sits on
   const lift = Math.hypot(...n) > 1e-12 ? n.map((q) => (q * 0.012 * scale) / Math.hypot(...n)) : [0, 0, 0];
   const lifted = (uu, vv) => { const q = p(uu, vv); return [q[0] + lift[0], q[1] + lift[1], q[2] + lift[2]]; };
-  view.set('patch', paramSurface(lifted, [a, b], [c, d], 10, 10, { opacity: 1, color: hex('#F08C3A'), mesh: false }));
+  view.set('patch', paramSurface(lifted, [a, b], [c, d], view.detail.lines ? 6 : 10, view.detail.lines ? 6 : 10, { opacity: 1, color: hex('#F08C3A'), mesh: false }));
   // the edges of that patch, so it reads as a patch and not a stain
   view.set('patchedge', Object.assign(polylines([
     [...Array(17)].map((_, k) => lifted(a + ((b - a) * k) / 16, c)), [...Array(17)].map((_, k) => lifted(a + ((b - a) * k) / 16, d)),

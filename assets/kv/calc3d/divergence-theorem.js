@@ -125,7 +125,7 @@ function draw() {
         : val < 0 ? [0.62 + 0.3 * (1 - t), 0.16 + 0.55 * (1 - t), 0.14 + 0.5 * (1 - t)] : ramp(0.3 + 0.7 * t));
       return q;
     };
-    const n = Math.min(40, view.detail.surfaceSteps || 32);
+    const n = Math.min(32, view.detail.surface);
     view.set(`face${idx}`, paramSurface(withColour, u, v, n, n, { opacity: 0.92, colorAt: (q) => colours.get(q) || [0.72, 0.74, 0.78], mesh: true }));
     used.add(`face${idx}`);
     // the normals and the field are sampled on two grids offset from each other, so one does not hide the other

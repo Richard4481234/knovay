@@ -92,7 +92,33 @@ Heap after a forced collection: 2.6–2.8 MB per page, which is the same as the 
 example in turn on each page and then collecting again returned to within 0.2 MB of the starting figure, so nothing
 accumulates per example. The worker is one per page and is ended by Cancel.
 
-## 6.7 What has not been measured
+## 6.7 The first run on real hardware, and the defect it found
+
+16 December, a Windows laptop (Chrome 156, Intel integrated graphics, 14 threads, 16 GB) through the claude.ai copy
+of the device check. **Most of the run is not valid**: the window was in the background for much of it — 62 minutes
+on D5 alone — and the check said so for nine of the twenty pages. A hidden page is not drawn and its timers are
+slowed to about one tick a second, which is where figures like "settled in 93998 ms" come from. That part needs
+running again with the window in front.
+
+What was valid found one real defect. The **Canvas fallback** — the drawing used where WebGL is unavailable:
+
+| | the run | here, before | here, after |
+|---|---|---|---|
+| D5 parametric surfaces | **23 frames/s**, 13.4 ms of JavaScript a frame | 3.6 ms a frame | **1.2 ms a frame** |
+| D7 Stokes' theorem | 33.3 frames/s, 10.2 ms | | |
+| D6 surface integrals | 38.3 frames/s, 8.4 ms | | |
+
+The cause: all four new pages asked the drawing profile for `detail.surfaceSteps`, which does not exist — the key is
+`detail.surface`. The fallback value of 40 was used instead of the 16 the profile asks for without WebGL, so a
+surface was drawn with **six times** the triangles it should have had, and D5's parameter grid and patch were drawn
+at full detail as well. On WebGL it went unnoticed, because 40 is near the 48 that profile asks for.
+
+Fixed in all four pages, with D5's grid lines and patch and D7's boundary tubes now following the profile too.
+Measured again with the check's own turn-and-zoom test on D5 without WebGL: 3.6 ms of JavaScript a frame before,
+**1.2 ms after**. This machine reached 60 frames/s either way, which is why nothing here had caught it; the laptop
+at 13.4 ms a frame did not.
+
+## 6.8 What has not been measured
 
 - Any physical device. No phone, no tablet, no machine with a real GPU.
 - Safari and Firefox: this workspace has only Chromium. Long tasks are not reported by Safari or Firefox at all,

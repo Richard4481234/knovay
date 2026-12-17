@@ -17,7 +17,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const r0 = (x) => (x == null ? null : Math.round(x));
-const VERSION = '3D.2';
+const VERSION = '3D.3';
 const TARGET = { firstMs: 3000, tapMs: 200, restoreMs: 1500, fps: 30, cancelMs: 500 };
 
 // ---------------------------------------------------------------- the testing route
@@ -25,9 +25,9 @@ const ROUTE = [
   { id: 'D1', slug: 'vector-fields', title: 'Vector fields, divergence and curl', kind: 'explorer', tries: ['Turn the 3D view with one finger and pinch to zoom.', 'Tap \u201cSingular vortex\u201d and read what the page says about its curl and where it is defined.', 'Tap a point of the field to probe it: the Jacobian and its two parts appear.'] },
   { id: 'D2', slug: 'line-integrals', title: 'Line integrals and work', kind: 'explorer', tries: ['Tap \u201cReverse the path\u201d: the work changes sign and the arc length does not.', 'Tap \u201cTwice as fast\u201d: neither integral changes.'] },
   { id: 'D3', slug: 'conservative-fields', title: 'Conservative fields and potentials', kind: 'explorer', flat: true, tries: ['Tap \u201cThe vortex\u201d: the two paths give different answers and the red dot marks what is missing.', 'Type a potential of your own and see whether the page verifies it.'] },
-  { id: 'D4', slug: 'greens-theorem', title: 'Green\u2019s theorem', kind: 'explorer', flat: true, cancel: false, tries: ['Tap \u201cThe vortex inside a disc\u201d and read why the two sides are not compared.', 'Move the work slider to its lowest setting and watch an answer become an estimate or unresolved.'] },
+  { id: 'D4', slug: 'greens-theorem', title: 'Green\u2019s theorem', kind: 'explorer', flat: true, tries: ['Tap \u201cThe vortex inside a disc\u201d and read why the two sides are not compared.', 'Move the work slider to its lowest setting and watch an answer become an estimate or unresolved.'] },
   { id: 'D5', slug: 'parametric-surfaces', title: 'Parametric surfaces', kind: 'explorer', tries: ['Tap \u201cA sphere\u201d, then set the point to u = 0: the page says the parameterization is singular there and the surface is not.', 'Make the patch smaller and watch the measurement and the prediction come together.'] },
-  { id: 'D6', slug: 'surface-integrals', title: 'Surface integrals and flux', kind: 'explorer', tries: ['Tick \u201cTurn the surface the other way out\u201d: the flux changes sign and the scalar integral does not.', 'Tap \u201cA field that cancels\u201d and find the red half of the sphere.'] },
+  { id: 'D6', slug: 'surface-integrals', title: 'Surface integrals and flux', kind: 'explorer', cancel: true, tries: ['Tick \u201cTurn the surface the other way out\u201d: the flux changes sign and the scalar integral does not.', 'Tap \u201cA field that cancels\u201d and find the red half of the sphere.'] },
   { id: 'D7', slug: 'stokes-theorem', title: 'Stokes\u2019 theorem', kind: 'explorer', tries: ['Choose each of the first four surfaces in turn: the flux of the curl does not move.', 'Choose \u201cA whole sphere\u201d and read why there is nothing to travel along.'] },
   { id: 'D8', slug: 'divergence-theorem', title: 'The divergence theorem', kind: 'explorer', tries: ['Choose \u201cA cylinder\u201d and read which pieces had to be turned over to face out.', 'Change the solid\u2019s size: both sides follow it.'] },
   { id: 'A1', slug: 'where-does-the-fluid-go', title: 'Where does the fluid go? (activity)', kind: 'activity', tries: ['Move the square about the field and watch the flux and the circulation follow.', 'Answer one practice question and check that it is marked.'] },
@@ -189,9 +189,13 @@ async function graphicsReset(w, doc) {
   const v = viewOf(w); if (!v || v.isFallback) return { status: 'n/a' };
   const c = doc.querySelector('.v3d-canvas'), g = c && (c.getContext('webgl2') || c.getContext('webgl')), ext = g && g.getExtension('WEBGL_lose_context');
   if (!ext) return { status: 'n/a', note: 'this browser cannot simulate a reset' };
-  const before = v.stats.restores || 0, f1 = v.stats.frames;
+  const before = v.stats.restores || 0, f1 = v.stats.frames, t0 = performance.now();
   ext.loseContext(); await sleep(60); ext.restoreContext();
   const ms = await until(() => (v.stats.restores || 0) > before && v.stats.frames > f1, 8000);
+  // 3D.3: coming back needs a frame, and a hidden or out-of-view page is not drawn at all, so a failure here while
+  // the page was held back says nothing about the page. Report that rather than a verdict that cannot be trusted.
+  const held = hiddenDuring(t0, performance.now());
+  if (ms == null && held > 300) return { status: 'not valid', note: `the page was hidden, out of view or held back for ${(held / 1000).toFixed(1)} s of this test, and a view that is not being drawn cannot come back; check it again with the tab in front` };
   return ms == null ? { status: 'fail', note: 'the view did not come back within 8 s' } : { status: ms <= TARGET.restoreMs ? 'pass' : 'slow', ms: r0(ms) };
 }
 // turning (120 small steps) and zooming (40) the view, one step per frame: frames per second and JavaScript per frame.
@@ -310,10 +314,10 @@ async function checkPageInner(p, { canvas = false } = {}) {
     const slow = snapshot(doc);
     r.rapid = { settledMs: settled == null ? null : r0(performance.now() - t), showsLast: rapid.hash === slow.hash && rapid.result === slow.result, tasks: tasksSince(tt) };
   }
-  // a long calculation cancelled (C1): it must stop at once and never report back
+  // a long calculation cancelled (D6): it must stop at once and never report back
   if (p.cancel) {
-    const f = doc.querySelector('#c3-f');
-    f.value = 'sin(50x)*cos(50y)*exp(x*y)'; f.dispatchEvent(new Event('change', { bubbles: true }));
+    const f = doc.querySelector('#c3-x');
+    f.value = 'sin(60*u)*cos(60*v)'; f.dispatchEvent(new Event('change', { bubbles: true }));
     const started = await until(() => busy(doc), 5000);
     if (started == null) r.cancel = { status: 'n/a', note: 'the calculation finished before it could be cancelled' };
     else {
@@ -389,8 +393,8 @@ const COMMON = [
   ['zoom', 'Zooming the browser in (pinch, or Ctrl/Cmd and +) to twice the size keeps everything readable without scrolling sideways'],
   ['rotate', 'Turning the device between portrait and landscape keeps every page usable'],
   ['away', 'Switching to another app or tab for a minute and coming back leaves the 3D views drawn correctly'],
-  ['calc', 'On C4, C5 and C6, “Calculating…” is replaced by the results within a few seconds, and the page scrolls and responds meanwhile'],
-  ['cancel', 'On C1, Cancel stops a long calculation at once, and the page says it was cancelled'],
+  ['calc', 'On D6, D7 and D8, “Calculating…” is replaced by the results within a few seconds, and the page scrolls and responds meanwhile'],
+  ['cancel', 'On D5 to D8, when a calculation takes long enough for a Cancel button to appear, pressing it stops it at once and the page says it was cancelled (answer Works if it is always too quick for the button to appear)'],
   ['rapid', 'Tapping several examples quickly one after another ends with the last one shown, with its own results'],
   ['heat', 'After all this, the device is not uncomfortably hot and the pages still respond'],
 ];

@@ -90,7 +90,37 @@ What the dry run reported, for the record (this machine, software WebGL, two cor
 
 All eleven fit the screen; the graphics reset passed on every 3D page; no page reported an error.
 
-## 8.5 Two things worth measuring deliberately
+## 8.5 The first run on real hardware, 16 December
+
+A Windows laptop through the claude.ai copy: Chrome 156, Intel integrated graphics, 14 threads, 16 GB, window
+835 × 682. **The window was in the background for much of it**, and the check said so for nine of the twenty pages
+— 62 minutes of it on D5 alone. A page that is hidden or scrolled out of view is not drawn, and its timers are
+slowed to about one tick a second, which is where "settled in 93998 ms" and "slowest calculation 1003 ms" come
+from. Those nine need running again with the window in front, one page at a time if that is easier: put
+`#only-d1` (or `-d2`, `-d4`, `-d5`, `-d8`, `-a1`, `-a2`, `-a3`) at the end of the check's address.
+
+What was valid:
+
+- **D6, D7 and D3 in full.** D6 first picture 449 ms, 60.1 frames/s, slowest calculation 378 ms; D7 425 ms,
+  60.7 frames/s, 300 ms; D3 814 ms, 77 ms. No errors on any page; everything fitted the screen; the graphics reset
+  passed on D2, D5, D6 and D7.
+- **The Canvas fallback**, which was not affected by the hiding, and which found a real defect: D5 at 23 frames/s.
+  See `06-performance-report.md` §6.7 — all four new pages were asking the drawing profile for a key that does not
+  exist, and so drew six times the triangles they should have without WebGL. Fixed.
+
+Three more defects in the check itself, all now fixed:
+
+1. **Two of the twenty by-hand questions still named 3C's pages** ("On C4, C5 and C6…", "On C1, Cancel…"), which
+   are not in this route. They now name D6, D7 and D8, and the Cancel question is phrased so that "it was always
+   too quick for the button to appear" is a valid answer.
+2. **The Cancel check never ran.** It was written for C1's input and no page in the 3D route asked for it. It now
+   runs on D6, typing a surface hard enough to take a moment and pressing Cancel: here it passes, stopping in under
+   16 ms.
+3. **"graphics reset: fail" was reported for pages that were hidden.** Coming back from a reset needs a frame, and a
+   page that is not being drawn cannot produce one, so the verdict said nothing about the page. It now reports
+   "not valid" with the time the page was held back. (Run in front, D1 and D8 both pass, in 50 ms and 49 ms.)
+
+## 8.6 Two things worth measuring deliberately
 
 1. **D1 on a phone.** This workspace shows a 0.8 s block at 4× when an example changes, caused by rebuilding 729
    arrows (`06-performance-report.md` §6.5). A real phone with a GPU may do better or worse, and the number from the
@@ -98,7 +128,7 @@ All eleven fit the screen; the graphics reset passed on every 3D page; no page r
 2. **D6 and D8 with the worker.** Their integrals run off the page here. The check reports whether the browser used
    a worker at all; if a browser falls back to running on the page, these are the two pages where that will show.
 
-## 8.6 What a run gives back
+## 8.7 What a run gives back
 
 One JSON result to paste back, as in 3C: the device, the measurements, the by-hand answers, and anything the page
 reported as an error. Nothing is sent anywhere; the check runs entirely in the browser and shows you the text to

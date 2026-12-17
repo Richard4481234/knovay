@@ -109,7 +109,7 @@ function draw() {
       : val < 0 ? [0.62 + 0.3 * (1 - t), 0.16 + 0.55 * (1 - t), 0.14 + 0.5 * (1 - t)] : ramp(0.3 + 0.7 * t));
     return q;
   };
-  const n = Math.min(sm.n, view.detail.surfaceSteps || 40);
+  const n = Math.min(sm.n, view.detail.surface);
   view.set('surface', paramSurface(withColour, R.u, R.v, n, n, { opacity: 0.9, colorAt: (q) => colours.get(q) || [0.72, 0.74, 0.78], mesh: true }));
   // the boundary, edge by edge: a real edge as a thick tube with arrowheads, a seam dashed, a point as a marker
   const span = Math.max(0.4, fitted) * 0.1;
@@ -124,7 +124,10 @@ function draw() {
     const pts = (e.points || []).filter((q) => q.every(Number.isFinite));
     if (pts.length < 2) { put(`edge${idx}`, null); return; }
     if (e.seam) { dashes.push(...dashed(pts)); put(`edge${idx}`, null); return; }
-    put(`edge${idx}`, Object.assign(tubes([pts], { radius: span * 0.16, colorAt: () => hex('#C2410C') }), {}));
+    // a tube is many triangles: without WebGL the boundary is drawn as a thick line instead
+    put(`edge${idx}`, view.detail.lines
+      ? Object.assign(polylines([pts], { color: hex('#C2410C') }), { width: 4 })
+      : tubes([pts], { radius: span * 0.16, colorAt: () => hex('#C2410C') }));
     for (const t of [0.2, 0.55, 0.85]) {
       const k = Math.min(pts.length - 2, Math.floor(t * (pts.length - 1)));
       const a = pts[k], b = pts[k + 1];

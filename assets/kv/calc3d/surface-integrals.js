@@ -100,7 +100,7 @@ function draw() {
   const R = range();
   fitView(R);
   if (!samples) return;
-  const nu = Math.min(samples.n, view.detail.surfaceSteps || 40), nv = nu;
+  const nu = Math.min(samples.n, view.detail.surface), nv = nu;
   const p = (u, v) => srf.r(u, v);
   const top = Math.max(1e-12, samples.top);
   // the integrand was sampled off the page on an (n + 1) x (n + 1) grid: read the nearest sample
