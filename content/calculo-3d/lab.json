@@ -1,5 +1,5 @@
 {
-  "$comment": "Calculo 3D (Milestones 3A, 3B and 3C): the twenty-two explorers of packages 3A, 3B and 3C, part of Calculo (product \"calculo\"), not a separate Knovay product. On the 3C branch (knovay-3/3c-integrals, not merged, not deployed) the seven 3C explorers and their two activities are public within the branch: pages.visibility is \"public\", so the build writes the lab to /calculo-3d/ and its activities to /learn/, and lists them in the registry, search and sitemap. The 3A.0 reference pages stay a separate development lab (content/calculo-3d-reference/).",
+  "$comment": "Calculo 3D (Milestones 3A, 3B, 3C and 3D): the explorers of packages 3A, 3B and 3C are public; the 3D vector-calculus explorers are being built on the knovay-3/3d* branches and are public within the branch (pages.visibility is \"public\", so the build writes the lab to /calculo-3d/ and its activities to /learn/, and lists them in the registry, search and sitemap). Nothing on those branches is merged or deployed. The 3A.0 reference pages stay a separate development lab (content/calculo-3d-reference/). The public wording (intro, note and the hub's facts) still describes the beta as it was approved, and says vector calculus is planned: it must be updated and approved before 3D is released.",
   "product": "calculo",
   "name": "Calculo 3D",
   "subtitle": "Interactive Multivariable and Vector Calculus",
@@ -7,8 +7,8 @@
   "tagline": "See space, surfaces and curves, and work with them exactly.",
   "path": "/calculo-3d/",
   "stage": "Public beta",
-  "note": "Calculo 3D is in public beta and is not complete: these twenty-two explorers cover space, surfaces, curves, derivatives, optimization and multiple integrals. Vector calculus is planned and not available yet.",
-  "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization, and multiple integrals. Vector calculus is planned for a future release.",
+  "note": "Calculo 3D is in public beta: these thirty explorers cover space, surfaces, curves, derivatives, optimization, multiple integrals and vector calculus. Where a result is an estimate rather than an exact value, the page says so and gives the error.",
+  "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization, multiple integrals and vector calculus, ending with Green’s theorem, Stokes’ theorem and the divergence theorem.",
   "pages": {
     "$comment": "Public (release candidate): generated under /calculo-3d/, in the registry, search and sitemap.",
     "visibility": "public",
@@ -26,14 +26,17 @@
       "saddle",
       "box",
       "order2",
-      "unwrap"
+      "unwrap",
+      "fluid",
+      "paths",
+      "boundary"
     ],
     "hubModule": "assets/kv/calc3d/hub.js",
     "facts": [
       "{explorers} explorers and {lessons} guided activities",
       "Exact where the method allows; approximations marked ≈ with how they were obtained",
       "Drawn with WebGL, with a simpler drawing for browsers without it",
-      "Public beta: vector calculus comes later"
+      "Public beta: please report anything that looks wrong"
     ],
     "pathwayIntro": "A suggested order. Nothing is locked: every explorer stays open, and each says what it builds on.",
     "allIntro": "Every explorer has examples, exact readouts, a description of its drawing in words, keyboard controls, and investigations that are checked from what you set.",
@@ -475,6 +478,179 @@
       "script": "assets/kv/calc3d/mass-centre-of-mass.js",
       "group": "Integration",
       "application": "the mass and the balance point of a plate or a solid whose density varies"
+    },
+    {
+      "slug": "vector-fields",
+      "title": "Vector fields, divergence and curl",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Draw a field in the plane or in space, trace its flow lines, probe the vector at a point, read the Jacobian matrix with its symmetric and antisymmetric parts, and see the divergence as the trace and the curl as what is left over.",
+      "lede": "A vector at every point: wind, a current, a force. Divergence measures how fast a small blob grows; curl measures how fast it turns — and neither is what the picture first suggests.",
+      "keywords": [
+        "vector field",
+        "divergence",
+        "curl",
+        "flow lines",
+        "streamlines",
+        "Jacobian",
+        "source",
+        "sink",
+        "shear",
+        "vortex"
+      ],
+      "script": "assets/kv/calc3d/vector-fields.js",
+      "group": "Vector calculus",
+      "application": "the velocity of a fluid, the force on a charge, and how fast a small blob of fluid spreads or spins"
+    },
+    {
+      "slug": "line-integrals",
+      "title": "Line integrals",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Integrate a function along a curve with respect to arc length, and a field along an oriented curve, see what each piece of the curve contributes, and watch what changes when the curve is travelled the other way or covered at a different speed.",
+      "lede": "The mass of a wire, and the work a force does along a path. One of them changes sign when you walk the other way, and one does not.",
+      "keywords": [
+        "line integral",
+        "arc length",
+        "work",
+        "orientation",
+        "parameterization",
+        "curve",
+        "field along a curve"
+      ],
+      "script": "assets/kv/calc3d/line-integrals.js",
+      "group": "Vector calculus",
+      "application": "the mass of a wire whose density varies, and the work a force does along a path"
+    },
+    {
+      "slug": "conservative-fields",
+      "title": "Conservative fields and potential functions",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Test a field for zero curl, see the holes its domain has, find or verify a potential function, and compare two paths between the same two points — including the field whose curl is zero everywhere and whose loop round the origin is 2π.",
+      "lede": "When does the path not matter? Zero curl is the test everybody learns, and on a region with a hole in it the test is not enough.",
+      "keywords": [
+        "conservative field",
+        "potential function",
+        "path independence",
+        "closed loop",
+        "curl",
+        "simply connected",
+        "vortex",
+        "2 pi"
+      ],
+      "script": "assets/kv/calc3d/conservative-fields.js",
+      "group": "Vector calculus",
+      "application": "whether the work a force does depends on the route taken, and when an energy can be defined"
+    },
+    {
+      "slug": "greens-theorem",
+      "title": "Green's theorem",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Compare a journey round the edge of a flat region with a sum over its inside, in both the circulation and the flux form, over rectangles, discs, triangles and rings — with the orientation of every boundary drawn and the theorem's hypotheses checked before the two sides are compared.",
+      "lede": "What happens round the edge of a region and what happens inside it are the same total. Both sides are worked out separately here, so when they agree it means something.",
+      "keywords": [
+        "Green's theorem",
+        "circulation",
+        "flux",
+        "oriented boundary",
+        "region with a hole",
+        "annulus",
+        "curl",
+        "divergence"
+      ],
+      "script": "assets/kv/calc3d/greens-theorem.js",
+      "group": "Vector calculus",
+      "application": "turning a measurement round the edge of a field into a measurement over the whole of it, and the reverse"
+    },
+    {
+      "slug": "parametric-surfaces",
+      "title": "Parametric surfaces",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Draw a surface from r(u, v), inspect its two tangent vectors and their cross product, see how much a small rectangle of parameters is stretched into a patch of surface, and tell a singular parameterization apart from a singular surface.",
+      "lede": "Two parameters, three coordinates, and a cross product that measures area. Where that cross product vanishes, the fault may be in the description rather than in the surface.",
+      "keywords": [
+        "parametric surface",
+        "tangent vectors",
+        "cross product",
+        "normal vector",
+        "surface area element",
+        "orientation",
+        "singular parameterization",
+        "sphere",
+        "cone",
+        "torus"
+      ],
+      "script": "assets/kv/calc3d/parametric-surfaces.js",
+      "group": "Vector calculus",
+      "application": "how a flat map is stretched onto a curved shape, and how much surface a patch of parameters covers"
+    },
+    {
+      "slug": "surface-integrals",
+      "title": "Surface integrals and flux",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Integrate a function over a surface and a field through it, see the surface coloured by what each piece contributes, and turn it the other way out to watch the flux change sign while the scalar integral does not.",
+      "lede": "Two integrals look alike and behave differently. One measures how much there is on a surface; the other measures how much goes through it, and that one needs a side.",
+      "keywords": [
+        "surface integral",
+        "flux",
+        "vector area element",
+        "unit normal",
+        "orientation",
+        "dS",
+        "sphere",
+        "cylinder",
+        "cone",
+        "scalar surface integral"
+      ],
+      "script": "assets/kv/calc3d/surface-integrals.js",
+      "group": "Vector calculus",
+      "application": "how much of a flow passes through a surface, and how much of a quantity spread over a surface there is in all"
+    },
+    {
+      "slug": "stokes-theorem",
+      "title": "Stokes’ theorem",
+      "section": "Vector calculus",
+      "level": "Advanced",
+      "description": "Compute the flux of the curl through a surface and the work round the curve that bounds it, each from its own definition, and see why two surfaces with the same edge give the same answer — and why a closed surface gives zero.",
+      "lede": "The right-hand side never looks at the surface, only at its edge. Everything surprising about this theorem follows from that.",
+      "keywords": [
+        "Stokes theorem",
+        "curl",
+        "flux of the curl",
+        "boundary curve",
+        "orientation",
+        "closed surface",
+        "induced orientation",
+        "circulation"
+      ],
+      "script": "assets/kv/calc3d/stokes-theorem.js",
+      "group": "Vector calculus",
+      "application": "why the circulation round a loop depends on the loop and not on the surface spanning it"
+    },
+    {
+      "slug": "divergence-theorem",
+      "title": "The divergence theorem",
+      "section": "Vector calculus",
+      "level": "Advanced",
+      "description": "Integrate the divergence through a solid and the flux out through every piece of its boundary, each from its own definition, and see what it takes to turn each piece outward.",
+      "lede": "Everything the field makes inside has to leave through the surface. The hard part is not the theorem; it is making sure every piece of the boundary faces out.",
+      "keywords": [
+        "divergence theorem",
+        "Gauss theorem",
+        "flux",
+        "divergence",
+        "closed surface",
+        "outward normal",
+        "solid region",
+        "triple integral"
+      ],
+      "script": "assets/kv/calc3d/divergence-theorem.js",
+      "group": "Vector calculus",
+      "application": "why what a source produces inside a region must show up as flow across its surface"
     }
   ],
   "groups": [
@@ -501,6 +677,10 @@
     {
       "name": "Integration",
       "blurb": "Double and triple integrals, iterated integrals, polar, cylindrical and spherical coordinates, the Jacobian, and mass."
+    },
+    {
+      "name": "Vector calculus",
+      "blurb": "Vector fields and their flow lines, divergence and curl, work and flux, conservative fields and potentials, and the four theorems that tie an integral inside something to an integral on its boundary."
     }
   ],
   "pathway": [
@@ -716,6 +896,7 @@
     {
       "title": "One variable at a time",
       "explorer": "iterated-integrals",
+      "lesson": "turn-the-order-around",
       "prerequisites": [
         "Double integrals as volume (step 16).",
         "Definite integrals of one variable, and the fundamental theorem of calculus."
@@ -729,6 +910,7 @@
     {
       "title": "Round regions",
       "explorer": "polar-double-integrals",
+      "lesson": "unwrap-the-disc",
       "prerequisites": [
         "Iterated integrals (step 17).",
         "Cylindrical and spherical coordinates (step 8): polar coordinates in the plane."
@@ -789,6 +971,126 @@
         "Compute the mass of a lamina or a solid from its density.",
         "Find the centre of mass from the first moments, and the centroid for a uniform density.",
         "Use the symmetry of the body and the density to find a coordinate of the centre of mass without computing."
+      ]
+    },
+    {
+      "title": "Vector fields, divergence and curl",
+      "explorer": "vector-fields",
+      "lesson": "where-does-the-fluid-go",
+      "prerequisites": [
+        "Partial derivatives and the gradient.",
+        "Linearia’s Determinants and volume: a matrix as a change of area or volume (helpful, not required)."
+      ],
+      "objectives": [
+        "Read a field from its two or three component functions, and tell the two drawing conventions apart.",
+        "Compute the divergence as the trace of the Jacobian and the curl from its antisymmetric part.",
+        "Separate what divergence measures from what curl measures, with fields that have one and not the other.",
+        "Follow a flow line, and say why it stopped where it did."
+      ]
+    },
+    {
+      "title": "Line integrals",
+      "explorer": "line-integrals",
+      "prerequisites": [
+        "Parametric curves, their derivatives and arc length (Tangents and arc length).",
+        "Vector fields, divergence and curl."
+      ],
+      "objectives": [
+        "Turn an integral along a curve into an integral in the parameter.",
+        "Explain why the speed |r′(t)| appears in an arc-length integral and why the parameterization then drops out.",
+        "Say why reversing a path changes the sign of ∫ F · dr and leaves ∫ f ds alone.",
+        "Tell an exact result from a numerical one, and read the error estimate."
+      ]
+    },
+    {
+      "title": "Conservative fields and potential functions",
+      "explorer": "conservative-fields",
+      "lesson": "does-the-path-matter",
+      "prerequisites": [
+        "Line integrals: ∫ F · dr along an oriented curve.",
+        "Vector fields, divergence and curl."
+      ],
+      "objectives": [
+        "State the four equivalent conditions for a field to be conservative on a region.",
+        "Use zero curl as a test, and say exactly what it does and does not establish.",
+        "Find a potential function, and check it by differentiating it.",
+        "Explain the vortex: curl zero everywhere it is defined, and circulation 2π round the origin."
+      ]
+    },
+    {
+      "title": "Green's theorem",
+      "explorer": "greens-theorem",
+      "prerequisites": [
+        "Line integrals and orientation.",
+        "Double integrals over a plane region.",
+        "Divergence and curl."
+      ],
+      "objectives": [
+        "State both forms of Green's theorem and say which quantity each one compares.",
+        "Orient the boundary of a region correctly, including the boundary of a hole.",
+        "Say what the theorem's hypotheses are, and recognise a case where they fail.",
+        "Treat agreement between two computed numbers as a check and not as a proof."
+      ]
+    },
+    {
+      "title": "Parametric surfaces",
+      "explorer": "parametric-surfaces",
+      "prerequisites": [
+        "Partial derivatives and the gradient.",
+        "The cross product of two vectors.",
+        "Linearia’s Determinants and volume, and the Jacobian explorer (both helpful)."
+      ],
+      "objectives": [
+        "Read a surface from r(u, v) and find its two tangent vectors.",
+        "Compute r_u × r_v and say what its direction and its length each mean.",
+        "Predict the area of the patch a small rectangle of parameters becomes.",
+        "Tell a singular parameterization apart from a singular surface, and say what ∫ 1 dS counts when a surface is covered twice."
+      ]
+    },
+    {
+      "title": "Surface integrals and flux",
+      "explorer": "surface-integrals",
+      "prerequisites": [
+        "Parametric surfaces, and the cross product r_u × r_v.",
+        "Double integrals over a region.",
+        "Line integrals and work (helpful: the same ideas one dimension lower)."
+      ],
+      "objectives": [
+        "Set up ∬ f dS and ∬ F · dS from a parameterization.",
+        "Say which of the two changes sign when the surface is turned the other way out, and why.",
+        "Tell the unit normal n apart from the vector area element dS.",
+        "Read a flux of zero correctly: a field tangent everywhere, or contributions that cancel."
+      ]
+    },
+    {
+      "title": "Stokes’ theorem",
+      "explorer": "stokes-theorem",
+      "lesson": "the-boundary-tells-the-story",
+      "prerequisites": [
+        "Surface integrals and flux, and the orientation a surface needs.",
+        "Line integrals and work.",
+        "Green’s theorem, which is this one flattened into the plane."
+      ],
+      "objectives": [
+        "State Stokes’ theorem and say how the boundary’s direction is fixed by the surface’s normal.",
+        "Explain why two surfaces with the same boundary give the same flux of the curl.",
+        "Say why both sides are zero for a closed surface, without claiming the curl is zero.",
+        "Identify the edges of a parameterization that are a single point or a seam."
+      ]
+    },
+    {
+      "title": "The divergence theorem",
+      "explorer": "divergence-theorem",
+      "prerequisites": [
+        "Surface integrals and flux.",
+        "Triple integrals in Cartesian, cylindrical and spherical coordinates.",
+        "Divergence, from the vector fields explorer."
+      ],
+      "objectives": [
+        "State the divergence theorem and say what each side measures.",
+        "Turn each piece of a boundary outward, and say how to tell which way r_u × r_v already points.",
+        "Explain why a divergence-free field has zero flux out of every closed surface without the flux through each piece being zero.",
+        "Use a field with divergence 1 to read a volume off a flux."
       ]
     }
   ]
