@@ -17,7 +17,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const r0 = (x) => (x == null ? null : Math.round(x));
-const VERSION = '3D.1';
+const VERSION = '3D.2';
 const TARGET = { firstMs: 3000, tapMs: 200, restoreMs: 1500, fps: 30, cancelMs: 500 };
 
 // ---------------------------------------------------------------- the testing route
@@ -45,7 +45,10 @@ async function findBase() {
   }
   return null;
 }
-const urlOf = (p, canvas) => `${BASE.lab}${p.slug}/${COPY ? 'index.html' : ''}${canvas ? '?renderer=canvas' : ''}`;
+// an explorer lives under the lab, a guided activity under /learn/ (the 3C route had no activities in it)
+// an explorer lives under the lab, a guided activity under /learn/ and is opened at the stage that holds its
+// simulation (the 3C route had no activities in it)
+const urlOf = (p, canvas) => `${p.kind === 'activity' ? BASE.learn : BASE.lab}${p.slug}/${COPY ? 'index.html' : ''}${canvas ? '?renderer=canvas' : ''}${p.kind === 'activity' ? '#explore' : ''}`;
 
 // ---------------------------------------------------------------- the device (as in ../device-check.js)
 function browserOf(ua) {
@@ -210,7 +213,38 @@ async function turnAndZoom(w) {
   for (const [a, b] of long) if (b - a >= 400 && LONGTASKS && !tasks.some(([st, d]) => st < b && st + d > a)) hiddenSpans.push([a, b]);
   return { fps: +(160 / secs).toFixed(1), smooth: +(1000 / med).toFixed(1), pauses: long.length, pausedMs: r0(long.reduce((sum, [a, b]) => sum + b - a, 0)), jsMedian: q(0.5), jsP95: q(0.95), longTasks: LONGTASKS ? tasks.length - t : null };
 }
-function snapshot(doc) { return { hash: doc.defaultView.location.hash, result: ['#c3-int', '#c3-M', '#c3-fint', '#c3-sign'].map((s) => (doc.querySelector(s) || {}).textContent || '').join('|') }; }
+// the readouts a 3D page shows its answers in: enough of them that two different examples cannot leave the same text
+const RESULTS = ['#c3-int', '#c3-left', '#c3-right', '#c3-A', '#c3-B', '#c3-area', '#c3-stretch', '#c3-curl', '#c3-div', '#c3-point'];
+function snapshot(doc) { return { hash: doc.defaultView.location.hash, result: RESULTS.map((s) => (doc.querySelector(s) || {}).textContent || '').join('|') }; }
+// when a page can first be said to have shown something: a frame for a 3D view, a filled readout or a drawn map for a
+// flat page, and the simulation itself for a guided activity
+const shownOf = (p, w, doc) => {
+  if (p.kind === 'activity') return () => { const el = doc.querySelector('.kl-sim'); return !!el && el.offsetParent !== null; };
+  if (p.flat) return () => RESULTS.some((s) => ((doc.querySelector(s) || {}).textContent || '').trim()) || ((doc.querySelector('#c3-map') || {}).childElementCount > 0);
+  return () => { const v = viewOf(w); return !!v && v.stats.frames > 0; };
+};
+// one step of a guided activity's simulation: find the first number control, press the right-arrow key on it, and
+// measure how long the readouts take to follow. The lesson is opened at its Explore stage, where the simulation is.
+async function activityStep(w, doc) {
+  const sim = doc.querySelector('.kl-sim');
+  if (!sim) return { found: false };
+  // the caption under the figure names the values, so it moves whenever a control does, even when an activity is
+  // built so that its answers do not move: that is the point of the third one
+  const read = () => [...sim.querySelectorAll('tbody tr:not([hidden]) td')].map((td) => td.textContent).join('|')
+    + '||' + ((sim.querySelector('.kl-sim-caption') || {}).textContent || '');
+  const boxes = [...sim.querySelectorAll('[data-ctl] input[type=number], [data-ctl] input[type=range]')];
+  const controls = sim.querySelectorAll('[data-ctl]').length, rows = sim.querySelectorAll('tbody tr:not([hidden])').length;
+  const box = boxes.find((b) => !b.disabled);
+  if (!box) return { found: true, controls, rows, stepMs: null, locked: boxes.length > 0 };
+  const before = read(), t = performance.now();
+  const step = Number(box.step) || 0.1, max = Number(box.max);
+  const next = Number(box.value) + step;
+  box.value = String(Number.isFinite(max) && next > max ? Number(box.value) - step : next);
+  box.dispatchEvent(new w.Event('input', { bubbles: true }));
+  box.dispatchEvent(new w.Event('change', { bubbles: true }));
+  const moved = await until(() => read() !== before, 5000);
+  return { found: true, controls, rows, stepMs: moved == null ? null : r0(performance.now() - t), control: box.closest('[data-ctl]').dataset.ctl };
+}
 async function checkPage(p, opts = {}) {
   const t0 = performance.now(), r = await checkPageInner(p, opts);
   r.hiddenMs = hiddenDuring(t0, performance.now());
@@ -225,26 +259,41 @@ async function checkPageInner(p, { canvas = false } = {}) {
   if (L.timeout) return { ...r, error: 'the page did not finish loading within 45 s' };
   if (!doc) return { ...r, error: 'the page opened, but the check is not allowed to look inside it here' };
   watch(w);
-  const shown = p.flat ? () => (doc.querySelector('#c3-det') || {}).textContent : () => viewOf(w) && viewOf(w).stats.frames > 0;
+  const shown = shownOf(p, w, doc);
   const first = await until(shown, 30000);
   r.firstPictureMs = first == null ? null : r0(L.loadMs + first);
   await idle(doc, 60000, 450);
   r.loadTasks = tasksSince(tStart);
   const v = viewOf(w);
-  r.drawnWith = p.flat ? 'two flat maps (SVG)' : v ? (v.isFallback ? 'Canvas (simpler drawing)' : `WebGL (${v.backend})`) : 'no 3D view found';
+  r.drawnWith = p.kind === 'activity' ? 'a guided activity (its simulation draws in SVG)'
+    : p.flat ? 'a flat map (SVG)' : v ? (v.isFallback ? 'Canvas (simpler drawing)' : `WebGL (${v.backend})`) : 'no 3D view found';
   if (canvas) {   // the fallback: the first picture and turning only
     r.turn = await turnAndZoom(w); r.errors = errs.slice(0, 5); return r;
   }
-  r.turn = p.flat ? null : await turnAndZoom(w);
+  r.turn = (p.flat || p.kind === 'activity') ? null : await turnAndZoom(w);
+  // a guided activity has no examples: what is measured instead is its simulation — that it is there, and how long
+  // it takes to answer one step of one of its controls
+  if (p.kind === 'activity') {
+    r.activity = await activityStep(w, doc);
+    r.fit = overflowOf(doc);
+    r.errors = errs.slice(0, 5);
+    r.memoryMB = w.performance && w.performance.memory ? r0(w.performance.memory.usedJSHeapSize / 1048576) : null;
+    return r;
+  }
   // every example: the time to the next picture (or readout) and to the end of its calculation
   const chips = [...doc.querySelectorAll('#c3-presets .la-chip')], ex = [];
   for (const c of chips) {
     await sleep(250);
     const f0 = v ? v.stats.frames : 0, before = snapshot(doc), t = performance.now(), tt = performance.now();
     c.click();
-    const tap = await until(() => (v ? v.stats.frames > f0 : snapshot(doc).result !== before.result), 5000);
+    // 3D.2: the two measurements run together. On a page with no 3D view the tap is noticed by a readout changing,
+    // and two examples can leave the same text there; waiting for that first would add its whole timeout to the
+    // calculation's time and report seconds where the page took a fifth of a second.
+    const tapP = until(() => (v ? v.stats.frames > f0 : snapshot(doc).result !== before.result), 2500);
     const calc = await idle(doc);
-    ex.push({ name: c.textContent.trim(), tapMs: r0(tap), calcMs: calc == null ? null : r0(performance.now() - t), tasks: tasksSince(tt) });
+    const calcMs = calc == null ? null : r0(performance.now() - t);
+    const tap = await tapP;
+    ex.push({ name: c.textContent.trim(), tapMs: r0(tap), calcMs, tasks: tasksSince(tt) });
   }
   r.examples = ex;
   const taps = ex.map((e) => e.tapMs).filter((x) => x != null), calcs = ex.map((e) => e.calcMs).filter((x) => x != null);
@@ -277,14 +326,14 @@ async function checkPageInner(p, { canvas = false } = {}) {
   }
   await sleep(300);
   r.fit = overflowOf(doc);
-  r.reset = p.flat ? { status: 'n/a' } : await graphicsReset(w, doc);
+  r.reset = (p.flat || p.kind === 'activity') ? { status: 'n/a' } : await graphicsReset(w, doc);
   // a second visit (from the browser's cache): the first picture again, and memory if the browser reports it
   const mem = () => (w.performance && w.performance.memory ? r0(w.performance.memory.usedJSHeapSize / 1048576) : null);
   r.memoryMB = mem();
   const L2 = await load(r.url), w2 = frameEl().contentWindow, doc2 = frameEl().contentDocument;
   if (!L2.timeout && doc2) {
     watch(w2);
-    const first2 = await until(p.flat ? () => (doc2.querySelector('#c3-det') || {}).textContent : () => viewOf(w2) && viewOf(w2).stats.frames > 0, 30000);
+    const first2 = await until(shownOf(p, w2, doc2), 30000);
     r.secondVisitMs = first2 == null ? null : r0(L2.loadMs + first2);
   }
   r.errors = errs.slice(0, 5);
@@ -401,6 +450,7 @@ function summary() {
     L.push(`  ${r.page}${r.canvas ? ' (Canvas)' : ''}: ${r.drawnWith}; first picture ${ms(r.firstPictureMs)}${r.secondVisitMs != null ? `, second visit ${ms(r.secondVisitMs)}` : ''}; at load: ${lt(r.loadTasks)}`);
     if (r.turn) L.push(`    turning and zooming: ${r.turn.fps} frames/s, JavaScript ${r.turn.jsMedian} ms per frame (95%: ${r.turn.jsP95} ms)${r.turn.longTasks != null ? `, ${r.turn.longTasks} long tasks` : ''}${r.turn.pauses ? `; frames stopped ${r.turn.pauses} time${r.turn.pauses > 1 ? 's' : ''} (${(r.turn.pausedMs / 1000).toFixed(1)} s in all), ${r.turn.smooth} frames/s otherwise` : ''}`);
     if (r.examples) L.push(`    examples: picture after a tap ${ms(r.tapMedianMs)} (median); slowest calculation ${ms(r.calcMaxMs)}${r.slowestExample ? ` (${r.slowestExample})` : ''}; longest task during an example ${LONGTASKS ? `${Math.max(0, ...r.examples.map((e) => (e.tasks ? e.tasks.longest : 0)))} ms` : 'not reported'}`);
+    if (r.activity) L.push(`    the activity: ${r.activity.found ? `its simulation is there, with ${r.activity.controls} control${r.activity.controls === 1 ? '' : 's'} and ${r.activity.rows} readout${r.activity.rows === 1 ? '' : 's'}; ${r.activity.locked ? 'every control is set by the lesson at this step' : r.activity.stepMs == null ? `one step of ${r.activity.control ? `\u201c${r.activity.control}\u201d` : 'a control'} CHANGED NOTHING on the page` : `one step of ${r.activity.control ? `\u201c${r.activity.control}\u201d` : 'a control'} answered in ${ms(r.activity.stepMs)}`}` : 'ITS SIMULATION WAS NOT FOUND on the page'}`);
     if (r.rapid) L.push(`    rapid taps: ${r.rapid.showsLast ? 'ends showing the last example' : 'DOES NOT end showing the last example'}, settled in ${ms(r.rapid.settledMs)}; ${lt(r.rapid.tasks)}`);
     if (r.cancel) L.push(`    cancel: ${r.cancel.status}${r.cancel.ms != null ? `, stopped in ${ms(r.cancel.ms)}` : ''}${r.cancel.stayedCancelled === false ? ', but a result appeared afterwards' : ''}${r.cancel.note ? ` (${r.cancel.note})` : ''}`);
     L.push(`    fits the screen: ${r.fit ? (r.fit.fits ? 'yes' : `no (${r.fit.width} px wide in ${r.fit.window}: ${r.fit.wide.join(', ')})`) : '—'}; graphics reset: ${r.reset ? `${r.reset.status}${r.reset.ms ? ` (${r.reset.ms} ms)` : ''}` : '—'}${r.memoryMB != null ? `; memory ${r.memoryMB} MB` : ''}; errors: ${r.errors && r.errors.length ? r.errors.join(' | ') : 'none seen'}`);
