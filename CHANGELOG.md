@@ -1,9 +1,76 @@
 # Changelog
 
-Versions 2.2 to 2.4 were added to this file on 16 December 2026, after the fact. **Knovay 2.4 is a retrospective
+Versions 2.2 to 2.4 were added to this file on 16 December 2026, after the fact; 2.5 was written at its release. **Knovay 2.4 is a retrospective
 name**, given to the multiple-integral expansion on 16 December 2026; the work itself was deployed on 14 and
 15 December 2026 under no version name. The 2.2, 2.2.1–2.2.3 and 2.3 names were used at the time of their releases.
 Each entry names the commit that was published and the time GitHub Pages finished deploying it.
+
+## Knovay 2.5 — Vector calculus in Calculo 3D (Milestone 3D)
+
+Published commit `a78f208`, deployed 17 December 2026, 00:23 CST (2026-12-17 06:23 UTC).
+
+With this release multivariable calculus is complete as a first course: **thirty explorers and ten guided
+activities**, from a point in space to the divergence theorem.
+
+### Added
+- **Eight explorers in Calculo 3D** (`/calculo-3d/`), grouped as "Vector calculus": vector fields with divergence
+  and curl, line integrals and work, conservative fields and potentials, Green's theorem, parametric surfaces,
+  surface integrals and flux, Stokes' theorem, and the divergence theorem.
+- **Three guided activities** (`/learn/`): "Where does the fluid go?" on divergence and curl as flux and circulation
+  per unit area, "Does the path matter?" on path independence and the hole that breaks it, and "The boundary tells
+  the story" on one circle spanned by many surfaces.
+- **The vector-calculus engine** (`assets/kv/calc/`): fields with their Jacobians, divergence and curl
+  (`vector.js`); an exact decision procedure for "is this identically zero?" over one quotient of polynomials
+  (`ratfun.js`); flow lines by Runge–Kutta with step doubling and a domain test over each whole step
+  (`fieldline.js`); line integrals, exact where the integrand and both ends are polynomial (`lineint.js`);
+  potentials, their construction and three ways of verifying one (`potential.js`); both forms of Green's theorem
+  with the hypotheses tested rather than assumed (`green.js`); surfaces with the area element, orientation and the
+  singular-parameterization test (`surfint.js`); and Stokes' theorem and the divergence theorem, each side computed
+  from its own definition (`stokes.js`).
+- **The surface and theorem integrals run off the page** in a worker (`calc3d/vector-worker.js`), with progress and
+  a Cancel that stops them, as the multiple-integral explorers do.
+- Five pathway steps that had a guided activity but did not name it now do, so all ten activities are reachable from
+  the pathway; two of those gaps were from 3C.
+
+### Changed
+- **The public wording.** The hub, the subject page and every explorer's beta notice described a lab that stopped at
+  multiple integrals and said vector calculus was planned for a future release. They now describe what the lab
+  holds. The "Public beta" stage is unchanged.
+- **The site's search no longer calls vector calculus planned.** Searching for Stokes' theorem, the divergence
+  theorem, Green's theorem, curl, a vector field, flux, a line integral or a surface integral was answered with
+  "Vector calculus is planned but not available yet"; each now finds its explorer.
+
+### Fixed
+- The three guided activities' lesson pages did not load the lab's stylesheets, so their figures drew as solid black
+  shapes with no field arrows (the two 3D activities were affected from the day they were built).
+- Green's theorem's evaluation-budget slider had no effect: the budget was passed under a name the integrator
+  ignores, so every setting ran at the default.
+- Without WebGL, the four new 3D pages drew surfaces with six times the triangles they should have, because they
+  asked the drawing profile for a key that does not exist. On the laptop this was measured at, parametric surfaces
+  went from 23 frames a second to 60.
+- A readout's name and its value sat side by side at every width, so conservative fields was 357 pixels wide on a
+  320-pixel screen. Below 420 pixels every readout now puts its value under its name.
+
+### Verified
+- **5,865 exact comparisons** against SymPy and mpmath, 890 floating-point, **0 failures**, and **63 of 63 planted
+  errors caught**. The checker shares no code with the engine: it differentiates the sources again, rebuilds the
+  boundary of each surface itself, writes the five solids out again as its own iterated integrals, and checks each
+  boundary face's outward choice geometrically.
+- 353 unit and content tests; 464 desktop, 188 phone and 84 tablet browser tests, including axe scans in light and
+  dark on every new page.
+- One Windows laptop with a real GPU: every page drew inside 1.4 s, turned at 60 frames a second with and without
+  WebGL, fitted the screen, recovered from a simulated graphics reset, and reported no errors.
+
+### Known limitations at release
+- Two of fifty-six divergence-theorem cases end **unresolved**: the engine reaches its tolerance but cannot afford
+  the refinement that would confirm it, and says so rather than reporting a number it cannot stand behind.
+- The test of a theorem's hypotheses is interval arithmetic over a grid of boxes: evidence, not proof. The pages say
+  so, and they say that agreement between two numbers is a check and not a proof of a theorem.
+- **No phone or tablet has been tested**, and the device check's by-hand questions are unanswered. Human
+  screen-reader testing is outstanding. The production Firestore security review is tracked separately and is not
+  complete.
+- Nothing in this release adds a database write or collects anything about a learner; all progress stays on the
+  learner's own device.
 
 ## Knovay 2.4 — Multiple integrals in Calculo 3D (Milestones 3C, 3C.1, 3C.2)
 
