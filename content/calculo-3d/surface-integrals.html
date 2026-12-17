@@ -1,0 +1,83 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to work out surface integrals. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface, the field crossing it, and what each piece contributes</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> The surface is coloured by what each piece contributes to the integral you have chosen: bright where it contributes a lot, dark where it contributes little, and <b>red where the contribution is negative</b> — which only a flux integral can be. Orange arrows are the field at points of the surface. The short grey arrows are the chosen normals, which say which way through the surface counts as positive.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-set-h">
+    <h2 id="c3-set-h" class="la-h2">What to integrate</h2>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-kind">Integral</label>
+    <select id="c3-kind" class="c3-select c3-iselect">
+      <option value="flux">Flux of a field through the surface: ∬ F · dS</option>
+      <option value="scalar">A function over the surface: ∬ f dS</option>
+    </select>
+    <div id="c3-fieldwrap">
+      <label class="c3-label" for="c3-P">F: P =</label><input class="c3-input" id="c3-P" value="x" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg">
+      <label class="c3-label" for="c3-Q">Q =</label><input class="c3-input" id="c3-Q" value="y" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg">
+      <label class="c3-label" for="c3-R">R =</label><input class="c3-input" id="c3-R" value="z" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg">
+    </div>
+    <p id="c3-scalarwrap" hidden><label class="c3-label" for="c3-f">f(x, y, z) =</label><input class="c3-input" id="c3-f" value="1" autocomplete="off" spellcheck="false" aria-describedby="c3-f-msg"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <p class="c3-check c3-tap"><label><input type="checkbox" id="c3-reverse"> Turn the surface the other way out</label></p>
+
+    <h2 class="la-h2">The surface r(u, v)</h2>
+    <label class="c3-label" for="c3-x">x(u, v) =</label><input class="c3-input" id="c3-x" value="sin(u)*cos(v)" autocomplete="off" spellcheck="false" aria-describedby="c3-s-msg">
+    <label class="c3-label" for="c3-y">y(u, v) =</label><input class="c3-input" id="c3-y" value="sin(u)*sin(v)" autocomplete="off" spellcheck="false" aria-describedby="c3-s-msg">
+    <label class="c3-label" for="c3-z">z(u, v) =</label><input class="c3-input" id="c3-z" value="cos(u)" autocomplete="off" spellcheck="false" aria-describedby="c3-s-msg">
+    <div class="c3-brow">
+      <label>u from <input class="c3-input c3-narrow" id="c3-u0" value="0"></label>
+      <label>to <input class="c3-input c3-narrow" id="c3-u1" value="pi"></label>
+    </div>
+    <div class="c3-brow">
+      <label>v from <input class="c3-input c3-narrow" id="c3-v0" value="0"></label>
+      <label>to <input class="c3-input c3-narrow" id="c3-v1" value="2*pi"></label>
+    </div>
+    <p class="la-msg" id="c3-s-msg" role="alert"></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt id="c3-int-name">∬ F · dS</dt><dd id="c3-int" aria-live="polite"></dd>
+      <dt>The other one, for comparison</dt><dd id="c3-other" aria-live="polite"></dd>
+      <dt>Turned the other way out</dt><dd id="c3-flip"></dd>
+      <dt>Area of what is covered</dt><dd id="c3-area"></dd>
+      <dt>The integrand in the parameters</dt><dd id="c3-integrand"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this integral</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <ol class="la-inv-list">
+    <li data-inv="sign-flips"><b>Turn it inside out.</b> With a flux that is not zero, turn the surface the other way out and watch the sign change while the scalar integral does not. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="tangent-zero"><b>Nothing gets through.</b> Find a field of your own that is never zero on the surface and whose flux through it is exactly 0. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="cancel"><b>Make it cancel.</b> Find a flux that is zero because some of the surface contributes positively and some negatively, not because the field is tangent everywhere. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: two integrals over a surface, and the difference the direction makes</summary>
+  <h3>Adding something up over a surface</h3>
+  <p>Cut the surface into small patches. A patch over a rectangle Δu by Δv has area about ‖r<sub>u</sub> × r<sub>v</sub>‖ ΔuΔv, so if f is a density per unit area the total is</p>
+  <p class="la-math">∬<sub>S</sub> f dS = ∬ f(r(u, v)) ‖r<sub>u</sub> × r<sub>v</sub>‖ du dv.</p>
+  <p>With f = 1 this is the area of what the parameterization covers. The cross product and the stretch it measures are the subject of <a href="/calculo-3d/parametric-surfaces/">Parametric surfaces</a>.</p>
+  <h3>Adding up what crosses it</h3>
+  <p>For a flux we want only the part of the field that goes through the surface, not the part that slides along it. The vector r<sub>u</sub> × r<sub>v</sub> is normal to the surface and already carries the patch's area in its length, so the whole thing is a dot product:</p>
+  <p class="la-math">∬<sub>S</sub> F · dS = ∬ F(r(u, v)) · (r<sub>u</sub> × r<sub>v</sub>) du dv.</p>
+  <p>This is the same idea as the work integral of <a href="/calculo-3d/line-integrals/">Line integrals and work</a>, one dimension up: there the field was dotted with the direction of travel, here with the direction through the surface. Where F is <b>tangent</b> to the surface, F · (r<sub>u</sub> × r<sub>v</sub>) is 0 and that patch contributes nothing, however strong the field. Where F is <b>perpendicular</b> to the surface, the contribution is as large as it can be.</p>
+  <h3>The unit normal and the vector area element</h3>
+  <p>These two are easy to confuse. <b>n</b> = (r<sub>u</sub> × r<sub>v</sub>)/‖r<sub>u</sub> × r<sub>v</sub>‖ is a unit vector: it has a direction and no size. <b>dS</b> = (r<sub>u</sub> × r<sub>v</sub>) du dv is a vector with a direction <i>and</i> an area. They are related by dS = <b>n</b> dS, and the flux can be written either way: ∬ F · <b>n</b> dS or ∬ F · dS. Writing F · <b>n</b> and forgetting the dS is the usual slip.</p>
+  <h3>Which way out</h3>
+  <p>Swap u and v and the cross product flips, so <b>a flux integral is only defined once you have chosen a side</b>. Reverse the choice and ∬ F · dS changes sign. The scalar integral ∬ f dS does not: ‖r<sub>u</sub> × r<sub>v</sub>‖ is a length and never negative, and area does not care which way you look at the surface. The checkbox above shows both at once.</p>
+  <h3>When zero means different things</h3>
+  <p>A flux of zero can mean the field is tangent everywhere, so that nothing goes through at all; or it can mean that as much goes in one way as comes out the other, with the two cancelling. The colours on the surface tell them apart: in the first case every patch is pale, in the second some are bright and some are red.</p>
+  <h3>What is computed exactly</h3>
+  <p>The flux integrand is a dot product of polynomials when the field and the surface are polynomial, so it is often computed exactly. The scalar integrand carries ‖r<sub>u</sub> × r<sub>v</sub>‖, a square root, and is usually a numerical estimate with an error reported beside it. The page always says which it has given you, and never dresses an estimate as an exact answer.</p>
+  </details>
+</div></section>

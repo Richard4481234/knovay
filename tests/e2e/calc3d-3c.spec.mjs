@@ -140,10 +140,12 @@ test('Cancel: a long numerical integral stops when cancelled and never reports b
   await page.goto(url('double-integrals-volume')); await ready(page);
   await page.locator('#c3-f').fill('sin(50x)*cos(50y)*exp(x*y)'); await page.locator('#c3-f').dispatchEvent('change');
   await expect(page.locator('#c3-status')).toContainText('Calculating', W);
-  // 3C.1: the status line is not a live region (it changes many times a second); a calculation still running after
-  // 1.5 s, and its cancellation, are announced once each through the page's polite live region
+  // 3C.1: the status line is not a live region, because it changes many times a second
   expect(await page.locator('#c3-status').getAttribute('role')).toBeNull();
-  await expect(page.locator('#c3-live')).toHaveText('Still calculating. The Cancel button stops the calculation.', W);
+  // Cancel as soon as the button is there. The page's numerical budget is counted in evaluations, and on a quick
+  // machine it runs out after about a second and a half, so a test that waits for the 'still calculating'
+  // announcement before cancelling is racing the end of the calculation; the announcement has its own test below.
+  await expect(page.locator('#c3-cancel')).toBeVisible(W);
   await page.locator('#c3-cancel').focus(); await page.keyboard.press('Enter');
   await expect(page.locator('#c3-status')).toContainText('Cancelled');
   await expect(page.locator('#c3-live')).toContainText('Cancelled. Nothing was computed');
@@ -152,6 +154,20 @@ test('Cancel: a long numerical integral stops when cancelled and never reports b
   await expect(page.locator('#c3-status')).toContainText('Cancelled');
   await expect(page.locator('#c3-int')).toHaveText('Cancelled.');
   expect(errors).toEqual([]);
+});
+
+test('Cancel: a calculation still running after a second and a half says so, once', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop');
+  // The announcement is set for 1.5 s. To see it reliably the calculation has to last longer than that, so this
+  // test takes the worker away — the page then computes on the main thread, as it does in a browser without
+  // workers — and slows that thread down fourfold, which a worker would not have felt.
+  await page.addInitScript(() => { Object.defineProperty(window, 'Worker', { value: undefined, configurable: true }); });
+  await page.goto(url('double-integrals-volume')); await ready(page);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.locator('#c3-f').fill('sin(50x)*cos(50y)*exp(x*y)'); await page.locator('#c3-f').dispatchEvent('change');
+  await expect(page.locator('#c3-live')).toHaveText('Still calculating. The Cancel button stops the calculation.', { timeout: 30000 });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 });
 
 test('the 3C activities: progress in Calculo 3D\'s own store, tasks only from the learner\'s actions', async ({ page, errors }, info) => {

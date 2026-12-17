@@ -4,6 +4,7 @@
 //
 //   node tools/perf/device-check-artifact.mjs <built site with /calculo-3d/ published> <output folder>
 //   KIT=3c node tools/perf/device-check-artifact.mjs …   (3C.1: the seven multiple-integral pages, dev/device-test/3c/)
+//   KIT=3d node tools/perf/device-check-artifact.mjs …   (3D: the eight vector-calculus pages and three activities)
 //
 // The copy holds each route page with every file it loads (styles, fonts, pictures, modules, workers), with the
 // site's root-relative addresses made relative, the version queries dropped, and the feedback script left out (it
@@ -18,9 +19,11 @@ import { execSync } from 'node:child_process';
 
 const ROOT = path.resolve(process.argv[2] || '.'), OUT = path.resolve(process.argv[3] || '/tmp/device-check-artifact');
 // the device check comes from this checkout; the pages from the built site
-const KIT = process.env.KIT === '3c' ? '3c' : '3b';
-const DC = path.resolve(path.dirname(new URL(import.meta.url).pathname), KIT === '3c' ? '../../dev/device-test/3c' : '../../dev/device-test');
-const SCRIPT = KIT === '3c' ? 'device-check-3c.js' : 'device-check.js', COUNT = KIT === '3c' ? 7 : 8, WORD = KIT === '3c' ? 'seven' : 'eight';
+const KIT = ['3b', '3c', '3d'].includes(process.env.KIT) ? process.env.KIT : '3b';
+const HERE = path.dirname(new URL(import.meta.url).pathname);
+const DC = path.resolve(HERE, KIT === '3b' ? '../../dev/device-test' : `../../dev/device-test/${KIT}`);
+const SCRIPT = KIT === '3b' ? 'device-check.js' : `device-check-${KIT}.js`;
+const COUNT = { '3b': 8, '3c': 7, '3d': 11 }[KIT], WORD = { '3b': 'eight', '3c': 'seven', '3d': 'eleven' }[KIT];
 const dcJs = fs.readFileSync(path.join(DC, SCRIPT), 'utf8');
 // the route, read from the device check itself
 const PAGES = [...dcJs.matchAll(/slug: '([a-z0-9-]+)', title: '[^']*', kind: '(explorer|activity)'/g)].map((m) => `${m[2] === 'activity' ? 'learn' : 'calculo-3d'}/${m[1]}`);
@@ -98,7 +101,8 @@ let commit = 'unknown';
 try { commit = execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); } catch (e) { /* not a checkout */ }
 let page = fs.readFileSync(path.join(DC, 'index.html'), 'utf8');
 const swap = (a, b) => { if (!page.includes(a)) throw new Error(`device-test/index.html no longer contains: ${a.slice(0, 60)}`); page = page.replace(a, b); };
-if (KIT === '3c') swap('<title>Calculo 3D device check: multiple integrals (3C.1)</title>', '<title>Calculo 3D device test: multiple integrals (3C.1)</title>\n<meta name="claude:search" content="A checklist page for trying the seven multiple-integral pages of the Calculo 3D release candidate on a real phone, tablet or computer.">');
+if (KIT === '3d') swap('<title>Calculo 3D device check: vector calculus (3D)</title>', '<title>Calculo 3D device test: vector calculus (3D)</title>\n<meta name="claude:search" content="A checklist page for trying the eight vector-calculus explorers and three guided activities of the Calculo 3D release candidate on a real phone, tablet or computer.">');
+else if (KIT === '3c') swap('<title>Calculo 3D device check: multiple integrals (3C.1)</title>', '<title>Calculo 3D device test: multiple integrals (3C.1)</title>\n<meta name="claude:search" content="A checklist page for trying the seven multiple-integral pages of the Calculo 3D release candidate on a real phone, tablet or computer.">');
 else swap('<title>Calculo 3D device check</title>', `<title>Calculo 3D device test</title>
 <meta name="claude:search" content="A checklist page for trying the Calculo 3D public beta on a real phone, tablet or computer. It describes the device, opens eight multivariable-calculus pages in a frame and times how they draw and respond, then asks the tester to try each page by hand and gives a summary to copy or save. Also called a device test or compatibility check.">`);
 swap('<p class="muted">Nothing on this page is sent anywhere by itself.', `<p class="warn"><b>This is a copy running inside claude.ai.</b> It holds the ${WORD} pages of the testing route as
@@ -108,8 +112,8 @@ own fonts and its feedback button are left out of this copy: the pages use this 
 <p class="muted">Nothing on this page is sent anywhere by itself.`);
 swap('Open each page with its link (it opens in a new tab), try what it says, come back to this tab and answer.',
   'Open each page with its button (it opens under its item, on this page), try what it says, close it, and answer.');
-swap((KIT === '3c' ? /<p class="muted">The 3B\.1 check[^\n]*\n/ : /<p class="muted">The older library comparison[^\n]*\n/).exec(page)[0], '');
-swap(`<script type="module" src="${SCRIPT}"></script>`, `<script>window.KV_DEVICE_CHECK_COPY = { lab: 'calculo-3d/', learn: 'learn/', config: '${process.env.KV_LABEL || (KIT === '3c' ? '3C.1 release candidate' : 'public beta, release candidate')} ${commit}, a copy on claude.ai' };</script>
+swap((KIT === '3b' ? /<p class="muted">The older library comparison[^\n]*\n/ : /<p class="muted">The 3B\.1 check[^\n]*\n/).exec(page)[0], '');
+swap(`<script type="module" src="${SCRIPT}"></script>`, `<script>window.KV_DEVICE_CHECK_COPY = { lab: 'calculo-3d/', learn: 'learn/', config: '${process.env.KV_LABEL || { '3b': 'public beta, release candidate', '3c': '3C.1 release candidate', '3d': 'Milestone 3D release candidate' }[KIT]} ${commit}, a copy on claude.ai' };</script>
 <script type="module" src="${SCRIPT}"></script>`);
 files.set('index.html', page);
 files.set(SCRIPT, dcJs);
