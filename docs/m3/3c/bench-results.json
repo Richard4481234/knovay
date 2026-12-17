@@ -1,0 +1,1983 @@
+{
+ "ranOn": "2026-12-14T08:25:49.219Z",
+ "note": "Headless Chrome in a cloud workspace (2 CPU cores), software-rendered WebGL (no GPU), served locally without compression. Not a device measurement. C1 (double-integrals-volume) was measured again after its table of finer sums moved to floating point (2026-12-14T08:27:28.574Z). C2 (iterated-integrals) was measured again after its Fubini illustration moved into the worker (2026-12-14T08:32:29.045Z).",
+ "trials": 2,
+ "rows": [
+  {
+   "slug": "polar-double-integrals",
+   "cpu": 1,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 315,
+   "load": {
+    "lcp": 140,
+    "cls": 0.0456,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": [
+    {
+     "name": "Unit disc: area",
+     "wall": 151,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Hemisphere: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2)",
+     "wall": 167,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Annulus: x\u00b2 + y\u00b2",
+     "wall": 46,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cardioid: r \u2264 1 + cos \u03b8",
+     "wall": 61,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "One petal: r \u2264 sin 2\u03b8",
+     "wall": 59,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A bump: e^(\u2212(x\u00b2 + y\u00b2))",
+     "wall": 614,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Circle through the origin: x",
+     "wall": 205,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.3,
+    "p95": 0.7
+   },
+   "heapMB": 3,
+   "transferKB": 633,
+   "errors": []
+  },
+  {
+   "slug": "polar-double-integrals",
+   "cpu": 1,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 401,
+   "load": {
+    "lcp": 120,
+    "cls": 0.0456,
+    "tbt": 7,
+    "longest": 55
+   },
+   "examples": [
+    {
+     "name": "Unit disc: area",
+     "wall": 152,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Hemisphere: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2)",
+     "wall": 181,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Annulus: x\u00b2 + y\u00b2",
+     "wall": 51,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cardioid: r \u2264 1 + cos \u03b8",
+     "wall": 48,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "One petal: r \u2264 sin 2\u03b8",
+     "wall": 60,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A bump: e^(\u2212(x\u00b2 + y\u00b2))",
+     "wall": 546,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Circle through the origin: x",
+     "wall": 145,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.3,
+    "p95": 0.4
+   },
+   "heapMB": 3,
+   "transferKB": 633,
+   "errors": []
+  },
+  {
+   "slug": "polar-double-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 953,
+   "load": {
+    "lcp": 320,
+    "cls": 0.0456,
+    "tbt": 244,
+    "longest": 230
+   },
+   "examples": [
+    {
+     "name": "Unit disc: area",
+     "wall": 250,
+     "tbt": 127,
+     "longest": 142,
+     "done": true
+    },
+    {
+     "name": "Hemisphere: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2)",
+     "wall": 334,
+     "tbt": 158,
+     "longest": 166,
+     "done": true
+    },
+    {
+     "name": "Annulus: x\u00b2 + y\u00b2",
+     "wall": 202,
+     "tbt": 68,
+     "longest": 102,
+     "done": true
+    },
+    {
+     "name": "Cardioid: r \u2264 1 + cos \u03b8",
+     "wall": 109,
+     "tbt": 12,
+     "longest": 62,
+     "done": true
+    },
+    {
+     "name": "One petal: r \u2264 sin 2\u03b8",
+     "wall": 83,
+     "tbt": 0,
+     "longest": 50,
+     "done": true
+    },
+    {
+     "name": "A bump: e^(\u2212(x\u00b2 + y\u00b2))",
+     "wall": 615,
+     "tbt": 52,
+     "longest": 95,
+     "done": true
+    },
+    {
+     "name": "Circle through the origin: x",
+     "wall": 270,
+     "tbt": 105,
+     "longest": 143,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.5,
+    "p95": 2.8
+   },
+   "heapMB": 3,
+   "transferKB": 633,
+   "errors": []
+  },
+  {
+   "slug": "polar-double-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 837,
+   "load": {
+    "lcp": 228,
+    "cls": 0.0456,
+    "tbt": 227,
+    "longest": 170
+   },
+   "examples": [
+    {
+     "name": "Unit disc: area",
+     "wall": 230,
+     "tbt": 56,
+     "longest": 106,
+     "done": true
+    },
+    {
+     "name": "Hemisphere: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2)",
+     "wall": 229,
+     "tbt": 68,
+     "longest": 113,
+     "done": true
+    },
+    {
+     "name": "Annulus: x\u00b2 + y\u00b2",
+     "wall": 114,
+     "tbt": 21,
+     "longest": 71,
+     "done": true
+    },
+    {
+     "name": "Cardioid: r \u2264 1 + cos \u03b8",
+     "wall": 198,
+     "tbt": 83,
+     "longest": 123,
+     "done": true
+    },
+    {
+     "name": "One petal: r \u2264 sin 2\u03b8",
+     "wall": 101,
+     "tbt": 7,
+     "longest": 57,
+     "done": true
+    },
+    {
+     "name": "A bump: e^(\u2212(x\u00b2 + y\u00b2))",
+     "wall": 720,
+     "tbt": 97,
+     "longest": 129,
+     "done": true
+    },
+    {
+     "name": "Circle through the origin: x",
+     "wall": 315,
+     "tbt": 82,
+     "longest": 105,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.6,
+    "p95": 4.9
+   },
+   "heapMB": 2.9,
+   "transferKB": 633,
+   "errors": []
+  },
+  {
+   "slug": "triple-integrals",
+   "cpu": 1,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 336,
+   "load": {
+    "lcp": 120,
+    "cls": 0.0635,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": [
+    {
+     "name": "Tetrahedron: x",
+     "wall": 1688,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A box: xyz",
+     "wall": 40,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Under a paraboloid",
+     "wall": 41,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A wedge: z",
+     "wall": 280,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Under z = 1 \u2212 x over a triangle",
+     "wall": 396,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Exponential over the tetrahedron",
+     "wall": 2399,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.3,
+    "p95": 2.2
+   },
+   "heapMB": 3,
+   "transferKB": 630,
+   "errors": []
+  },
+  {
+   "slug": "triple-integrals",
+   "cpu": 1,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 253,
+   "load": {
+    "lcp": 84,
+    "cls": 0.0635,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": [
+    {
+     "name": "Tetrahedron: x",
+     "wall": 1677,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A box: xyz",
+     "wall": 44,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Under a paraboloid",
+     "wall": 43,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A wedge: z",
+     "wall": 286,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Under z = 1 \u2212 x over a triangle",
+     "wall": 362,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Exponential over the tetrahedron",
+     "wall": 2455,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.3,
+    "p95": 2.4
+   },
+   "heapMB": 3,
+   "transferKB": 630,
+   "errors": []
+  },
+  {
+   "slug": "triple-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 1238,
+   "load": {
+    "lcp": 312,
+    "cls": 0.0635,
+    "tbt": 414,
+    "longest": 255
+   },
+   "examples": [
+    {
+     "name": "Tetrahedron: x",
+     "wall": 2013,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A box: xyz",
+     "wall": 89,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Under a paraboloid",
+     "wall": 94,
+     "tbt": 2,
+     "longest": 52,
+     "done": true
+    },
+    {
+     "name": "A wedge: z",
+     "wall": 417,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Under z = 1 \u2212 x over a triangle",
+     "wall": 470,
+     "tbt": 21,
+     "longest": 71,
+     "done": true
+    },
+    {
+     "name": "Exponential over the tetrahedron",
+     "wall": 2854,
+     "tbt": 15,
+     "longest": 65,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.2,
+    "p95": 4.4
+   },
+   "heapMB": 3,
+   "transferKB": 630,
+   "errors": []
+  },
+  {
+   "slug": "triple-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 726,
+   "load": {
+    "lcp": 272,
+    "cls": 0.0635,
+    "tbt": 129,
+    "longest": 117
+   },
+   "examples": [
+    {
+     "name": "Tetrahedron: x",
+     "wall": 1927,
+     "tbt": 77,
+     "longest": 96,
+     "done": true
+    },
+    {
+     "name": "A box: xyz",
+     "wall": 65,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Under a paraboloid",
+     "wall": 121,
+     "tbt": 8,
+     "longest": 58,
+     "done": true
+    },
+    {
+     "name": "A wedge: z",
+     "wall": 377,
+     "tbt": 5,
+     "longest": 55,
+     "done": true
+    },
+    {
+     "name": "Under z = 1 \u2212 x over a triangle",
+     "wall": 534,
+     "tbt": 18,
+     "longest": 68,
+     "done": true
+    },
+    {
+     "name": "Exponential over the tetrahedron",
+     "wall": 2701,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.6,
+    "p95": 5.8
+   },
+   "heapMB": 3,
+   "transferKB": 630,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 1,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 342,
+   "load": {
+    "lcp": 116,
+    "cls": 0.0648,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": [
+    {
+     "name": "Cylinder",
+     "wall": 38,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 307,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Bowl: z",
+     "wall": 169,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ball",
+     "wall": 425,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ice-cream cone",
+     "wall": 224,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Half ball: z",
+     "wall": 283,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Shell: 1/(x\u00b2 + y\u00b2 + z\u00b2)",
+     "wall": 127,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A cloud: e^(\u2212\u03c1)",
+     "wall": 137,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.3,
+    "p95": 2.4
+   },
+   "heapMB": 3,
+   "transferKB": 633,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 1,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 346,
+   "load": {
+    "lcp": 124,
+    "cls": 0.0648,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": [
+    {
+     "name": "Cylinder",
+     "wall": 38,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 242,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Bowl: z",
+     "wall": 159,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ball",
+     "wall": 395,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ice-cream cone",
+     "wall": 225,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Half ball: z",
+     "wall": 227,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Shell: 1/(x\u00b2 + y\u00b2 + z\u00b2)",
+     "wall": 74,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A cloud: e^(\u2212\u03c1)",
+     "wall": 119,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.3,
+    "p95": 2.3
+   },
+   "heapMB": 3,
+   "transferKB": 633,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 729,
+   "load": {
+    "lcp": 244,
+    "cls": 0.0648,
+    "tbt": 125,
+    "longest": 121
+   },
+   "examples": [
+    {
+     "name": "Cylinder",
+     "wall": 71,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 350,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Bowl: z",
+     "wall": 166,
+     "tbt": 0,
+     "longest": 50,
+     "done": true
+    },
+    {
+     "name": "Ball",
+     "wall": 557,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ice-cream cone",
+     "wall": 242,
+     "tbt": 12,
+     "longest": 59,
+     "done": true
+    },
+    {
+     "name": "Half ball: z",
+     "wall": 344,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Shell: 1/(x\u00b2 + y\u00b2 + z\u00b2)",
+     "wall": 140,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A cloud: e^(\u2212\u03c1)",
+     "wall": 187,
+     "tbt": 18,
+     "longest": 68,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.9,
+    "p95": 6
+   },
+   "heapMB": 3,
+   "transferKB": 633,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 1100,
+   "load": {
+    "lcp": 376,
+    "cls": 0.0648,
+    "tbt": 306,
+    "longest": 232
+   },
+   "examples": [
+    {
+     "name": "Cylinder",
+     "wall": 60,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 458,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Bowl: z",
+     "wall": 252,
+     "tbt": 31,
+     "longest": 71,
+     "done": true
+    },
+    {
+     "name": "Ball",
+     "wall": 447,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ice-cream cone",
+     "wall": 365,
+     "tbt": 10,
+     "longest": 57,
+     "done": true
+    },
+    {
+     "name": "Half ball: z",
+     "wall": 379,
+     "tbt": 7,
+     "longest": 57,
+     "done": true
+    },
+    {
+     "name": "Shell: 1/(x\u00b2 + y\u00b2 + z\u00b2)",
+     "wall": 154,
+     "tbt": 13,
+     "longest": 63,
+     "done": true
+    },
+    {
+     "name": "A cloud: e^(\u2212\u03c1)",
+     "wall": 163,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.3,
+    "p95": 5.5
+   },
+   "heapMB": 3,
+   "transferKB": 633,
+   "errors": []
+  },
+  {
+   "slug": "jacobian-transformations",
+   "cpu": 1,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 252,
+   "load": {
+    "lcp": 116,
+    "cls": 0.0568,
+    "tbt": 9,
+    "longest": 59
+   },
+   "examples": [
+    {
+     "name": "Polar coordinates",
+     "wall": 259,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Polar, twice around",
+     "wall": 233,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A linear map",
+     "wall": 89,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A reflection and a stretch",
+     "wall": 69,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A fold: (u, v\u00b2)",
+     "wall": 163,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Singular, no fold: (u\u00b3, v)",
+     "wall": 131,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Squaring: (u\u00b2 \u2212 v\u00b2, 2uv)",
+     "wall": 73,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": null,
+   "heapMB": 2.8,
+   "transferKB": 625,
+   "errors": []
+  },
+  {
+   "slug": "jacobian-transformations",
+   "cpu": 1,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 314,
+   "load": {
+    "lcp": 104,
+    "cls": 0.0568,
+    "tbt": 32,
+    "longest": 82
+   },
+   "examples": [
+    {
+     "name": "Polar coordinates",
+     "wall": 223,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Polar, twice around",
+     "wall": 206,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A linear map",
+     "wall": 68,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A reflection and a stretch",
+     "wall": 109,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A fold: (u, v\u00b2)",
+     "wall": 187,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Singular, no fold: (u\u00b3, v)",
+     "wall": 121,
+     "tbt": 1,
+     "longest": 51,
+     "done": true
+    },
+    {
+     "name": "Squaring: (u\u00b2 \u2212 v\u00b2, 2uv)",
+     "wall": 90,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": null,
+   "heapMB": 2.8,
+   "transferKB": 625,
+   "errors": []
+  },
+  {
+   "slug": "jacobian-transformations",
+   "cpu": 4,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 686,
+   "load": {
+    "lcp": 280,
+    "cls": 0.0568,
+    "tbt": 130,
+    "longest": 177
+   },
+   "examples": [
+    {
+     "name": "Polar coordinates",
+     "wall": 340,
+     "tbt": 55,
+     "longest": 105,
+     "done": true
+    },
+    {
+     "name": "Polar, twice around",
+     "wall": 352,
+     "tbt": 13,
+     "longest": 63,
+     "done": true
+    },
+    {
+     "name": "A linear map",
+     "wall": 134,
+     "tbt": 44,
+     "longest": 94,
+     "done": true
+    },
+    {
+     "name": "A reflection and a stretch",
+     "wall": 99,
+     "tbt": 19,
+     "longest": 69,
+     "done": true
+    },
+    {
+     "name": "A fold: (u, v\u00b2)",
+     "wall": 272,
+     "tbt": 5,
+     "longest": 55,
+     "done": true
+    },
+    {
+     "name": "Singular, no fold: (u\u00b3, v)",
+     "wall": 331,
+     "tbt": 154,
+     "longest": 204,
+     "done": true
+    },
+    {
+     "name": "Squaring: (u\u00b2 \u2212 v\u00b2, 2uv)",
+     "wall": 147,
+     "tbt": 23,
+     "longest": 73,
+     "done": true
+    }
+   ],
+   "frameJs": null,
+   "heapMB": 2.8,
+   "transferKB": 625,
+   "errors": []
+  },
+  {
+   "slug": "jacobian-transformations",
+   "cpu": 4,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 833,
+   "load": {
+    "lcp": 264,
+    "cls": 0.0568,
+    "tbt": 177,
+    "longest": 227
+   },
+   "examples": [
+    {
+     "name": "Polar coordinates",
+     "wall": 353,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Polar, twice around",
+     "wall": 285,
+     "tbt": 20,
+     "longest": 70,
+     "done": true
+    },
+    {
+     "name": "A linear map",
+     "wall": 168,
+     "tbt": 25,
+     "longest": 75,
+     "done": true
+    },
+    {
+     "name": "A reflection and a stretch",
+     "wall": 191,
+     "tbt": 87,
+     "longest": 137,
+     "done": true
+    },
+    {
+     "name": "A fold: (u, v\u00b2)",
+     "wall": 214,
+     "tbt": 14,
+     "longest": 64,
+     "done": true
+    },
+    {
+     "name": "Singular, no fold: (u\u00b3, v)",
+     "wall": 211,
+     "tbt": 66,
+     "longest": 116,
+     "done": true
+    },
+    {
+     "name": "Squaring: (u\u00b2 \u2212 v\u00b2, 2uv)",
+     "wall": 181,
+     "tbt": 43,
+     "longest": 93,
+     "done": true
+    }
+   ],
+   "frameJs": null,
+   "heapMB": 2.8,
+   "transferKB": 625,
+   "errors": []
+  },
+  {
+   "slug": "mass-centre-of-mass",
+   "cpu": 1,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 303,
+   "load": {
+    "lcp": 104,
+    "cls": 0.044,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": [
+    {
+     "name": "Half disc",
+     "wall": 55,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Triangle, density x",
+     "wall": 35,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Quarter disc, density r",
+     "wall": 54,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cardioid",
+     "wall": 91,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Half ball",
+     "wall": 89,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 199,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Tetrahedron, density x + y + z",
+     "wall": 392,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Bowl, density z",
+     "wall": 195,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.4,
+    "p95": 2.8
+   },
+   "heapMB": 3,
+   "transferKB": 631,
+   "errors": []
+  },
+  {
+   "slug": "mass-centre-of-mass",
+   "cpu": 1,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 283,
+   "load": {
+    "lcp": 84,
+    "cls": 0.044,
+    "tbt": 0,
+    "longest": 0
+   },
+   "examples": [
+    {
+     "name": "Half disc",
+     "wall": 50,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Triangle, density x",
+     "wall": 35,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Quarter disc, density r",
+     "wall": 43,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cardioid",
+     "wall": 94,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Half ball",
+     "wall": 77,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 197,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Tetrahedron, density x + y + z",
+     "wall": 316,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Bowl, density z",
+     "wall": 190,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.3,
+    "p95": 0.5
+   },
+   "heapMB": 3,
+   "transferKB": 631,
+   "errors": []
+  },
+  {
+   "slug": "mass-centre-of-mass",
+   "cpu": 4,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 1147,
+   "load": {
+    "lcp": 296,
+    "cls": 0.044,
+    "tbt": 234,
+    "longest": 165
+   },
+   "examples": [
+    {
+     "name": "Half disc",
+     "wall": 81,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Triangle, density x",
+     "wall": 46,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Quarter disc, density r",
+     "wall": 80,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cardioid",
+     "wall": 126,
+     "tbt": 14,
+     "longest": 64,
+     "done": true
+    },
+    {
+     "name": "Half ball",
+     "wall": 142,
+     "tbt": 3,
+     "longest": 53,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 380,
+     "tbt": 9,
+     "longest": 59,
+     "done": true
+    },
+    {
+     "name": "Tetrahedron, density x + y + z",
+     "wall": 423,
+     "tbt": 62,
+     "longest": 110,
+     "done": true
+    },
+    {
+     "name": "Bowl, density z",
+     "wall": 183,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.6,
+    "p95": 2.4
+   },
+   "heapMB": 3,
+   "transferKB": 631,
+   "errors": []
+  },
+  {
+   "slug": "mass-centre-of-mass",
+   "cpu": 4,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 758,
+   "load": {
+    "lcp": 216,
+    "cls": 0.044,
+    "tbt": 126,
+    "longest": 129
+   },
+   "examples": [
+    {
+     "name": "Half disc",
+     "wall": 86,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Triangle, density x",
+     "wall": 76,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Quarter disc, density r",
+     "wall": 80,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cardioid",
+     "wall": 149,
+     "tbt": 10,
+     "longest": 60,
+     "done": true
+    },
+    {
+     "name": "Half ball",
+     "wall": 156,
+     "tbt": 31,
+     "longest": 81,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 253,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Tetrahedron, density x + y + z",
+     "wall": 446,
+     "tbt": 14,
+     "longest": 64,
+     "done": true
+    },
+    {
+     "name": "Bowl, density z",
+     "wall": 200,
+     "tbt": 52,
+     "longest": 83,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.7,
+    "p95": 6.8
+   },
+   "heapMB": 3,
+   "transferKB": 631,
+   "errors": []
+  },
+  {
+   "slug": "double-integrals-volume",
+   "cpu": 1,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 369,
+   "load": {
+    "lcp": 144,
+    "cls": 0.0245,
+    "tbt": 15,
+    "longest": 65
+   },
+   "examples": [
+    {
+     "name": "Paraboloid over a square: x\u00b2 + y\u00b2",
+     "wall": 44,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A plane: 6 \u2212 x \u2212 2y",
+     "wall": 46,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Signed volume: xy",
+     "wall": 36,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Saddle: x\u00b2 \u2212 y\u00b2",
+     "wall": 36,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A bump: e^(\u2212(x\u00b2 + y\u00b2))",
+     "wall": 133,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Waves: sin x cos y",
+     "wall": 97,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Under a dome: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2)",
+     "wall": 99,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.4,
+    "p95": 1.4
+   },
+   "heapMB": 3.1,
+   "transferKB": 659,
+   "errors": []
+  },
+  {
+   "slug": "double-integrals-volume",
+   "cpu": 1,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 358,
+   "load": {
+    "lcp": 136,
+    "cls": 0.0245,
+    "tbt": 1,
+    "longest": 51
+   },
+   "examples": [
+    {
+     "name": "Paraboloid over a square: x\u00b2 + y\u00b2",
+     "wall": 36,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A plane: 6 \u2212 x \u2212 2y",
+     "wall": 39,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Signed volume: xy",
+     "wall": 33,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Saddle: x\u00b2 \u2212 y\u00b2",
+     "wall": 40,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A bump: e^(\u2212(x\u00b2 + y\u00b2))",
+     "wall": 193,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Waves: sin x cos y",
+     "wall": 112,
+     "tbt": 6,
+     "longest": 56,
+     "done": true
+    },
+    {
+     "name": "Under a dome: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2)",
+     "wall": 118,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.4,
+    "p95": 1
+   },
+   "heapMB": 3.1,
+   "transferKB": 659,
+   "errors": []
+  },
+  {
+   "slug": "double-integrals-volume",
+   "cpu": 4,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 823,
+   "load": {
+    "lcp": 248,
+    "cls": 0.0245,
+    "tbt": 178,
+    "longest": 151
+   },
+   "examples": [
+    {
+     "name": "Paraboloid over a square: x\u00b2 + y\u00b2",
+     "wall": 106,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A plane: 6 \u2212 x \u2212 2y",
+     "wall": 121,
+     "tbt": 26,
+     "longest": 76,
+     "done": true
+    },
+    {
+     "name": "Signed volume: xy",
+     "wall": 78,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Saddle: x\u00b2 \u2212 y\u00b2",
+     "wall": 64,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A bump: e^(\u2212(x\u00b2 + y\u00b2))",
+     "wall": 223,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Waves: sin x cos y",
+     "wall": 131,
+     "tbt": 28,
+     "longest": 78,
+     "done": true
+    },
+    {
+     "name": "Under a dome: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2)",
+     "wall": 177,
+     "tbt": 24,
+     "longest": 71,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.4,
+    "p95": 4.6
+   },
+   "heapMB": 3.1,
+   "transferKB": 659,
+   "errors": []
+  },
+  {
+   "slug": "double-integrals-volume",
+   "cpu": 4,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 752,
+   "load": {
+    "lcp": 236,
+    "cls": 0.0245,
+    "tbt": 135,
+    "longest": 127
+   },
+   "examples": [
+    {
+     "name": "Paraboloid over a square: x\u00b2 + y\u00b2",
+     "wall": 105,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A plane: 6 \u2212 x \u2212 2y",
+     "wall": 108,
+     "tbt": 6,
+     "longest": 56,
+     "done": true
+    },
+    {
+     "name": "Signed volume: xy",
+     "wall": 72,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Saddle: x\u00b2 \u2212 y\u00b2",
+     "wall": 65,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A bump: e^(\u2212(x\u00b2 + y\u00b2))",
+     "wall": 197,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Waves: sin x cos y",
+     "wall": 165,
+     "tbt": 35,
+     "longest": 85,
+     "done": true
+    },
+    {
+     "name": "Under a dome: \u221a(4 \u2212 x\u00b2 \u2212 y\u00b2)",
+     "wall": 144,
+     "tbt": 12,
+     "longest": 61,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.2,
+    "p95": 5.2
+   },
+   "heapMB": 3.1,
+   "transferKB": 659,
+   "errors": []
+  },
+  {
+   "slug": "iterated-integrals",
+   "cpu": 1,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 405,
+   "load": {
+    "lcp": 108,
+    "cls": 0.066,
+    "tbt": 20,
+    "longest": 65
+   },
+   "examples": [
+    {
+     "name": "Between y = x\u00b2 and y = x",
+     "wall": 161,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Easy one way: e^(x\u00b2)",
+     "wall": 130,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Quarter disc: x",
+     "wall": 186,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Two pieces one way",
+     "wall": 93,
+     "tbt": 4,
+     "longest": 54,
+     "done": true
+    },
+    {
+     "name": "A mistake: swapping the letters",
+     "wall": 55,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Fubini\u2019s counterexample",
+     "wall": 100,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.3,
+    "p95": 0.5
+   },
+   "heapMB": 3.2,
+   "transferKB": 657,
+   "errors": []
+  },
+  {
+   "slug": "iterated-integrals",
+   "cpu": 1,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 366,
+   "load": {
+    "lcp": 132,
+    "cls": 0.066,
+    "tbt": 3,
+    "longest": 53
+   },
+   "examples": [
+    {
+     "name": "Between y = x\u00b2 and y = x",
+     "wall": 162,
+     "tbt": 1,
+     "longest": 51,
+     "done": true
+    },
+    {
+     "name": "Easy one way: e^(x\u00b2)",
+     "wall": 144,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Quarter disc: x",
+     "wall": 168,
+     "tbt": 3,
+     "longest": 53,
+     "done": true
+    },
+    {
+     "name": "Two pieces one way",
+     "wall": 105,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A mistake: swapping the letters",
+     "wall": 90,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Fubini\u2019s counterexample",
+     "wall": 81,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 0.2,
+    "p95": 0.4
+   },
+   "heapMB": 3.2,
+   "transferKB": 657,
+   "errors": []
+  },
+  {
+   "slug": "iterated-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "worker": true,
+   "firstFrame": 811,
+   "load": {
+    "lcp": 220,
+    "cls": 0.066,
+    "tbt": 195,
+    "longest": 145
+   },
+   "examples": [
+    {
+     "name": "Between y = x\u00b2 and y = x",
+     "wall": 262,
+     "tbt": 22,
+     "longest": 72,
+     "done": true
+    },
+    {
+     "name": "Easy one way: e^(x\u00b2)",
+     "wall": 200,
+     "tbt": 34,
+     "longest": 84,
+     "done": true
+    },
+    {
+     "name": "Quarter disc: x",
+     "wall": 295,
+     "tbt": 168,
+     "longest": 191,
+     "done": true
+    },
+    {
+     "name": "Two pieces one way",
+     "wall": 224,
+     "tbt": 128,
+     "longest": 178,
+     "done": true
+    },
+    {
+     "name": "A mistake: swapping the letters",
+     "wall": 193,
+     "tbt": 104,
+     "longest": 154,
+     "done": true
+    },
+    {
+     "name": "Fubini\u2019s counterexample",
+     "wall": 179,
+     "tbt": 57,
+     "longest": 107,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.5,
+    "p95": 3.2
+   },
+   "heapMB": 3.2,
+   "transferKB": 657,
+   "errors": []
+  },
+  {
+   "slug": "iterated-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "worker": true,
+   "firstFrame": 999,
+   "load": {
+    "lcp": 252,
+    "cls": 0.066,
+    "tbt": 333,
+    "longest": 242
+   },
+   "examples": [
+    {
+     "name": "Between y = x\u00b2 and y = x",
+     "wall": 244,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Easy one way: e^(x\u00b2)",
+     "wall": 217,
+     "tbt": 102,
+     "longest": 137,
+     "done": true
+    },
+    {
+     "name": "Quarter disc: x",
+     "wall": 255,
+     "tbt": 134,
+     "longest": 170,
+     "done": true
+    },
+    {
+     "name": "Two pieces one way",
+     "wall": 161,
+     "tbt": 40,
+     "longest": 76,
+     "done": true
+    },
+    {
+     "name": "A mistake: swapping the letters",
+     "wall": 169,
+     "tbt": 77,
+     "longest": 127,
+     "done": true
+    },
+    {
+     "name": "Fubini\u2019s counterexample",
+     "wall": 219,
+     "tbt": 100,
+     "longest": 142,
+     "done": true
+    }
+   ],
+   "frameJs": {
+    "median": 1.2,
+    "p95": 3.2
+   },
+   "heapMB": 3.3,
+   "transferKB": 657,
+   "errors": []
+  }
+ ]
+}

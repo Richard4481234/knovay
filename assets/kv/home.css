@@ -16,6 +16,10 @@
 .kv-btn--ghost:hover { border-color: #fff; color: #fff; background: rgba(255, 255, 255, .06); }
 .kv-hero-stats { display: flex; flex-wrap: wrap; gap: 6px 22px; list-style: none; margin: var(--kv-s5) 0 0; padding: var(--kv-s4) 0 0; border-top: 1px solid rgba(255, 255, 255, .14); color: #B9C6D8; font-size: var(--kv-fs-sm); }
 .kv-hero-stats b { color: #fff; font-size: 1.125rem; font-variant-numeric: tabular-nums; margin-right: 4px; }
+.kv-hero-note { margin: var(--kv-s2) 0 0; font-size: var(--kv-fs-xs); color: #B9C6D8; }
+.kv-hero-users { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 var(--kv-s5); padding: 8px 18px 8px 14px; border: 1px solid rgba(242, 182, 50, .65); border-radius: 999px; background: rgba(242, 182, 50, .13); color: #fff; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+.kv-hero-users svg { color: #F2B632; flex: none; }
+.kv-hero-users b { color: #F2B632; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 2px; }
 
 /* The lab: white paper on the bench; each tab carries its lab's colour and mark */
 .kv-figure--bench { border: 0; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08); }
@@ -43,6 +47,8 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
   .kv-hero-cta .kv-btn { flex: 1 1 0; padding: 0 12px; min-width: 0; }
   .kv-hero-stats { gap: 2px 14px; margin-top: var(--kv-s4); padding-top: var(--kv-s3); font-size: var(--kv-fs-xs); }
   .kv-hero-stats b { font-size: 1rem; }
+  .kv-hero-users { margin-bottom: var(--kv-s4); padding: 6px 14px 6px 12px; font-size: 1rem; }
+  .kv-hero-users b { font-size: 1.25rem; }
   .kv-figure--bench .kv-figure-tabs { padding: 4px 4px 0; }
   .kv-figure--bench .kv-figure-tabs button { flex: 1 1 0; justify-content: center; padding: 10px 4px 11px; font-size: var(--kv-fs-sm); gap: 6px; }
   .kv-figure--bench .kv-figure-panel { padding: 12px 12px 14px; }
@@ -65,11 +71,13 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 }
 
 /* ---------- Five labs, one platform: coloured panels (from Proposal B) ---------- */
-.kv-labpanels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--kv-s4); list-style: none; margin: 0; padding: 0; }
+/* six labs since Knovay 2.1: three across, two rows (was five across, built for five labs) */
+.kv-labpanels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--kv-s4); list-style: none; margin: 0; padding: 0; }
 .kv-labpanel { --lp: #1A5D96; --lp-ink: #fff; --lp-line: rgba(255, 255, 255, .25); display: flex; flex-direction: column; border-radius: var(--kv-r-panel); background: var(--lp); color: var(--lp-ink); overflow: hidden; }
 .kv-labpanel[data-product="geoproof"] { --lp: #1A5D96; }
 .kv-labpanel[data-product="physica"] { --lp: #5634B8; }
 .kv-labpanel[data-product="calculo"] { --lp: #0A6E52; }
+.kv-labpanel[data-product="linear-algebra"] { --lp: #4A6610; } /* Linearia's own ink (--kv-lin-ink); white text 6.6 : 1 */
 .kv-labpanel[data-product="games"] { --lp: #932F2F; }
 .kv-labpanel[data-product="uil"] { --lp: #F7C600; --lp-ink: #141518; --lp-line: rgba(0, 0, 0, .16); }
 .kv-labpanel-main { display: block; padding: 20px 20px 14px; color: inherit; text-decoration: none; }
@@ -83,8 +91,7 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 .kv-labpanel-ex { list-style: none; margin: auto 0 0; padding: 10px 20px 16px; border-top: 1px solid var(--lp-line); display: grid; gap: 2px; font-size: var(--kv-fs-sm); }
 .kv-labpanel-ex a { display: inline-block; padding: 3px 0; color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 50%, transparent); text-underline-offset: 3px; }
 .kv-labpanel-ex a:hover { text-decoration-color: currentColor; }
-@media (max-width: 1150px) { .kv-labpanels { grid-template-columns: repeat(6, minmax(0, 1fr)); } .kv-labpanel { grid-column: span 2; } .kv-labpanel:nth-child(4) { grid-column: 2 / span 2; } }
-@media (max-width: 860px) { .kv-labpanels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kv-labpanel, .kv-labpanel:nth-child(4) { grid-column: auto; } .kv-labpanel:last-child { grid-column: 1 / -1; } }
+@media (max-width: 860px) { .kv-labpanels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
   .kv-labpanels { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .kv-labpanel-main { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; padding: 14px 14px 10px; }
@@ -129,6 +136,8 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 
 /* ---------- Guided paths: goal, prerequisites, the route, a start link ---------- */
 .kv-paths { gap: 0 var(--kv-s7); }
+/* Knovay 2.2: Linearia's pathway and guided activities, below the GeoProof paths */
+.kv-paths-also { margin: var(--kv-s5) 0 0; max-width: 72ch; }
 .kv-path { display: flex; flex-direction: column; gap: 8px; }
 .kv-path .kv-path-goal { margin: 0; color: var(--kv-text); font-size: var(--kv-fs-md); }
 .kv-path-facts { display: flex; flex-wrap: wrap; gap: 2px 24px; margin: 0; font-size: var(--kv-fs-sm); }
@@ -180,13 +189,31 @@ html[data-dark] .kv-btn--small[data-product] { color: #0B1F3A; }
 /* ---------- Rendering: sections below the hero are laid out only when they approach the screen, so the first
    paint is not held up by the whole page on slow phones. Each keeps a placeholder height until it has been seen once. */
 #labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback { content-visibility: auto; contain-intrinsic-size: auto 900px; }
-/* Placeholders close to each section's real height (measured, Milestone 2B), so unseen sections do not overlap the
-   next one and the page does not jump much while scrolling. "auto" still remembers the real size once seen. */
-#labs { contain-intrinsic-size: auto 1050px; } #featured { contain-intrinsic-size: auto 1150px; } #subjects { contain-intrinsic-size: auto 1250px; }
-#paths { contain-intrinsic-size: auto 1400px; } #teachers { contain-intrinsic-size: auto 560px; } #about-knovay { contain-intrinsic-size: auto 270px; } #feedback { contain-intrinsic-size: auto 170px; }
+/* Placeholders close to each section's real height (measured again in 2.3, at 1280, 820 and 390 px wide, after the
+   flagships and paths had grown), so unseen sections do not overlap the next one and the page does not jump much while
+   scrolling. "auto" still remembers the real size once seen. */
+#labs { contain-intrinsic-size: auto 980px; } #featured { contain-intrinsic-size: auto 1550px; } #subjects { contain-intrinsic-size: auto 1200px; }
+#paths { contain-intrinsic-size: auto 1480px; } #teachers { contain-intrinsic-size: auto 550px; } #about-knovay { contain-intrinsic-size: auto 260px; } #feedback { contain-intrinsic-size: auto 170px; }
 @media (max-width: 960px) {
-  #labs { contain-intrinsic-size: auto 1600px; } #featured { contain-intrinsic-size: auto 1900px; } #subjects { contain-intrinsic-size: auto 1850px; }
-  #paths { contain-intrinsic-size: auto 2200px; } #teachers { contain-intrinsic-size: auto 820px; } #about-knovay { contain-intrinsic-size: auto 430px; } #feedback { contain-intrinsic-size: auto 250px; }
+  #labs { contain-intrinsic-size: auto 1300px; } #featured { contain-intrinsic-size: auto 2700px; } #subjects { contain-intrinsic-size: auto 1450px; }
+  #paths { contain-intrinsic-size: auto 2150px; } #teachers { contain-intrinsic-size: auto 560px; } #about-knovay { contain-intrinsic-size: auto 340px; } #feedback { contain-intrinsic-size: auto 180px; }
 }
+@media (max-width: 640px) {
+  #labs { contain-intrinsic-size: auto 1620px; } #featured { contain-intrinsic-size: auto 2230px; } #subjects { contain-intrinsic-size: auto 1780px; }
+  #paths { contain-intrinsic-size: auto 2390px; } #teachers { contain-intrinsic-size: auto 820px; } #about-knovay { contain-intrinsic-size: auto 430px; } #feedback { contain-intrinsic-size: auto 250px; }
+}
+/* The introduction video (2.3): words on the left, the player on the right, as in the hero; one column on narrow
+   screens. The player loads nothing but its poster until it is played (preload="none"). */
+.kv-intro-video .kv-wrap { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); grid-template-areas: "copy video" "words video"; grid-template-rows: auto 1fr; gap: var(--kv-s3) var(--kv-s7); align-items: start; }
+.kv-video-copy { grid-area: copy; } .kv-video { grid-area: video; } .kv-video-words { grid-area: words; }
+.kv-video-copy h2 { font-size: var(--kv-fs-2xl); margin: 0 0 var(--kv-s3); }
+.kv-video-copy > p { margin: 0; color: var(--kv-text-2); max-width: 34em; }
+.kv-video { overflow: hidden; }
+.kv-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0B1F3A; }
+.kv-video-words > summary { cursor: pointer; font-weight: 600; color: var(--kv-link, var(--kv-ink)); padding: 6px 0; min-height: 32px; }
+.kv-video-words ol { margin: var(--kv-s2) 0 0; padding-left: 1.3em; font-size: var(--kv-fs-sm); color: var(--kv-text-2); }
+.kv-video-words li { margin: 0 0 var(--kv-s2); }
+.kv-video-words b { color: var(--kv-ink); }
+@media (max-width: 980px) { .kv-intro-video .kv-wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "video" "words"; grid-template-rows: auto; gap: var(--kv-s4); } }
 /* …except when the address points into the page (/#paths, /#feedback): then everything is laid out, so the jump lands exactly */
 html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-knovay, #feedback) { content-visibility: visible; }

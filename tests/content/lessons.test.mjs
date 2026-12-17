@@ -9,6 +9,16 @@ import { compile } from '../../assets/kv/learn/expr.js';
 import { drawParams, fill, close } from '../../assets/kv/learn/check.js';
 import { SIMS } from '../../assets/kv/learn/sims/manifest.js';
 import { triangle, projectile, bestAngle, riemann, errorRatio, matrix2, subspaces23, eigen2, compose2, basis2, fit2, gs2, svd2, vol3 } from '../../assets/kv/learn/models.js';
+import { mountainState } from '../../assets/kv/learn/sims/mountain.js';
+import { helixState } from '../../assets/kv/learn/sims/helix.js';
+import { uphillState } from '../../assets/kv/learn/sims/uphill.js';
+import { saddleState } from '../../assets/kv/learn/sims/saddle.js';
+import { boxState } from '../../assets/kv/learn/sims/box.js';
+import { order2State } from '../../assets/kv/learn/sims/order2.js';
+import { unwrapState } from '../../assets/kv/learn/sims/unwrap.js';
+import { fluidState } from '../../assets/kv/learn/sims/fluid.js';
+import { pathsState } from '../../assets/kv/learn/sims/paths.js';
+import { boundaryState } from '../../assets/kv/learn/sims/boundary.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/registry.json'), 'utf8'));
@@ -20,9 +30,16 @@ test('the lessons are the eight from 2A to 2C plus the Milestone 2D activities, 
   const ids0 = lessons.map((l) => l.id);
   for (const id of ['a-new-coordinate-system', 'discover-an-eigenvector', 'does-order-matter', 'matrices-as-transformations', 'projectile-motion', 'pythagorean-theorem', 'riemann-sums', 'where-does-the-dimension-go']) assert.ok(ids0.includes(id), `${id} is still there`);
   const M2D = ['how-close-can-you-get', 'undo-the-tilt', 'which-directions-matter-most', 'when-volume-disappears'];
-  assert.equal(ids0.length, 8 + ids0.filter((id) => M2D.includes(id)).length, 'no other lessons');
+  // Milestone 3A: Calculo 3D's two activities, which belong to a development lab ("lab": "calculo-3d")
+  // Milestone 3B: three more, in the same development lab
+  // Milestone 3C: two more, for C2 and C3
+  // Milestone 3D: two more, for the vector calculus explorers
+  const M3A = ['read-the-mountain', 'ride-the-helix', 'walk-uphill-fastest', 'is-it-a-saddle', 'best-box-on-a-budget', 'turn-the-order-around', 'unwrap-the-disc', 'where-does-the-fluid-go', 'does-the-path-matter', 'the-boundary-tells-the-story'];
+  assert.equal(ids0.length, 8 + ids0.filter((id) => M2D.includes(id) || M3A.includes(id)).length, 'no other lessons');
+  for (const l of lessons) assert.equal(!!l.lab, M3A.includes(l.id), `${l.id}: only the Calculo 3D activities belong to a lab`);
   const ids = new Set(reg.items.map((i) => i.id));
-  for (const l of lessons) { const r = validateLesson(l, { registryIds: ids }); assert.ok(r.ok, `${l.id}:\n${r.errors.join('\n')}`); }
+  const labIds = (l) => (l.lab ? JSON.parse(fs.readFileSync(path.join(ROOT, `content/${l.lab}/lab.json`), 'utf8')).explorers.map((e) => `calculo/${e.slug}`) : []);
+  for (const l of lessons) { const r = validateLesson(l, { registryIds: new Set([...ids, ...labIds(l)]) }); assert.ok(r.ok, `${l.id}:\n${r.errors.join('\n')}`); }
 });
 test('each lesson meets the quality bar: objectives, prerequisites, misconceptions, experiments, explanation, practice of both kinds, final assessment', () => {
   for (const l of lessons) {
@@ -75,6 +92,16 @@ function stateFor(sim, v) {
   if (sim === 'gs2') return { ...gs2(v), view: v.view, changes: 0 };
   if (sim === 'svd2') return { ...svd2(v), view: v.view, swept: 0, changes: 0 };
   if (sim === 'vol3') return { ...vol3(v), changes: 0 };
+  if (sim === 'mountain') return { ...mountainState(v), changes: 0 };
+  if (sim === 'helix') return { ...helixState(v), changes: 0 };
+  if (sim === 'uphill') return { ...uphillState(v), changes: 0 };
+  if (sim === 'saddle') return { ...saddleState(v), changes: 0 };
+  if (sim === 'box') return { ...boxState(v), changes: 0 };
+  if (sim === 'order2') return { ...order2State(v), changes: 0 };
+  if (sim === 'unwrap') return { ...unwrapState(v), changes: 0 };
+  if (sim === 'fluid') return { ...fluidState(v), changes: 0 };
+  if (sim === 'paths') return { ...pathsState(v), changes: 0 };
+  if (sim === 'boundary') return { ...boundaryState(v), changes: 0 };
   const r = riemann(v.fn, v.n, v.method); return { fn: v.fn, method: v.method, n: r.n, approx: r.approx, exact: r.exact, error: r.error, absError: r.absError, ratio: errorRatio(v.fn, r.n, v.method), changes: 0 };
 }
 function holds(c, st) {
@@ -88,7 +115,11 @@ test('no experiment task is already complete when its simulation is set up (each
     subspaces23: { a: 1, b: 0, c: 0, d: 0, e: 1, f: 0 }, eigen2: { a: 2, b: 1, c: 1, d: 2, theta: 0 }, compose2: { A: 'rot90', B: 'shear', both: false }, basis2: { p: 1, q: 0, r: 0, s: 1, map: 'sym' },
     fit2: { view: 'line', t: 0, data: 'A', c0: 0, c1: 1, showRes: true, showBest: false }, gs2: { view: 'tilt', a1x: 2, a1y: 1, a2x: 1, a2y: 3, c: 0, s: 1, swap: false, eps: 'e2' },
     svd2: { view: 'turn', a: 3, b: 0, c: 4, d: 5, theta: 0, showSV: false, showEig: false, pic: 'cross', k: 1 },
-    vol3: { box: 'A', x: 0, y: 0, z: 1, s: 1 } };
+    vol3: { box: 'A', x: 0, y: 0, z: 1, s: 1 }, mountain: { h: 2, d: 1, c: 1, px: 0.5, py: 0.5, pick: 'none' }, helix: { a: 1, b: 0.25, t: 1, kind: 'steady', vectors: true },
+    uphill: { px: 1, py: 0.5, theta: 0, showGrad: false }, saddle: { surf: 'cubic', k: 1, which: 'right', verdict: 'none' }, box: { x: 1, y: 3, S: 12 },
+    order2: { order: 'yx', lo: '0', hi: '1', s: 0.5 }, unwrap: { R: 1, n: 6, rule: 'inner', k: 3 },
+    fluid: { a: 0, b: 1, cx: 0.6, cy: 0.4, h: 0.6 }, paths: { field: 'vortex', path: 'short', r: 1, theta: 2 },
+    boundary: { k: 0.8, field: 'spin', mode: 'cap' } };
   for (const l of lessons) for (const s of l.stages) {
     let v = { ...defaults[l.sim] };
     for (const b of s.blocks) {
@@ -99,6 +130,7 @@ test('no experiment task is already complete when its simulation is set up (each
 });
 test('every simulation control a lesson sets exists, and the lesson pages are generated with the lesson data', () => {
   for (const l of lessons) {
+    // release candidate: Calculo 3D is public, so its activities are public lessons under learn/ like the others
     const html = fs.readFileSync(path.join(ROOT, `learn/${l.id}/index.html`), 'utf8');
     assert.ok(html.includes('id="kl-lesson"') && html.includes('type="module"'), l.id);
     for (const s of l.stages) assert.ok(html.includes(`id="${s.id}-h"`), `${l.id}: stage ${s.id}`);
@@ -106,5 +138,5 @@ test('every simulation control a lesson sets exists, and the lesson pages are ge
     assert.ok(Object.keys(SIMS).includes(l.sim));
   }
   const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
-  for (const l of lessons) assert.ok(sitemap.includes(`https://knovay.com/learn/${l.id}/`), `sitemap lists ${l.id}`);
+  for (const l of lessons) assert.equal(sitemap.includes(`https://knovay.com/learn/${l.id}/`), true, `sitemap lists ${l.id} (every lab is public in the release candidate)`);
 });

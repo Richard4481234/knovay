@@ -1,0 +1,1097 @@
+{
+  "$comment": "Calculo 3D (Milestones 3A, 3B, 3C and 3D): the explorers of packages 3A, 3B and 3C are public; the 3D vector-calculus explorers are being built on the knovay-3/3d* branches and are public within the branch (pages.visibility is \"public\", so the build writes the lab to /calculo-3d/ and its activities to /learn/, and lists them in the registry, search and sitemap). Nothing on those branches is merged or deployed. The 3A.0 reference pages stay a separate development lab (content/calculo-3d-reference/). The public wording (intro, note and the hub's facts) still describes the beta as it was approved, and says vector calculus is planned: it must be updated and approved before 3D is released.",
+  "product": "calculo",
+  "name": "Calculo 3D",
+  "subtitle": "Interactive Multivariable and Vector Calculus",
+  "parent": "Calculo",
+  "tagline": "See space, surfaces and curves, and work with them exactly.",
+  "path": "/calculo-3d/",
+  "stage": "Public beta",
+  "note": "Calculo 3D is in public beta: these thirty explorers cover space, surfaces, curves, derivatives, optimization, multiple integrals and vector calculus. Where a result is an estimate rather than an exact value, the page says so and gives the error.",
+  "intro": "Explore multivariable calculus through interactive 3D visualizations, mathematical experiments, and guided activities. The current public beta covers three-dimensional geometry, space curves, partial derivatives, gradients, optimization, multiple integrals and vector calculus, ending with Green’s theorem, Stokes’ theorem and the divergence theorem.",
+  "pages": {
+    "$comment": "Public (release candidate): generated under /calculo-3d/, in the registry, search and sitemap.",
+    "visibility": "public",
+    "subject": "multivariable-calculus",
+    "about": "Multivariable calculus",
+    "styles": [
+      "assets/kv/la/la.css",
+      "assets/kv/view3d/view3d.css",
+      "assets/kv/calc3d/calc3d.css"
+    ],
+    "lessonSims": [
+      "mountain",
+      "helix",
+      "uphill",
+      "saddle",
+      "box",
+      "order2",
+      "unwrap",
+      "fluid",
+      "paths",
+      "boundary"
+    ],
+    "hubModule": "assets/kv/calc3d/hub.js",
+    "facts": [
+      "{explorers} explorers and {lessons} guided activities",
+      "Exact where the method allows; approximations marked ≈ with how they were obtained",
+      "Drawn with WebGL, with a simpler drawing for browsers without it",
+      "Public beta: please report anything that looks wrong"
+    ],
+    "pathwayIntro": "A suggested order. Nothing is locked: every explorer stays open, and each says what it builds on.",
+    "allIntro": "Every explorer has examples, exact readouts, a description of its drawing in words, keyboard controls, and investigations that are checked from what you set.",
+    "numbersNote": "Coordinates, parameters and typed numbers are exact: 3/2 is three halves, and sqrt(2) and pi are the exact numbers. Results are exact where the mathematics allows (√14, 2π/3, κ = 4/17) and marked ≈ otherwise, with how they were obtained. Drawings are approximations: each page says what its picture can miss.",
+    "lessonWord": "activity",
+    "thumb": "assets/kv/thumbs/calculo-3d/mark.svg",
+    "panel": {
+      "$comment": "The home page's card for this lab, shown only when the lab is public (Milestone 3B.1): counts come from the registry and the lessons.",
+      "kind": "Multivariable calculus",
+      "parentKind": "Single-variable calculus",
+      "icon": "assets/kv/thumbs/calculo-3d/icon.svg",
+      "examples": [
+        "functions-of-two-variables",
+        "gradient-directional",
+        "lagrange-multipliers"
+      ]
+    },
+    "resultKinds": [
+      {
+        "term": "Exact",
+        "text": "Computed in exact arithmetic or decided symbolically. Fractions, roots and π are kept as they are: √14, 2π/3, κ = 4/17."
+      },
+      {
+        "term": "Approximate (≈)",
+        "text": "Computed in floating point or found by a numerical method, such as Newton's method, sampling or a grid. Each one says how it was obtained."
+      },
+      {
+        "term": "Heuristic",
+        "text": "The outcome of a search that can miss something: candidates for extreme values, or solutions found from many starting points. These pages never claim that such a list is complete."
+      },
+      {
+        "term": "Unresolved or unconfirmed",
+        "text": "The computation could not decide: a point too close to where an expression is undefined, or a candidate whose checks were not small enough. It is shown as such, never as a result."
+      }
+    ],
+    "reviewStatus": "The mathematics has been checked by automated tests only. An independent program, written with SymPy and mpmath and sharing no code with the explorers, checks the explorers' answers on their examples, on cases from the reviews and on seeded random cases; planted errors confirm that these checks catch mistakes; and browser tests check the pages. No mathematician has yet reviewed the lab independently, and a test suite is not a proof for every expression you can type. If a result looks wrong, please tell us with the feedback button."
+  },
+  "explorers": [
+    {
+      "slug": "coordinates-distance",
+      "title": "Coordinates and distance in space",
+      "section": "Space",
+      "level": "Introductory",
+      "description": "Place points in right-handed axes, read their octant, and find the distance between them exactly as the diagonal of a box; complete the square to find a sphere's centre and radius.",
+      "lede": "Move two points through space. The distance between them is the diagonal of a box, and it is exact: √14, not 3.7417.",
+      "keywords": [
+        "3D coordinates",
+        "octant",
+        "distance formula",
+        "sphere",
+        "completing the square",
+        "right-handed axes"
+      ],
+      "script": "assets/kv/calc3d/coordinates-distance.js",
+      "group": "Space and coordinates"
+    },
+    {
+      "slug": "functions-of-two-variables",
+      "title": "Functions of two variables",
+      "section": "Surfaces",
+      "level": "Introductory",
+      "description": "The graph z = f(x, y) above its domain: the domain found from the formula and shaded in the plane, the range given exactly for the examples, and values that are exact at exact points.",
+      "lede": "Type a function of x and y. Its graph is a surface above its domain, and its domain is a region of the plane: a disc, a half-plane, the plane with a point removed.",
+      "keywords": [
+        "function of two variables",
+        "domain",
+        "range",
+        "graph",
+        "surface",
+        "explicit surface"
+      ],
+      "script": "assets/kv/calc3d/functions-of-two-variables.js",
+      "group": "Surfaces"
+    },
+    {
+      "slug": "traces-quadrics",
+      "title": "Traces and quadric surfaces",
+      "section": "Surfaces",
+      "level": "Intermediate",
+      "description": "Slice a surface with planes x = k, y = k and z = k. For the six quadric surfaces, each trace's equation and type (ellipse, hyperbola, parabola, two lines, a point, nothing) are exact; change one sign to split a hyperboloid in two.",
+      "lede": "Slide a plane through a surface and watch where they meet. The trace's type is decided exactly from the equation.",
+      "keywords": [
+        "traces",
+        "cross-sections",
+        "quadric surfaces",
+        "ellipsoid",
+        "hyperboloid",
+        "paraboloid",
+        "cone",
+        "saddle"
+      ],
+      "script": "assets/kv/calc3d/traces-quadrics.js",
+      "group": "Surfaces"
+    },
+    {
+      "slug": "contour-maps",
+      "title": "Contour maps and level surfaces",
+      "section": "Surfaces",
+      "level": "Introductory",
+      "description": "Level curves f(x, y) = c on a map beside the surface they come from, with steepness read from their spacing and saddles where they cross; and level surfaces f(x, y, z) = c, computed in the background.",
+      "lede": "Slide the highlighted level up and down. It is a horizontal slice of the surface, and its shadow is a curve on the map.",
+      "keywords": [
+        "contour map",
+        "level curves",
+        "level surfaces",
+        "saddle",
+        "gradient",
+        "steepness"
+      ],
+      "script": "assets/kv/calc3d/contour-maps.js",
+      "group": "Surfaces"
+    },
+    {
+      "slug": "space-curves",
+      "title": "Curves in space",
+      "section": "Curves",
+      "level": "Introductory",
+      "description": "A point moving along r(t) = (x(t), y(t), z(t)): its trail, its direction, its shadows on the walls, and the difference between a curve and the many ways of tracing it.",
+      "lede": "Move t and watch the point travel. Then trace the same curve twice as fast, or backwards: the set of points stays, the motion changes.",
+      "keywords": [
+        "parametric curve",
+        "space curve",
+        "helix",
+        "twisted cubic",
+        "reparametrization",
+        "vector-valued function"
+      ],
+      "script": "assets/kv/calc3d/space-curves.js",
+      "group": "Curves in space"
+    },
+    {
+      "slug": "tangents-arc-length",
+      "title": "Tangent vectors and arc length",
+      "section": "Curves",
+      "level": "Intermediate",
+      "description": "Difference quotients turning into the tangent vector r′(t), speed and the unit tangent, and arc length: by quadrature with an error estimate, by inscribed polygons that never overshoot, and exactly for the examples.",
+      "lede": "Shrink h and watch the secant turn into the tangent. Then add chords to a polygon inside the curve: its length climbs toward the curve's.",
+      "keywords": [
+        "tangent vector",
+        "derivative of a vector function",
+        "speed",
+        "unit tangent",
+        "arc length",
+        "reparametrization"
+      ],
+      "script": "assets/kv/calc3d/tangents-arc-length.js",
+      "group": "Curves in space"
+    },
+    {
+      "slug": "velocity-curvature",
+      "title": "Velocity, acceleration and curvature",
+      "section": "Curves",
+      "level": "Intermediate",
+      "description": "A point moving along a curve with its velocity and acceleration, the acceleration split into the part that changes speed and the part that turns, the Frenet frame T, N, B, curvature and torsion (exact where they are), and the osculating circle.",
+      "lede": "Play the motion. Even at constant speed the point accelerates whenever the path bends.",
+      "keywords": [
+        "velocity",
+        "acceleration",
+        "speed",
+        "curvature",
+        "torsion",
+        "Frenet frame",
+        "osculating circle",
+        "tangential and normal components"
+      ],
+      "script": "assets/kv/calc3d/velocity-curvature.js",
+      "group": "Curves in space"
+    },
+    {
+      "slug": "cylindrical-spherical",
+      "title": "Cylindrical and spherical coordinates",
+      "section": "Space",
+      "level": "Intermediate",
+      "description": "Convert a point between Cartesian, cylindrical and spherical coordinates exactly, see the coordinate surfaces that meet at it, handle the z-axis and the origin where angles are undefined, and describe regions such as an ice-cream cone by bounds.",
+      "lede": "Name one point three ways. Each name comes with three surfaces, a cylinder, a sphere, a cone, that meet exactly at it.",
+      "keywords": [
+        "cylindrical coordinates",
+        "spherical coordinates",
+        "coordinate conversion",
+        "coordinate surfaces",
+        "polar angle",
+        "azimuth"
+      ],
+      "script": "assets/kv/calc3d/cylindrical-spherical.js",
+      "group": "Space and coordinates"
+    },
+    {
+      "slug": "partial-derivatives",
+      "title": "Partial derivatives",
+      "section": "Differentiation",
+      "level": "Intermediate",
+      "group": "Derivatives",
+      "description": "Partial derivatives as slopes of traces: a secant turning into the tangent as h shrinks, computed exactly where f is exact; second partial derivatives, and Clairaut's theorem with the hypothesis that makes it true.",
+      "lede": "Hold one variable constant and the surface becomes a curve. Its slope is a partial derivative.",
+      "keywords": [
+        "partial derivative",
+        "trace",
+        "difference quotient",
+        "second partial derivatives",
+        "mixed partial derivatives",
+        "Clairaut's theorem"
+      ],
+      "script": "assets/kv/calc3d/partial-derivatives.js"
+    },
+    {
+      "slug": "tangent-planes",
+      "title": "Tangent planes and local linearization",
+      "section": "Differentiation",
+      "level": "Intermediate",
+      "group": "Derivatives",
+      "description": "The plane built from the partial derivatives, the linear approximation and its error, and differentiability as the error shrinking faster than the distance: proved where it can be, shown as evidence where it cannot, with functions whose partial derivatives exist but which are not differentiable.",
+      "lede": "Zoom in on a differentiable surface and it looks flat. Zoom in on √|xy| at the origin and it never does.",
+      "keywords": [
+        "tangent plane",
+        "linear approximation",
+        "linearization",
+        "differentiability",
+        "error ratio"
+      ],
+      "script": "assets/kv/calc3d/tangent-planes.js"
+    },
+    {
+      "slug": "gradient-directional",
+      "title": "The gradient and directional derivatives",
+      "section": "Differentiation",
+      "level": "Intermediate",
+      "group": "Derivatives",
+      "description": "The slope of a surface in any direction, from the vertical section through a point; the gradient on the contour map, perpendicular to the level curves; steepest ascent and descent; and a function whose directional derivatives all exist but are not given by the gradient.",
+      "lede": "Turn to face any direction: the slope you meet is ∇f · u, wherever f is differentiable.",
+      "keywords": [
+        "gradient",
+        "directional derivative",
+        "unit vector",
+        "steepest ascent",
+        "steepest descent",
+        "level curves",
+        "orthogonality"
+      ],
+      "script": "assets/kv/calc3d/gradient-directional.js"
+    },
+    {
+      "slug": "multivariable-chain-rule",
+      "title": "The multivariable chain rule",
+      "section": "Differentiation",
+      "level": "Intermediate",
+      "group": "Derivatives",
+      "description": "The rate of climb along a path as the gradient dotted with the velocity, checked against the derivative of the composite; the chain rule as a product of Jacobian matrices; and implicit differentiation, with the points where it says nothing.",
+      "lede": "Walk along a path on a contour map. How fast you climb is ∇f · r′(t).",
+      "keywords": [
+        "chain rule",
+        "composite function",
+        "Jacobian matrix",
+        "implicit differentiation",
+        "rate of change along a path",
+        "tree diagram"
+      ],
+      "script": "assets/kv/calc3d/multivariable-chain-rule.js"
+    },
+    {
+      "slug": "hessian-critical-points",
+      "title": "The Hessian and critical points",
+      "section": "Optimization",
+      "level": "Intermediate",
+      "group": "Optimization",
+      "description": "Critical points, exact for the examples; the Hessian, its determinant and its eigenvalues, exact; the second-derivative test as eigenvalue signs, with its inconclusive cases; and the second-order Taylor approximation at any point.",
+      "lede": "Bowl, cap or saddle? The signs of the Hessian’s eigenvalues decide, unless one of them is 0.",
+      "keywords": [
+        "critical point",
+        "Hessian matrix",
+        "second derivative test",
+        "eigenvalues",
+        "quadratic form",
+        "saddle point",
+        "Taylor approximation"
+      ],
+      "script": "assets/kv/calc3d/hessian-critical-points.js"
+    },
+    {
+      "slug": "extreme-values",
+      "title": "Extreme values on a region",
+      "section": "Optimization",
+      "level": "Intermediate",
+      "group": "Optimization",
+      "description": "The largest and smallest values of a function on a rectangle, disc or triangle: interior critical points, points where f is not differentiable, extremes along the boundary and the corners; the hypotheses of the extreme value theorem; and searches that are never claimed to be complete.",
+      "lede": "The maximum is somewhere: inside at a critical point, on the boundary, or at a corner. Check them all.",
+      "keywords": [
+        "absolute maximum",
+        "absolute minimum",
+        "extreme value theorem",
+        "closed and bounded region",
+        "boundary",
+        "critical points",
+        "optimization"
+      ],
+      "script": "assets/kv/calc3d/extreme-values.js"
+    },
+    {
+      "slug": "lagrange-multipliers",
+      "title": "Lagrange multipliers",
+      "section": "Optimization",
+      "level": "Intermediate",
+      "group": "Optimization",
+      "description": "Extreme values on a constraint curve: level curves of f touching it, ∇f = λ∇g solved exactly or by Newton and checked against a search along the curve, singular points the method cannot see, local against global, and λ as the rate at which the optimum changes.",
+      "lede": "Walk along the constraint. Where a level curve of f just touches it, ∇f and ∇g are parallel.",
+      "keywords": [
+        "Lagrange multipliers",
+        "constrained optimization",
+        "constraint",
+        "parallel gradients",
+        "singular point",
+        "sensitivity"
+      ],
+      "script": "assets/kv/calc3d/lagrange-multipliers.js"
+    },
+    {
+      "slug": "double-integrals-volume",
+      "title": "Double integrals as volume",
+      "section": "Integration",
+      "level": "Introductory",
+      "description": "Build Riemann sums of columns over a rectangle, watch them approach the double integral as the grid gets finer, and see why the integral is a signed volume.",
+      "lede": "Stand columns on a grid under a surface and add their volumes. As the columns get thinner the sums settle on one number, the double integral, exact when the function is a polynomial.",
+      "keywords": [
+        "double integral",
+        "Riemann sum",
+        "volume",
+        "signed volume",
+        "midpoint rule",
+        "Monte Carlo"
+      ],
+      "script": "assets/kv/calc3d/double-integrals-volume.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "iterated-integrals",
+      "title": "Iterated integrals and the order of integration",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Describe a region with y inside or with x inside, compute the iterated integral both ways, check that two descriptions are the same region, and meet Fubini's counterexample, where the two orders disagree.",
+      "lede": "Slice a region, integrate each slice, then add the slices. The order can be turned around, but the bounds change completely, and the page checks that both descriptions are the same region.",
+      "keywords": [
+        "iterated integral",
+        "order of integration",
+        "type I and type II regions",
+        "Fubini's theorem",
+        "Tonelli's theorem",
+        "reversing the order"
+      ],
+      "script": "assets/kv/calc3d/iterated-integrals.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "polar-double-integrals",
+      "title": "Double integrals in polar coordinates",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Integrate over discs, annuli, cardioids and petals with dA = r dr dθ, see where the r comes from in one polar cell, unwrap the region into the (θ, r) plane, and compare with Cartesian coordinates.",
+      "lede": "A polar cell far from the origin is bigger than one near it, by the factor r. Integrate over round regions with dA = r dr dθ, exactly where the method allows, and see what forgetting the r does.",
+      "keywords": [
+        "polar coordinates",
+        "double integral",
+        "dA = r dr dθ",
+        "polar rectangle",
+        "cardioid",
+        "annulus"
+      ],
+      "script": "assets/kv/calc3d/polar-double-integrals.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "triple-integrals",
+      "title": "Triple integrals",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Describe solids by iterated bounds in any of the six orders, slice them, and compute triple integrals and volumes, exactly for polynomials and in the background otherwise, with every order of an example computed on its own.",
+      "lede": "A solid between two surfaces over a region of the plane: integrate innermost first. The same solid has six orders of integration, and the examples compute every one of them independently.",
+      "keywords": [
+        "triple integral",
+        "six orders of integration",
+        "volume",
+        "tetrahedron",
+        "iterated integral",
+        "solid"
+      ],
+      "script": "assets/kv/calc3d/triple-integrals.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "cylindrical-spherical-integrals",
+      "title": "Cylindrical and spherical integrals",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Integrate over cylinders, cones, bowls, balls and shells with dV = r dz dr dθ and dV = ρ² sin φ dρ dφ dθ, see where each factor comes from in one volume element, and compare the two systems on the same solid.",
+      "lede": "Choose coordinates by symmetry: a ball has three constant bounds in spherical coordinates. One volume element of the grid shows where r and ρ² sin φ come from.",
+      "keywords": [
+        "cylindrical coordinates",
+        "spherical coordinates",
+        "triple integral",
+        "volume element",
+        "dV = ρ² sin φ dρ dφ dθ",
+        "symmetry"
+      ],
+      "script": "assets/kv/calc3d/cylindrical-spherical-integrals.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "jacobian-transformations",
+      "title": "The Jacobian and changes of variables",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Map a grid and a small square through T(u, v), watch the square's area approach |det J| times its own, find where det J changes sign or is 0, test whether T is one-to-one, and check the change of variables formula against a direct integral.",
+      "lede": "Near any point, a map stretches small squares by the factor |det J|. See it happen, find where det J changes sign, and see why the change of variables formula needs the absolute value and a one-to-one map.",
+      "keywords": [
+        "Jacobian",
+        "change of variables",
+        "determinant",
+        "area factor",
+        "fold",
+        "one-to-one",
+        "orientation"
+      ],
+      "script": "assets/kv/calc3d/jacobian-transformations.js",
+      "group": "Integration"
+    },
+    {
+      "slug": "mass-centre-of-mass",
+      "title": "Volume, mass and centre of mass",
+      "section": "Integration",
+      "level": "Intermediate",
+      "description": "Give a lamina or a solid a density, compute its mass and moments, find its centre of mass as an exact ratio where possible, compare it with the centroid, and use symmetry before computing.",
+      "lede": "A thin plate balances on a pin at its centre of mass. Compute it from the mass and the moments, exactly where the method allows (4/(3π) for the half disc), and let symmetry do half the work.",
+      "keywords": [
+        "mass",
+        "density",
+        "centre of mass",
+        "centroid",
+        "moments",
+        "symmetry"
+      ],
+      "script": "assets/kv/calc3d/mass-centre-of-mass.js",
+      "group": "Integration",
+      "application": "the mass and the balance point of a plate or a solid whose density varies"
+    },
+    {
+      "slug": "vector-fields",
+      "title": "Vector fields, divergence and curl",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Draw a field in the plane or in space, trace its flow lines, probe the vector at a point, read the Jacobian matrix with its symmetric and antisymmetric parts, and see the divergence as the trace and the curl as what is left over.",
+      "lede": "A vector at every point: wind, a current, a force. Divergence measures how fast a small blob grows; curl measures how fast it turns — and neither is what the picture first suggests.",
+      "keywords": [
+        "vector field",
+        "divergence",
+        "curl",
+        "flow lines",
+        "streamlines",
+        "Jacobian",
+        "source",
+        "sink",
+        "shear",
+        "vortex"
+      ],
+      "script": "assets/kv/calc3d/vector-fields.js",
+      "group": "Vector calculus",
+      "application": "the velocity of a fluid, the force on a charge, and how fast a small blob of fluid spreads or spins"
+    },
+    {
+      "slug": "line-integrals",
+      "title": "Line integrals",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Integrate a function along a curve with respect to arc length, and a field along an oriented curve, see what each piece of the curve contributes, and watch what changes when the curve is travelled the other way or covered at a different speed.",
+      "lede": "The mass of a wire, and the work a force does along a path. One of them changes sign when you walk the other way, and one does not.",
+      "keywords": [
+        "line integral",
+        "arc length",
+        "work",
+        "orientation",
+        "parameterization",
+        "curve",
+        "field along a curve"
+      ],
+      "script": "assets/kv/calc3d/line-integrals.js",
+      "group": "Vector calculus",
+      "application": "the mass of a wire whose density varies, and the work a force does along a path"
+    },
+    {
+      "slug": "conservative-fields",
+      "title": "Conservative fields and potential functions",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Test a field for zero curl, see the holes its domain has, find or verify a potential function, and compare two paths between the same two points — including the field whose curl is zero everywhere and whose loop round the origin is 2π.",
+      "lede": "When does the path not matter? Zero curl is the test everybody learns, and on a region with a hole in it the test is not enough.",
+      "keywords": [
+        "conservative field",
+        "potential function",
+        "path independence",
+        "closed loop",
+        "curl",
+        "simply connected",
+        "vortex",
+        "2 pi"
+      ],
+      "script": "assets/kv/calc3d/conservative-fields.js",
+      "group": "Vector calculus",
+      "application": "whether the work a force does depends on the route taken, and when an energy can be defined"
+    },
+    {
+      "slug": "greens-theorem",
+      "title": "Green's theorem",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Compare a journey round the edge of a flat region with a sum over its inside, in both the circulation and the flux form, over rectangles, discs, triangles and rings — with the orientation of every boundary drawn and the theorem's hypotheses checked before the two sides are compared.",
+      "lede": "What happens round the edge of a region and what happens inside it are the same total. Both sides are worked out separately here, so when they agree it means something.",
+      "keywords": [
+        "Green's theorem",
+        "circulation",
+        "flux",
+        "oriented boundary",
+        "region with a hole",
+        "annulus",
+        "curl",
+        "divergence"
+      ],
+      "script": "assets/kv/calc3d/greens-theorem.js",
+      "group": "Vector calculus",
+      "application": "turning a measurement round the edge of a field into a measurement over the whole of it, and the reverse"
+    },
+    {
+      "slug": "parametric-surfaces",
+      "title": "Parametric surfaces",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Draw a surface from r(u, v), inspect its two tangent vectors and their cross product, see how much a small rectangle of parameters is stretched into a patch of surface, and tell a singular parameterization apart from a singular surface.",
+      "lede": "Two parameters, three coordinates, and a cross product that measures area. Where that cross product vanishes, the fault may be in the description rather than in the surface.",
+      "keywords": [
+        "parametric surface",
+        "tangent vectors",
+        "cross product",
+        "normal vector",
+        "surface area element",
+        "orientation",
+        "singular parameterization",
+        "sphere",
+        "cone",
+        "torus"
+      ],
+      "script": "assets/kv/calc3d/parametric-surfaces.js",
+      "group": "Vector calculus",
+      "application": "how a flat map is stretched onto a curved shape, and how much surface a patch of parameters covers"
+    },
+    {
+      "slug": "surface-integrals",
+      "title": "Surface integrals and flux",
+      "section": "Vector calculus",
+      "level": "Intermediate",
+      "description": "Integrate a function over a surface and a field through it, see the surface coloured by what each piece contributes, and turn it the other way out to watch the flux change sign while the scalar integral does not.",
+      "lede": "Two integrals look alike and behave differently. One measures how much there is on a surface; the other measures how much goes through it, and that one needs a side.",
+      "keywords": [
+        "surface integral",
+        "flux",
+        "vector area element",
+        "unit normal",
+        "orientation",
+        "dS",
+        "sphere",
+        "cylinder",
+        "cone",
+        "scalar surface integral"
+      ],
+      "script": "assets/kv/calc3d/surface-integrals.js",
+      "group": "Vector calculus",
+      "application": "how much of a flow passes through a surface, and how much of a quantity spread over a surface there is in all"
+    },
+    {
+      "slug": "stokes-theorem",
+      "title": "Stokes’ theorem",
+      "section": "Vector calculus",
+      "level": "Advanced",
+      "description": "Compute the flux of the curl through a surface and the work round the curve that bounds it, each from its own definition, and see why two surfaces with the same edge give the same answer — and why a closed surface gives zero.",
+      "lede": "The right-hand side never looks at the surface, only at its edge. Everything surprising about this theorem follows from that.",
+      "keywords": [
+        "Stokes theorem",
+        "curl",
+        "flux of the curl",
+        "boundary curve",
+        "orientation",
+        "closed surface",
+        "induced orientation",
+        "circulation"
+      ],
+      "script": "assets/kv/calc3d/stokes-theorem.js",
+      "group": "Vector calculus",
+      "application": "why the circulation round a loop depends on the loop and not on the surface spanning it"
+    },
+    {
+      "slug": "divergence-theorem",
+      "title": "The divergence theorem",
+      "section": "Vector calculus",
+      "level": "Advanced",
+      "description": "Integrate the divergence through a solid and the flux out through every piece of its boundary, each from its own definition, and see what it takes to turn each piece outward.",
+      "lede": "Everything the field makes inside has to leave through the surface. The hard part is not the theorem; it is making sure every piece of the boundary faces out.",
+      "keywords": [
+        "divergence theorem",
+        "Gauss theorem",
+        "flux",
+        "divergence",
+        "closed surface",
+        "outward normal",
+        "solid region",
+        "triple integral"
+      ],
+      "script": "assets/kv/calc3d/divergence-theorem.js",
+      "group": "Vector calculus",
+      "application": "why what a source produces inside a region must show up as flow across its surface"
+    }
+  ],
+  "groups": [
+    {
+      "name": "Space and coordinates",
+      "blurb": "Points, distance, spheres, and the cylindrical and spherical systems."
+    },
+    {
+      "name": "Surfaces",
+      "blurb": "Graphs of two-variable functions, quadric surfaces, contour maps and level surfaces."
+    },
+    {
+      "name": "Curves in space",
+      "blurb": "Parametric curves, tangents and length, velocity, acceleration and curvature."
+    },
+    {
+      "name": "Derivatives",
+      "blurb": "Partial derivatives, tangent planes, the gradient and the chain rule."
+    },
+    {
+      "name": "Optimization",
+      "blurb": "Critical points and the Hessian, extreme values on regions, and Lagrange multipliers."
+    },
+    {
+      "name": "Integration",
+      "blurb": "Double and triple integrals, iterated integrals, polar, cylindrical and spherical coordinates, the Jacobian, and mass."
+    },
+    {
+      "name": "Vector calculus",
+      "blurb": "Vector fields and their flow lines, divergence and curl, work and flux, conservative fields and potentials, and the four theorems that tie an integral inside something to an integral on its boundary."
+    }
+  ],
+  "pathway": [
+    {
+      "title": "Points and distance in space",
+      "explorer": "coordinates-distance",
+      "prerequisites": [
+        "Points in the plane and the Pythagorean theorem.",
+        "Linearia’s Vectors and span: vectors with three coordinates (helpful, not required)."
+      ],
+      "objectives": [
+        "Place points in right-handed axes and name their octant, or the plane or axis they lie in.",
+        "Find the distance between two points exactly, as the diagonal of a box.",
+        "Recognise x = c as a plane, and find a sphere’s centre and radius by completing the square."
+      ]
+    },
+    {
+      "title": "Functions of two variables",
+      "explorer": "functions-of-two-variables",
+      "prerequisites": [
+        "Step 1.",
+        "Functions of one variable, their domains and graphs."
+      ],
+      "objectives": [
+        "Find the domain of a formula in x and y from its square roots, logarithms and denominators, and sketch it as a region.",
+        "Read the graph z = f(x, y) as a surface above its domain, and tell a sampled range from the range.",
+        "Tell an explicit surface z = f(x, y) from an implicit one F(x, y, z) = 0."
+      ]
+    },
+    {
+      "title": "Traces and quadric surfaces",
+      "explorer": "traces-quadrics",
+      "prerequisites": [
+        "Step 2.",
+        "Conic sections: ellipses, hyperbolas and parabolas in standard form."
+      ],
+      "objectives": [
+        "Find the trace of a surface in a plane x = k, y = k or z = k, and say what kind of curve it is.",
+        "Recognise the six quadric surfaces from the signs in their equations.",
+        "Explain why one sign decides between a hyperboloid of one sheet and one of two."
+      ]
+    },
+    {
+      "title": "Contour maps and level surfaces",
+      "explorer": "contour-maps",
+      "lesson": "read-the-mountain",
+      "prerequisites": [
+        "Step 2."
+      ],
+      "objectives": [
+        "Read level curves as horizontal slices of a surface, and judge steepness from their spacing.",
+        "Find a saddle’s level, where a level curve crosses itself.",
+        "Describe a function of three variables by its level surfaces."
+      ]
+    },
+    {
+      "title": "Curves in space",
+      "explorer": "space-curves",
+      "prerequisites": [
+        "Step 1.",
+        "Calculo’s Parametric and polar curves."
+      ],
+      "objectives": [
+        "Draw and read a parametric curve r(t) = (x(t), y(t), z(t)) and its direction of travel.",
+        "Tell a curve from its parametrizations: the same points traced faster, slower or backwards."
+      ]
+    },
+    {
+      "title": "Tangent vectors and arc length",
+      "explorer": "tangents-arc-length",
+      "prerequisites": [
+        "Step 5.",
+        "Calculo’s The derivative and tangent line, and Arc length."
+      ],
+      "objectives": [
+        "Find r′(t) as the limit of difference quotients, and the unit tangent where r′ ≠ 0.",
+        "Compute arc length as the integral of the speed, and explain why it does not depend on the parametrization."
+      ]
+    },
+    {
+      "title": "Velocity, acceleration and curvature",
+      "explorer": "velocity-curvature",
+      "lesson": "ride-the-helix",
+      "prerequisites": [
+        "Step 6.",
+        "The cross product (Linearia’s Determinants and volume)."
+      ],
+      "objectives": [
+        "Split acceleration into a part that changes the speed and a part that turns the path.",
+        "Compute curvature and torsion, and read the frame T, N, B and the osculating circle.",
+        "Say where these are undefined: where r′ = 0, and N and B where κ = 0."
+      ]
+    },
+    {
+      "title": "Cylindrical and spherical coordinates",
+      "explorer": "cylindrical-spherical",
+      "prerequisites": [
+        "Step 1.",
+        "Polar coordinates (Calculo’s Polar area)."
+      ],
+      "objectives": [
+        "Convert points between Cartesian, cylindrical and spherical coordinates, with φ measured from the positive z-axis.",
+        "Handle the z-axis and the origin, where θ (and φ) are undefined.",
+        "Describe symmetric regions, such as an ice-cream cone, by bounds."
+      ]
+    },
+    {
+      "title": "Partial derivatives",
+      "explorer": "partial-derivatives",
+      "prerequisites": [
+        "Steps 2–4.",
+        "The derivative as a slope (Calculo’s The derivative and tangent line)."
+      ],
+      "objectives": [
+        "Read ∂f/∂x and ∂f/∂y as slopes of traces, holding the other variable at the point’s value.",
+        "Compute second partial derivatives, and state Clairaut’s theorem with its hypothesis.",
+        "Recognise points where a partial derivative does not exist."
+      ]
+    },
+    {
+      "title": "Tangent planes and local linearization",
+      "explorer": "tangent-planes",
+      "prerequisites": [
+        "Step 9.",
+        "Matrix transformations (Linearia), helpful, not required."
+      ],
+      "objectives": [
+        "Write the tangent plane and the linear approximation at a point.",
+        "Explain differentiability as the error shrinking faster than the distance.",
+        "Give a function whose partial derivatives exist but which is not differentiable."
+      ]
+    },
+    {
+      "title": "The gradient and directional derivatives",
+      "explorer": "gradient-directional",
+      "lesson": "walk-uphill-fastest",
+      "prerequisites": [
+        "Step 10.",
+        "Orthogonality and projections (Linearia), helpful, not required."
+      ],
+      "objectives": [
+        "Compute D_u f = ∇f · u for a unit vector u.",
+        "Find the directions of steepest ascent and descent, and explain why ∇f is perpendicular to level curves.",
+        "Tell when a directional derivative exists but is not ∇f · u."
+      ]
+    },
+    {
+      "title": "The multivariable chain rule",
+      "explorer": "multivariable-chain-rule",
+      "prerequisites": [
+        "Step 10.",
+        "The chain rule (Calculo); Composition and inverse transformations (Linearia), helpful, not required."
+      ],
+      "objectives": [
+        "Compute rates of change along a path as ∇f · r′(t).",
+        "Write the chain rule as a product of Jacobian matrices, in the right order.",
+        "Differentiate implicitly, and say where the method fails."
+      ]
+    },
+    {
+      "title": "The Hessian and critical points",
+      "explorer": "hessian-critical-points",
+      "lesson": "is-it-a-saddle",
+      "prerequisites": [
+        "Step 11.",
+        "Eigenvalues and eigenvectors (Linearia), helpful, not required."
+      ],
+      "objectives": [
+        "Find critical points and classify them by the Hessian’s eigenvalues.",
+        "Write the second-order Taylor approximation at a point.",
+        "Recognise an inconclusive second-derivative test."
+      ]
+    },
+    {
+      "title": "Extreme values on a region",
+      "explorer": "extreme-values",
+      "prerequisites": [
+        "Step 13.",
+        "Optimization in one variable (Calculo)."
+      ],
+      "objectives": [
+        "State the extreme value theorem and its hypotheses.",
+        "Find the largest and smallest values on a region from interior, boundary and corner candidates.",
+        "Distinguish a complete exact list from a numerical search."
+      ]
+    },
+    {
+      "title": "Lagrange multipliers",
+      "explorer": "lagrange-multipliers",
+      "lesson": "best-box-on-a-budget",
+      "prerequisites": [
+        "Steps 11 and 14."
+      ],
+      "objectives": [
+        "Solve ∇f = λ∇g, g = c, and check the solutions.",
+        "Explain the method’s need for ∇g ≠ 0, and local against global extrema.",
+        "Interpret λ as the rate of change of the optimum."
+      ]
+    },
+    {
+      "title": "Volume under a surface",
+      "explorer": "double-integrals-volume",
+      "prerequisites": [
+        "Riemann sums and the definite integral in one variable (Calculo's Riemann sums lab).",
+        "Graphs of functions of two variables (step 2)."
+      ],
+      "objectives": [
+        "Build a Riemann sum over a rectangle and explain each column's volume.",
+        "Explain why the double integral is a signed volume, and find a function whose integral is 0.",
+        "Compare corner and midpoint sums as the grid gets finer."
+      ]
+    },
+    {
+      "title": "One variable at a time",
+      "explorer": "iterated-integrals",
+      "lesson": "turn-the-order-around",
+      "prerequisites": [
+        "Double integrals as volume (step 16).",
+        "Definite integrals of one variable, and the fundamental theorem of calculus."
+      ],
+      "objectives": [
+        "Write a region between two graphs as an iterated integral with y inside or with x inside.",
+        "Reverse the order of integration with new bounds, splitting the region where needed.",
+        "State Fubini's and Tonelli's theorems, and explain why the counterexample's two orders disagree."
+      ]
+    },
+    {
+      "title": "Round regions",
+      "explorer": "polar-double-integrals",
+      "lesson": "unwrap-the-disc",
+      "prerequisites": [
+        "Iterated integrals (step 17).",
+        "Cylindrical and spherical coordinates (step 8): polar coordinates in the plane."
+      ],
+      "objectives": [
+        "Describe discs, annuli, sectors, cardioids and petals with bounds in r and θ.",
+        "Explain from the area of a polar cell why dA = r dr dθ.",
+        "Compute an integral in polar coordinates and compare it with the Cartesian one."
+      ]
+    },
+    {
+      "title": "Solids and six orders",
+      "explorer": "triple-integrals",
+      "prerequisites": [
+        "Iterated integrals (step 17).",
+        "Functions of two variables and their graphs (step 2)."
+      ],
+      "objectives": [
+        "Describe a solid between two surfaces with iterated bounds.",
+        "Rewrite a triple integral in another order by projecting onto the plane of the outer variables.",
+        "Compute a volume as the triple integral of 1."
+      ]
+    },
+    {
+      "title": "Coordinates that fit the solid",
+      "explorer": "cylindrical-spherical-integrals",
+      "prerequisites": [
+        "Cylindrical and spherical coordinates (step 8).",
+        "Triple integrals (step 19) and polar double integrals (step 18)."
+      ],
+      "objectives": [
+        "Describe cylinders, cones, balls and shells with cylindrical or spherical bounds.",
+        "Explain the factors r and ρ² sin φ from the volume of one coordinate cell.",
+        "Choose a coordinate system from the symmetry of the solid and of the integrand."
+      ]
+    },
+    {
+      "title": "The Jacobian",
+      "explorer": "jacobian-transformations",
+      "prerequisites": [
+        "Polar double integrals (step 18).",
+        "The multivariable chain rule (step 12): the Jacobian matrix.",
+        "Linearia's Determinants and volume: the determinant as an area factor (helpful)."
+      ],
+      "objectives": [
+        "Explain |det J| as the local area factor of a map, from the images of small squares.",
+        "Tell a change of orientation (det J changes sign) from a singular point without one.",
+        "Apply the change of variables formula, with |det J| and bounds from the domain, and explain what goes wrong when the map is not one-to-one."
+      ]
+    },
+    {
+      "title": "Mass and balance",
+      "explorer": "mass-centre-of-mass",
+      "prerequisites": [
+        "Double and triple integrals (steps 16–21), in the coordinates that fit the body."
+      ],
+      "objectives": [
+        "Compute the mass of a lamina or a solid from its density.",
+        "Find the centre of mass from the first moments, and the centroid for a uniform density.",
+        "Use the symmetry of the body and the density to find a coordinate of the centre of mass without computing."
+      ]
+    },
+    {
+      "title": "Vector fields, divergence and curl",
+      "explorer": "vector-fields",
+      "lesson": "where-does-the-fluid-go",
+      "prerequisites": [
+        "Partial derivatives and the gradient.",
+        "Linearia’s Determinants and volume: a matrix as a change of area or volume (helpful, not required)."
+      ],
+      "objectives": [
+        "Read a field from its two or three component functions, and tell the two drawing conventions apart.",
+        "Compute the divergence as the trace of the Jacobian and the curl from its antisymmetric part.",
+        "Separate what divergence measures from what curl measures, with fields that have one and not the other.",
+        "Follow a flow line, and say why it stopped where it did."
+      ]
+    },
+    {
+      "title": "Line integrals",
+      "explorer": "line-integrals",
+      "prerequisites": [
+        "Parametric curves, their derivatives and arc length (Tangents and arc length).",
+        "Vector fields, divergence and curl."
+      ],
+      "objectives": [
+        "Turn an integral along a curve into an integral in the parameter.",
+        "Explain why the speed |r′(t)| appears in an arc-length integral and why the parameterization then drops out.",
+        "Say why reversing a path changes the sign of ∫ F · dr and leaves ∫ f ds alone.",
+        "Tell an exact result from a numerical one, and read the error estimate."
+      ]
+    },
+    {
+      "title": "Conservative fields and potential functions",
+      "explorer": "conservative-fields",
+      "lesson": "does-the-path-matter",
+      "prerequisites": [
+        "Line integrals: ∫ F · dr along an oriented curve.",
+        "Vector fields, divergence and curl."
+      ],
+      "objectives": [
+        "State the four equivalent conditions for a field to be conservative on a region.",
+        "Use zero curl as a test, and say exactly what it does and does not establish.",
+        "Find a potential function, and check it by differentiating it.",
+        "Explain the vortex: curl zero everywhere it is defined, and circulation 2π round the origin."
+      ]
+    },
+    {
+      "title": "Green's theorem",
+      "explorer": "greens-theorem",
+      "prerequisites": [
+        "Line integrals and orientation.",
+        "Double integrals over a plane region.",
+        "Divergence and curl."
+      ],
+      "objectives": [
+        "State both forms of Green's theorem and say which quantity each one compares.",
+        "Orient the boundary of a region correctly, including the boundary of a hole.",
+        "Say what the theorem's hypotheses are, and recognise a case where they fail.",
+        "Treat agreement between two computed numbers as a check and not as a proof."
+      ]
+    },
+    {
+      "title": "Parametric surfaces",
+      "explorer": "parametric-surfaces",
+      "prerequisites": [
+        "Partial derivatives and the gradient.",
+        "The cross product of two vectors.",
+        "Linearia’s Determinants and volume, and the Jacobian explorer (both helpful)."
+      ],
+      "objectives": [
+        "Read a surface from r(u, v) and find its two tangent vectors.",
+        "Compute r_u × r_v and say what its direction and its length each mean.",
+        "Predict the area of the patch a small rectangle of parameters becomes.",
+        "Tell a singular parameterization apart from a singular surface, and say what ∫ 1 dS counts when a surface is covered twice."
+      ]
+    },
+    {
+      "title": "Surface integrals and flux",
+      "explorer": "surface-integrals",
+      "prerequisites": [
+        "Parametric surfaces, and the cross product r_u × r_v.",
+        "Double integrals over a region.",
+        "Line integrals and work (helpful: the same ideas one dimension lower)."
+      ],
+      "objectives": [
+        "Set up ∬ f dS and ∬ F · dS from a parameterization.",
+        "Say which of the two changes sign when the surface is turned the other way out, and why.",
+        "Tell the unit normal n apart from the vector area element dS.",
+        "Read a flux of zero correctly: a field tangent everywhere, or contributions that cancel."
+      ]
+    },
+    {
+      "title": "Stokes’ theorem",
+      "explorer": "stokes-theorem",
+      "lesson": "the-boundary-tells-the-story",
+      "prerequisites": [
+        "Surface integrals and flux, and the orientation a surface needs.",
+        "Line integrals and work.",
+        "Green’s theorem, which is this one flattened into the plane."
+      ],
+      "objectives": [
+        "State Stokes’ theorem and say how the boundary’s direction is fixed by the surface’s normal.",
+        "Explain why two surfaces with the same boundary give the same flux of the curl.",
+        "Say why both sides are zero for a closed surface, without claiming the curl is zero.",
+        "Identify the edges of a parameterization that are a single point or a seam."
+      ]
+    },
+    {
+      "title": "The divergence theorem",
+      "explorer": "divergence-theorem",
+      "prerequisites": [
+        "Surface integrals and flux.",
+        "Triple integrals in Cartesian, cylindrical and spherical coordinates.",
+        "Divergence, from the vector fields explorer."
+      ],
+      "objectives": [
+        "State the divergence theorem and say what each side measures.",
+        "Turn each piece of a boundary outward, and say how to tell which way r_u × r_v already points.",
+        "Explain why a divergence-free field has zero flux out of every closed surface without the flux through each piece being zero.",
+        "Use a field with divergence 1 to read a volume off a flux."
+      ]
+    }
+  ]
+}

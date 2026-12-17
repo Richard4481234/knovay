@@ -1,0 +1,260 @@
+{
+ "ranOn": "2026-12-14T22:21:09.091Z",
+ "note": "Headless Chrome in a cloud workspace (2 CPU cores), software-rendered WebGL (no GPU), served locally without compression. Not a device measurement.",
+ "mode": "full",
+ "renderer": "ogl",
+ "net": "none",
+ "cache": "cold",
+ "trials": 3,
+ "rows": [
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 4,
+   "trial": 0,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 1300,
+   "load": {
+    "lcp": 448,
+    "cls": 0.0648,
+    "tbt": 218,
+    "longest": 124
+   },
+   "examples": [
+    {
+     "name": "Cylinder",
+     "wall": 92,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 271,
+     "tbt": 9,
+     "longest": 55,
+     "done": true
+    },
+    {
+     "name": "Bowl: z",
+     "wall": 79,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ball",
+     "wall": 208,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ice-cream cone",
+     "wall": 412,
+     "tbt": 0,
+     "longest": 50,
+     "done": true
+    },
+    {
+     "name": "Half ball: z",
+     "wall": 139,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Shell: 1/(x² + y² + z²)",
+     "wall": 156,
+     "tbt": 1,
+     "longest": 51,
+     "done": true
+    },
+    {
+     "name": "A cloud: e^(−ρ)",
+     "wall": 126,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "rapid": null,
+   "frameJs": {
+    "median": 1.6,
+    "p95": 3.3
+   },
+   "heapMB": 3.1,
+   "transferKB": 675,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 4,
+   "trial": 1,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 1063,
+   "load": {
+    "lcp": 312,
+    "cls": 0.0648,
+    "tbt": 199,
+    "longest": 145
+   },
+   "examples": [
+    {
+     "name": "Cylinder",
+     "wall": 75,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 227,
+     "tbt": 19,
+     "longest": 69,
+     "done": true
+    },
+    {
+     "name": "Bowl: z",
+     "wall": 120,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ball",
+     "wall": 176,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ice-cream cone",
+     "wall": 351,
+     "tbt": 8,
+     "longest": 57,
+     "done": true
+    },
+    {
+     "name": "Half ball: z",
+     "wall": 136,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Shell: 1/(x² + y² + z²)",
+     "wall": 102,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A cloud: e^(−ρ)",
+     "wall": 175,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    }
+   ],
+   "rapid": null,
+   "frameJs": {
+    "median": 1.6,
+    "p95": 3.9
+   },
+   "heapMB": 3.1,
+   "transferKB": 675,
+   "errors": []
+  },
+  {
+   "slug": "cylindrical-spherical-integrals",
+   "cpu": 4,
+   "trial": 2,
+   "renderer": "ogl",
+   "backend": "ogl",
+   "net": "none",
+   "cache": "cold",
+   "worker": true,
+   "firstFrame": 1023,
+   "load": {
+    "lcp": 280,
+    "cls": 0.0648,
+    "tbt": 176,
+    "longest": 165
+   },
+   "examples": [
+    {
+     "name": "Cylinder",
+     "wall": 77,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Cone",
+     "wall": 217,
+     "tbt": 27,
+     "longest": 77,
+     "done": true
+    },
+    {
+     "name": "Bowl: z",
+     "wall": 89,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "Ball",
+     "wall": 188,
+     "tbt": 13,
+     "longest": 63,
+     "done": true
+    },
+    {
+     "name": "Ice-cream cone",
+     "wall": 420,
+     "tbt": 11,
+     "longest": 61,
+     "done": true
+    },
+    {
+     "name": "Half ball: z",
+     "wall": 123,
+     "tbt": 8,
+     "longest": 58,
+     "done": true
+    },
+    {
+     "name": "Shell: 1/(x² + y² + z²)",
+     "wall": 148,
+     "tbt": 0,
+     "longest": 0,
+     "done": true
+    },
+    {
+     "name": "A cloud: e^(−ρ)",
+     "wall": 220,
+     "tbt": 4,
+     "longest": 54,
+     "done": true
+    }
+   ],
+   "rapid": null,
+   "frameJs": {
+    "median": 2.7,
+    "p95": 10
+   },
+   "heapMB": 3.1,
+   "transferKB": 675,
+   "errors": []
+  }
+ ]
+}

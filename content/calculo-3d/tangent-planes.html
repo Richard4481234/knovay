@@ -1,0 +1,76 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw the surface and its plane. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The surface and the plane</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="c3-legend"><span class="c3-key c3-key-plane">The plane z = L(x, y)</span><span class="c3-key c3-key-tan">The gap at Q between surface and plane</span></p>
+    <figure class="la-figure">
+      <svg id="c3-ratio" class="c3-plot" viewBox="0 0 400 220" role="img" aria-labelledby="c3-ratio-t"><title id="c3-ratio-t">The error ratio</title></svg>
+      <figcaption class="la-help">How the error compares with the distance: the largest (f − L)/r on circles of radius r around the point (64 directions), from r = 1 down to r = 2⁻⁴⁰, both on log scales. For a differentiable function it falls towards 0 (a line going down); if it levels off or rises, f is probably not differentiable here. Sampled, so this is evidence, never a proof.</figcaption>
+    </figure>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-f-h">
+    <h2 id="c3-f-h" class="la-h2">The function and the point</h2>
+    <label class="c3-label" for="c3-f">z = f(x, y) =</label>
+    <input id="c3-f" class="c3-input" value="x^2 + y^2" spellcheck="false" autocomplete="off" aria-describedby="c3-f-read c3-f-msg c3-special">
+    <p class="la-help" id="c3-f-read"></p><p class="la-help" id="c3-special"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <div class="c3-row"><label>P: x = <input class="c3-input" id="c3-px" value="1" autocomplete="off"></label><label>y = <input class="c3-input" id="c3-py" value="1" autocomplete="off"></label></div>
+    <p class="la-msg" id="c3-p-msg" role="alert"></p>
+    <dl class="c3-readouts">
+      <dt>f(P)</dt><dd id="c3-f0"></dd>
+      <dt>∂f/∂x at P</dt><dd id="c3-fx"></dd>
+      <dt>∂f/∂y at P</dt><dd id="c3-fy"></dd>
+      <dt>The plane</dt><dd id="c3-L" class="c3-formula" aria-live="polite"></dd>
+    </dl>
+    <p class="c3-verdict" id="c3-verdict"></p>
+    <label class="c3-label" for="c3-zoom">Zoom: the window is <output id="c3-zoom-out" for="c3-zoom">4 wide</output></label>
+    <input id="c3-zoom" type="range" min="0" max="8" step="1" value="0">
+    <dl class="c3-readouts"><dt>Surface against plane</dt><dd id="c3-gap" aria-live="polite"></dd></dl>
+    <h3 class="la-h2">The linear approximation at a nearby point Q</h3>
+    <div class="c3-row"><label>Q: x = <input class="c3-input" id="c3-qx" value="11/10" autocomplete="off"></label><label>y = <input class="c3-input" id="c3-qy" value="19/20" autocomplete="off"></label></div>
+    <p class="la-msg" id="c3-q-msg" role="alert"></p>
+    <dl class="c3-readouts"><dt>f(Q)</dt><dd id="c3-fq"></dd><dt>L(Q), the estimate</dt><dd id="c3-lq"></dd><dt>Error |f(Q) − L(Q)|</dt><dd id="c3-eq" aria-live="polite"></dd></dl>
+    <h3 class="la-h2">The error ratio along one direction</h3>
+    <label class="c3-label" for="c3-dir">Direction: <output id="c3-dir-out" for="c3-dir">0°</output> from the positive x-axis</label>
+    <input id="c3-dir" type="range" min="0" max="345" step="15" value="0">
+    <label class="c3-label" for="c3-deg">or type an angle in degrees</label><input id="c3-deg" class="c3-input" value="0" autocomplete="off">
+    <p class="la-msg" id="c3-deg-msg" role="alert"></p>
+    <details class="c3-tablebox" open><summary>(f − L)/r along this direction, as r shrinks</summary><div id="c3-ratio-table"></div></details>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this function and point</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: picking an example does not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="flat"><b>Zoom until it is flat.</b> At a point where f is shown to be differentiable (and f is not itself a plane), zoom in until the largest gap between surface and plane is under 1% of the window's width. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="estimate"><b>A good estimate.</b> Choose a point P and a point Q at least 0.05 away from it where L(Q) estimates f(Q) to within 0.001, for a function that is not a plane. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="not-flat"><b>A plane that is not tangent.</b> For √|xy| at the origin, both partial derivatives are 0, so L = 0. Find a direction along which (f − L)/r does not shrink at all as r does. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: tangent planes and differentiability</summary>
+  <h3>The plane from the partial derivatives</h3>
+  <p>The two tangent lines of the traces through P = (a, b) span a plane:</p>
+  <p class="kv-math">z = L(x, y) = f(a, b) + f_x(a, b)(x − a) + f_y(a, b)(y − b).</p>
+  <p>L is the <b>linear approximation</b> (linearization) of f at P: near P, f(x, y) ≈ L(x, y). How near, and how good, is the whole question.</p>
+  <h3>Differentiability</h3>
+  <p>f is <b>differentiable</b> at P when the error is small compared with the distance from P:</p>
+  <p class="kv-math">[f(a + h, b + k) − L(a + h, b + k)] / √(h² + k²) → 0 as (h, k) → (0, 0).</p>
+  <p>Then, and only then, the plane is the <b>tangent plane</b>, and zooming in makes the surface look flat. Existence of f_x and f_y is not enough: those only look along two directions. √|xy| is 0 along both axes, so f_x(0, 0) = f_y(0, 0) = 0 and L = 0; but along y = x it equals |t|, and the ratio is |t|/(√2|t|) = 1/√2 for every t. It never shrinks, so √|xy| is not differentiable at the origin, and the flat plane is not tangent to it: zoom in and the surface keeps its creases. xy/(x² + y²) with value 0 at the origin also has both partial derivatives 0 there, but it equals 1/2 all along y = x, so it is not even continuous at the origin.</p>
+  <h3>What the page proves, and what it only shows</h3>
+  <p>A <b>proof</b> of differentiability: if the partial derivatives exist on a disc around P and are continuous at P, then f is differentiable at P. The page uses this when the formulas for f_x and f_y are defined on a whole box around P. A proof that f is <b>not</b> differentiable: a partial derivative that does not exist, or one direction along which the ratio does not tend to 0 (the page computes it exactly along that direction).</p>
+  <p>The <b>ratio graph</b> is different: it samples 64 directions on circles of shrinking radius. A ratio that falls steadily is good evidence, but sampling finitely many directions proves nothing, and a function can behave well along every straight line through P and still fail to be differentiable there. At very small r, floating-point rounding swamps the ratio: the dashed rounding floor marks where the numbers stop meaning anything.</p>
+  <h3>What is exact</h3>
+  <p>The plane's equation, the values at P and Q, and the ratio along the chosen direction are exact where f's values are exact (a polynomial at fractional points; the special angles 0°, 30°, 45°, 60° and their multiples). The surface and the ratio graph are drawn from floating-point samples.</p>
+  </details>
+</div></section>

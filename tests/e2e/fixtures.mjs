@@ -10,6 +10,7 @@ const SIB = path.join(ROOT, '..');
 export const HOSTS = { 'knovay.com': ROOT, 'geoproof.knovay.com': path.join(SIB, 'geoproof'), 'physica.knovay.com': path.join(SIB, 'physica'), 'calculo.knovay.com': path.join(SIB, 'calculo'), 'uil.knovay.com': path.join(SIB, 'uil') };
 export const hasProducts = ['geoproof', 'physica', 'calculo', 'uil'].every((r) => fs.existsSync(path.join(SIB, r, 'index.html')));
 export const registry = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/registry.json'), 'utf8'));
+export const curation = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/curation.json'), 'utf8'));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.mjs': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.txt': 'text/plain', '.xml': 'application/xml' };
 
 export const test = base.extend({

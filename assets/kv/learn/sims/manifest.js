@@ -139,4 +139,107 @@ export const SIMS = {
     },
     state: { box: 'choice', x: 'number', y: 'number', z: 'number', s: 'number', det: 'number', det1: 'number', vol: 'number', sign: 'number', rank: 'number', a3zero: 'number', par: 'number', hex: 'number', changes: 'number' },
   },
+  // Milestone 3A: the Calculo 3D activities (development only until release)
+  mountain: {
+    title: 'A mountain, its slices and its contour map',
+    controls: {
+      h: { type: 'number', min: 1, max: 3, step: 0.5, label: 'Height of each peak, h', unit: '' },
+      d: { type: 'number', min: 0.5, max: 2, step: 0.1, label: 'Half the distance between the peaks, d', unit: '' },
+      c: { type: 'number', min: 0, max: 6.5, step: 0.01, label: 'Height of the slice, c', unit: '' },
+      px: { type: 'number', min: -3, max: 3, step: 0.05, label: 'Point, x', unit: '' },
+      py: { type: 'number', min: -3, max: 3, step: 0.05, label: 'Point, y', unit: '' },
+      pick: { type: 'choice', values: ['none', 'A', 'B'], label: 'Which marked path is steeper?' },
+    },
+    state: { h: 'number', d: 'number', c: 'number', px: 'number', py: 'number', z: 'number', peak: 'number', saddle: 'number', hasSaddle: 'number', gapSaddle: 'number', pieces: 'number', near: 'number', far: 'number', pick: 'choice', pickRight: 'number', changes: 'number' },
+  },
+  helix: {
+    title: 'A point riding a helix',
+    controls: {
+      a: { type: 'number', min: 0.5, max: 3, step: 0.5, label: 'Radius a', unit: '' },
+      b: { type: 'number', min: -2, max: 2, step: 0.25, label: 'Rise per radian b', unit: '' },
+      t: { type: 'number', min: 0, max: 12, step: 0.05, label: 'Time t', unit: '' },
+      kind: { type: 'choice', values: ['steady', 'speeding'], label: 'How the helix is traced' },
+      vectors: { type: 'flag', label: 'Show velocity and acceleration' },
+    },
+    state: { a: 'number', b: 'number', t: 'number', kind: 'choice', speed: 'number', aT: 'number', aN: 'number', accel: 'number', kappa: 'number', tau: 'number', arc: 'number', changes: 'number' },
+  },
+  uphill: {
+    title: 'Facing every direction on a hill',
+    controls: {
+      px: { type: 'number', min: -2, max: 2, step: 0.5, label: 'Point P, x', unit: '' },
+      py: { type: 'number', min: -2, max: 2, step: 0.5, label: 'Point P, y', unit: '' },
+      theta: { type: 'number', min: 0, max: 359, step: 1, label: 'Direction θ (degrees from the x-axis)', unit: '°' },
+      showGrad: { type: 'flag', label: 'Show the gradient' },
+    },
+    state: { px: 'number', py: 'number', theta: 'number', z: 'number', gx: 'number', gy: 'number', grad: 'number', du: 'number', upErr: 'number', downErr: 'number', levelErr: 'number', ratio: 'number', showGrad: 'number', changes: 'number' },
+  },
+  saddle: {
+    title: 'Critical points and the second-derivative test',
+    controls: {
+      surf: { type: 'choice', values: ['family', 'cubic', 'quartic+', 'quartic-'], label: 'The surface' },
+      k: { type: 'number', min: -3, max: 3, step: 0.25, label: 'k in x² + kxy + y²', unit: '' },
+      which: { type: 'choice', values: ['left', 'right'], label: 'Which critical point of x³ − 3x + y²' },
+      verdict: { type: 'choice', values: ['none', 'minimum', 'maximum', 'saddle', 'inconclusive'], label: 'Your verdict' },
+    },
+    state: { surf: 'choice', k: 'number', which: 'choice', px: 'number', py: 'number', z: 'number', fxx: 'number', fxy: 'number', fyy: 'number', D: 'number', l1: 'number', l2: 'number', test: 'number', verdict: 'choice', right: 'number', line: 'number', changes: 'number' },
+  },
+  order2: {
+    title: 'One region, two orders of integration',
+    controls: {
+      order: { type: 'choice', values: ['yx', 'xy'], label: 'Slices' },
+      lo: { type: 'choice', values: ['0', 'y', 'y2', 'sqrty'], label: 'Each horizontal slice starts at x =' },
+      hi: { type: 'choice', values: ['y', 'y2', 'sqrty', '1'], label: 'and ends at x =' },
+      s: { type: 'number', min: 0, max: 1, step: 0.05, label: 'Slice at', unit: '' },
+    },
+    state: { order: 'choice', lo: 'choice', hi: 'choice', s: 'number', sliceT: 'number', sliceC: 'number', match: 'number', mirror: 'number', reversed: 'number', areaC: 'number', areaT: 'number', valueC: 'number', valueT: 'number', changes: 'number' },
+  },
+  fluid: {
+    title: 'A small square in the field F = (ax − by, bx + ay)',
+    controls: {
+      a: { type: 'number', min: -2, max: 2, step: 0.25, label: 'a (expansion)', unit: '' },
+      b: { type: 'number', min: -2, max: 2, step: 0.25, label: 'b (rotation)', unit: '' },
+      cx: { type: 'number', min: -1.5, max: 1.5, step: 0.1, label: 'Square centred at x =', unit: '' },
+      cy: { type: 'number', min: -1.5, max: 1.5, step: 0.1, label: 'and y =', unit: '' },
+      h: { type: 'number', min: 0.1, max: 1.2, step: 0.1, label: 'Side of the square h', unit: '' },
+    },
+    state: { a: 'number', b: 'number', cx: 'number', cy: 'number', h: 'number', area: 'number', div: 'number', curl: 'number', circulation: 'number', fluxOut: 'number', circPerArea: 'number', fluxPerArea: 'number', speed: 'number', spreads: 'number', turns: 'number' },
+  },
+  boundary: {
+    title: 'One circle, many surfaces',
+    controls: {
+      k: { type: 'number', min: -1.5, max: 1.5, step: 0.1, label: 'The cap\u2019s bulge k', unit: '' },
+      field: { type: 'choice', values: ['spin', 'lift', 'both'], label: 'The field' },
+      mode: { type: 'choice', values: ['cap', 'closed'], label: 'The surface' },
+    },
+    state: { k: 'number', field: 'choice', mode: 'choice', closed: 'number', curlZ: 'number', div: 'number', fluxCurl: 'number', work: 'number', shadow: 'number', volume: 'number', fluxCap: 'number', fluxDisc: 'number', fluxClosed: 'number', divVolume: 'number', sidesAgree: 'number', dependsOnK: 'number', bulge: 'number' },
+  },
+  paths: {
+    title: 'Three paths between the same two points',
+    controls: {
+      field: { type: 'choice', values: ['gradient', 'rotation', 'vortex'], label: 'The field' },
+      path: { type: 'choice', values: ['short', 'long', 'chord'], label: 'Your path' },
+      r: { type: 'number', min: 0.4, max: 2, step: 0.2, label: 'Radius r', unit: '' },
+      theta: { type: 'number', min: 0.2, max: 6, step: 0.2, label: 'Angle θ of the far end', unit: 'rad' },
+    },
+    state: { field: 'choice', path: 'choice', r: 'number', theta: 'number', curl: 'number', hole: 'number', work: 'number', workShort: 'number', workLong: 'number', workChord: 'number', phi: 'number', sameAsShort: 'number', loopShortLong: 'number', loopShortChord: 'number', encloses: 'number', independentHere: 'number' },
+  },
+  unwrap: {
+    title: 'A disc cut into rings, unwrapped into strips',
+    controls: {
+      R: { type: 'number', min: 0.5, max: 3, step: 0.5, label: 'Radius R', unit: '' },
+      n: { type: 'number', min: 1, max: 40, step: 1, label: 'Number of rings n', unit: '' },
+      rule: { type: 'choice', values: ['inner', 'middle', 'outer'], label: 'Each strip is as long as the ring’s' },
+      k: { type: 'number', min: 1, max: 40, step: 1, label: 'Highlighted ring', unit: '' },
+    },
+    state: { R: 'number', n: 'number', rule: 'choice', k: 'number', dr: 'number', area: 'number', strips: 'number', err: 'number', relerr: 'number', ring: 'number', ringApprox: 'number', ringRatio: 'number', first: 'number', noR: 'number', changes: 'number' },
+  },
+  box: {
+    title: 'An open box made from a fixed amount of material',
+    controls: {
+      x: { type: 'number', min: 0.25, max: 3.4, step: 0.05, label: 'Length of the base, x', unit: 'm' },
+      y: { type: 'number', min: 0.25, max: 3.4, step: 0.05, label: 'Width of the base, y', unit: 'm' },
+      S: { type: 'number', min: 6, max: 48, step: 1, label: 'Budget of material, S', unit: 'm²' },
+    },
+    state: { x: 'number', y: 'number', S: 'number', z: 'number', V: 'number', feasible: 'number', angle: 'number', lamHere: 'number', Vbest: 'number', xbest: 'number', lam: 'number', gap: 'number', changes: 'number' },
+  },
 };

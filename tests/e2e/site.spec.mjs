@@ -1,5 +1,5 @@
 // User workflows on the new knovay.com pages, at desktop, tablet and mobile sizes.
-import { test, expect, registry, hasProducts } from './fixtures.mjs';
+import { test, expect, registry, hasProducts, curation } from './fixtures.mjs';
 
 const sumOf = (txt) => [...txt.matchAll(/=\s*(\d+)°/g)].slice(0, 3).reduce((a, m) => a + +m[1], 0);
 const setRange = (page, sel, v) => page.locator(sel).evaluate((el, val) => { el.value = String(val); el.dispatchEvent(new Event('input', { bubbles: true })); }, v);
@@ -10,10 +10,20 @@ test('homepage renders the essentials with no script errors', async ({ page, err
   await expect(page.locator('h1')).toHaveText(/Don't just learn it\.\s*Experience it\./);
   const avail = registry.subjects.filter((s) => s.status === 'available');
   await expect(page.locator('#subjects .kv-tile')).toHaveCount(avail.length);
-  await expect(page.locator('#subjects .kv-coming')).toContainText(registry.subjects.filter((s) => s.status !== 'available').map((s) => s.name).join(' and '));
-  await expect(page.locator('#featured .kv-flagship')).toHaveCount(8);
-  await expect(page.locator('#labs .kv-labpanel')).toHaveCount(6);
-  for (const [p, n] of Object.entries(registry.counts.byProduct)) await expect(page.locator(`#labs .kv-labpanel[data-product="${p}"] .kv-labpanel-count`)).toContainText(String(n));
+  const planned = registry.subjects.filter((s) => s.status !== 'available');
+  if (planned.length) await expect(page.locator('#subjects .kv-coming')).toContainText(planned.map((s) => s.name).join(' and '));
+  else await expect(page.locator('#subjects .kv-coming')).toHaveCount(0);   // release candidate: no subject is planned
+  await expect(page.locator('#featured .kv-flagship')).toHaveCount(curation.flagships.length);
+  // one panel per lab (product), and (3B.1) a card for Calculo 3D, a lab inside Calculo, right after Calculo's
+  await expect(page.locator('#labs .kv-labpanel:not(.kv-labpanel--sub)')).toHaveCount(6);
+  await expect(page.locator('#labs .kv-labpanel--sub')).toHaveCount(1);
+  await expect(page.locator('#labs .kv-labpanel[data-product="calculo"] + .kv-labpanel--sub[data-lab="calculo-3d"]')).toHaveCount(1);
+  await expect(page.locator('#labs .kv-labpanel--sub .kv-labpanel-main')).toHaveAttribute('href', 'https://knovay.com/calculo-3d/');
+  // each panel counts what lives at its own address (Calculo 3D is product calculo but at knovay.com/calculo-3d/)
+  for (const p of Object.keys(registry.counts.byProduct)) {
+    const n = registry.items.filter((i) => i.product === p && ['simulation', 'game', 'practice'].includes(i.type) && registry.products[p] && i.url.startsWith(registry.products[p].home)).length;
+    await expect(page.locator(`#labs .kv-labpanel[data-product="${p}"] .kv-labpanel-count`)).toContainText(String(n));
+  }
   await expect(page.locator('#labs .kv-section-head p')).toContainText(`${registry.counts.total} resources in all`);
   await expect(page.locator('.kv-hero-stats')).toContainText(`${registry.counts.byTypeGroup.simulation} simulations`);
   await expect(page.locator('#paths .kv-path')).toHaveCount(registry.paths.length);
@@ -45,8 +55,12 @@ test('search forgives typos and shows a clear message for planned topics', async
   await page.goto('/');
   await page.locator('#hero-q').fill('projectle motion');
   await expect(page.locator('#hero-q-list [role="option"]').first()).toContainText('Projectile Motion');
-  await page.locator('#hero-q').fill('double integral');
-  await expect(page.locator('#hero-q-list')).toContainText('Multivariable calculus is planned but not available yet');
+  await page.locator('#hero-q').fill('hypothesis test');
+  await expect(page.locator('#hero-q-list')).toContainText('A statistics module is planned but not available yet');
+  await page.locator('#hero-q').fill('stokes theorem');   // available since Milestone 3D
+  await expect(page.locator('#hero-q-list [role="option"]').first()).toContainText('Stokes');
+  await page.locator('#hero-q').fill('double integral');   // available since Milestone 3C
+  await expect(page.locator('#hero-q-list [role="option"]').first()).toContainText('Double integrals as volume');
   await page.locator('#hero-q').fill('gram schmidt');   // available since Milestone 2D
   await expect(page.locator('#hero-q-list [role="option"]').first()).toContainText('Gram–Schmidt');
   await page.locator('#hero-q').fill('eigenvectors');

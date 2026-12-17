@@ -62,7 +62,9 @@ test('counts match the files in each product repository', { skip: !['geoproof', 
   const phys = ls('physica').filter((f) => f.endsWith('.html') && /_simulator\.html$|^newton_|^kepler_laws/.test(f));
   assert.equal(reg.counts.byProduct.physica, phys.length, 'Physica experiments');
   const calc = ls('calculo').filter((f) => f.endsWith('.html') && !['index.html', 'login.html', 'quiz.html', 'knovay-bridge.html'].includes(f));
-  assert.equal(reg.counts.byProduct.calculo, calc.length, 'Calculo labs');
+  // Calculo 3D's explorers are product calculo too, but live in this repository (knovay.com/calculo-3d/)
+  const fromRepo = reg.items.filter((i) => i.product === 'calculo' && i.source.repo === 'calculo' && ['simulation', 'game', 'practice'].includes(i.type)).length;
+  assert.equal(fromRepo, calc.length, 'Calculo labs');
   const uil = JSON.parse(fs.readFileSync(path.join(SIB, 'uil', 'offline.json'), 'utf8')).contests.length;
   assert.equal(reg.counts.byProduct.uil, uil, 'UIL contests');
 });

@@ -1,5 +1,162 @@
 # Changelog
 
+Versions 2.2 to 2.4 were added to this file on 16 December 2026, after the fact; 2.5 was written at its release. **Knovay 2.4 is a retrospective
+name**, given to the multiple-integral expansion on 16 December 2026; the work itself was deployed on 14 and
+15 December 2026 under no version name. The 2.2, 2.2.1–2.2.3 and 2.3 names were used at the time of their releases.
+Each entry names the commit that was published and the time GitHub Pages finished deploying it.
+
+## Knovay 2.5 — Vector calculus in Calculo 3D (Milestone 3D)
+
+Published commit `a78f208`, deployed 17 December 2026, 00:23 CST (2026-12-17 06:23 UTC).
+
+With this release multivariable calculus is complete as a first course: **thirty explorers and ten guided
+activities**, from a point in space to the divergence theorem.
+
+### Added
+- **Eight explorers in Calculo 3D** (`/calculo-3d/`), grouped as "Vector calculus": vector fields with divergence
+  and curl, line integrals and work, conservative fields and potentials, Green's theorem, parametric surfaces,
+  surface integrals and flux, Stokes' theorem, and the divergence theorem.
+- **Three guided activities** (`/learn/`): "Where does the fluid go?" on divergence and curl as flux and circulation
+  per unit area, "Does the path matter?" on path independence and the hole that breaks it, and "The boundary tells
+  the story" on one circle spanned by many surfaces.
+- **The vector-calculus engine** (`assets/kv/calc/`): fields with their Jacobians, divergence and curl
+  (`vector.js`); an exact decision procedure for "is this identically zero?" over one quotient of polynomials
+  (`ratfun.js`); flow lines by Runge–Kutta with step doubling and a domain test over each whole step
+  (`fieldline.js`); line integrals, exact where the integrand and both ends are polynomial (`lineint.js`);
+  potentials, their construction and three ways of verifying one (`potential.js`); both forms of Green's theorem
+  with the hypotheses tested rather than assumed (`green.js`); surfaces with the area element, orientation and the
+  singular-parameterization test (`surfint.js`); and Stokes' theorem and the divergence theorem, each side computed
+  from its own definition (`stokes.js`).
+- **The surface and theorem integrals run off the page** in a worker (`calc3d/vector-worker.js`), with progress and
+  a Cancel that stops them, as the multiple-integral explorers do.
+- Five pathway steps that had a guided activity but did not name it now do, so all ten activities are reachable from
+  the pathway; two of those gaps were from 3C.
+
+### Changed
+- **The public wording.** The hub, the subject page and every explorer's beta notice described a lab that stopped at
+  multiple integrals and said vector calculus was planned for a future release. They now describe what the lab
+  holds. The "Public beta" stage is unchanged.
+- **The site's search no longer calls vector calculus planned.** Searching for Stokes' theorem, the divergence
+  theorem, Green's theorem, curl, a vector field, flux, a line integral or a surface integral was answered with
+  "Vector calculus is planned but not available yet"; each now finds its explorer.
+
+### Fixed
+- The three guided activities' lesson pages did not load the lab's stylesheets, so their figures drew as solid black
+  shapes with no field arrows (the two 3D activities were affected from the day they were built).
+- Green's theorem's evaluation-budget slider had no effect: the budget was passed under a name the integrator
+  ignores, so every setting ran at the default.
+- Without WebGL, the four new 3D pages drew surfaces with six times the triangles they should have, because they
+  asked the drawing profile for a key that does not exist. On the laptop this was measured at, parametric surfaces
+  went from 23 frames a second to 60.
+- A readout's name and its value sat side by side at every width, so conservative fields was 357 pixels wide on a
+  320-pixel screen. Below 420 pixels every readout now puts its value under its name.
+
+### Verified
+- **5,865 exact comparisons** against SymPy and mpmath, 890 floating-point, **0 failures**, and **63 of 63 planted
+  errors caught**. The checker shares no code with the engine: it differentiates the sources again, rebuilds the
+  boundary of each surface itself, writes the five solids out again as its own iterated integrals, and checks each
+  boundary face's outward choice geometrically.
+- 353 unit and content tests; 464 desktop, 188 phone and 84 tablet browser tests, including axe scans in light and
+  dark on every new page.
+- One Windows laptop with a real GPU: every page drew inside 1.4 s, turned at 60 frames a second with and without
+  WebGL, fitted the screen, recovered from a simulated graphics reset, and reported no errors.
+
+### Known limitations at release
+- Two of fifty-six divergence-theorem cases end **unresolved**: the engine reaches its tolerance but cannot afford
+  the refinement that would confirm it, and says so rather than reporting a number it cannot stand behind.
+- The test of a theorem's hypotheses is interval arithmetic over a grid of boxes: evidence, not proof. The pages say
+  so, and they say that agreement between two numbers is a check and not a proof of a theorem.
+- **No phone or tablet has been tested**, and the device check's by-hand questions are unanswered. Human
+  screen-reader testing is outstanding. The production Firestore security review is tracked separately and is not
+  complete.
+- Nothing in this release adds a database write or collects anything about a learner; all progress stays on the
+  learner's own device.
+
+## Knovay 2.4 — Multiple integrals in Calculo 3D (Milestones 3C, 3C.1, 3C.2)
+
+Published commit `896a285`, deployed 15 December 2026, 18:38 CST (2026-12-16 00:38 UTC). The milestone first went
+live as `e9c3b00` on 14 December 2026, 18:23 CST (2026-12-15 00:23 UTC); `896a285` added one fix and is the state the
+2.4 name refers to. The later commits `660d093`, `9d4dcac` and `cea484b` change only documentation and the
+developer-only device check, neither of which is published, so the site they serve is identical.
+
+### Added
+- **Seven explorers in Calculo 3D** (`/calculo-3d/`): double integrals as volume, iterated integrals and the order of
+  integration, double integrals in polar coordinates, triple integrals, cylindrical and spherical integrals, the
+  Jacobian and changes of variables, and volume, mass and centre of mass. The hub groups them as "Integration".
+- **Two guided activities** in the same style as 3B: tasks are completed by the learner's own actions, and progress
+  stays on the learner's own device.
+- **The exact integration engine** (`assets/kv/calc/`): polynomials over Q(√2, √3) with π (`poly.js`), Genz–Malik
+  cubature (`cubature.js`), regions by their bounds in five coordinate systems with a decision procedure that records
+  how each condition was established (`regions.js`), interval arithmetic (`enclose.js`) and exact sign proofs by
+  Bernstein coefficients (`bernstein.js`).
+- **Results say what they are**: exact, an estimate with an interval bound, an estimate with a conditional interval
+  bound, an estimate, not computed, or unresolved. No result is described as certified.
+- **Independent verification** (`npm run verify:calc3c`): every explorer's mathematics exported and checked against
+  SymPy and mpmath, with planted errors to confirm the checker catches mistakes.
+
+### Changed
+- **Integrals are computed in a worker** where the browser provides one, so a long calculation leaves the page
+  scrolling and responding, with a Cancel button and a spoken status.
+- **The Jacobian explorer decides the sign of det J and any overlap first**, then the integrals, and caches that
+  decision per map and domain.
+- **A paragraph in Linearia's determinants-and-volume page** points to the Jacobian explorer as the nonlinear case.
+
+### Fixed
+- **Results are shown before a page reports it is idle** (3C.2). A page could say it had finished while its last
+  results were still being drawn, which a test or an assistive technology could read as the earlier state. Pages that
+  finish asynchronously now keep the busy mark until the results are on screen.
+- **An older calculation can no longer overwrite a newer one** (3C.2) on the explorers that compute in two stages,
+  after rapid changes of input.
+- **Narrow screens**: readouts with several notes are laid out in one column below 600 px.
+- **The region check for a round region** is decided by exact sign proofs rather than a search, which brought its
+  worst case from 325 ms to about 1 ms.
+
+## Knovay 2.3 — Calculo 3D public beta (Milestones 3A.0, 3A, 3B, 3B.1)
+
+Published commit `4ae55bc`, deployed 13 December 2026, 22:58 CST (2026-12-14 04:58 UTC).
+
+### Added
+- **Calculo 3D** (`/calculo-3d/`), a sixth lab: fifteen explorers covering functions of several variables, limits and
+  continuity, partial derivatives, tangent planes, the gradient and directional derivatives, the chain rule, extreme
+  values on a region, and Lagrange multipliers, with five guided activities.
+- **A shared 3D view** (`assets/kv/view3d/`) with an OGL renderer, a Canvas fallback for devices without WebGL, and a
+  replaceable rendering abstraction between them.
+- **The differentiation and optimisation engine** (`diffcalc.js`, `optkit.js`), kept apart from the page modules.
+- **Independent verification** of every explorer and activity against SymPy and mpmath, with planted errors.
+
+### Changed
+- **A matte look for the 3D views** instead of the earlier plastic one: a perceptual colour ramp in OKLab with rising
+  lightness, and mesh lines.
+- **Expensive mathematics moved into workers** (map levels, solving) and first computations split into tasks, so the
+  pages stay responsive while they calculate.
+
+## Knovay 2.2.3 — The monthly-active-users badge on the homepage
+
+Published commit `bd43325`, deployed 13 December 2026, 21:03 CST (2026-12-14 03:03 UTC). The figure is the owner's own
+count of users in person; it is not measured by the site, which collects no such analytics.
+
+## Knovay 2.2.2 — The homepage introduction video
+
+Published commit `dbefd19`, deployed 13 December 2026, 13:01 CST (2026-12-13 19:01 UTC).
+
+## Knovay 2.2.1 — About page maintenance
+
+Published commit `f0c7d55`, deployed 12 December 2026, 19:01 CST (2026-12-13 01:01 UTC).
+
+## Knovay 2.2 — Post-release maintenance
+
+Published commit `bdd0fd3`, deployed 12 December 2026, 11:06 CST (2026-12-12 17:06 UTC).
+
+### Changed
+- **"Six labs, one platform"** and the resource counts on the homepage are generated from the product registry rather
+  than written by hand.
+- **Linearia's three flagship explorers** are named on its hub.
+
+### Fixed
+- **The resource-count audit** corrected the counts the homepage had been showing.
+- **The UIL service worker** was investigated and left unchanged: no defect was found in a supported browser.
+
+
 ## Knovay 2.1 — Release review: Linearia public beta release candidate (branch `knovay-2.1/milestone-2d`, not yet deployed)
 
 A narrow mathematical and release review of the approved Milestone 2D. No new explorers, activities or redesign.

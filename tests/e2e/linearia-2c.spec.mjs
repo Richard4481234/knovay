@@ -81,7 +81,9 @@ test.describe('The four fundamental subspaces', () => {
     await page.goto(LA + 'row-reduction/#matrix=1,2,3;2,4,6');
     await page.locator('#la-links a').first().click();
     await expect(page).toHaveURL(/fundamental-subspaces\/#matrix=/);
-    await expect.poll(() => page.evaluate(() => window.__la.facts && window.__la.facts.rank)).toBe(1);
+    // 3C.1: the poll can run after the address changes and before the new page's script has defined window.__la;
+    // a TypeError there ended the test instead of polling again (seen 3 times in 40 runs under load)
+    await expect.poll(() => page.evaluate(() => window.__la && window.__la.facts && window.__la.facts.rank)).toBe(1);
     expect(errors).toEqual([]);
   });
 });

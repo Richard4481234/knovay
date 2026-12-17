@@ -10,7 +10,7 @@ mathematics does.</p></div></div>
 <nav class="kv-toc" aria-label="On this page"><h2>On this page</h2><ol>
 <li><a href="#what">What Knovay is</a></li>
 <li><a href="#principles">How we think about learning</a></li>
-<li><a href="#labs">The five labs</a></li>
+<li><a href="#labs">The six labs</a></li>
 <li><a href="#numbers">Knovay in numbers</a></li>
 <li><a href="#timeline">Timeline</a></li>
 <li><a href="#maths">Getting the mathematics right</a></li>
@@ -50,11 +50,12 @@ Chromebooks, tablets and phones. UIL Practice also keeps working offline once sa
 </section>
 
 <section id="labs" aria-labelledby="labs-h">
-<h2 id="labs-h">The five labs</h2>
+<h2 id="labs-h">The six labs</h2>
 <ul class="kv-labrows">
 <li><a href="https://geoproof.knovay.com/"><b>GeoProof</b></a><span>{{count:product:geoproof}} geometry explorers. Drag a figure and watch each classic theorem hold, with guided paths and a quiz.</span></li>
 <li><a href="https://physica.knovay.com/"><b>Physica</b></a><span>{{count:product:physica}} physics experiments, from projectiles and circuits to orbits, optics and a black hole.</span></li>
 <li><a href="https://calculo.knovay.com/"><b>Calculo</b></a><span>{{count:product:calculo}} calculus labs: limits, derivatives, integrals and series you can move.</span></li>
+<li><a href="https://knovay.com/linear-algebra/"><b>Linearia</b></a><span>{{count:product:linear-algebra}} linear algebra explorers, from vectors to the singular value decomposition, computed in exact fractions and square roots wherever possible, with guided activities. In public beta.</span></li>
 <li><a href="https://knovay.com/games/"><b>Math Games</b></a><span>{{count:product:games}} number, logic, strategy and probability games, plus a daily challenge.</span></li>
 <li><a href="https://uil.knovay.com/"><b>UIL Practice</b></a><span>{{count:product:uil}} UIL academic contest categories for high school and grades 2–8, practised on questions from UIL's past tests and graded by each contest's rules. Knovay is not affiliated with UIL.</span></li>
 </ul>
@@ -82,6 +83,7 @@ repeat visits or automated traffic, so they would not mean much.</p>
 <li><time datetime="2026-07">July 2026</time><span>Physica, knovay.com and Calculo.</span></li>
 <li><time datetime="2026-11">November 2026</time><span>UIL Practice.</span></li>
 <li><time datetime="2026-12">December 2026</time><span>Knovay 2.0: one search and one set of subject pages across all five labs, shared navigation, automated testing, and the checks described on the <a href="/about/technology/">technology page</a>.</span></li>
+<li><time datetime="2026-12">December 2026</time><span>Knovay 2.1: Linearia, the linear algebra lab, opens as a public beta.</span></li>
 </ol>
 </section>
 
@@ -98,29 +100,11 @@ their equations, methods, measured results and limits.</p>
 
 <section id="architecture" aria-labelledby="architecture-h">
 <h2 id="architecture-h">How the sites are built</h2>
-<figure class="kv-diagram">
-<svg viewBox="0 0 760 330" role="img" aria-labelledby="arch-t arch-d"><title id="arch-t">How Knovay fits together</title><desc id="arch-d">Five static lab sites are read by a build step that produces one content registry. The registry generates knovay.com's search, subject pages and homepage counts. All six sites are served as static files; an optional Firebase service stores accounts, feedback and UIL team data.</desc>
-<g font-family="Source Sans 3, Source Sans 3 Fallback, Arial, sans-serif" font-size="14">
-<g fill="#fff" stroke="#B4BFCD" stroke-width="1.5">
-<rect x="10" y="20" width="150" height="40" rx="6"/><rect x="10" y="70" width="150" height="40" rx="6"/><rect x="10" y="120" width="150" height="40" rx="6"/><rect x="10" y="170" width="150" height="40" rx="6"/><rect x="10" y="220" width="150" height="40" rx="6"/>
-</g>
-<g fill="#0E1B2E" font-weight="700"><text x="24" y="45">GeoProof</text><text x="24" y="95">Physica</text><text x="24" y="145">Calculo</text><text x="24" y="195">UIL Practice</text><text x="24" y="245">Math Games</text></g>
-<g fill="#5F6B7D" font-size="12"><text x="96" y="45">static</text><text x="96" y="95">static</text><text x="96" y="145">static</text><text x="113" y="195">static</text><text x="113" y="245">static</text></g>
-<g stroke="#485466" stroke-width="1.5" fill="none" marker-end="url(#ah)"><path d="M160 40 C 200 40 200 140 236 140"/><path d="M160 90 C 200 90 200 140 236 140"/><path d="M160 140 L 236 140"/><path d="M160 190 C 200 190 200 140 236 140"/><path d="M160 240 C 200 240 200 140 236 140"/></g>
-<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#485466"/></marker></defs>
-<rect x="240" y="105" width="190" height="70" rx="6" fill="#0B1F3A"/><text x="335" y="134" fill="#fff" font-weight="700" text-anchor="middle">Content registry</text><text x="335" y="155" fill="#C9D5E6" font-size="12" text-anchor="middle">one record per resource</text>
-<path d="M430 140 L 486 140" stroke="#485466" stroke-width="1.5" marker-end="url(#ah)"/>
-<rect x="490" y="80" width="260" height="120" rx="6" fill="#fff" stroke="#F2B632" stroke-width="2"/><text x="620" y="108" fill="#0E1B2E" font-weight="700" text-anchor="middle">knovay.com</text>
-<g fill="#485466" font-size="13" text-anchor="middle"><text x="620" y="132">search across every lab</text><text x="620" y="152">subject pages, homepage counts</text><text x="620" y="172">sitemap and checks</text></g>
-<rect x="490" y="250" width="260" height="56" rx="6" fill="#F4F6F9" stroke="#B4BFCD" stroke-dasharray="5 4"/><text x="620" y="274" fill="#0E1B2E" font-weight="700" text-anchor="middle">Firebase (optional)</text><text x="620" y="294" fill="#485466" font-size="12" text-anchor="middle">accounts, feedback, UIL teams</text>
-<text x="10" y="300" fill="#5F6B7D" font-size="12">Every site is plain HTML, CSS and JavaScript, served as static files.</text>
-<text x="10" y="318" fill="#5F6B7D" font-size="12">The labs work fully without Firebase; only sign-in and sending feedback need it.</text>
-</g></svg>
-</figure>
+{{architecture}}
 <ul>
 <li><b>No framework.</b> Each lab is plain HTML, CSS and JavaScript served as static files. There is no server to
 run, so the sites are fast to load and simple to keep online.</li>
-<li><b>One registry.</b> A build step reads all five labs and produces a single list of every resource with its
+<li><b>One registry.</b> A build step reads all six labs and produces a single list of every resource with its
 subject, level and description. Search, subject pages, the homepage counts and the sitemap are generated from it,
 so they always agree with what exists.</li>
 <li><b>Shared navigation.</b> The strip at the top of every lab page comes from one source file, copied into each

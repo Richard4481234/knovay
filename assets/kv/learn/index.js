@@ -1,6 +1,7 @@
 // /learn/: shows this browser's progress on each lesson, bookmarks and where to resume, and lets the learner
 // download, load or erase that progress. Nothing leaves the browser.
 import { createProgress, browserStorage } from './progress.js';
+import { exportAll, importAll, eraseAll, labIds, createLabStore } from './labstore.js';   // labs after Linearia (Milestone 3A.0)
 
 const $ = (s, r = document) => r.querySelector(s);
 const catalog = JSON.parse($('#kl-catalog').textContent);
@@ -27,13 +28,14 @@ function render() {
   box.hidden = !r;
   if (r) { const a = $('a', box); a.href = `${r.url}${d.last.stage ? '#' + d.last.stage : ''}`; a.textContent = `Resume “${r.title}”`; }
   const labDone = Object.values(d.labs || {}).reduce((n, x) => n + Object.keys(x.done).length, 0);
-  const any = Object.keys(d.lessons).length || d.bookmarks.length || labDone;
+  const otherDone = labIds(storage).reduce((n, id) => n + Object.values(createLabStore(id, storage).data().explorers).reduce((m, x) => m + Object.keys(x.done).length, 0), 0);
+  const any = Object.keys(d.lessons).length || d.bookmarks.length || labDone || otherDone;
   $('#kl-export').disabled = !any; $('#kl-reset').disabled = !any;
   // One line in both states, so the box keeps its height when progress appears or is erased.
   const started = Object.values(d.lessons).length, passed = Object.values(d.lessons).filter((l) => l.mastery && l.mastery.passed).length;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   $('#kl-summary').textContent = any
-    ? `Saved in this browser: ${plural(started, 'lesson')} started, ${passed} completed, ${plural(d.bookmarks.length, 'bookmark')}${labDone ? `, ${plural(labDone, 'linear algebra investigation')} done` : ''}.`
+    ? `Saved in this browser: ${plural(started, 'lesson')} started, ${passed} completed, ${plural(d.bookmarks.length, 'bookmark')}${labDone ? `, ${plural(labDone, 'linear algebra investigation')} done` : ''}${otherDone ? `, ${plural(otherDone, 'other investigation')} done` : ''}.`
     : 'Nothing is saved in this browser yet. Start a lesson, or load a progress file from another device.';
 }
 
@@ -45,7 +47,7 @@ document.documentElement.classList.add('kl-js');
 $('#kl-tools').hidden = false;
 
 $('#kl-export').addEventListener('click', () => {
-  const blob = new Blob([P.exportText()], { type: 'application/json' });
+  const blob = new Blob([exportAll(P, storage)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `knovay-progress-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -55,7 +57,7 @@ $('#kl-import').addEventListener('change', async (e) => {
   const f = e.target.files[0]; if (!f) return;
   if (f.size > 500000) { say('That file is too large to be a Knovay progress file.'); e.target.value = ''; return; }
   const mode = $('#kl-import-mode').value;
-  const r = P.importText(await f.text(), mode);
+  const r = importAll(P, await f.text(), mode, storage);
   e.target.value = '';
   say(r.ok ? `Progress loaded (${r.lessons} lesson${r.lessons === 1 ? '' : 's'}, ${mode === 'replace' ? 'replacing' : 'merged with'} what was here).` : r.error);
   render();
@@ -63,5 +65,5 @@ $('#kl-import').addEventListener('change', async (e) => {
 const reset = $('#kl-reset'), confirmBox = $('#kl-reset-confirm');
 reset.addEventListener('click', () => { confirmBox.hidden = false; $('#kl-reset-yes').focus(); });
 $('#kl-reset-no').addEventListener('click', () => { confirmBox.hidden = true; reset.focus(); });
-$('#kl-reset-yes').addEventListener('click', () => { P.reset(); P = createProgress(storage); confirmBox.hidden = true; render(); reset.focus(); say('All lesson progress in this browser was erased.'); });
+$('#kl-reset-yes').addEventListener('click', () => { eraseAll(P, storage); P = createProgress(storage); confirmBox.hidden = true; render(); reset.focus(); say('All lesson progress in this browser was erased.'); });
 render();

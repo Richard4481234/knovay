@@ -6,7 +6,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: ['knovay-2.0/**', 'knovay-2.1/**']
+    branches: ['knovay-2.0/**', 'knovay-2.1/**', 'knovay-3/**']
   workflow_dispatch:
 
 permissions:
@@ -125,6 +125,63 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: linearia-verification, path: '${{ runner.temp }}/la2d-summary.json', retention-days: 14, if-no-files-found: ignore }
+
+  calculo-3d-verification:
+    # Milestone 3A.0 and 3A: the Calculo 3D engine's answers on seeded cases (seeds 20261212, 20261213) checked by separate Python code
+    # with SymPy and mpmath (verification-only, pinned with hashes, never part of the site): simplification, domains,
+    # derivatives, exact values, kinds of result, quadrature error estimates, curves and contours. Fails on any real
+    # failure and if any planted error is not caught. Skipped comparisons are reported with their reasons.
+    name: Calculo 3D mathematical verification (SymPy, mpmath)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - name: Verification-only dependencies (SymPy 1.14.0, mpmath 1.3.0, pinned with hashes)
+        run: python -m pip install --require-hashes --only-binary ':all:' -r tools/verify/requirements-calc.txt
+      - name: Export the engine's answers
+        run: node tools/verify/calc3a0-export.mjs > "$RUNNER_TEMP/calc3a0.json"
+      - name: Independent check
+        run: python -I tools/verify/calc3a0_check.py "$RUNNER_TEMP/calc3a0.json" --summary "$RUNNER_TEMP/calc3a0-summary.json"
+      - name: Planted errors must be caught (the checker is not vacuous)
+        run: python -I tools/verify/calc3a0_planted.py "$RUNNER_TEMP/calc3a0.json"
+      - name: Milestone 3A explorers - export the engine's answers (seed 20261213)
+        run: node tools/verify/calc3a-export.mjs > "$RUNNER_TEMP/calc3a.json"
+      - name: Milestone 3A explorers - independent check
+        run: python -I tools/verify/calc3a_check.py "$RUNNER_TEMP/calc3a.json" --summary "$RUNNER_TEMP/calc3a-summary.json"
+      - name: Milestone 3A explorers - planted errors must be caught
+        run: python -I tools/verify/calc3a_planted.py "$RUNNER_TEMP/calc3a.json"
+      - name: Milestone 3B explorers, activities and corrections - export the engine's answers (seed 20261213)
+        run: node tools/verify/calc3b-export.mjs > "$RUNNER_TEMP/calc3b.json"
+      - name: Milestone 3B - independent check
+        run: python -I tools/verify/calc3b_check.py "$RUNNER_TEMP/calc3b.json" --summary "$RUNNER_TEMP/calc3b-summary.json"
+      - name: Milestone 3B - planted errors must be caught
+        run: python -I tools/verify/calc3b_planted.py "$RUNNER_TEMP/calc3b.json"
+      - name: Milestone 3B.1 scaling (factors +-1e-14 to +-1e14) - export the engine's answers
+        run: node tools/verify/calc3b1-export.mjs > "$RUNNER_TEMP/calc3b1.json"
+      - name: Milestone 3B.1 scaling - independent check
+        run: python -I tools/verify/calc3b1_check.py "$RUNNER_TEMP/calc3b1.json" --summary "$RUNNER_TEMP/calc3b1-summary.json"
+      - name: Milestone 3B.1 scaling - planted errors must be caught (the delivered 3B solver's answer among them)
+        run: python -I tools/verify/calc3b1_planted.py "$RUNNER_TEMP/calc3b1.json"
+      - name: Milestone 3C multiple integrals - export the engine's answers (seed 20261214)
+        run: node tools/verify/calc3c-export.mjs > "$RUNNER_TEMP/calc3c.json"
+      - name: Milestone 3C - independent check (SymPy exact, mpmath; certified bounds must contain the truth)
+        run: python -I tools/verify/calc3c_check.py "$RUNNER_TEMP/calc3c.json" --summary "$RUNNER_TEMP/calc3c-summary.json"
+      - name: Milestone 3C - planted errors must be caught
+        run: python -I tools/verify/calc3c_planted.py "$RUNNER_TEMP/calc3c.json"
+      - name: Milestone 3D vector calculus - export the engine's answers (seed 20261216)
+        run: node tools/verify/calc3d-export.mjs > "$RUNNER_TEMP/calc3d.json"
+      - name: Milestone 3D - independent check (SymPy exact, mpmath; each side worked out again, not compared with itself)
+        run: python -I tools/verify/calc3d_check.py "$RUNNER_TEMP/calc3d.json" --summary "$RUNNER_TEMP/calc3d-summary.json"
+      - name: Milestone 3D - planted errors must be caught
+        run: python -I tools/verify/calc3d_planted.py "$RUNNER_TEMP/calc3d.json"
+      - name: Report
+        if: always()
+        run: python -I -c "import json,os; [print(json.dumps(json.load(open(os.environ['RUNNER_TEMP']+f)), indent=1)) for f in ('/calc3a0-summary.json', '/calc3a-summary.json', '/calc3b-summary.json', '/calc3b1-summary.json', '/calc3c-summary.json', '/calc3d-summary.json') if os.path.exists(os.environ['RUNNER_TEMP']+f)]" >> "$GITHUB_STEP_SUMMARY" || true
 
   firestore-rules:
     name: Proposed Firestore rules (emulator only)

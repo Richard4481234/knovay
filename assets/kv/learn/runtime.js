@@ -9,7 +9,7 @@ import { createProgress, browserStorage } from './progress.js';
 import { questionHTML, inline, esc } from './render.js';
 import { SIMS } from './sims/manifest.js';
 
-const SIM_MODULES = { 'right-triangle': () => import('./sims/right-triangle.js'), projectile: () => import('./sims/projectile.js'), riemann: () => import('./sims/riemann.js'), matrix2: () => import('./sims/matrix2.js'),
+const SIM_MODULES = { fluid: () => import('./sims/fluid.js'), paths: () => import('./sims/paths.js'), boundary: () => import('./sims/boundary.js'), 'right-triangle': () => import('./sims/right-triangle.js'), projectile: () => import('./sims/projectile.js'), riemann: () => import('./sims/riemann.js'), matrix2: () => import('./sims/matrix2.js'),
   subspaces23: () => import('./sims/subspaces23.js'), eigen2: () => import('./sims/eigen2.js'), compose2: () => import('./sims/compose2.js'), basis2: () => import('./sims/basis2.js'), fit2: () => import('./sims/fit2.js'), gs2: () => import('./sims/gs2.js'), svd2: () => import('./sims/svd2.js'), vol3: () => import('./sims/vol3.js') };
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -26,7 +26,8 @@ export async function start() {
   document.documentElement.classList.add('kl-js');
 
   const { storage, persistent } = browserStorage();
-  const P = createProgress(storage);
+  // a lab's own activity (Milestone 3A) keeps its progress in that lab's store, never in kv-learn
+  const P = lesson.lab ? (await import('./labstore.js')).lessonProgress(lesson.lab, storage) : createProgress(storage);
   const L = lesson.id;
   const note = $('.kl-progress-note');
   const notices = [];
@@ -41,7 +42,9 @@ export async function start() {
   const blocksOf = (stageId) => byId[stageId].blocks;
 
   /* ---------------------------------------------------------------- simulation */
-  const mod = await SIM_MODULES[lesson.sim]();
+  // A simulation added after Knovay 2.2 (Milestone 3A) is found by its name, sims/<name>.js: the name has already been
+  // checked against the manifest (schema.js), so only listed simulations can load, and new labs need no change here.
+  const mod = await (SIM_MODULES[lesson.sim] || (() => import(`./sims/${lesson.sim}.js`)))();
   const parking = document.createElement('div'); parking.className = 'kl-parking'; parking.hidden = true; document.body.append(parking);
   const sim = mod.mount(parking, {});
   const numScope = (st) => Object.fromEntries(Object.entries(st).filter(([, v]) => typeof v === 'number' || typeof v === 'boolean'));

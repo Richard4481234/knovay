@@ -1,0 +1,63 @@
+
+Running 10 tests using 2 workers
+
+[1/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[2/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[3/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[4/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+  1) [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix 
+
+    Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'facts')
+        at eval (eval at evaluate (:311:30), <anonymous>:1:19)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at eval (eval at evaluate (:311:30), <anonymous>:1:19)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at /home/claude/knovay-3c/tests/e2e/linearia-2c.spec.mjs:84:34
+        at /home/claude/knovay-3c/tests/e2e/linearia-2c.spec.mjs:84:5
+
+    Error Context: test-results/linearia-2c-The-four-funda-e1c7a-ction-opens-the-same-matrix-desktop-repeat2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/linearia-2c-The-four-funda-e1c7a-ction-opens-the-same-matrix-desktop-repeat2/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/linearia-2c-The-four-funda-e1c7a-ction-opens-the-same-matrix-desktop-repeat2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[5/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[6/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[7/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+  2) [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix 
+
+    Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'facts')
+        at eval (eval at evaluate (:311:30), <anonymous>:1:19)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at eval (eval at evaluate (:311:30), <anonymous>:1:19)
+        at UtilityScript.evaluate (<anonymous>:313:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:44)
+        at /home/claude/knovay-3c/tests/e2e/linearia-2c.spec.mjs:84:34
+        at /home/claude/knovay-3c/tests/e2e/linearia-2c.spec.mjs:84:5
+
+    Error Context: test-results/linearia-2c-The-four-funda-e1c7a-ction-opens-the-same-matrix-desktop-repeat4/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/linearia-2c-The-four-funda-e1c7a-ction-opens-the-same-matrix-desktop-repeat4/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/linearia-2c-The-four-funda-e1c7a-ction-opens-the-same-matrix-desktop-repeat4/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[8/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[9/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+[10/10] [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix
+  2 failed
+    [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix 
+    [desktop] › tests/e2e/linearia-2c.spec.mjs:79:3 › The four fundamental subspaces › a link from row reduction opens the same matrix 
+  8 passed (10.3s)

@@ -28,7 +28,18 @@ test('topics with no content yet say so instead of returning noise', () => {
   const clt = idx.search('Central limit theorem');
   assert.ok(clt.planned.some((p) => p.label === 'A statistics module'));
   assert.ok(clt.results.length <= 3, 'at most a few loose matches');
-  assert.ok(idx.search('stokes theorem').planned.some((p) => p.label === 'Multivariable calculus'));
+  // Milestone 3D: vector calculus is found, not announced as planned
+  for (const [q, id] of [['stokes theorem', 'calculo/stokes-theorem'], ['divergence theorem', 'calculo/divergence-theorem'],
+    ['greens theorem', 'calculo/greens-theorem'], ['curl', 'calculo/vector-fields'], ['vector field', 'calculo/vector-fields'],
+    ['flux', 'calculo/surface-integrals'], ['surface integral', 'calculo/surface-integrals'], ['line integral', 'calculo/line-integrals']]) {
+    assert.equal(first(q), id, q); assert.equal(idx.search(q).planned.length, 0, q);
+  }
+  // Milestone 3C: multiple integrals are found, not announced as planned
+  for (const [q, id] of [['double integral', 'calculo/double-integrals-volume'], ['iterated integral', 'calculo/iterated-integrals'], ['triple integral', 'calculo/triple-integrals'], ['jacobian', 'calculo/jacobian-transformations'], ['centre of mass', 'calculo/mass-centre-of-mass']]) { assert.equal(first(q), id, q); assert.equal(idx.search(q).planned.length, 0, q); }
+  // release candidate: what Calculo 3D covers is found, not announced as planned
+  for (const [q, id] of [['partial derivative', 'calculo/partial-derivatives'], ['lagrange multipliers', 'calculo/lagrange-multipliers'], ['tangent plane', 'calculo/tangent-planes'], ['gradient', 'calculo/gradient-directional']]) {
+    assert.equal(first(q), id, q); assert.equal(idx.search(q).planned.length, 0, q);
+  }
 });
 test('common misspellings', () => {
   assert.equal(first('pythagorian theorem'), 'geoproof/pythagorean-theorem');
@@ -91,12 +102,15 @@ test('edit distance', () => {
   assert.equal(S.editDistance('ab', 'ba', 2), 1); // transposition
   assert.ok(S.editDistance('abcdef', 'uvwxyz', 1) > 1);
 });
-test('performance: 200 searches over the full registry in well under a second', () => {
+// 3C.1: measured in this process's CPU time, not wall-clock time. npm test runs the test files in parallel, and on a
+// busy machine (CI, or 2 cores shared with a browser) the wall-clock time of this loop grew past the budget while the
+// work did not change: reproduced in 7 of 8 runs with the CPU loaded (1.10–1.23 s wall clock; about 0.75 s unloaded).
+test('performance: 200 searches over the full registry in well under a second of CPU time', () => {
   const qs = ['triangle', 'pythagorean theorem', 'electric fields', 'riemann sums', 'uil number sense', 'projectle', 'monty hall', 'circle angle'];
-  const t0 = performance.now();
+  const c0 = process.cpuUsage(), t0 = performance.now();
   for (let i = 0; i < 200; i++) idx.search(qs[i % qs.length]);
-  const ms = performance.now() - t0;
-  assert.ok(ms < 1000, `took ${ms.toFixed(0)} ms`);
+  const cpu = process.cpuUsage(c0), ms = (cpu.user + cpu.system) / 1000, wall = performance.now() - t0;
+  assert.ok(ms < 1000, `took ${ms.toFixed(0)} ms of CPU time (${wall.toFixed(0)} ms wall clock)`);
 });
 test('the linear algebra lab and the guided lessons are found, simulations before lessons', () => {
   assert.equal(first('row reduction'), 'linear-algebra/row-reduction');

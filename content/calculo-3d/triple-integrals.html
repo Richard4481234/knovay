@@ -1,0 +1,62 @@
+<noscript><div class="kv-wrap"><p class="kv-notice">This explorer needs JavaScript to draw solids and compute triple integrals. The explanations below work without it.</p></div></noscript>
+<div class="kv-wrap la-layout">
+  <section class="la-stagecol" aria-labelledby="c3-stage-h">
+    <h2 id="c3-stage-h" class="kv-visually-hidden">The solid and a slice through it</h2>
+    <div id="c3-view"></div>
+    <p class="la-help" id="c3-notes" role="status"></p>
+    <p class="la-help c3-convention"><b>Conventions on this page.</b> “dz dy dx” means z is innermost (its bounds may use x and y), then y (its bounds may use x), and x is outermost (between two numbers). The orange slice is the cross-section where the outermost variable has one value.</p>
+  </section>
+  <section class="la-panelcol" aria-labelledby="c3-p-h">
+    <h2 id="c3-p-h" class="la-h2">The integrand and the solid</h2>
+    <label class="c3-label" for="c3-f">f(x, y, z) =</label>
+    <input class="c3-input" id="c3-f" value="x" autocomplete="off" spellcheck="false" aria-describedby="c3-f-read c3-f-msg">
+    <p class="la-help" id="c3-f-read"></p>
+    <p class="la-msg" id="c3-f-msg" role="alert"></p>
+    <fieldset class="la-presets"><legend>Examples</legend><div class="c3-chips" id="c3-presets"></div></fieldset>
+    <label class="c3-label" for="c3-order">Order of integration</label>
+    <select id="c3-order" class="c3-select c3-iselect"></select>
+    <div id="c3-bounds"></div>
+    <p class="la-msg" id="c3-r-msg" role="alert"></p>
+    <p class="la-help" id="c3-r-notes"></p>
+    <dl class="c3-readouts c3-intreadouts">
+      <dt id="c3-int-name">∭ f dV</dt><dd id="c3-int" aria-live="polite"></dd>
+      <dt>Volume of the solid</dt><dd id="c3-vol"></dd>
+    </dl>
+    <p class="la-help c3-status"><span id="c3-status"></span> <button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-cancel" hidden>Cancel</button></p>
+    <details class="la-more" id="c3-orders-box"><summary>All the orders of this example</summary><div id="c3-orders"></div></details>
+    <h2 class="la-h2">A slice</h2>
+    <label class="c3-label" for="c3-slice" id="c3-slice-label">Slice</label>
+    <input type="range" id="c3-slice" min="0" max="40" step="1" value="20" class="c3-range" aria-describedby="c3-A">
+    <dl class="c3-readouts"><dt id="c3-A-name">The slice's double integral</dt><dd id="c3-A" aria-live="polite"></dd></dl>
+    <p class="la-help"><button type="button" class="kv-btn kv-btn--quiet la-btn-sm" id="c3-link">Copy a link to this integral</button> <span id="c3-link-status" role="status"></span></p>
+  </section>
+</div>
+<p class="kv-visually-hidden" id="c3-live" aria-live="polite"></p>
+
+<section class="kv-section la-invs" aria-labelledby="c3-inv-h"><div class="kv-wrap">
+  <h2 id="c3-inv-h">Investigations</h2>
+  <p class="la-help">Checked from what you set: examples do not count. Saved in this browser only.</p>
+  <p class="la-help" id="c3-inv-note" hidden></p>
+  <ol class="la-inv-list">
+    <li data-inv="tetra-volume"><b>A volume by integrating 1.</b> Find the volume of the tetrahedron x ≥ 0, y ≥ 0, z ≥ 0, x/2 + y + z ≤ 1 with a triple integral. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="x-innermost"><b>x on the inside.</b> The solid 0 ≤ y ≤ x ≤ 1, 0 ≤ z ≤ 1 − x is described with z innermost in the examples. Describe it with x innermost. <span class="la-inv-status">Not done yet</span></li>
+    <li data-inv="zero-integral"><b>A real solid, a zero integral.</b> Type an integrand that is not 0 everywhere and a solid for which the triple integral is exactly 0. <span class="la-inv-status">Not done yet</span></li>
+  </ol>
+</div></section>
+
+<section class="kv-section kv-section--alt la-explain" aria-labelledby="c3-why-h"><div class="kv-wrap la-prose">
+  <h2 id="c3-why-h">How it works</h2>
+  <details class="la-more" data-collapse-phone open>
+  <summary>The explanation: three variables, six orders</summary>
+  <h3>From boxes to solids</h3>
+  <p>A triple integral ∭_E f dV is the limit of sums of f times the volumes of small boxes filling the solid E, as a double integral is for columns. If f is a density (mass per unit volume), it is the mass of E; with f = 1 it is E's volume.</p>
+  <h3>Iterated, innermost first</h3>
+  <p>For a solid between two surfaces, z = g(x, y) below and z = h(x, y) above, over a region D of the plane: ∭_E f dV = ∬_D (∫_{g(x,y)}^{h(x,y)} f dz) dA, and the double integral is iterated in turn. Each variable's bounds may use only the variables outside it, and the outermost runs between two numbers.</p>
+  <h3>Six orders</h3>
+  <p>There are six orders, and the same solid usually has a description in each, with different bounds. The tetrahedron x, y, z ≥ 0, x + y + z ≤ 1 is 0 ≤ z ≤ 1 − x − y, 0 ≤ y ≤ 1 − x, 0 ≤ x ≤ 1 with z innermost, and symmetric descriptions in the other five. To find the bounds in a new order, project the solid onto the plane of the two outer variables (that is the region of the outer double integral), then read off where the solid starts and stops along the innermost variable. Fubini's theorem (for f continuous on a closed, bounded solid) says that all six give the same value; for the examples, all available orders are computed independently.</p>
+  <h3>Exact and numerical</h3>
+  <p>With a polynomial integrand and polynomial bounds, the integral is exact. Otherwise it is computed numerically over a map of the unit cube onto the solid, in the background, with progress and a Cancel button. Triple integrals with square roots in their bounds (a ball in Cartesian coordinates, for instance) can be slow, or fail within the budget: such solids are much easier in cylindrical or spherical coordinates, in the next explorer.</p>
+  <h3>What the picture can miss</h3>
+  <p>The solid is drawn from its six bounding surfaces, sampled on a grid; the slice is the cross-section at one value of the outermost variable.</p>
+  </details>
+</div></section>

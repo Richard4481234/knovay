@@ -1,0 +1,283 @@
+{
+ "what": "Canvas 2D fallback on the five reference pages, Chrome in this cloud workspace (software rasterisation), CPU slowed 4x, pixel ratio 2. Before: commit e602853 (backend version 1); after: backend version 2 with the page changes of section 9. Not a device measurement.",
+ "methods": {
+  "jsOnly": "the 3A.0 method: 3 page loads x 40 frames, camera turned and drawn each frame; main-thread JS of the draw (ms)",
+  "moving": "3 page loads x 85 frames turned continuously at requestAnimationFrame: JS per frame and the interval between frames (ms; the interval includes rasterisation)",
+  "settled": "3 page loads x 8 single frames, each after 400 ms without movement (full resolution): JS, and the time to the next animation frame (ms)"
+ },
+ "before": {
+  "jsOnly": {
+   "surface": {
+    "median": 5.4,
+    "p95": 9.7
+   },
+   "tangent-plane": {
+    "median": 6.4,
+    "p95": 12.9
+   },
+   "contour-map": {
+    "median": 11.1,
+    "p95": 16
+   },
+   "space-curve": {
+    "median": 12.1,
+    "p95": 16.7
+   },
+   "vector-field": {
+    "median": 8.9,
+    "p95": 16.7
+   }
+  },
+  "moving": {
+   "surface": {
+    "js": {
+     "median": 2.2,
+     "p95": 6.9
+    },
+    "interval": {
+     "median": 35.4,
+     "p95": 41.5
+    },
+    "fps": 28.2
+   },
+   "tangent-plane": {
+    "js": {
+     "median": 5.9,
+     "p95": 9.7
+    },
+    "interval": {
+     "median": 43.3,
+     "p95": 55.1
+    },
+    "fps": 23.1
+   },
+   "contour-map": {
+    "js": {
+     "median": 10.3,
+     "p95": 14
+    },
+    "interval": {
+     "median": 59.7,
+     "p95": 81.5
+    },
+    "fps": 16.8
+   },
+   "space-curve": {
+    "js": {
+     "median": 11.8,
+     "p95": 15.9
+    },
+    "interval": {
+     "median": 54.9,
+     "p95": 64.7
+    },
+    "fps": 18.2
+   },
+   "vector-field": {
+    "js": {
+     "median": 8.3,
+     "p95": 11.5
+    },
+    "interval": {
+     "median": 72.5,
+     "p95": 80
+    },
+    "fps": 13.8
+   }
+  },
+  "settled": {
+   "surface": {
+    "js": {
+     "median": 9,
+     "p95": 12.8
+    },
+    "toNextFrame": {
+     "median": 36.5,
+     "p95": 44.9
+    }
+   },
+   "tangent-plane": {
+    "js": {
+     "median": 8.8,
+     "p95": 13.9
+    },
+    "toNextFrame": {
+     "median": 42.2,
+     "p95": 54.1
+    }
+   },
+   "contour-map": {
+    "js": {
+     "median": 14.3,
+     "p95": 19.8
+    },
+    "toNextFrame": {
+     "median": 54.9,
+     "p95": 82.3
+    }
+   },
+   "space-curve": {
+    "js": {
+     "median": 16.8,
+     "p95": 29.4
+    },
+    "toNextFrame": {
+     "median": 58.5,
+     "p95": 76.9
+    }
+   },
+   "vector-field": {
+    "js": {
+     "median": 13,
+     "p95": 18.5
+    },
+    "toNextFrame": {
+     "median": 74.4,
+     "p95": 83.3
+    }
+   }
+  }
+ },
+ "after": {
+  "jsOnly": {
+   "surface": {
+    "median": 2.1,
+    "p95": 9.1
+   },
+   "tangent-plane": {
+    "median": 4.2,
+    "p95": 10.2
+   },
+   "contour-map": {
+    "median": 6.5,
+    "p95": 15
+   },
+   "space-curve": {
+    "median": 0.7,
+    "p95": 4.4
+   },
+   "vector-field": {
+    "median": 0.3,
+    "p95": 4.8
+   }
+  },
+  "moving": {
+   "surface": {
+    "js": {
+     "median": 2.5,
+     "p95": 6.5
+    },
+    "interval": {
+     "median": 16.6,
+     "p95": 18.4
+    },
+    "fps": 60.2
+   },
+   "tangent-plane": {
+    "js": {
+     "median": 5.1,
+     "p95": 8.7
+    },
+    "interval": {
+     "median": 16.7,
+     "p95": 24.3
+    },
+    "fps": 59.9
+   },
+   "contour-map": {
+    "js": {
+     "median": 6.6,
+     "p95": 9.4
+    },
+    "interval": {
+     "median": 18.1,
+     "p95": 22.4
+    },
+    "fps": 55.2
+   },
+   "space-curve": {
+    "js": {
+     "median": 0.4,
+     "p95": 2.6
+    },
+    "interval": {
+     "median": 16.7,
+     "p95": 18.2
+    },
+    "fps": 59.9
+   },
+   "vector-field": {
+    "js": {
+     "median": 0.4,
+     "p95": 2.1
+    },
+    "interval": {
+     "median": 16.6,
+     "p95": 18.4
+    },
+    "fps": 60.2
+   }
+  },
+  "settled": {
+   "surface": {
+    "js": {
+     "median": 8.8,
+     "p95": 10.9
+    },
+    "toNextFrame": {
+     "median": 21.1,
+     "p95": 25.4
+    }
+   },
+   "tangent-plane": {
+    "js": {
+     "median": 8,
+     "p95": 15.9
+    },
+    "toNextFrame": {
+     "median": 25,
+     "p95": 33.3
+    }
+   },
+   "contour-map": {
+    "js": {
+     "median": 9.9,
+     "p95": 13.6
+    },
+    "toNextFrame": {
+     "median": 31.3,
+     "p95": 39
+    }
+   },
+   "space-curve": {
+    "js": {
+     "median": 2,
+     "p95": 4.8
+    },
+    "toNextFrame": {
+     "median": 10.8,
+     "p95": 15.1
+    }
+   },
+   "vector-field": {
+    "js": {
+     "median": 2.1,
+     "p95": 5.1
+    },
+    "toNextFrame": {
+     "median": 13.8,
+     "p95": 17.8
+    }
+   }
+  }
+ },
+ "baseline3A0": {
+  "jsOnly": {
+   "surface": 6.0,
+   "tangent-plane": 8.3,
+   "vector-field": 9.2,
+   "contour-map": 13.1,
+   "space-curve": 13.4
+  }
+ }
+}

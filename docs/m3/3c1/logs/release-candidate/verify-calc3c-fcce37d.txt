@@ -1,0 +1,157 @@
+
+> verify:calc3c
+> node tools/verify/calc3c-export.mjs > /tmp/calc3c.json && python3 -I tools/verify/calc3c_check.py /tmp/calc3c.json && python3 -I tools/verify/calc3c_planted.py /tmp/calc3c.json
+
+(node:28815) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/claude/knovay-3c/assets/kv/calc/sym.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/claude/knovay-3c/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+calc3c: 1689 exact checks, 1275 floating-point checks, 22 heuristic checks, 19 unresolved by the engine, 0 failure(s)
+  exact activities order2: 395
+  exact activities unwrap: 1
+  exact adversarial (bound labelled honestly): 21
+  exact adversarial (estimate covers the error): 21
+  exact adversarial (interval bound): 21
+  exact adversarial (no "certified"): 21
+  exact adversarial (no number): 1
+  exact adversarial (refusal witness): 6
+  exact adversarial (refused): 6
+  exact c1 claims: 4
+  exact c1 integral: 10
+  exact c1 integral (bound labelled honestly): 3
+  exact c1 integral (estimate covers the error): 3
+  exact c1 integral (exact: region validity reported): 10
+  exact c1 integral (interval bound): 3
+  exact c1 integral (no "certified"): 3
+  exact c1 sums (exact): 120
+  exact c2 Fubini: 3
+  exact c2 Fubini (∬|f| infinite): 1
+  exact c2 orders: 13
+  exact c2 orders (bound labelled honestly): 6
+  exact c2 orders (estimate covers the error): 6
+  exact c2 orders (exact: region validity reported): 13
+  exact c2 orders (interval bound): 6
+  exact c2 orders (no "certified"): 6
+  exact c2 same region: 7
+  exact c2 written counterexample: 1
+  exact c3 Cartesian (bound labelled honestly): 3
+  exact c3 Cartesian (estimate covers the error): 3
+  exact c3 Cartesian (interval bound): 3
+  exact c3 Cartesian (no "certified"): 3
+  exact c3 claims: 6
+  exact c3 with r: 6
+  exact c3 with r (bound labelled honestly): 2
+  exact c3 with r (estimate covers the error): 2
+  exact c3 with r (exact: region validity reported): 6
+  exact c3 with r (interval bound): 2
+  exact c3 with r (no "certified"): 2
+  exact c3 without r: 6
+  exact c3 without r (bound labelled honestly): 2
+  exact c3 without r (estimate covers the error): 2
+  exact c3 without r (exact: region validity reported): 6
+  exact c3 without r (interval bound): 2
+  exact c3 without r (no "certified"): 2
+  exact c4 orders: 17
+  exact c4 orders (bound labelled honestly): 2
+  exact c4 orders (estimate covers the error): 2
+  exact c4 orders (exact: region validity reported): 17
+  exact c4 orders (interval bound): 2
+  exact c4 orders (no "certified"): 2
+  exact c5 the other system (bound labelled honestly): 4
+  exact c5 the other system (estimate covers the error): 4
+  exact c5 the other system (interval bound): 4
+  exact c5 the other system (no "certified"): 4
+  exact c5 volume element: 2
+  exact c5 with the factor: 6
+  exact c5 with the factor (bound labelled honestly): 2
+  exact c5 with the factor (estimate covers the error): 2
+  exact c5 with the factor (exact: region validity reported): 6
+  exact c5 with the factor (interval bound): 2
+  exact c5 with the factor (no "certified"): 2
+  exact c5 without the factor: 6
+  exact c5 without the factor (bound labelled honestly): 2
+  exact c5 without the factor (estimate covers the error): 2
+  exact c5 without the factor (exact: region validity reported): 6
+  exact c5 without the factor (interval bound): 2
+  exact c5 without the factor (no "certified"): 2
+  exact c6 change of variables: 9
+  exact c6 change of variables (bound labelled honestly): 5
+  exact c6 change of variables (estimate covers the error): 5
+  exact c6 change of variables (exact: region validity reported): 9
+  exact c6 change of variables (interval bound): 5
+  exact c6 change of variables (no "certified"): 5
+  exact c6 det J: 15
+  exact c6 det at the point: 15
+  exact c6 direct: 2
+  exact c6 direct (bound labelled honestly): 2
+  exact c6 direct (estimate covers the error): 2
+  exact c6 direct (exact: region validity reported): 2
+  exact c6 direct (interval bound): 2
+  exact c6 direct (no "certified"): 2
+  exact c6 integral of |det J|: 11
+  exact c6 integral of |det J| (bound labelled honestly): 3
+  exact c6 integral of |det J| (estimate covers the error): 3
+  exact c6 integral of |det J| (exact: region validity reported): 11
+  exact c6 integral of |det J| (interval bound): 3
+  exact c6 integral of |det J| (no "certified"): 3
+  exact c6 overlap: 5
+  exact c6 sign: 15
+  exact c6 sign (exact proof, independently): 2
+  exact c6 sign (exact witnesses are polynomial): 4
+  exact c6 sign (witnesses): 4
+  exact c6 signed integral: 15
+  exact c6 signed integral (exact: region validity reported): 15
+  exact c6 worker job = direct calls: 15
+  exact c7 centre (exact): 24
+  exact c7 mass: 10
+  exact c7 mass (exact: region validity reported): 10
+  exact c7 moments: 24
+  exact c7 moments (exact: region validity reported): 24
+  exact c7 symmetry: 20
+  exact checks: 5
+  exact improper (kind, SymPy): 7
+  exact improper (neutral wording): 7
+  exact improper (not computed): 7
+  exact improper (witness): 7
+  exact regions numeric (bound labelled honestly): 20
+  exact regions numeric (estimate covers the error): 20
+  exact regions numeric (interval bound): 20
+  exact regions numeric (no "certified"): 20
+  exact regions random: 46
+  exact regions random (exact: region validity reported): 46
+  exact regions refusal: 7
+  exact regions refusal (bounds): 3
+  exact regions refusal (witness): 4
+  exact scale (exact): 4
+  exact scale (numerical): 14
+  exact shapes box2: 14
+  exact shapes box3: 8
+  exact shapes polygon: 10
+  exact shapes polytope: 4
+  exact shapes tetra: 8
+  exact shapes triangle: 14
+  exact sign proofs (a proof is right: no negative value on an exact 17 × 17 grid): 29
+  exact sign proofs (a refutation is right: a negative value at an exact dyadic point): 3
+  exact sign proofs (an independent Bernstein test agrees): 29
+  exact sign proofs (strict: no zero or negative value on the grid): 11
+  exact trig: 70
+  exact validity (a non-region is not computed): 1
+  exact validity (bound labelled honestly): 19
+  exact validity (exact claims are polynomial): 3
+  exact validity (exact: region validity reported): 9
+  exact validity (no "certified"): 19
+  exact validity (order, decided exactly by SymPy): 3
+  exact validity (results report the region check): 28
+  float activities order2: 512
+  float activities unwrap: 720
+  float c1 sums (float): 36
+  float c2 Fubini illustration: 2
+  float c2 same region (25 digits): 1
+  float c6 multiplicity: 4
+  heuristic c6 area counted once: 7
+  heuristic c6 squares: 15
+  unresolved adversarial: 2
+  unresolved c6 change of variables: 1
+  unresolved c6 integral of |det J|: 1
+  unresolved sign proofs: 15
+planted errors: 59 of 59 caught
