@@ -6,12 +6,16 @@
 The 3C checklist is still outstanding too: its seventeen by-hand items have never been answered, and no phone run
 has been made. Those are tracked separately and are not replaced by this.
 
-## 8.1 Two ways to open the check
+## 8.1 Three ways to open the check
 
 | Way | What it is | Use it for |
 |---|---|---|
+| **The private claude.ai copy** | "Calculo 3D device test: vector calculus (3D)", private to you: <https://claude.ai/artifact/SZoB7xnhZGzJoLmmp44bZi>. It holds the check and a copy of the eleven pages as they are at commit `3317ebe` | **A phone or tablet with nothing to set up.** It runs inside claude.ai, so times can differ a little from the real site, and the site's own fonts and feedback button are left out of the copy |
 | **The local package** | The whole site as it would be after release, with `README-LOCAL.txt` (see `10-preview.md`) | The truest preview: the real pages, served from your computer to the computer itself and to phones on the same Wi-Fi |
 | **The repository** | `dev/device-test/3d/` on the branch | The same check, for a developer serving the checkout |
+
+The claude.ai copy is 82 files and about 1.5 MB. I have run it end to end in a browser, locally and in the real
+viewer: it opens, the eleven pages load inside it, and the twenty checks finish with no errors.
 
 Neither is the production site; nothing is deployed. `dev/` is excluded from GitHub Pages by `_config.yml`. The 3B.1
 and 3C kits and their artifacts are unchanged.
