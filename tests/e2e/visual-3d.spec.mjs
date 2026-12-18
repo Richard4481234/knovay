@@ -310,7 +310,11 @@ for (const width of [320, 390]) {
 // The flat pages draw in SVG, which renders the same everywhere, so these can be pinned as pictures.
 for (const [name, slug] of [['conservative-fields', 'conservative-fields'], ['greens-theorem', 'greens-theorem']]) {
   for (const scheme of ['light', 'dark']) {
-    test(`looks right: ${name} in ${scheme}`, async ({ page }) => {
+    test(`looks right: ${name} in ${scheme}`, async ({ page }, info) => {
+      // Pinned on one viewport. The phone and tablet layouts are covered by the overflow checks above, which
+      // test the property that actually broke (a page wider than the screen) rather than pinning three images
+      // of every page, which would need refreshing on any design change and catch nothing extra.
+      test.skip(info.project.name !== 'desktop', 'pinned on desktop; phone and tablet widths are covered by the overflow checks');
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(url(slug));
       await settled(page);

@@ -49,6 +49,7 @@ class C3D(Checker):
 
     def unresolved(self, area, detail=''):
         self.counts[('unresolved', area)] += 1
+        self.unresolved_cases.append({'area': area, 'detail': detail})
 
 
 def P(src):

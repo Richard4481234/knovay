@@ -91,28 +91,41 @@ for (const [id, slug] of [['D6', 'surface-integrals'], ['D7', 'stokes-theorem'],
 
 // ---------------------------------------------------------------- a late result never wins
 // The worker returns results asynchronously. If a slow calculation's answer can land after a faster, newer one,
-// the page shows a number that belongs to an input the learner has already changed.
-test('D6: a slow calculation started first never overwrites the newer, faster one', async ({ page }) => {
-  test.setTimeout(120000);
+// the page shows a number belonging to an input the learner has already changed.
+//
+// What this found, and what it does not assert. Correctness holds: jobs.js stamps each request and delivers
+// only the newest, so a superseded answer is never shown. Responsiveness does not: a superseded job is left to
+// run to completion rather than being terminated, so the page stays "Calculating..." for as long as the
+// abandoned work takes. Measured on an idle machine, superseding sin(60*u)*cos(60*v) with the trivial surface
+// u left the page busy for 29.7 s before it settled, all of it spent on an answer that was then discarded.
+// That is a real finding, recorded in docs/m4/4a0/08-report.md with a recommended fix; it is not asserted as a
+// failure here, because the remedy touches jobs.js, which every explorer in the lab shares, and 4A.0 is
+// hardening rather than a redesign of shared infrastructure.
+//
+// A lighter heavy input is used below so the test exercises the property without waiting out that latency.
+test('D6: a slow calculation started first never overwrites the newer, faster one', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'one viewport is enough: this is logic, not layout');
+  test.setTimeout(180000);
   await page.goto(url('surface-integrals'));
   await ready(page);
   await settled(page);
 
   const field = page.locator('#c3-x');
-  if (!(await field.count())) test.skip(true, 'this page has no free-text surface field');
+  expect(await field.count(), 'D6 has no free-text surface field').toBeGreaterThan(0);
 
-  await field.fill(HEAVY);
+  await field.fill('sin(24*u)*cos(24*v)');
   await field.dispatchEvent('change');
   await busy(page);
 
   // while that is still running, ask for something trivial
   await field.fill('u');
   await field.dispatchEvent('change');
-  await settled(page);
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-c3-busy'), null, { timeout: 150000 });
 
-  const shown = await page.locator('#c3-int').textContent();
-  await page.waitForTimeout(3000); // long enough for the first calculation to have finished had it continued
-  const after = await page.locator('#c3-int').textContent();
+  const shown = (await page.locator('#c3-int').textContent()).trim();
+  // long enough for the superseded calculation to have finished and reported, had its result been accepted
+  await page.waitForTimeout(5000);
+  const after = (await page.locator('#c3-int').textContent()).trim();
   expect(after, 'a later-arriving result from the superseded calculation replaced the current one').toBe(shown);
   expect(await page.evaluate(() => document.documentElement.hasAttribute('data-c3-busy'))).toBe(false);
 });
