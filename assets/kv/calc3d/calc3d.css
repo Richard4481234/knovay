@@ -17,6 +17,12 @@ html[data-dark] .la-page[data-product="calculo"] .la-badge { background: #0F2A22
 .c3-readouts dt { font-weight: 600; overflow-wrap: anywhere; }
 .c3-readouts dd { margin: 0; overflow-wrap: anywhere; }
 .c3-readouts dd[data-kind="undefined"], .c3-readouts dd[data-kind="indeterminate"], .c3-readouts dd[data-kind="divergent"], .c3-readouts dd[data-kind="unresolved"] { color: var(--kv-err); }
+/* 4A.0: while a new calculation runs, the numbers on screen still belong to the previous settings. The picture
+   is left as it is, because a view that blanks on every change is worse to use, but the readouts are dimmed and
+   marked so nobody reads a stale number as the answer to what they just asked. */
+.c3-readouts[data-c3-stale] dd { opacity: 0.55; font-style: italic; }
+.c3-readouts[data-c3-stale] dd::after { content: " (previous settings)"; font-size: 0.85em; font-style: normal; opacity: 0.85; }
+@media (prefers-reduced-motion: no-preference) { .c3-readouts dd { transition: opacity 120ms ease; } }
 .c3-devtools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kv-s2); margin: var(--kv-s2) 0 0; padding: 8px; border: 1px dashed var(--kv-line-strong); border-radius: var(--kv-r-control); font-size: var(--kv-fs-sm); }
 .c3-devtools select, .c3-panel select { min-height: 36px; }
 .c3-map { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #fff; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); }

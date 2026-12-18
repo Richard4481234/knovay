@@ -4,6 +4,11 @@
 import { runMapJob } from './diffkit.js';
 
 self.onmessage = (e) => {
+  // 4A.0: jobs.js asks a busy worker to stop before it considers terminating it. This worker computes in
+  // one uninterruptible call and so cannot honour that, but it must not mistake the request for a job:
+  // reading it as one made it compute on undefined, throw, and post an error that cleared the real job,
+  // leaving the page saying "Calculating…" for ever.
+  if (e.data && e.data.cancel !== undefined) return;
   const { id, job } = e.data || {};
   try { self.postMessage({ id, result: runMapJob(job) }); }
   catch (err) { self.postMessage({ id, error: String((err && err.message) || err) }); }

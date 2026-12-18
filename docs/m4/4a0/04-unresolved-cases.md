@@ -1,148 +1,162 @@
-# 4A.0 — the unresolved cases, investigated
+# 4A.0 — the unresolved cases, investigated and reconciled
 
-The authorization asked about "the two unresolved divergence-theorem cases". `verify:calc3d` reports **eight**
-unresolved results, and four of them are divergence-related. This is what each one is.
+`verify:calc3d` reports **eight** unresolved results. Four are divergence-related, arising from **two** root
+causes: a solid's total flux is unresolved whenever one of its faces is, so each root cause is reported twice.
 
-**Nothing here was changed to make a case pass.** No budget was raised and no tolerance was weakened. One of the
-findings below is that raising the budget would not have worked anyway.
+**Nothing was changed to make a case pass.** No budget was raised and no tolerance was weakened.
 
-## First, a reporting fix
+## Correction to the previous version of this report
 
-The checker counted unresolved cases and threw away which ones they were, so the report could say
-`unresolved divergence face: 2` without naming either. A count cannot be investigated or tracked between runs.
-`Checker.unresolved` now keeps the detail and `finish()` prints every case by name. That is how the list below
-was obtained.
+The earlier version said there is "no budget at which this resolves". That overstated what was measured. What
+was measured is that the default budget, and 4, 10 and 20 times it, all fail to confirm, taking up to 208
+seconds. Whether some larger finite budget would succeed was **not** established, and nothing here establishes
+it. The claim is withdrawn and replaced by the measurements below.
+
+## The sign reconciliation
+
+The development notes recorded ≈ −π/2 and +π/4; the summary recorded +π/2 and −π/4. **Both are correct, and
+they differ by orientation.** They were not labelled, which is the defect.
+
+The cone's slanting side is parameterized r(u, v) = (u cos v, u sin v, u). Its parameterization normal is
+
+```latex
+r_u \times r_v = (-u\cos v,\; -u\sin v,\; u)
+```
+
+At (u = 1, v = 0) that is (−1, 0, 1): its radial part points **towards** the axis, so the parameterization
+normal points **inward**. The face therefore carries `reversed: true`, and the outward flux the divergence
+theorem needs is the negative of the parameterization integral.
+
+| Field | Parameterization integral | Outward flux (what the engine reports) |
+|---|---|---|
+| F = (x², y², z²) | **+π/2** | **−π/2** |
+| F = (xy, yz, zx) | **−π/4** | **+π/4** |
+
+The outward column is confirmed independently, by the divergence theorem rather than by the same
+parameterization again:
+
+| Field | ∭ div F dV over the solid cone | Flux through the top disc | Difference = slanting side |
+|---|---|---|---|
+| F = (x², y², z²) | π/2 | π | **−π/2** |
+| F = (xy, yz, zx) | π/4 | 0 | **+π/4** |
+
+So the engine's reported values, −1.5707963 and +0.7853982, are right in both magnitude and sign, and the
+`reversed` flag on that face is correct. From here on, every figure in this file is **outward flux**, and says
+so.
 
 ## The eight cases
 
-| # | Area | Case | What it is |
-|---|---|---|---|
-| 1 | divergence face | cone, F = (x², y², z²), the slanting side | Confirmation step exhausted — see below |
-| 2 | divergence boundary side | cone, F = (x², y², z²) | Follows from 1: the total needs that face |
-| 3 | divergence face | cone, F = (xy, yz, zx), the slanting side | Confirmation step exhausted |
-| 4 | divergence boundary side | cone, F = (xy, yz, zx) | Follows from 3 |
-| 5 | potential not found | the vortex | **Correct mathematics**: no single-valued potential exists |
-| 6 | potential not found | the inverse-distance field | A potential exists; it needs a logarithm the engine cannot express |
-| 7 | antiderivative | x/(x² + y²) in x | Needs a logarithm; outside the engine's exact arithmetic |
-| 8 | green area | the vortex inside a disc | **Correct by design**: the hypotheses fail, so the two sides are not compared |
+### 1 and 2 — cone, F = (x², y², z²), the slanting side (and the total that needs it)
 
-So the authorization's "two cases" is right in substance: **there are two root causes**, each reported twice
-because a solid's total flux is unresolved whenever one of its faces is.
-
-## The cone's slanting side (cases 1–4)
-
-### The engine has the right answer and will not say so
-
-SymPy, independently:
-
-| Field | Flux through the slanting side |
+| | |
 |---|---|
-| F = (x², y², z²) | πR²h²/2, which is **π/2 ≈ 1.5707963** at R = h = 1 |
-| F = (xy, yz, zx) | −πR²h²/4, which is **−π/4 ≈ −0.7853982** at R = h = 1 |
+| Exact input | F = (x², y², z²) |
+| Parameterization | r(u, v) = (u cos v, u sin v, (h/R)u), u ∈ [0, R], v ∈ [0, 2π], at R = h = 1 |
+| Orientation | parameterization normal points inward; face flagged `reversed`, so outward = −(integral) |
+| Independent reference | **−π/2 = −1.5707963267948966** (SymPy; confirmed again by the divergence theorem) |
+| Computed approximation | **−1.57080**, agreeing with the reference to every digit the engine prints |
+| Why confirmation fails | The adaptive cubature reaches its tolerance by concentrating points. The confirmation step refines the whole rectangle uniformly and must match that tolerance; at this integrand's degree, in two dimensions, it exhausts the budget first |
+| Exact computation supported? | **Not today. Demonstrated as feasible** — the existing exact engine returns π/2 for the parameterization integral in 6 ms. See `10-exact-surface-integration.md` |
+| Does a learner see it? | **Yes.** D8 shows this preset's slanting side, and its total, as unresolved, with the engine's explanation |
 
-The engine's own message: *"the cubature reached its tolerance (≈ −1.57080), but the budget of 1,500,000
-evaluations ran out before a uniform refinement could confirm it."* Its adaptive estimate agrees with SymPy to
-every digit it prints, with the sign carried by the face's `reversed` flag.
+### 3 and 4 — cone, F = (xy, yz, zx), the slanting side (and its total)
 
-**These cases are conservative, not wrong.** The engine declines to publish a number it has not confirmed by a
-second, independent method. That is the behaviour the design asks for.
+| | |
+|---|---|
+| Exact input | F = (xy, yz, zx) |
+| Parameterization | as above |
+| Orientation | as above: `reversed` |
+| Independent reference | **+π/4 = +0.7853981633974483** (SymPy; confirmed by the divergence theorem) |
+| Computed approximation | **+0.785398**, agreeing to every digit printed |
+| Why confirmation fails | as above |
+| Exact computation supported? | **Not today. Demonstrated as feasible** — exact in 2 ms through the existing engine |
+| Does a learner see it? | **Yes**, on D8, as unresolved with its explanation |
 
-### Raising the budget does not fix it
+### What was measured about the budget
 
-Measured, at R = h = 1, F = (x², y², z²):
+At R = h = 1, F = (x², y², z²):
 
-| Budget | Result | Time |
+| Budget (evaluations) | Result | Time |
 |---|---|---|
 | 1,500,000 (the default) | unresolved | 4.9 s |
 | 4,000,000 | unresolved | 18.8 s |
 | 10,000,000 | unresolved | 51.2 s |
 | 30,000,000 | unresolved | 207.9 s |
 
-Twenty times the budget and three and a half minutes still does not confirm it. The instruction not to raise
-budgets costs nothing here: **there is no budget at which this resolves.**
+Four points, each unresolved, with the time growing roughly in proportion to the budget. **That is the whole
+of what was established.** It shows that raising the budget within any time a learner would wait does not help;
+it does not show that no finite budget would, and no such claim is made.
 
-### It is not the apex
+Two further facts bear on the cause, and neither depends on the budget:
 
-The cone's tip is a singular point of the parameterization, which was the obvious suspect. It is not the cause.
-Integrating away from it:
+- **It is not the apex.** Integrating from u = 0.001, 0.01 and 0.1 — away from the singular point of the
+  parameterization — is still unresolved.
+- **It is the degree of the integrand.** On the same surface, F = (0, 0, 1) confirms (approx, 3.141593) and
+  F = (x, y, z) is exact (0). Both quadratic fields are unresolved. The flat top face of the same cone, whose
+  integrand is linear in u, confirms with every field tried.
 
-| u from | Result |
+### 5 — potential not found: the vortex
+
+| | |
 |---|---|
-| 0 (the apex) | unresolved |
-| 0.001 | unresolved |
-| 0.01 | unresolved |
-| 0.1 | unresolved |
+| Exact input | F = (−y, x)/(x² + y²) on the plane without the origin |
+| Reference | **No single-valued potential exists** on that domain |
+| Why | Correct mathematics, not a limitation. This is the standard example of a closed field that is not exact, and it is the point of the example on D3 |
+| Exact computation supported? | Not applicable: there is nothing to find |
+| Does a learner see it? | Yes, and D3 explains why there is none |
 
-### What it actually is: the degree of the integrand
+### 6 — potential not found: the inverse-distance field
 
-Holding the surface fixed and varying only the field:
-
-| Field on the slanting side | Result |
+| | |
 |---|---|
-| F = (0, 0, 1) | approx, 3.141593 |
-| F = (x, y, z) | **exact**, 0 |
-| F = (x², y², z²) | unresolved |
-| F = (xy, yz, zx) | unresolved |
+| Exact input | F = (x, y)/(x² + y²) |
+| Reference | A potential **does** exist: ln(x² + y²)/2, on the whole domain |
+| Why | The engine's exact arithmetic is built over K = Q(√2, √3)[π] and has no logarithm, so it cannot express the answer. It declines rather than approximating |
+| Exact computation supported? | No, and not proposed: adding logarithms is a different piece of work from the one in `10-exact-surface-integration.md` |
+| Does a learner see it? | Yes — and **D3 states the potential in words and names it**, so the page is not misleading |
 
-Constant and linear fields confirm. Quadratic fields do not. On the slanting side a quadratic field produces an
-integrand of degree three in u multiplied by a cubic trigonometric polynomial in v. The adaptive scheme reaches
-the answer by concentrating its points; the confirmation step refines the whole rectangle uniformly and must
-match the same tolerance, which in two dimensions is out of reach for an integrand of that degree at any budget
-worth spending.
+**A labelling point.** Cases 5 and 6 produce the same engine message — *"the first component could not be
+integrated with respect to x here"* — and mean opposite things: in one there is nothing to find, in the other
+there is something the engine cannot write down. The sentence is true in both and claims neither, so nothing
+published is wrong, but only each page's own prose separates them.
 
-The flat top face of the same cone, with the same fields, confirms every time: its integrand is linear in u.
+### 7 — unresolved antiderivative
 
-### What should be done, and what was not done
+| | |
+|---|---|
+| Exact input | x/(x² + y²), integrated with respect to x |
+| Reference | ln(x² + y²)/2 |
+| Why | Same scope limit as case 6: no logarithms in the exact arithmetic |
+| Exact computation supported? | No |
+| Does a learner see it? | Yes, as an unresolved step, with the reason given |
 
-The right fix is **not** more evaluations and **not** a looser tolerance. It is that surface integrals have no
-exact path at all. Every flux in the table above came back `approx` rather than `exact`, including the flat
-top, whose integrand is a polynomial of low degree with an elementary answer. The only exact result in the
-table is the one the zero-decision procedure caught.
+### 8 — Green's area integral, the vortex inside a disc
 
-These integrands are polynomials in u times trigonometric polynomials in v, over a rectangle. That family has a
-closed form by elementary means, and an exact path for it would turn cases 1–4 from unresolved into exact —
-not confirmed numerically, but *known*.
+| | |
+|---|---|
+| Exact input | the vortex field, over a disc containing the origin |
+| Reference | Not applicable: Green's hypotheses fail, because the field is undefined at an interior point |
+| Why | The engine refuses to compare the two sides. Correct by design — D4 exists partly to show that the two sides of a theorem must not be compared when its hypotheses do not hold |
+| Exact computation supported? | Not applicable |
+| Does a learner see it? | Yes, with the hypothesis failure named |
 
-That is new mathematical capability in the engine, not hardening, so it was not built here. It is recommended
-as a scoped piece of work in `08-report.md`, with the warning that it touches every surface integral in the
-lab and so needs its own verification pass and its own planted errors.
+## Mathematical errors versus conservative unresolved results
 
-## The potentials (cases 5 and 6)
+**None of the eight is a mathematical error.** Every one is the engine declining to assert something it has
+not established:
 
-These two are reported identically and mean opposite things.
+| Kind | Cases | What it means |
+|---|---|---|
+| Correct mathematics, correctly reported | 5, 8 | There is genuinely nothing to compute or compare |
+| A stated scope limit of the exact arithmetic | 6, 7 | The answer exists and is known; the engine cannot express it |
+| Conservative: right answer, unconfirmed | 1–4 | The estimate matches an independent reference to every digit printed, and is withheld because the confirmation step did not complete |
 
-- **The vortex**, F = (−y, x)/(x² + y²): there is genuinely no single-valued potential on its domain, the plane
-  without the origin. The engine is right, and this is the point of the example rather than a shortcoming.
-- **The inverse-distance field**, F = (x, y)/(x² + y²): a potential *does* exist, ln(x² + y²)/2, on the whole of
-  its domain. The engine cannot express it, because its exact arithmetic is built over K = Q(√2, √3)[π] and has
-  no logarithm.
+In cases 1–4 the engine's unpublished estimate was checked against SymPy and, separately, against the
+divergence theorem. The numbers are right. What is missing is the engine's own confirmation of them, and that
+is the thing it will not pretend to have.
 
-The engine returns the same sentence for both — *"the first component could not be integrated with respect to x
-here"*. That sentence is true in both cases and, importantly, does **not** claim that no potential exists; the
-distinction is carried by each page's own words, and D3 says plainly that the inverse-distance field has a
-potential and names it. So nothing published is wrong.
+## The named-case reporting is kept
 
-It is still worth recording that one engine message covers two situations of opposite mathematical meaning, and
-that only the surrounding prose separates them. A reader who met the message without the prose could take
-"could not be integrated" for "there is none".
-
-## The antiderivative (case 7)
-
-x/(x² + y²) integrated in x is ln(x² + y²)/2. Same limit as case 6: no logarithms in the exact arithmetic. The
-engine declines instead of approximating, which is correct.
-
-## Green's area integral (case 8)
-
-The vortex inside a disc fails Green's hypotheses, because the field is undefined at the origin, which is inside
-the region. The engine does not compare the two sides. That is the explorer working as intended: D4 exists partly
-to show that the two sides of a theorem must not be compared when its hypotheses do not hold.
-
-## Conclusion
-
-Of the eight, **two are correct mathematics reported correctly** (5 and 8), **two are a stated scope limit of the
-exact arithmetic** (6 and 7), and **four are two instances of one real limitation** (1–4): the confirmation step
-cannot confirm a quadratic field's flux through a slanted surface, at any budget.
-
-None of the eight is a wrong answer, and in the four that matter the engine's unpublished estimate agrees with
-an independent SymPy computation to every digit it prints. The language the pages use around them was reviewed
-and nothing was found that overstates what has been established.
+`Checker.unresolved` records each case's detail and `finish()` prints every one by name. Before 4A.0 the
+checker counted them and discarded which they were, so a report could say `unresolved divergence face: 2`
+without naming either. That improvement stays.

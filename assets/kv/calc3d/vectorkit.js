@@ -98,22 +98,28 @@ export const textOf = (e) => S.text(e);
 // happening without being a live region.
 export function vectorJobs({ status, cancel, onDone }) {
   let started = 0, slowTimer = 0, req = 0;
+  // 4A.0: while a new calculation runs, the readouts still show the previous settings' numbers. The 3D view is
+  // left alone - blanking it on every change makes the page worse to use - but the readouts are marked, so a
+  // stale number is never read as the answer to what was just asked.
+  const stale = (on) => {
+    for (const dl of document.querySelectorAll('.c3-readouts')) dl.toggleAttribute('data-c3-stale', on);
+  };
   const busy = (on) => {
     if (cancel) {
       if (!on && document.activeElement === cancel && status) { status.tabIndex = -1; status.focus({ preventScroll: true }); }
       cancel.hidden = !on;
     }
     document.documentElement.toggleAttribute('data-c3-busy', on);
-    if (!on) clearTimeout(slowTimer);
+    if (!on) { clearTimeout(slowTimer); stale(false); }
   };
   const runner = jobRunner(new URL('./vector-worker.js', import.meta.url), runVectorJob, {
     onDone: (out) => {
-      busy(false); setText(status, '');
+      busy(false); stale(false); setText(status, '');
       const by = {};
       for (const it of out.items) by[it.key] = it.result;
       onDone(by, { cancelled: false });
     },
-    onError: (m) => { busy(false); setText(status, `The calculation failed: ${m}`); announce(`The calculation failed: ${m}`); onDone({}, { failed: m }); },
+    onError: (m) => { busy(false); stale(false); setText(status, `The calculation failed: ${m}`); announce(`The calculation failed: ${m}`); onDone({}, { failed: m }); },
     onProgress: (p) => {
       const secs = ((performance.now() - started) / 1000).toFixed(1);
       setText(status, `Calculating${p.of > 1 ? ` (${p.item + 1} of ${p.of})` : ''}: ${p.phase} (${secs} s).`);
@@ -121,18 +127,26 @@ export function vectorJobs({ status, cancel, onDone }) {
   });
   if (cancel) {
     cancel.addEventListener('click', () => {
-      req++; runner.cancel(); busy(false);
+      req++; runner.cancel(); busy(false); stale(false);
       const t = 'Cancelled. Nothing was computed for these settings; change a setting or choose an example to start again.';
       setText(status, t); announce(t); onDone({}, { cancelled: true });
     });
   }
-  return {
+  const api = {
     run(items) {
-      req++; started = performance.now(); busy(true); setText(status, 'Calculating…'); runner.request({ items });
+      req++; started = performance.now(); busy(true); stale(true); setText(status, 'Calculating…'); runner.request({ items });
       clearTimeout(slowTimer);
       slowTimer = setTimeout(() => { if (document.documentElement.hasAttribute('data-c3-busy')) announce('Still calculating. The Cancel button stops the calculation.'); }, 1500);
     },
     get usingWorker() { return runner.usingWorker; },
-    cancel() { req++; runner.cancel(); busy(false); },
+    // 4A.0 regression tests watch these: that a supersede normally frees the worker by asking it to stop, and
+    // that rapid interaction does not churn through workers.
+    get spawns() { return runner.spawns; },
+    get terminations() { return runner.terminations; },
+    get sent() { return runner.sent; },
+    cancel() { req++; runner.cancel(); busy(false); stale(false); },
   };
+  // Read by the browser tests, as window.kvView3d is (explorer.js). It changes nothing on its own.
+  if (typeof window !== 'undefined') window.kvJobs = api;
+  return api;
 }
