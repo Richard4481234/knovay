@@ -262,13 +262,14 @@ async function checkPageInner(p, ctx, { canvas = false } = {}) {
   await idle(doc, 60000, 450);
   r.loadTasks = taskLog.since(tStart);
   const v = viewOf(w);
+  const geometry = watchGeometry(v);
   r.drawnWith = p.kind === 'activity' ? 'a guided activity (its simulation draws in SVG)'
     : p.flat ? 'a flat map (SVG)'
       : v ? (v.isFallback ? 'Canvas (simpler drawing)' : `WebGL (${v.backend})`) : 'no 3D view found';
 
   if (canvas) {
     r.turn = await turnAndZoom(w, ctx);
-    r.meshes = meshComplexity(v);
+    r.meshes = meshComplexity(v, geometry);
     r.errors = errs.slice(0, 5);
     return r;
   }
@@ -327,7 +328,7 @@ async function checkPageInner(p, ctx, { canvas = false } = {}) {
 
   await sleep(300);
   r.fit = overflowOf(doc);
-  r.meshes = meshComplexity(v);
+  r.meshes = meshComplexity(v, geometry);
   r.reset = (p.flat || p.kind === 'activity') ? { status: 'n/a' } : await graphicsReset(w, doc, ctx);
 
   const mem = () => (w.performance && w.performance.memory ? r0(w.performance.memory.usedJSHeapSize / 1048576) : null);
@@ -345,18 +346,42 @@ async function checkPageInner(p, ctx, { canvas = false } = {}) {
 }
 
 /**
- * How much geometry the view is drawing. 3D shipped with the Canvas fallback building six times the triangles it
- * should, because the page asked the drawing profile for a key that does not exist; 736 browser tests passed
- * throughout, because none of them looked at this.
+ * Watch how much geometry a page actually builds.
+ *
+ * 3D shipped with the Canvas fallback building six times the geometry it should, because the page asked the
+ * drawing profile for a key that does not exist and silently got its own default instead. The view's own stats
+ * cannot show this: they count frames, not vertices, and the profile only says what the page was *meant* to
+ * use. The only way to see it is to watch what the page hands the view, which is what this does.
+ *
+ * Call it once after the view exists; read the counter after the page has drawn its examples.
  */
-export function meshComplexity(v) {
-  if (!v || !v.stats) return null;
+export function watchGeometry(v) {
+  const seen = { calls: 0, maxVertices: 0, totalVertices: 0 };
+  if (!v || typeof v.set !== 'function') return seen;
+  const orig = v.set.bind(v);
+  try {
+    v.set = (oid, obj, opts) => {
+      const n = obj && obj.positions ? obj.positions.length / 3 : 0;
+      seen.calls += 1;
+      seen.totalVertices += n;
+      if (n > seen.maxVertices) seen.maxVertices = n;
+      return orig(oid, obj, opts);
+    };
+  } catch (e) { /* the view is frozen here: the counter stays at zero and is reported as unknown */ }
+  return seen;
+}
+
+/** What the view says it is drawing with, beside what the page actually built. */
+export function meshComplexity(v, seen) {
+  if (!v) return null;
   return {
     fallback: !!v.isFallback,
-    triangles: v.stats.triangles != null ? v.stats.triangles : null,
-    vertices: v.stats.vertices != null ? v.stats.vertices : null,
-    surfaceSteps: v.detail && v.detail.surface != null ? v.detail.surface : null,
-    lines: v.detail ? !!v.detail.lines : null,
+    backend: v.backend || null,
+    profileSurface: v.detail && v.detail.surface != null ? v.detail.surface : null,
+    profileLines: v.detail ? !!v.detail.lines : null,
+    builtCalls: seen ? seen.calls : null,
+    builtMaxVertices: seen ? seen.maxVertices : null,
+    builtTotalVertices: seen ? seen.totalVertices : null,
   };
 }
 
