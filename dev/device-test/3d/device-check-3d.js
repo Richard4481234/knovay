@@ -423,11 +423,16 @@ function closeTry(focus) {
   if (btn) { btn.textContent = 'Open it here'; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus(); }
 }
 $('#route').addEventListener('click', (e) => { const b = e.target.closest('[data-try]'); if (b) tryHere(b); });
-const KEY = 'kv-device-check-3c1';
+// 4A.0: this kit was copied from the 3C kit and kept its storage key, so running one silently overwrote the
+// other's saved results and answers on the same device. The key is now its own. Anything saved under the old,
+// shared key is still read when nothing has been saved under this one yet, so no answer already given is lost;
+// it is never written back there.
+const KEY = 'kv-device-check-3d1';
+const LEGACY_KEY = 'kv-device-check-3c1';
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ results, form: Object.fromEntries(new FormData($('#sheet'))) })); } catch (e) { /* storage may be unavailable */ } }
 function restore() {
   try {
-    const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d) return;
+    const d = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY) || 'null'); if (!d) return;
     if (!results.length) { results.push(...(d.results || [])); render(); }
     for (const [k, v] of Object.entries(d.form || {})) { const el = document.querySelector(`[name="${k}"][value="${CSS.escape(v)}"]`) || document.querySelector(`[name="${k}"]:not([type=radio])`); if (el) { if (el.type === 'radio') el.checked = true; else el.value = v; } }
   } catch (e) { /* nothing saved */ }

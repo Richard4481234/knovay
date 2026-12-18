@@ -1,0 +1,350 @@
+{
+  "generated": "2026-12-18",
+  "source": {
+    "3C": "docs/m3/3c/07-human-review-worksheet.md",
+    "3D": "docs/m3/3d/16-human-review-worksheet.md"
+  },
+  "pages": [
+    {
+      "id": "C1",
+      "title": "Double integrals as volume",
+      "milestone": "3C",
+      "steps": [
+        {
+          "do": "Open the page (first example: x² + y² over [0, 2]², 4 × 4 columns, midpoints)",
+          "expect": "Riemann sum 21/2; integral 32/3, labelled Exact; difference −1/6 (exact)"
+        },
+        {
+          "do": "Choose \"A plane: 6 − x − 2y\"",
+          "expect": "Sum 8, integral 8, difference \"0 exactly\""
+        },
+        {
+          "do": "Choose 1 × 1 columns, then the lower-left corners",
+          "expect": "The sum changes; the integral does not"
+        }
+      ],
+      "working": "- Midpoints at 0.25, 0.75, 1.25, 1.75: Σ x² = 5.25 per row. So Σ (x² + y²) over the 16 points is 4 · 5.25 + 4 · 5.25\n= 42, and the sum is 42 · ¼ = 21/2.\n- ∫₀² ∫₀² (x² + y²) dy dx = 2 · (8/3 · 2) = 32/3, and 21/2 − 32/3 = −1/6.\n- The plane: ∫₀² ∫₀¹ (6 − x − 2y) dy dx = ∫₀² (5 − x) dx = 8. A plane's value at a rectangle's midpoint is its average\nover the rectangle, so every midpoint sum is exact."
+    },
+    {
+      "id": "C2",
+      "title": "Iterated integrals and the order of integration",
+      "milestone": "3C",
+      "steps": [
+        {
+          "do": "Open the page (xy between y = x² and y = x)",
+          "expect": "dy dx: 1/24, Exact; dx dy (x from y to √y): ≈ 0.041666667 with a certified bound; \"The same region\""
+        },
+        {
+          "do": "Choose \"A mistake: swapping the letters\"",
+          "expect": "\"Different regions\", with a point inside one description and not the other"
+        },
+        {
+          "do": "Choose \"Fubini's counterexample\"",
+          "expect": "dy dx: Not computed, with the reason (f undefined at the corner); the box with π/4 and −π/4"
+        }
+      ],
+      "working": "- ∫₀¹ ∫_{x²}^{x} xy dy dx = ∫₀¹ x(x² − x⁴)/2 dx = ½(¼ − ⅙) = 1/24.\n- With x inside, y ≤ x ≤ √y: ∫₀¹ y(y − y²)/2 dy = ½(⅓ − ¼) = 1/24.\n- The swapped letters (x from y² to y) describe the mirror image in the line y = x, a different region.\n- Fubini: ∂/∂y [y/(x² + y²)] = (x² − y²)/(x² + y²)², so the inner integral is 1/(1 + x²), and ∫₀¹ dx/(1 + x²) = π/4.\nBy symmetry the other order gives −π/4. ∬|f| = ∞, so neither Fubini nor Tonelli applies."
+    },
+    {
+      "id": "C3",
+      "title": "Double integrals in polar coordinates",
+      "milestone": "3C",
+      "steps": [
+        {
+          "do": "Open the page (the unit disc, f = 1)",
+          "expect": "π, Exact; without r: 2π; the Cartesian description ≈ 3.1415927"
+        },
+        {
+          "do": "Choose \"Cardioid\"",
+          "expect": "3π/2, Exact"
+        },
+        {
+          "do": "Look at the cell description (8 × 8 grid, 6th ring, 2nd wedge)",
+          "expect": "r from 0.625 to 0.75: area ≈ 0.0675, ratio to Δr Δθ 0.6875"
+        }
+      ],
+      "working": "- ∫₀^{2π} ∫₀¹ r dr dθ = π; without r, ∫₀^{2π} ∫₀¹ dr dθ = 2π (the area of the unwrapped rectangle).\n- ½ ∫₀^{2π} (1 + cos θ)² dθ = ½(2π + 0 + π) = 3π/2.\n- The cell: (r + Δr/2) Δr Δθ = 0.6875 · 0.125 · π/4 ≈ 0.0675, and its ratio to Δr Δθ is r + Δr/2 = 0.6875."
+    },
+    {
+      "id": "C4",
+      "title": "Triple integrals",
+      "milestone": "3C",
+      "steps": [
+        {
+          "do": "Open the page (x over the tetrahedron x, y, z ≥ 0, x + y + z ≤ 1)",
+          "expect": "1/24; volume 1/6; the table of six orders, all 1/24"
+        },
+        {
+          "do": "Choose \"A wedge: z\"",
+          "expect": "\"All 6 orders give exactly 1/3\""
+        }
+      ],
+      "working": "- The tetrahedron's volume is 1/6, and its centroid has x̄ = 1/4, so ∭ x dV = 1/24.\n- The wedge 0 ≤ z ≤ y ≤ 1, 0 ≤ x ≤ 2: ∫₀² ∫₀¹ ∫₀^y z dz dy dx = 2 ∫₀¹ y²/2 dy = 1/3."
+    },
+    {
+      "id": "C5",
+      "title": "Cylindrical and spherical integrals",
+      "milestone": "3C",
+      "steps": [
+        {
+          "do": "Open the page (the cylinder r ≤ 1, 0 ≤ z ≤ 2)",
+          "expect": "2π, Exact; without the factor: 4π"
+        },
+        {
+          "do": "Choose \"Ice-cream cone\"",
+          "expect": "16π/3 − 8√3π/3 ≈ 2.2447659, Exact; the same solid in cylindrical coordinates ≈ 2.2447659, with a certified bound"
+        }
+      ],
+      "working": "- ∫₀^{2π} ∫₀¹ ∫₀² r dz dr dθ = 2π · ½ · 2 = 2π; without r, 2π · 1 · 2 = 4π.\n- ∫₀^{2π} ∫₀^{π/6} ∫₀² ρ² sin φ dρ dφ dθ = 2π · (1 − cos π/6) · 8/3 = (16π/3)(1 − √3/2) = (16 − 8√3)π/3."
+    },
+    {
+      "id": "C6",
+      "title": "The Jacobian and changes of variables",
+      "milestone": "3C",
+      "steps": [
+        {
+          "do": "Open the page (polar coordinates, (u₀, v₀) = (1/2, π/4))",
+          "expect": "det J = 1/2; \"det J ≥ 0 on D (proved), and it is 0 somewhere\"; ∬ \\|det J\\| = π"
+        },
+        {
+          "do": "Choose \"A linear map\"",
+          "expect": "det J = 5; the shrinking squares' ratio near 5; a link to Linearia's determinant lab"
+        },
+        {
+          "do": "Choose \"A fold: (u, v²)\"",
+          "expect": "det J takes both signs; an overlap found; ∬ \\|det J\\| = 4; the direct integral 2, \"a ratio of 2\""
+        },
+        {
+          "do": "Choose \"Singular, no fold: (u³, v)\"",
+          "expect": "≥ 0 with zeros: \"singular points but does not fold\""
+        }
+      ],
+      "working": "- Polar: x = u cos v, y = u sin v, so det J = u cos² v + u sin² v = u, which is 1/2 at the point.\n- The linear map (2u + v, u + 3v): det J = 2·3 − 1·1 = 5.\n- The fold (u, v²) on [−1, 1]²: det J = 2v.\n- ∫₋₁¹ ∫₋₁¹ |2v| dv du = 2 · 2 = 4.\n- T(D) = [−1, 1] × [0, 1] has area 2: every point of it has two preimages, (u, ±√y).\n- (u³, v): det J = 3u² ≥ 0, zero on u = 0, and u ↦ u³ is one-to-one: singular, no fold."
+    },
+    {
+      "id": "C7",
+      "title": "Volume, mass and centre of mass",
+      "milestone": "3C",
+      "steps": [
+        {
+          "do": "Open the page (the half disc, density 1)",
+          "expect": "Centre (0, 4/(3π)) ≈ (0, 0.42441); the symmetry statement for x ↦ −x"
+        },
+        {
+          "do": "Choose \"Half ball\"",
+          "expect": "z̄ = 3/8"
+        },
+        {
+          "do": "Choose \"Triangle, density x\"",
+          "expect": "(3/4, 3/8); no symmetry statement"
+        }
+      ],
+      "working": "- Half disc: mass π/2; ∫₀^π ∫₀¹ (r sin θ) r dr dθ = ⅓ · 2 = 2/3, so ȳ = (2/3)/(π/2) = 4/(3π).\n- Half ball: volume 2π/3; ∭ z dV = ∫₀^{2π} ∫₀^{π/2} ∫₀¹ ρ cos φ · ρ² sin φ dρ dφ dθ = 2π · ½ · ¼ = π/4, so\nz̄ = (π/4)/(2π/3) = 3/8.\n- The triangle 0 ≤ y ≤ x ≤ 1, density x:\n- the mass is ∫₀¹ x · x dx = 1/3;\n- ∬ x · x dA = ∫₀¹ x³ dx = 1/4, so x̄ = 3/4;\n- ∬ y · x dA = ∫₀¹ x · x²/2 dx = 1/8, so ȳ = 3/8."
+    },
+    {
+      "id": "D1",
+      "title": "Vector fields, divergence and curl",
+      "milestone": "3D",
+      "steps": [
+        {
+          "do": "Open the page (first example: rotation, F = (−y, x))",
+          "expect": "div F = 0 everywhere, **proved exactly**; curl F = 2; the flow line through the probe closes"
+        },
+        {
+          "do": "Choose \"Shear flow\"",
+          "expect": "curl F = −1, div F = 0 everywhere, and the flow lines are **straight**"
+        },
+        {
+          "do": "Choose \"Singular vortex\"",
+          "expect": "curl 0, proved exactly and not sampled; the domain says the origin is missing"
+        }
+      ],
+      "working": "- Rotation (−y, x): J = [[0, −1], [1, 0]], so div = 0 and curl = ∂Q/∂x − ∂P/∂y = 1 − (−1) = 2.\n- Shear (y, 0): J = [[0, 1], [0, 0]], div = 0, curl = 0 − 1 = −1. Straight flow lines with nonzero curl is the whole\npoint of the example: curl is not \"does the flow go round\".\n- Vortex (−y, x)/(x² + y²): Q = x/(x²+y²), ∂Q/∂x = (y² − x²)/(x²+y²)²; P = −y/(x²+y²), ∂P/∂y = (y² − x²)/(x²+y²)².\nThe difference is **identically** 0 on the domain, which is the plane without the origin."
+    },
+    {
+      "id": "D2",
+      "title": "Line integrals and work",
+      "milestone": "3D",
+      "steps": [
+        {
+          "do": "Open the page (work of (−y, x, 0) round the unit circle)",
+          "expect": "2π, exact"
+        },
+        {
+          "do": "Press \"Reverse the path\"",
+          "expect": "−2π; the arc length unchanged at 2π"
+        },
+        {
+          "do": "Press \"Twice as fast\"",
+          "expect": "Both integrals unchanged"
+        }
+      ],
+      "working": "- ∮ (−y, x) · dr on r = (cos t, sin t): the integrand is sin²t + cos²t = 1, so the work is 2π.\n- Reversing negates ∫ F · dr and leaves ∫ f ds alone, because ‖r′‖ is a length.\n- r(2t) on half the interval is the same curve: both integrals are geometric, not parametric."
+    },
+    {
+      "id": "D3",
+      "title": "Conservative fields and potentials",
+      "milestone": "3D",
+      "steps": [
+        {
+          "do": "Open the page (a gradient field)",
+          "expect": "curl 0; a potential **found and verified**; paths A and B give the same work"
+        },
+        {
+          "do": "Choose \"The vortex: curl 0, loop 2π\"",
+          "expect": "curl 0 proved; the origin marked as missing; A and B differ; the loop gives 2π"
+        },
+        {
+          "do": "Type a wrong potential of your own",
+          "expect": "“Not a potential for this field”, with how it was decided"
+        }
+      ],
+      "working": "- Vortex: along an arc of radius r from angle 0 to θ the work is θ — the change in polar angle, independent of r.\nGoing the other way round gives θ − 2π. The two routes differ by exactly 2π, which is the loop round the hole.\n- Zero curl gives a potential only on a region with no holes; the plane minus a point has one."
+    },
+    {
+      "id": "D4",
+      "title": "Green's theorem",
+      "milestone": "3D",
+      "steps": [
+        {
+          "do": "Open the page (rotation over the unit disc)",
+          "expect": "Both sides 2π; \"agree\", with the sentence that this is not a proof"
+        },
+        {
+          "do": "Choose \"A polynomial over a triangle\"",
+          "expect": "Both sides 1/6"
+        },
+        {
+          "do": "Choose \"The vortex inside a disc\"",
+          "expect": "The hypotheses **do not** apply; the two sides are not compared"
+        }
+      ],
+      "working": "- Rotation over the unit disc: curl = 2, so the area side is 2 · π = 2π; the boundary side is the circle's 2π.\n- The vortex is not defined at the origin, which is inside the disc, so Green's theorem does not apply there. The\nboundary integral is still 2π and the area integral of the curl is still 0 — the theorem is not violated, it\nsimply does not apply."
+    },
+    {
+      "id": "D5",
+      "title": "Parametric surfaces",
+      "milestone": "3D",
+      "steps": [
+        {
+          "do": "Open the page (the unit sphere at u = π/3, v = π/4)",
+          "expect": "‖r_u × r_v‖ = **√3/2**; the point (√6/4, √6/4, 1/2); ∬ 1 dS ≈ 12.56637"
+        },
+        {
+          "do": "Make the small rectangle as small as it goes",
+          "expect": "The measured patch and the prediction agree to three figures"
+        },
+        {
+          "do": "Set u₀ = 0 (the pole)",
+          "expect": "\"No: r_u × r_v vanishes here\", **and** that whether the surface has a corner is a separate question"
+        },
+        {
+          "do": "Choose \"A cylinder covered twice\"",
+          "expect": "The area is 8π: twice the cylinder's 4π"
+        }
+      ],
+      "working": "- Sphere r = (sin u cos v, sin u sin v, cos u): ‖r_u × r_v‖ = sin u, which at u = π/3 is √3/2. The point is\n(sin(π/3)cos(π/4), sin(π/3)sin(π/4), cos(π/3)) = (√6/4, √6/4, 1/2).\n- ∬ sin u du dv over [0, π] × [0, 2π] = 2 · 2π = 4π ≈ 12.566371.\n- The prediction is first order in the rectangle's side, so the relative error falls like h². At h = 0.05 on the\nsphere it is about 1.0 × 10⁻⁴, which is three figures, not four — the page says \"three figures\" for that reason.\n- A cylinder with v running twice as far is covered twice, and ∬ 1 dS counts what is covered."
+    },
+    {
+      "id": "D6",
+      "title": "Surface integrals and flux",
+      "milestone": "3D",
+      "steps": [
+        {
+          "do": "Open the page (flux of (x, y, z) out of the unit sphere)",
+          "expect": "≈ 12.56637, i.e. 4π"
+        },
+        {
+          "do": "Tick \"Turn the surface the other way out\"",
+          "expect": "−4π; and ∬ ‖F‖ dS unchanged at 4π"
+        },
+        {
+          "do": "Choose \"A field tangent to the cylinder\"",
+          "expect": "**0, exact**, and ∬ ‖F‖ dS not zero"
+        },
+        {
+          "do": "Choose \"A field that cancels\"",
+          "expect": "0 to the accuracy of the estimate, with the top of the sphere bright and the bottom red"
+        },
+        {
+          "do": "Choose \"Through a cone\"",
+          "expect": "π — the area of the cone's shadow, not of the cone"
+        }
+      ],
+      "working": "- Out of the unit sphere, F = (x, y, z) = r, so F · n = 1 and the flux is the area, 4π. (Three times the volume\n4π/3, as the divergence theorem would give with div F = 3.)\n- (−y, x, 0) on the cylinder is tangent everywhere, so nothing crosses: every patch contributes exactly 0.\n- (0, 0, 1) through the closed sphere: the top half gives +π and the bottom −π. Zero, for a different reason.\n- (0, 0, 1) through the cone z = √(x²+y²), 0 ≤ r ≤ 1: F · (r_u × r_v) = u, and ∬ u du dv = π. The cone's own area is\nπ√2."
+    },
+    {
+      "id": "D7",
+      "title": "Stokes' theorem",
+      "milestone": "3D",
+      "steps": [
+        {
+          "do": "Open the page (rotation through the top half of a sphere)",
+          "expect": "Both sides ≈ 6.283185 = 2π; \"agree\""
+        },
+        {
+          "do": "Choose the flat disc, the paraboloid and the cone in turn",
+          "expect": "**2π every time**"
+        },
+        {
+          "do": "Read the edge list",
+          "expect": "One edge is a single point (the pole); two are a seam; one is the equator, carrying all 2π"
+        },
+        {
+          "do": "Choose \"A whole sphere\"",
+          "expect": "No boundary at all; both sides 0, with a curl that is not 0"
+        },
+        {
+          "do": "Tick \"Turn the surface the other way out\"",
+          "expect": "Both sides −2π, still agreeing"
+        }
+      ],
+      "working": "- curl(−y, x, 0) = (0, 0, 2). Through any cap over the unit disc, ∬ (0,0,2) · dS = 2 × the area of the shadow on the\nxy-plane = 2π, whatever the cap. The boundary integral is the circle's 2π.\n- A closed surface has no boundary curve, so the right-hand side is 0, and therefore so is the left. The same follows\nfrom the divergence theorem, since div(curl F) = 0 identically."
+    },
+    {
+      "id": "D8",
+      "title": "The divergence theorem",
+      "milestone": "3D",
+      "steps": [
+        {
+          "do": "Open the page (F = (x, y, z) out of the unit ball)",
+          "expect": "div F = 3; both sides 4π"
+        },
+        {
+          "do": "Choose the cylinder",
+          "expect": "Three pieces; the side and the top carry the flux, the bottom none; both sides 6π"
+        },
+        {
+          "do": "Read which pieces were turned over",
+          "expect": "The top cap and the side already face out; the bottom cap is turned over"
+        },
+        {
+          "do": "Choose \"Zero as a sum of opposites\" over the box",
+          "expect": "Both sides 8 — the box's volume, since div F = 1"
+        },
+        {
+          "do": "Set the box's half-width to 2",
+          "expect": "Both sides 32"
+        }
+      ],
+      "working": "- Unit ball, div F = 3: ∭ 3 dV = 3 · 4π/3 = 4π, and ∯ F · dS = 4π as in D6.\n- Cylinder R = 1, h = 2: ∭ 3 dV = 3 · 2π = 6π. The side gives 4π (F · n = 1 on a perimeter 2π by height 2), the top\n2π (F · n = 2 over area π), the bottom 0 (F = (x, y, 0) there, tangent to the cap).\n- Box with F = (0, 0, z), div = 1: the flux is the volume. Half-width 1 and half-height 1 gives 2·2·2 = 8;\nhalf-width 2 gives 4·4·2 = 32.\n---"
+    }
+  ],
+  "questions": [
+    {
+      "milestone": "3C",
+      "title": "Overall",
+      "items": []
+    },
+    {
+      "milestone": "3D",
+      "title": "The four questions I would most like answered",
+      "items": [
+        "**Is anything said wrongly?** Not computed wrongly — said wrongly. The explanations are where a misunderstanding would hide, and no amount of SymPy would find it.",
+        "**D5's distinction** between a singular parameterization and a singular surface: is it put clearly enough that a student will not come away thinking the sphere has a point at the pole?",
+        "**D7's edge list**: does naming the four edges, including the ones that are nothing, help or distract?",
+        "**D8's outward flags**: the page says which pieces had to be turned over. Is that the right amount of machinery to show, or should it just be outward without comment?"
+      ]
+    }
+  ]
+}
