@@ -16,13 +16,13 @@ earlier report on the first half of the package; it is kept as the record of wha
 | [04-unresolved-cases.md](04-unresolved-cases.md) | All eight unresolved verification cases: input, orientation, reference value, why — with the signs reconciled |
 | [05-firestore-rules-how-to-send.md](05-firestore-rules-how-to-send.md) | How to send the production rules safely, and what never to send |
 | [06-harness-defects.md](06-harness-defects.md) | Defects found in the testing kit itself, including the one the first device run found |
-| [07-human-testing-status.md](07-human-testing-status.md) | What a person still has to do. Two desktop runs exist; no phone, no tablet, no answers yet |
+| [07-human-testing-status.md](07-human-testing-status.md) | What a person still has to do. One Windows laptop has been measured; no phone, no tablet, no answers yet |
 | [08-report.md](08-report.md) | The first report (17 December). Superseded in part by `12-report.md` |
 | [09-milestone-4a-spec.md](09-milestone-4a-spec.md) | The 4A specification as authorized. **Dormant** until 4A.1 is authorized separately |
 | [10-exact-surface-integration.md](10-exact-surface-integration.md) | The exact engine can already integrate the cone's flux: demonstrated, and deferred |
 | [11-what-each-check-measures.md](11-what-each-check-measures.md) | Which checks read drawn pixels, which read geometry or state, and what only a person can judge |
 | [12-report.md](12-report.md) | **The current report**: the calculation-lifecycle fix (29.7 s to 1.2 s), its tests, and everything above in summary |
-| [13-first-device-run.md](13-first-device-run.md) | 19 December: a Windows desktop, 17 passed, and one failure that was the check's fault |
+| [13-first-device-run.md](13-first-device-run.md) | 19 December: the dashboard's first run, on a Windows computer: 17 passed, and one failure that was the check's fault |
 
 There is no `03`: the visual and performance checks were first planned as two documents and written as one.
 
