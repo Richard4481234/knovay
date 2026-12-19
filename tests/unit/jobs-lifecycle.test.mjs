@@ -15,6 +15,22 @@ import { jobRunner, JOB_STATES } from '../../assets/kv/calc3d/jobs.js';
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
 /**
+ * Wait for something to become true, rather than for a fixed number of milliseconds.
+ * A loaded machine can take longer than any sleep short enough to keep the suite quick: CI failed on a 15 ms
+ * wait for a worker to be constructed. Polling keeps these tests about behaviour instead of about speed.
+ */
+async function until(predicate, { timeout = 2000, step = 5 } = {}) {
+  const t0 = Date.now();
+  for (;;) {
+    if (predicate()) return;
+    if (Date.now() - t0 > timeout) throw new Error(`timed out waiting for ${predicate}`);
+    await tick(step);
+  }
+}
+const madeOne = (made) => until(() => made.length > 0);
+const gotJob = (made, n = 1) => until(() => made.length > 0 && made[0].jobs.length >= n);
+
+/**
  * A worker that answers when told to, so a test decides exactly when a job finishes.
  * `mode` controls how it behaves: 'manual' waits to be released, 'deaf' never answers a cancel (a worker deep
  * inside one numerical step), 'prompt' answers a cancel at once.
@@ -73,7 +89,7 @@ test('a superseded job does not hold up the next one: the worker is let go', asy
     // graceMs 0: this stands for a job that has already been running a long time, as the 29.7-second case was
     const r = jobRunner('x', null, { onDone: (v, j) => done.push([v, j.id]), coalesceMs: 5, detachMs: 20, graceMs: 0 });
     r.request({ n: 1 });
-    await tick(15);
+    await gotJob(made);
     assert.equal(made.length, 1, 'the first job should be running');
 
     // supersede it; the stub never answers the request to stop, as a worker inside a numerical step cannot
@@ -96,7 +112,7 @@ test('a worker that can answer a cancel is reused, not terminated', async () => 
     const done = [];
     const r = jobRunner('x', null, { onDone: (v, j) => done.push([v, j.id]), coalesceMs: 5, detachMs: 200 });
     r.request({ n: 1 });
-    await tick(15);
+    await gotJob(made);
     r.request({ n: 2 });
     await tick(30); // well inside the detach deadline
 
@@ -115,7 +131,7 @@ test('a cancelled job that returns a result anyway is ignored', async () => {
     const done = []; const errs = [];
     const r = jobRunner('x', null, { onDone: (v, j) => done.push([v, j.id]), onError: (m) => errs.push(m), coalesceMs: 5, detachMs: 500 });
     r.request({ n: 1 });
-    await tick(15);
+    await gotJob(made);
     r.cancel();
     // the worker was terminated by cancel(), but a real one could still have a message in flight
     made[0].terminated = false;
@@ -132,7 +148,7 @@ test('an older job finishing after a newer one started is dropped', async () => 
     const done = [];
     const r = jobRunner('x', null, { onDone: (v, j) => done.push([v, j.id]), coalesceMs: 5, detachMs: 500 });
     r.request({ n: 1 });
-    await tick(15);
+    await gotJob(made);
     r.request({ n: 2 });
     await tick(20);
     made[0].say({ id: 1, result: 'stale' }); // the old job answers late
@@ -147,7 +163,7 @@ test('an error from a terminated job is not reported as the current calculation 
     const errs = [];
     const r = jobRunner('x', null, { onError: (m) => errs.push(m), coalesceMs: 5, detachMs: 20, graceMs: 0 });
     r.request({ n: 1 });
-    await tick(15);
+    await gotJob(made);
     r.request({ n: 2 });
     await tick(60);
     // the discarded worker raises after being let go; its handlers are gone, so nothing reaches the page
@@ -165,7 +181,7 @@ test('progress from a superseded job is not shown for the new one', async () => 
     const prog = [];
     const r = jobRunner('x', null, { onProgress: (p, j) => prog.push([p, j.id]), coalesceMs: 5, detachMs: 500 });
     r.request({ n: 1 });
-    await tick(15);
+    await gotJob(made);
     made[0].say({ id: 1, progress: 'first' });
     r.request({ n: 2 });
     await tick(10);
@@ -225,13 +241,13 @@ test('a failed job reports failed, and a cancelled one reports cancelled', async
     const c = collect();
     const r = jobRunner('x', null, { onState: c.on, onError: () => {}, coalesceMs: 5, detachMs: 100 });
     r.request({ n: 1 });
-    await tick(15);
+    await gotJob(made);
     made[0].say({ id: 1, error: 'boom' });
     await tick(5);
     assert.ok(c.seen.includes('failed:1'));
 
     r.request({ n: 2 });
-    await tick(15);
+    await madeOne(made);
     r.cancel();
     await tick(5);
     assert.ok(c.seen.includes('cancelled:2'));
@@ -244,13 +260,13 @@ test('every state the runner emits is one of the five it declares', async () => 
     const seen = new Set();
     const r = jobRunner('x', null, { onState: (s) => seen.add(s), onError: () => {}, coalesceMs: 5, detachMs: 20, graceMs: 0 });
     r.request({ n: 1 });
-    await tick(15);
+    await gotJob(made);
     r.request({ n: 2 });
     await tick(60);
     made[made.length - 1].finish('ok');
     await tick(5);
     r.request({ n: 3 });
-    await tick(15);
+    await tick(20);
     r.cancel();
     await tick(5);
     for (const s of seen) assert.ok(JOB_STATES.includes(s), `unexpected state ${s}`);
@@ -267,7 +283,7 @@ test('a page handler that throws does not break the runner', async () => {
       onDone: (v) => done.push(v), coalesceMs: 5, detachMs: 100,
     });
     r.request({ n: 1 });
-    await tick(15);
+    await gotJob(made);
     made[0].finish('ok');
     await tick(5);
     assert.deepEqual(done, ['ok']);
@@ -308,7 +324,7 @@ test('dispose lets the worker go and leaves no timer running', async () => {
     const done = [];
     const r = jobRunner('x', null, { onDone: (v) => done.push(v), coalesceMs: 5, detachMs: 50 });
     r.request({ n: 1 });
-    await tick(15);
+    await gotJob(made);
     r.dispose();
     assert.equal(made[0].terminated, true);
     assert.equal(r.busy, false);
@@ -323,7 +339,8 @@ test('repeated cancelling is safe and leaves nothing running', async () => {
     const r = jobRunner('x', null, { onError: () => {}, coalesceMs: 5, detachMs: 50 });
     for (let i = 0; i < 6; i += 1) {
       r.request({ n: i });
-      await tick(12);
+      await until(() => r.busy);
+      await tick(10);
       r.cancel();
       assert.equal(r.busy, false, 'cancel must leave nothing in flight');
     }
