@@ -28,8 +28,10 @@ There is no `03`: the visual and performance checks were first planned as two do
 
 ## Where it stands
 
-401 unit tests and 906 browser tests pass, and the mathematics verifies exactly as it did at the 2.5 release:
-5,865 exact and 890 floating-point comparisons, 0 failures, 63 of 63 planted errors caught.
+401 unit tests pass, and so does the browser suite: 907 tests in CI, across three viewports. A local run shows
+906 unless `npm run test:sdk-setup` has been run first, because one test needs the real Firebase SDK. The
+mathematics verifies exactly as it did at the 2.5 release: 5,865 exact and 890 floating-point comparisons,
+0 failures, 63 of 63 planted errors caught.
 
 The automated half of this package was reviewed and approved on 18 December. The final hardening that review
 asked for is done and reported in `12-report.md`, and awaits review. **The human-testing gate is still open**:

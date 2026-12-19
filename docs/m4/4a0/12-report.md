@@ -194,3 +194,23 @@ physical-device evidence for Calculo 3D remains one Windows laptop, from 3D.
 - Send the production Firestore rules, per `05-firestore-rules-how-to-send.md`.
 - Then approve or reject this package. **4A.1 stays dormant until you authorize it separately**, and nothing
   merges or deploys without your explicit word.
+
+## Added after this report, 19 December
+
+Three small things, none of which changes a figure above. They are recorded here so that the report you review
+is the current one.
+
+- **The device evidence was described wrongly, and is corrected.** `07-human-testing-status.md` and
+  `13-first-device-run.md` had called the dashboard's first run "a Windows desktop" and a second machine. The
+  exports do not support that: every result so far reports the same laptop configuration. Both files say what
+  was wrong. The statement in section 7 above, one Windows laptop, was right and stands.
+- **Two more checks in the performance suite could have skipped without saying so.** The rapid-taps check
+  skipped if a page offered fewer than two examples, and the main-thread check skipped if D6's surface field
+  was missing. Neither was skipping: both ran and passed. But either would have gone quiet, instead of failing,
+  on exactly the breakage it exists to notice. Both now fail. Proved by renaming the examples and the field:
+  four tests fail with the reason, where before they would have reported nothing. Section 5's statement about
+  cancellation checks was true as written; this closes the same gap for the other two.
+- **The Calculo 3D verification job's time limit in CI is raised from 30 minutes to 45.** The job took
+  16.5 minutes on one run and 28.5 on the next, with every step slower by the same factor on a slower runner.
+  Nothing about the verification changed between them. At 30, a correct branch was ninety seconds from failing
+  for running out of time. No check is weakened by this.

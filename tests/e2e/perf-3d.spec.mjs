@@ -140,7 +140,9 @@ for (const [id, slug] of [['D5', 'parametric-surfaces'], ['D6', 'surface-integra
 
     const chips = page.locator('#c3-presets .la-chip');
     const n = await chips.count();
-    test.skip(n < 2, 'this page has fewer than two examples');
+    // Not a skip: each of these three pages has several examples, so fewer than two means the examples have gone
+    // missing or been renamed, and a check that quietly stopped running would say nothing at all.
+    expect(n, `${id} offers ${n} example(s); the check needs at least two to tap in succession`).toBeGreaterThanOrEqual(2);
 
     const read = () => page.evaluate(() => ['#c3-int', '#c3-left', '#c3-right', '#c3-area', '#c3-A']
       .map((s) => (document.querySelector(s) || {}).textContent || '').join('|'));
@@ -168,7 +170,8 @@ test('D6: the page still answers while a heavy integral runs', async ({ page }) 
   await settled(page);
 
   const field = page.locator('#c3-x');
-  if (!(await field.count())) test.skip(true, 'this page has no free-text surface field');
+  // Not a skip, for the same reason: D6 has this field, and without it nothing here would be measured.
+  await expect(field, 'D6 has no surface field to type a heavy integral into').toHaveCount(1);
   await field.fill(HEAVY);
   await field.dispatchEvent('change');
   await busy(page);
