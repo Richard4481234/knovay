@@ -262,19 +262,23 @@ async function run(pages, { canvasToo }) {
   $('#stop').hidden = false;
   stopping = false;
 
+  // The Canvas pass is only meaningful for a page that has a 3D view to switch. Whether it has one is known
+  // for certain only after it has been measured once, so the pass is added then, not guessed at from the route:
+  // the first device run wasted a measurement on C6, which has no 3D view, and reported the result as a
+  // failure.
   const jobs = [];
-  for (const p of pages) {
-    jobs.push({ p, canvas: false });
-    if (canvasToo && p.kind === 'explorer' && !p.flat) jobs.push({ p, canvas: true });
-  }
+  for (const p of pages) jobs.push({ p, canvas: false });
 
   let done = 0;
   for (const job of jobs) {
     if (stopping) break;
-    $('#status').textContent = `Measuring ${job.p.id}${job.canvas ? ' (Canvas)' : ''} — ${done + 1} of ${jobs.length}. Please keep this tab in front.`;
+    $('#status').textContent = `Measuring ${job.p.id}${job.canvas ? ' (Canvas)' : ''} — ${done + 1} of ${jobs.length} so far. Please keep this tab in front.`;
     const r = await checkPage(job.p, ctx, { canvas: job.canvas });
     record(r);
     done += 1;
+    if (canvasToo && !job.canvas && r.hasView && job.p.kind === 'explorer') {
+      jobs.push({ p: job.p, canvas: true });
+    }
     renderResults(); tally(); save();
   }
 

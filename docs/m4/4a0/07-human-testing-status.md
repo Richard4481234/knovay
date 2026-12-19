@@ -9,8 +9,9 @@ results are recorded in a form that cannot be misread.
 
 | Item | Count | Status | Where it now lives |
 |---|---|---|---|
-| Physical-phone automatic benchmarks | 18 pages (+ 8 Canvas) | **untested** | Dashboard, section 3 |
+| Physical-phone automatic benchmarks | 18 pages (+ Canvas) | **untested** | Dashboard, section 3 |
 | Tablet benchmarks | 18 pages | **untested** | Same, when a device is available |
+| Desktop automatic benchmarks | 18 pages (+ 11 Canvas) | **done twice**, both Windows | `13-first-device-run.md` |
 | By-hand questions, 3C | 17 | **untested** | Dashboard, section 4 |
 | By-hand questions, 3D | 21 | **untested** | Dashboard, section 4 |
 | Mathematical review | 51 steps over 15 pages | **untested** | Dashboard, section 5 |
@@ -20,12 +21,19 @@ results are recorded in a form that cannot be misread.
 
 ## What was measured, and on what
 
-The only physical-device evidence that exists for Calculo 3D is **one Windows laptop with a real GPU**, from the
-3D.3 device-check run on 17 December 2026. Those measurements are preserved and the dashboard will carry them
-forward if you open it on that machine.
+Two machines, both desktops:
 
-They are not evidence about a phone, and the 3D brief's instruction not to generalize them has been kept
-throughout: no document in this milestone states a phone figure.
+| When | Machine | Result |
+|---|---|---|
+| 17 Dec 2026 | A Windows laptop with a discrete GPU | The 3D.3 run: every page passed |
+| 19 Dec 2026 | A Windows desktop, Chrome 156, Intel integrated graphics | 17 passed, 1 failure that was the check's fault, not the page's. `13-first-device-run.md` |
+
+**Neither is a phone or a tablet.** The gap that has stood since 3C is unchanged, and the 3D brief's
+instruction not to generalize desktop measurements to phones is kept: no document in this milestone states a
+phone figure.
+
+The second run's one useful warning: **C5 on the Canvas fallback measured 30.3 fps**, the slowest figure
+anywhere and sitting on the 30 fps target rather than above it. A phone without WebGL would be slower.
 
 ## What is needed to close each one
 

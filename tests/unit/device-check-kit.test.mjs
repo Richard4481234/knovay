@@ -217,3 +217,25 @@ test('the combined route covers both milestones in full', () => {
   assert.equal(ROUTE_3D.length, 11);
   assert.equal(ROUTE.length, 18);
 });
+
+// ---------------------------------------------------------------- the flat flags match the pages
+// The first physical device run reported C6 as failed on both renderers. C6 draws two SVG frames and has no
+// 3D view, but the route called it a 3D explorer, so the check waited thirty seconds for a frame that could
+// never come and called a working page broken. The runner now detects this rather than trusting the route,
+// and this test keeps the route honest as well, so the two cannot drift apart again.
+test('every route page marked flat really has no 3D view, and every other one has one', () => {
+  const root = new URL('../../', import.meta.url);
+  for (const p of ROUTE) {
+    if (p.kind !== 'explorer') continue;
+    let src = '';
+    for (const f of [`content/calculo-3d/${p.slug}.html`, `assets/kv/calc3d/${p.slug}.js`]) {
+      try { src += readFileSync(new URL(f, root), 'utf8'); } catch { /* a page may be html-only */ }
+    }
+    assert.ok(src.length, `found no source for ${p.id} (${p.slug})`);
+    const draws3d = /v3d-canvas|makeView3d|view3d/.test(src);
+    assert.equal(draws3d, !p.flat,
+      p.flat
+        ? `${p.id} is marked flat but its source draws a 3D view`
+        : `${p.id} is treated as a 3D explorer but its source draws no 3D view, so the check would wait for a frame that never comes`);
+  }
+});

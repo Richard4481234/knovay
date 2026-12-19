@@ -54,10 +54,15 @@ export function overflowOf(doc) {
 /** When a page can first be said to have shown something. */
 export const shownOf = (p, w, doc) => {
   if (p.kind === 'activity') return () => { const el = doc.querySelector('.kl-sim'); return !!el && el.offsetParent !== null; };
-  if (p.flat) return () => RESULTS.some((s) => ((doc.querySelector(s) || {}).textContent || '').trim())
-    || ((doc.querySelector('#c3-map') || {}).childElementCount > 0);
-  return () => { const v = viewOf(w); return !!v && v.stats.frames > 0; };
+  const flatShown = () => RESULTS.some((s) => ((doc.querySelector(s) || {}).textContent || '').trim())
+    || [...doc.querySelectorAll('#c3-map, #c3-dom, #c3-img, .c3-figure svg')].some((el) => el.childElementCount > 0);
+  // A page with a 3D view has shown something once it has drawn a frame; one without has shown something once
+  // its drawing or its readouts carry content. Which it is, is read off the page rather than off the route.
+  return () => { const v = viewOf(w); return v ? v.stats.frames > 0 : flatShown(); };
 };
+
+/** Whether this page really has a 3D view, once it has loaded. */
+export const hasView = (w) => !!viewOf(w);
 
 /**
  * Watches for periods when this tab could not be drawn, so a measurement taken during one is never reported as
@@ -263,8 +268,9 @@ async function checkPageInner(p, ctx, { canvas = false } = {}) {
   r.loadTasks = taskLog.since(tStart);
   const v = viewOf(w);
   const geometry = watchGeometry(v);
+  r.hasView = !!v;
   r.drawnWith = p.kind === 'activity' ? 'a guided activity (its simulation draws in SVG)'
-    : p.flat ? 'a flat map (SVG)'
+    : !v ? 'a flat drawing (SVG), with no 3D view'
       : v ? (v.isFallback ? 'Canvas (simpler drawing)' : `WebGL (${v.backend})`) : 'no 3D view found';
 
   if (canvas) {
@@ -274,7 +280,7 @@ async function checkPageInner(p, ctx, { canvas = false } = {}) {
     return r;
   }
 
-  r.turn = (p.flat || p.kind === 'activity') ? null : await turnAndZoom(w, ctx);
+  r.turn = (!v || p.kind === 'activity') ? null : await turnAndZoom(w, ctx);
 
   if (p.kind === 'activity') {
     r.activity = await activityStep(w, doc);
@@ -329,7 +335,7 @@ async function checkPageInner(p, ctx, { canvas = false } = {}) {
   await sleep(300);
   r.fit = overflowOf(doc);
   r.meshes = meshComplexity(v, geometry);
-  r.reset = (p.flat || p.kind === 'activity') ? { status: 'n/a' } : await graphicsReset(w, doc, ctx);
+  r.reset = (!v || p.kind === 'activity') ? { status: 'n/a' } : await graphicsReset(w, doc, ctx);
 
   const mem = () => (w.performance && w.performance.memory ? r0(w.performance.memory.usedJSHeapSize / 1048576) : null);
   r.memoryMB = mem();

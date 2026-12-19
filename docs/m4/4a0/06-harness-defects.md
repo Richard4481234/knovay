@@ -38,6 +38,30 @@ parameter, so a "Canvas" measurement of an activity would silently have measured
 Caught before it shipped, by writing the test first. Now ordered file, then query, then fragment, with a test
 for each form.
 
+### C. A flat page was treated as a 3D explorer, and reported as broken
+
+**Found by the first physical device run, on 19 December 2026.** It reported C6 — The Jacobian and changes of
+variables — as **failed on both renderers**, with no first picture.
+
+C6 is not a 3D page. It draws two SVG frames, `#c3-dom` and `#c3-img`, and has no 3D view at all. The route
+called it a 3D explorer, so the check waited thirty seconds for a frame that could never arrive, called a
+working page broken, and then spent a second measurement doing the same thing again in Canvas mode.
+
+The page itself is fine. Opened directly: 25 drawn elements in each frame, π reported exactly, `det J ≥ 0 on D
+(proved exactly)`, fits the screen, seven presets, no script errors.
+
+Three of the eighteen route pages are flat — C6, D3 and D4. D3 and D4 were flagged; C6 was missed.
+
+Fixed in two ways, because the flag alone is the kind of thing that drifts:
+
+- **The runner detects it.** Whether a page has a 3D view is read off the page once it has loaded, not taken
+  from the route, so a wrong flag can no longer turn a working page into a failure. The same detection decides
+  whether to turn the view and whether to test a graphics reset.
+- **The Canvas pass is added only where there is a view to switch**, after the page has been measured once,
+  instead of being guessed from the route beforehand.
+- **A test pins the route against the pages**: every entry marked flat must have no 3D view in its source, and
+  every other explorer must have one. Reverting C6's flag makes it fail with the reason.
+
 ## A related reporting weakness, also fixed
 
 `Checker.unresolved` in `tools/verify/kvcheck.py` counted unresolved cases and discarded which ones they were.

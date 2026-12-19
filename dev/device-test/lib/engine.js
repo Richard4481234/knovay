@@ -60,7 +60,7 @@ export const ROUTE_3C = [
   { id: 'C3', slug: 'polar-double-integrals', title: 'Double integrals in polar coordinates', kind: 'explorer', milestone: '3C' },
   { id: 'C4', slug: 'triple-integrals', title: 'Triple integrals', kind: 'explorer', milestone: '3C' },
   { id: 'C5', slug: 'cylindrical-spherical-integrals', title: 'Cylindrical and spherical integrals', kind: 'explorer', milestone: '3C' },
-  { id: 'C6', slug: 'jacobian-transformations', title: 'The Jacobian and changes of variables', kind: 'explorer', milestone: '3C' },
+  { id: 'C6', slug: 'jacobian-transformations', title: 'The Jacobian and changes of variables', kind: 'explorer', milestone: '3C', flat: true },
   { id: 'C7', slug: 'mass-centre-of-mass', title: 'Volume, mass and centre of mass', kind: 'explorer', milestone: '3C' },
 ];
 
