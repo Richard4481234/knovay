@@ -1,5 +1,10 @@
 # Milestone 4A.0 — hardening: the report
 
+> **This is the first report, of 17 December 2026, kept as the record of what was reviewed.** The review asked
+> for further work, and [`12-report.md`](12-report.md) reports it. Where the two differ, `12-report.md` is
+> current: in particular the superseded-calculation delay described below as not fixed **has since been
+> fixed**, the test counts have grown, and one claim made here about evaluation budgets was withdrawn.
+
 Branch `knovay-4/4a0-hardening`, cut from `main` at `0880e27`. **Nothing was merged and nothing was deployed.**
 Production still serves Knovay 2.5 (`a78f208`), unchanged.
 
