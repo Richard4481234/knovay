@@ -197,8 +197,8 @@ physical-device evidence for Calculo 3D remains one Windows laptop, from 3D.
 
 ## Added after this report, 19 December
 
-Three small things, none of which changes a figure above. They are recorded here so that the report you review
-is the current one.
+Four things, recorded here so that the report you review is the current one. The last is a defect in this
+package's own work, found after the report was written.
 
 - **The device evidence was described wrongly, and is corrected.** `07-human-testing-status.md` and
   `13-first-device-run.md` had called the dashboard's first run "a Windows desktop" and a second machine. The
@@ -214,3 +214,19 @@ is the current one.
   16.5 minutes on one run and 28.5 on the next, with every step slower by the same factor on a slower runner.
   Nothing about the verification changed between them. At 30, a correct branch was ninety seconds from failing
   for running out of time. No check is weakened by this.
+- **The "previous settings" mark was too faint to read, and is fixed.** "What changed" above says the readouts
+  are dimmed while a calculation runs. They were dimmed with opacity, and for as long as a calculation ran,
+  every readout on the vector-calculus pages stood at **2.8:1** against the page in the light theme and
+  **4.1:1** in the dark one. Text needs 4.5:1. The accessibility scans never saw it, because they look at a
+  page once it has settled. It was found when one of them happened to run during a calculation, on a loaded
+  machine, and failed.
+
+  The mark now uses the design system's tertiary text colour and italics, with no opacity, and it replaces the
+  85% fade those readouts already had while the page is busy: **5.4:1** in light and **7.4:1** in dark. New
+  tests scan the pages in that state on purpose: during a real calculation on two pages, in both themes, on
+  desktop and phone, and with the mark set on all eight pages. With the old rule put back, all of them fail,
+  and report those ratios.
+
+  This was on the branch only. Production has never had the mark, so no visitor met it.
+
+With these, the suites stand at 401 unit tests and 917 browser tests passing.

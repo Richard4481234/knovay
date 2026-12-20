@@ -9,7 +9,10 @@
 // performance from them is kept throughout.
 
 import { test, expect } from './fixtures.mjs';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
 
+const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 test.use({ launchOptions: { args: ['--disable-background-networking', '--no-proxy-server', '--enable-unsafe-swiftshader'] } });
 
 const HEAVY = 'sin(60*u)*cos(60*v)';
@@ -69,6 +72,65 @@ test('while recalculating, the previous numbers are marked as belonging to the o
   await page.locator('#c3-cancel').click();
   await settled(page);
   expect(await page.evaluate(() => !!document.querySelector('.c3-readouts[data-c3-stale]'))).toBe(false);
+});
+
+// ---------------------------------------------------------------- the mark is readable
+// The mark changes how every readout looks for as long as a calculation runs. The accessibility scans in
+// calc3d-explorers.spec.mjs look at a page once it has settled, so they never saw that state. The first version
+// of the mark dimmed the readouts with opacity, which took them to 2.8:1 against the page in the light theme and
+// 4.1:1 in the dark one, below the 4.5:1 that text needs, and every scan still passed. It was found only when
+// one of those scans happened to run during a calculation, on a loaded machine. This scans the state on purpose.
+test.describe('the readouts stay readable while they are marked', () => {
+  test.use({ bypassCSP: true });   // axe is injected as an inline script, as in calc3d-explorers.spec.mjs
+  for (const slug of ['parametric-surfaces', 'surface-integrals']) {
+    for (const theme of ['light', 'dark']) {
+      test(`axe (${theme}) during a calculation: ${slug}`, async ({ page }, info) => {
+        test.skip(info.project.name === 'tablet', 'desktop and phone, as for the other scans');
+        test.setTimeout(120000);
+        // reduced motion: the mark's colour change is then immediate, so the scan sees the colours that stay
+        await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+        await open3d(page, slug);
+        await page.addScriptTag({ content: AXE });
+        await setSurface(page, HEAVY);
+        await busy(page);
+        const marked = () => page.evaluate(() => !!document.querySelector('.c3-readouts[data-c3-stale]'));
+        expect(await marked(), 'the readouts are not marked, so there is nothing to scan').toBe(true);
+        const found = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations
+          .filter((x) => x.impact === 'serious' || x.impact === 'critical')
+          .map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} (${(n.any[0] && n.any[0].data && n.any[0].data.contrastRatio) || '?'}:1)`).join(' | ')}`));
+        expect(await marked(), 'the calculation ended before the scan did, so the scan may not have seen the mark').toBe(true);
+        expect(found).toEqual([]);
+      });
+    }
+  }
+
+  // All eight vector-calculus pages carry the mark, and a long calculation is not as easy to start on each of
+  // them. Here the state is set the way vectorkit.js sets it - the mark on every list of readouts, and the busy
+  // attribute that fades them - and each page is scanned in it.
+  const VECTOR_PAGES = ['vector-fields', 'line-integrals', 'conservative-fields', 'greens-theorem', 'parametric-surfaces', 'surface-integrals', 'stokes-theorem', 'divergence-theorem'];
+  for (const theme of ['light', 'dark']) {
+    test(`axe (${theme}) with the mark set, on each of the eight vector-calculus pages`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'desktop', 'the mark is a colour, not a layout: one viewport is enough');
+      test.setTimeout(240000);
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+      for (const slug of VECTOR_PAGES) {
+        await page.goto(url(slug));
+        await page.waitForFunction(() => document.querySelector('.c3-readouts dd') && !document.documentElement.hasAttribute('data-c3-busy'), null, { timeout: 60000 });
+        const lists = await page.evaluate(() => {
+          const all = [...document.querySelectorAll('.c3-readouts')];
+          for (const dl of all) dl.setAttribute('data-c3-stale', '');
+          document.documentElement.setAttribute('data-c3-busy', '');
+          return all.length;
+        });
+        expect(lists, `${slug} has no readouts to mark`).toBeGreaterThan(0);
+        await page.addScriptTag({ content: AXE });
+        const found = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations
+          .filter((x) => x.impact === 'serious' || x.impact === 'critical')
+          .map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} (${(n.any[0] && n.any[0].data && n.any[0].data.contrastRatio) || '?'}:1)`).join(' | ')}`));
+        expect(found, slug).toEqual([]);
+      }
+    });
+  }
 });
 
 // ---------------------------------------------------------------- rapid changes

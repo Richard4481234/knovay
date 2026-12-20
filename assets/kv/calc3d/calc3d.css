@@ -18,11 +18,18 @@ html[data-dark] .la-page[data-product="calculo"] .la-badge { background: #0F2A22
 .c3-readouts dd { margin: 0; overflow-wrap: anywhere; }
 .c3-readouts dd[data-kind="undefined"], .c3-readouts dd[data-kind="indeterminate"], .c3-readouts dd[data-kind="divergent"], .c3-readouts dd[data-kind="unresolved"] { color: var(--kv-err); }
 /* 4A.0: while a new calculation runs, the numbers on screen still belong to the previous settings. The picture
-   is left as it is, because a view that blanks on every change is worse to use, but the readouts are dimmed and
-   marked so nobody reads a stale number as the answer to what they just asked. */
-.c3-readouts[data-c3-stale] dd { opacity: 0.55; font-style: italic; }
-.c3-readouts[data-c3-stale] dd::after { content: " (previous settings)"; font-size: 0.85em; font-style: normal; opacity: 0.85; }
-@media (prefers-reduced-motion: no-preference) { .c3-readouts dd { transition: opacity 120ms ease; } }
+   is left as it is, because a view that blanks on every change is worse to use, but the readouts are set back and
+   marked so nobody reads a stale number as the answer to what they just asked.
+   They are set back with the design system's tertiary text colour and italics, not with opacity. Opacity was
+   tried first and was wrong: for as long as a calculation ran, every readout fell to 2.8:1 against the page in
+   the light theme and 4.1:1 in the dark one, below the 4.5:1 that text needs. --kv-text-3 gives 5.4:1 and
+   7.4:1. The third rule matters as much as the first: these readouts are also faded to 85% while the page is
+   busy (below, from 3C), and that fade on top of the tertiary colour comes to 3.9:1. The mark replaces the fade.
+   A test scans the pages in this state (worker-lifecycle.spec.mjs). */
+.c3-readouts[data-c3-stale] dd { color: var(--kv-text-3); font-style: italic; }
+.c3-readouts[data-c3-stale] dd::after { content: " (previous settings)"; font-size: 0.85em; font-style: normal; }
+html[data-c3-busy] .c3-intreadouts[data-c3-stale] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .c3-readouts dd { transition: color 120ms ease; } }
 .c3-devtools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--kv-s2); margin: var(--kv-s2) 0 0; padding: 8px; border: 1px dashed var(--kv-line-strong); border-radius: var(--kv-r-control); font-size: var(--kv-fs-sm); }
 .c3-devtools select, .c3-panel select { min-height: 36px; }
 .c3-map { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #fff; border: 1px solid var(--kv-line); border-radius: var(--kv-r-panel); }

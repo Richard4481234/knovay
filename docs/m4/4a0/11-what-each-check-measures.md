@@ -28,6 +28,7 @@ catch anything or too tight to stay green.
 | Cancellation, stale results, rapid changes, worker use | Page attributes, readout text, and the runner's counters |
 | Frame rate and main-thread blocking | Timing of `requestAnimationFrame`, as loose floors |
 | Worker lifecycle | `kvJobs.spawns`, `.terminations`, `.sent` |
+| Readouts readable while marked "previous settings" | The colours axe computes for the readouts **during a calculation** — a state the ordinary accessibility scans never see, because they look at a page once it has settled |
 
 **What this cannot tell you.** Geometry being correct is not the same as the picture looking right. A surface
 can carry perfectly varied vertex colours and still be invisible behind another object, mis-lit, or drawn off
