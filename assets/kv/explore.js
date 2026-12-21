@@ -37,7 +37,7 @@
       (it.level ? '<span class="kv-chip kv-level" data-level="' + it.level + '">' + it.level + '</span>' : (it.product === 'uil' && it.gradeLevels ? '<span class="kv-chip">' + R.esc(it.gradeLevels[0]) + '</span>' : ''));
     return '<li class="kv-card" data-product="' + it.product + '" data-kv-id="' + R.esc(it.id) + '"><div class="kv-card-fig"><img src="' + R.esc(it.thumbnail) + '" alt="" loading="lazy" decoding="async" width="320" height="160"></div>' +
       '<div class="kv-card-body"><h2><a href="' + R.esc(it.url) + '">' + R.mark(it.title, r.hl.title) + '</a></h2><p>' + R.mark(it.description, r.hl.description) + '</p>' +
-      '<div class="kv-card-meta"><span class="kv-card-product">' + R.esc(it.productName) + '</span>' + chips + '</div></div></li>';
+      '<div class="kv-card-meta"><span class="kv-card-product">' + R.esc(it.productName) + '</span>' + chips + (it.type === 'simulation' ? '<a class="ks-study-link" href="/study/?lab=' + R.esc(it.id) + '&amp;mode=learn" aria-label="Study ' + R.esc(it.title) + '">Study ↗</a>' : '') + '</div></div></li>';
   }
   function describe(s, n) {
     var bits = [];
@@ -67,13 +67,22 @@
     var li = a.closest('.kv-card'), rank = Array.prototype.indexOf.call(list.children, li) + 1;
     window.kvTrack('result_selected', { surface: 'explore', resource: li.getAttribute('data-kv-id'), rank: rank });
   });
+  // Use the build's curated order only for the unfiltered catalog.
+  var first = Array.prototype.map.call(list.querySelectorAll('.ks-study-link'), function (a) {
+    return new URL(a.href).searchParams.get('lab');
+  }).slice(0, 5);
   var idx = null;
   function run() {
     if (!idx) return;
     var s = state();
     var res = idx.search(s.q, { limit: 400, prefix: false, filters: { subject: s.subject, product: s.product, type: s.type, level: s.level } });
     writeURL(s);
-    list.innerHTML = res.results.map(card).join('');
+    var rows = res.results;
+    if (!s.q && !FIELDS.some(function (k) { return s[k]; })) {
+      function rank(r) { var n = first.indexOf(r.item.id); return n < 0 ? first.length : n; }
+      rows = rows.slice().sort(function (a, b) { return rank(a) - rank(b); });
+    }
+    list.innerHTML = rows.map(card).join('');
     status.textContent = describe(s, res.total);
     track(s, res);
     var anyFilter = FIELDS.some(function (k) { return s[k]; });

@@ -3,6 +3,25 @@
   <url><loc>https://knovay.com/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/explore/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/subjects/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/collections/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/classroom/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/teachers/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/algebra-i/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/geometry/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/algebra-ii/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/precalculus/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/physics/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/ap-calculus-ab/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/ap-calculus-bc/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/ap-physics-1/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/ap-physics-2/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/ap-physics-c/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/calculus-i/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/calculus-ii/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/calculus-iii/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/linear-algebra/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/courses/differential-equations/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/subjects/geometry/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/subjects/trigonometry/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/subjects/calculus/</loc><lastmod>2026-12-10</lastmod></url>
@@ -11,6 +30,7 @@
   <url><loc>https://knovay.com/subjects/probability-and-statistics/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/subjects/linear-algebra/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/subjects/multivariable-calculus/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/subjects/differential-equations/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/subjects/mechanics/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/subjects/waves-and-optics/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/subjects/electricity-and-magnetism/</loc><lastmod>2026-12-10</lastmod></url>
@@ -35,6 +55,7 @@
   <url><loc>https://knovay.com/learn/best-box-on-a-budget/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/learn/does-the-path-matter/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/learn/is-it-a-saddle/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/learn/predict-the-future/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/learn/read-the-mountain/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/learn/ride-the-helix/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/learn/the-boundary-tells-the-story/</loc><lastmod>2026-12-10</lastmod></url>
@@ -42,6 +63,8 @@
   <url><loc>https://knovay.com/learn/unwrap-the-disc/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/learn/walk-uphill-fastest/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/learn/where-does-the-fluid-go/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/learn/why-smaller-steps-matter/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/learn/will-the-system-recover/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/linear-algebra/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/linear-algebra/matrix-transformations/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/linear-algebra/vectors-span/</loc><lastmod>2026-12-10</lastmod></url>
@@ -87,6 +110,15 @@
   <url><loc>https://knovay.com/calculo-3d/surface-integrals/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/calculo-3d/stokes-theorem/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/calculo-3d/divergence-theorem/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/calculo/differential-equations/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/calculo/differential-equations/direction-fields/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/calculo/differential-equations/first-order-equations/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/calculo/differential-equations/exact-equations/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/calculo/differential-equations/numerical-methods/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/calculo/differential-equations/second-order-equations/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/calculo/differential-equations/series-solutions/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/calculo/differential-equations/laplace-transforms/</loc><lastmod>2026-12-10</lastmod></url>
+  <url><loc>https://knovay.com/calculo/differential-equations/systems-phase-portraits/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/about/technology/</loc><lastmod>2026-12-10</lastmod></url>
   <url><loc>https://knovay.com/privacy.html</loc><lastmod>2026-12-10</lastmod></url>
 </urlset>

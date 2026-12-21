@@ -23,6 +23,7 @@ possible) or skipped with its reason.
 """
 import contextlib
 import json
+import os
 import signal
 import sys
 
@@ -32,7 +33,7 @@ from sympy.parsing.sympy_parser import implicit_multiplication_application, pars
 
 TRANSFORMS = standard_transformations + (implicit_multiplication_application,)
 
-sys.path.insert(0, __file__.rsplit('/', 1)[0])
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kvcheck import Checker  # noqa: E402
 
 mpmath.mp.dps = 30
@@ -415,6 +416,35 @@ def check_antiderivative(C, D):
 
 
 # ---------------------------------------------------------------- Green's theorem
+def green_obstruction(comps, spec):
+    """Independently classify the polynomial and rational fields in the fixtures.
+
+    Return None for an unrecognised family. A new family needs a reference
+    before the verifier can treat a refusal or acceptance as correct.
+    """
+    if all(f.is_polynomial(X, Y) for f in comps):
+        return False
+    if spec['kind'] not in ('disc', 'annulus'):
+        return None
+    lo = sp.Rational(str(spec.get('r', 0)))
+    hi = sp.Rational(str(spec['R']))
+    for f in comps:
+        den = sp.denom(sp.together(f))
+        if den.is_number:
+            continue
+        if sp.simplify(den / (X**2 + Y**2)).is_number:
+            if lo == 0:
+                return True
+        elif den.is_polynomial(X, Y) and sp.Poly(den, X, Y).total_degree() == 1:
+            # An affine line meets a centred ring iff it reaches the outer disc.
+            a, b = sp.diff(den, X), sp.diff(den, Y)
+            if den.subs({X: 0, Y: 0})**2 <= hi**2 * (a**2 + b**2):
+                return True
+        else:
+            return None
+    return False
+
+
 def check_green(C, D):
     for g in D.get('green', []):
         name = g['name']
@@ -431,36 +461,33 @@ def check_green(C, D):
         # reversing every piece changes the sign of the boundary integral
         if g['reversedCirculation'] is not None and circ is not None:
             compare_result(C, 'green reversed', g['reversedCirculation'], -circ, f'{name} reversed')
-        # the area integrals, from the region's own description
+        obstruction = green_obstruction(comps, g['spec'])
+        if obstruction is None:
+            C.exact('green hypotheses', False, f'{name}: independent domain check missing')
+            continue
+        expected = 'trouble' if obstruction else 'none'
+        C.exact('green hypotheses', g['trouble'] == expected, f'{name}: expected {expected}, got {g["trouble"]}')
+        if obstruction:
+            C.unresolved('green area', f'{name}: the hypotheses fail, so the area integral is not compared')
+            continue
         area_curl = area_total(curl, g['spec'])
         area_div = area_total(div, g['spec'])
-        if g['trouble'] == 'trouble':
-            # the hypotheses fail: the engine must say so, and must not have claimed the two sides agree
-            C.exact('green hypotheses', True, name)
-            C.unresolved('green area', f'{name}: the hypotheses fail, so the area integral is not compared')
-        else:
-            # the engine says the hypotheses hold: then the theorem itself must hold, and this is where a field with
-            # a point missing inside D, wrongly passed, is caught
-            pass
-        if g['trouble'] != 'trouble':
-            if area_curl is not None:
-                compare_result(C, 'green curl area', g['curlArea'], area_curl, f'{name} curl area')
+        for key, label, truth in (('curlArea', 'curl', area_curl), ('divArea', 'divergence', area_div)):
+            area = f'green {label} area'
+            if truth is None:
+                C.exact(area, False, f'{name}: missing independent area integral')
+            elif not g.get(key) or g[key].get('kind') not in ('exact', 'estimate', 'approx', 'bound'):
+                C.exact(area, False, f'{name}: missing computed value')
             else:
-                C.skip('green curl area', 'the area integral could not be found here')
-            if area_div is not None:
-                compare_result(C, 'green divergence area', g['divArea'], area_div, f'{name} divergence area')
-            else:
-                C.skip('green divergence area', 'the area integral could not be found here')
-            # and the theorem itself, both sides from this check's own numbers
-            left, right = as_number(circ), as_number(area_curl)
+                compare_result(C, area, g[key], truth, f'{name} {label} area')
+        # Both sides of each theorem from this check's own computations.
+        for label, side, integral in (("green's theorem holds here", circ, area_curl),
+                                      ("green's theorem in flux form holds here", flux, area_div)):
+            left, right = as_number(side), as_number(integral)
             if left is not None and right is not None:
-                C.floating("green's theorem holds here", left, right, mpmath.mpf('1e-6'), name)
-            fl, dv = as_number(flux), as_number(area_div)
-            if fl is not None and dv is not None:
-                C.floating("green's theorem in flux form holds here", fl, dv, mpmath.mpf('1e-6'), name)
-        # the hypotheses: a field with no conditions can never be 'trouble'
-        if not any(t.has(sp.zoo) for t in comps) and all(c.is_polynomial(X, Y) for c in comps):
-            C.exact('green hypotheses', g['trouble'] == 'none', f'{name}: a polynomial field was reported as {g["trouble"]}')
+                C.floating(label, left, right, mpmath.mpf('1e-6'), name)
+            else:
+                C.exact(label, False, f'{name}: missing independent comparison')
 
 
 def as_number(v):
@@ -492,7 +519,7 @@ def boundary_total(comps, pieces, circulation=True):
 
 
 def area_total(integrand, spec):
-    """The area integral, set up here from the region's description and done by SymPy or mpmath."""
+    """The area integral, set up independently from the region and evaluated with exact arithmetic."""
     try:
         if spec['kind'] == 'rect':
             x0, x1 = sorted(spec['x']); y0, y1 = sorted(spec['y'])
@@ -500,6 +527,18 @@ def area_total(integrand, spec):
         elif spec['kind'] in ('disc', 'annulus'):
             R0 = sp.Rational(str(spec.get('r', 0))) if spec['kind'] == 'annulus' else 0
             R1 = sp.Rational(str(spec['R']))
+            # For k/(x-a)^2 with a pole outside the disc, integrate in polar
+            # coordinates. The angular integral is 2*pi*|a|/(a^2-r^2)^(3/2).
+            # The direct symbolic integral can otherwise return an unevaluated term.
+            nume, den = sp.fraction(sp.cancel(integrand))
+            if nume.is_number and den.is_polynomial(X) and not den.has(Y) and sp.degree(den, X) == 2:
+                poly = sp.Poly(den, X)
+                if poly.discriminant() == 0:
+                    a = -poly.nth(1) / (2 * poly.LC())
+                    if abs(a) > R1:
+                        k = nume / poly.LC()
+                        return sp.simplify(2 * sp.pi * k * abs(a) * (
+                            1 / sp.sqrt(a**2 - R1**2) - 1 / sp.sqrt(a**2 - R0**2)))
             rr, th = sp.symbols('rr th', positive=True)
             g = integrand.subs({X: rr * sp.cos(th), Y: rr * sp.sin(th)}) * rr
             v = sp.integrate(sp.integrate(g, (rr, R0, R1)), (th, 0, 2 * sp.pi))

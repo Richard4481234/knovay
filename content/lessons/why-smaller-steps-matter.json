@@ -1,0 +1,402 @@
+{
+  "id": "why-smaller-steps-matter",
+  "title": "Why smaller steps matter",
+  "summary": "Rescue an unstable Euler approximation, compare it with RK4 and measure how accuracy changes at a fixed final time.",
+  "subject": "differential-equations",
+  "lab": "calculo-ode",
+  "level": "Intermediate",
+  "minutes": 20,
+  "sim": "odesteps",
+  "related": [
+    "calculo/numerical-methods",
+    "calculo/first-order-equations"
+  ],
+  "prerequisites": [
+    "Use a derivative as the slope of a tangent line.",
+    "Read a step size and a time interval from a graph."
+  ],
+  "objectives": [
+    "Use the Euler multiplier to predict numerical stability.",
+    "Compare absolute errors at a common time.",
+    "Recognize the difference between decay and accurate decay."
+  ],
+  "misconceptions": [
+    {
+      "belief": "A decreasing solution forces every approximation to decrease.",
+      "correction": "Euler can oscillate and grow when the step is too large."
+    },
+    {
+      "belief": "A stable approximation must be accurate.",
+      "correction": "A multiplier inside the unit circle ensures damping. It need not approximate the exact multiplier closely."
+    },
+    {
+      "belief": "Higher order methods always give stable results.",
+      "correction": "RK4 also has a limited range of stable step sizes. Try a decay rate of 8 with a step of 0.5."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "title": "When decay turns into growth",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A signal begins at 1 and obeys y′ = −ky. Its exact value at time t is exp(−kt). Euler takes one tangent step of length h and multiplies the current value by 1 − kh."
+        },
+        {
+          "type": "text",
+          "text": "Start with k = 5 and h = 0.5. Each increase in the halving control divides the current step size by two. Compare results at t = 2."
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "kind": "predict",
+      "title": "Predict the first few steps",
+      "blocks": [
+        {
+          "type": "predict",
+          "id": "flip",
+          "kind": "choice",
+          "prompt": "For k = 5 and h = 0.5, how will Euler behave?",
+          "options": [
+            "Decay without changing sign.",
+            "Alternate signs and increase in magnitude.",
+            "Stay at 1."
+          ]
+        },
+        {
+          "type": "predict",
+          "id": "halve",
+          "kind": "choice",
+          "prompt": "What changes when h becomes 0.25?",
+          "options": [
+            "Euler now damps perturbations.",
+            "The exact solution changes.",
+            "Both algorithms become exact."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explore",
+      "kind": "explore",
+      "title": "Rescue the approximation",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Keep k fixed. Observe the sign and magnitude of each multiplier before and after a halving."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "level": 0,
+              "rate": 5
+            },
+            "lock": [
+              "rate"
+            ]
+          }
+        },
+        {
+          "type": "task",
+          "id": "rescue",
+          "text": "Halve h once. Confirm that the Euler multiplier is −0.25.",
+          "when": {
+            "expr": "level",
+            "op": "=",
+            "value": 1
+          },
+          "done": "The sign still alternates but the magnitude shrinks."
+        },
+        {
+          "type": "task",
+          "id": "settle",
+          "text": "Halve h again so Euler stays positive.",
+          "when": {
+            "expr": "level",
+            "op": "=",
+            "value": 2
+          },
+          "done": "Now the multiplier is 0.375."
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Find the stability boundary",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "With one halving, h = 0.25. Find the rate at which the multiplier is exactly −1. Then use a smaller step and compare final errors."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "level": 1,
+              "rate": 5
+            },
+            "lock": []
+          }
+        },
+        {
+          "type": "task",
+          "id": "edge",
+          "text": "Make the Euler multiplier exactly −1.",
+          "when": {
+            "expr": "gain",
+            "op": "=",
+            "value": -1
+          },
+          "done": "The error component alternates without shrinking."
+        },
+        {
+          "type": "task",
+          "id": "fine",
+          "text": "Return to k = 5 and use at least three halvings.",
+          "when": {
+            "all": [
+              {
+                "expr": "rate",
+                "op": "=",
+                "value": 5
+              },
+              {
+                "expr": "level",
+                "op": ">=",
+                "value": 3
+              }
+            ]
+          },
+          "done": "Compare the two errors at t = 2."
+        },
+        {
+          "type": "record",
+          "id": "trials",
+          "min": 2,
+          "text": "Record two different step sizes with k held fixed. Look at the last two columns.",
+          "columns": [
+            {
+              "key": "step",
+              "label": "Step h",
+              "expr": "h",
+              "digits": 6
+            },
+            {
+              "key": "rate",
+              "label": "k",
+              "expr": "rate",
+              "digits": 6
+            },
+            {
+              "key": "error",
+              "label": "Euler error",
+              "expr": "error",
+              "digits": 6
+            },
+            {
+              "key": "rk-error",
+              "label": "RK4 error",
+              "expr": "rkError",
+              "digits": 6
+            }
+          ]
+        },
+        {
+          "type": "task",
+          "id": "evidence",
+          "text": "Record two different settings in the table.",
+          "when": {
+            "records": "trials",
+            "min": 2,
+            "distinct": "step"
+          },
+          "done": "You have measurements to compare."
+        }
+      ]
+    },
+    {
+      "id": "observe",
+      "kind": "observe",
+      "title": "Read the error table",
+      "blocks": [
+        {
+          "type": "reveal",
+          "prediction": "flip",
+          "after": [
+            "rescue"
+          ],
+          "text": "The initial Euler multiplier is −1.5, which grows in magnitude. At h = 0.25 the multiplier becomes −0.25."
+        },
+        {
+          "type": "reveal",
+          "prediction": "halve",
+          "after": [
+            "edge",
+            "fine",
+            "evidence"
+          ],
+          "text": "At k = 5 and h = 0.25 both methods damp errors. Their final errors still differ. Halve h again and compare the errors. In scientific notation, 2.57e-9 means 2.57 times 10 to the power −9."
+        },
+        {
+          "type": "text",
+          "text": "Compare results at the same physical time. A single refinement need not reduce every error monotonically."
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "kind": "explain",
+      "title": "A test for this decay model",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "For positive k, Euler damps perturbations precisely when kh is strictly between 0 and 2. For the same equation, RK4 uses the fourth-degree Taylor polynomial for exp(−kh). Its stability interval is different."
+        },
+        {
+          "type": "text",
+          "text": "Stable steps still carry approximation error. A refinement experiment on this smooth equation cannot establish convergence for every differential equation."
+        },
+        {
+          "type": "callout",
+          "kind": "evidence",
+          "text": "One table can show that a particular step fails. The multiplier tells us exactly which steps damp the numerical solution for this linear equation."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Compute the multiplier",
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "gain",
+            "kind": "number",
+            "prompt": "For k = 6 and h = 0.25, find the Euler multiplier.",
+            "answer": "-0.5",
+            "tol": {
+              "abs": 0.0001
+            },
+            "solution": "1 − 6 × 0.25 = −0.5.",
+            "type": "computation"
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "edge-case",
+            "kind": "choice",
+            "prompt": "Which multiplier preserves magnitude while reversing sign?",
+            "correct": 1,
+            "options": [
+              "0",
+              "−1",
+              "−1.5"
+            ],
+            "solution": "Multiplication by −1 reverses sign and leaves the absolute value unchanged.",
+            "type": "concept",
+            "feedback": [
+              "A zero multiplier erases the state.",
+              "The magnitude stays the same and the sign flips.",
+              "The sign flips but the magnitude increases by half."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "kind": "mastery",
+      "title": "Check your understanding",
+      "blocks": [
+        {
+          "type": "mastery",
+          "id": "mastery-odesteps",
+          "text": "Answer at least three of four questions correctly. You can retry with a fresh selection.",
+          "items": 4,
+          "pass": 3,
+          "pool": [
+            {
+              "id": "first",
+              "kind": "number",
+              "prompt": "Use one Euler step from y = 1 with h = 0.5 and k = {k}.",
+              "answer": "1-k/2",
+              "tol": {
+                "abs": 0.0001
+              },
+              "params": {
+                "k": {
+                  "int": [
+                    1,
+                    8
+                  ]
+                }
+              },
+              "type": "computation"
+            },
+            {
+              "id": "count",
+              "kind": "number",
+              "prompt": "How many steps of size 0.125 reach t = {n} from zero?",
+              "answer": "8*n",
+              "tol": {
+                "abs": 0.0001
+              },
+              "params": {
+                "n": {
+                  "int": [
+                    1,
+                    4
+                  ]
+                }
+              },
+              "type": "computation"
+            },
+            {
+              "id": "stable",
+              "kind": "choice",
+              "prompt": "Which multiplier causes growth in magnitude?",
+              "correct": 1,
+              "options": [
+                "−0.8",
+                "−1.2",
+                "0.2"
+              ],
+              "type": "concept"
+            },
+            {
+              "id": "error",
+              "kind": "choice",
+              "prompt": "What does a multiplier of 0.9 establish?",
+              "correct": 2,
+              "options": [
+                "The method is exact.",
+                "The local error is zero.",
+                "Perturbations shrink."
+              ],
+              "type": "concept"
+            },
+            {
+              "id": "compare",
+              "kind": "choice",
+              "prompt": "How should final global errors be compared?",
+              "correct": 0,
+              "options": [
+                "Use the same final time and initial data.",
+                "Use the same number of steps even if final times differ.",
+                "Use only the signs of both errors."
+              ],
+              "type": "concept"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,10 @@ summary and exits non-zero on any failure.
 import json, sys
 from fractions import Fraction as Fr
 
+# Redirected Windows streams otherwise use a code page that can lose math symbols.
+if sys.platform == 'win32' and not sys.stdout.isatty() and hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 def F(s): return Fr(str(s).replace('\u2212', '-'))
 def M(rows): return [[F(x) for x in r] for r in rows]
 def mul(A, B): return [[sum(A[i][k] * B[k][j] for k in range(len(B))) for j in range(len(B[0]))] for i in range(len(A))]
@@ -32,7 +36,8 @@ fails = []
 def check(cond, what):
     if not cond: fails.append(what)
 
-data = json.load(open(sys.argv[1]))
+with open(sys.argv[1], encoding='utf-8') as source:
+    data = json.load(source)
 # four subspaces
 for i, c in enumerate(data['subspaces']):
     A = M(c['A']); m, n = len(A), len(A[0]); r = rank(A)

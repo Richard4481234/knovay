@@ -311,3 +311,26 @@ html[data-dark] .c3-outdot { stroke: #ffa96b; }
 .c3-outcross { fill: none; stroke: #C2410C; stroke-width: 1.6; stroke-linecap: round; }
 html[data-dark] .c3-outcross { stroke: #ffa96b; }
 .c3-farrow.c3-lift { stroke: #C2410C; stroke-width: 1.8; }
+
+/* A previous answer must not be presented as the result of an invalid edit. */
+html[data-c3-invalid-results] .c3-intreadouts { display: none; }
+
+/* A two-bound editor has no leading variable column. Keep equal space for each expression. */
+.c3-brow:has(> label:first-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.c3-brow label { white-space: normal; min-width: 0; }
+.c3-row > *, .c3-point, .c3-fs, .c3-radios { min-width: 0; }
+.la-panelcol input[type="range"], .la-panelcol .c3-iselect { margin-inline: 0; min-width: 0; max-width: 100%; }
+.la-panelcol .c3-select:not(.c3-iselect) { max-width: calc(100% - 6px); }
+.la-panelcol .c3-input { min-width: 0; max-width: 100%; }
+.c3-radio:has(input:checked) { border-color: var(--kv-calc-ink); }
+@media (pointer: coarse), (max-width: 640px) {
+  .la-panelcol input[type="range"], .c3-radio { min-height: 44px; }
+  .c3-input, .c3-select { font-size: max(1rem, 16px); }
+}
+@media (max-width: 480px) {
+  .la-page[data-product="calculo"] .la-tabs { max-width: 100%; }
+  .la-page[data-product="calculo"] .la-tabs [role="tab"] { min-height: 44px; min-width: 0; padding-inline: 7px; font-size: .875rem; overflow-wrap: anywhere; }
+  #c3-sols .c3-table { width: 100%; table-layout: fixed; }
+  #c3-sols .c3-table :is(th,td) { white-space: normal; overflow-wrap: anywhere; padding-inline: 4px; }
+  #c3-sols .c3-table th:last-child { width: 32%; }
+}

@@ -1,11 +1,8 @@
 # 4A.0 — the status of the human testing
 
-**Nothing in this file is a result. Every item below is outstanding.** No device check was run, no question was
-answered, no page was reviewed and no screen reader was used during 4A.0: I have no phone, no tablet and no
-screen reader, and I will not record a human verification that did not happen.
+One Windows laptop has been measured. No new physical-device evidence or human answers were collected during the local retest. The counts below distinguish the existing laptop record from the outstanding checks.
 
-What 4A.0 did was remove every obstacle between you and doing these, and make sure that when you do, the
-results are recorded in a form that cannot be misread.
+Use the corrected dashboard described in [14-corrections-and-retest.md](14-corrections-and-retest.md). Before leaving an older dashboard, copy any worksheet answers that are still visible. Export JSON after every session and keep the first measurements, including failed or invalid attempts.
 
 | Item | Count | Status | Where it now lives |
 |---|---|---|---|
@@ -41,26 +38,22 @@ instruction not to generalize Windows laptop measurements to phones is kept: no 
 states a phone figure.
 
 The dashboard run's one useful warning: **C5 on the Canvas fallback measured 30.3 fps**, the slowest figure
-anywhere and sitting on the 30 fps target rather than above it. A phone without WebGL would be slower.
+anywhere and sitting on the 30 fps target rather than above it. Performance on a phone without WebGL remains unknown.
 
 ## What is needed to close each one
 
 1. **A phone.** Open the dashboard on it, name the device, press "Run what is outstanding", keep the tab in
    front, then export the JSON and send it. Fifteen minutes or so.
 2. **A tablet,** the same way, when one is to hand.
-3. **The 38 by-hand questions.** They are on the same page as the benchmarks, so they can be answered while the
-   automatic run works through the route. Leave anything untried as "Not tried".
-4. **The 51 worksheet steps.** These need the mathematics read, not just the pages used, so they are the slowest
-   of the set. The working is hidden behind a disclosure for each page so your judgement comes first.
+3. **The 38 by-hand questions.** Explore the pages after the benchmarks finish. Keep the benchmark tab in the foreground while measurements run. Leave anything untried as "Not tried".
+4. **The 51 worksheet steps and four closing questions.** Compare the actual page with the expected mathematics before opening the worked solution. Save notes on anything unexpected. Check each closing response before export.
 5. **A screen-reader pass.** VoiceOver on iOS or macOS, NVDA on Windows, TalkBack on Android — any one of them,
    on the eight items. If this is not something you can do, say so and it stays recorded as outstanding rather
    than being quietly dropped.
 6. **The Firestore rules**, copied from the console per `05-firestore-rules-how-to-send.md`.
 
-## The honest position until then
+## How to read this record
 
-Calculo 3D is thirty explorers and ten guided activities, live in public beta, verified mathematically to
-5,865 exact and 890 floating-point comparisons with zero failures and 63 of 63 planted errors caught — and
-measured on one laptop. Its accessibility has been checked by axe on every page in light and dark, which is not
-the same as a person using a screen reader, and no document claims otherwise. Its production data security is
-not verified.
+The [local regression report](14-corrections-and-retest.md) separates automated results from physical-device evidence. The eight representative screen-reader items need a person using a reader. For the homepage and Calculo 3D hub navigation item, use the full site. The portable kit contains the dashboard and 18 test pages.
+
+Calculo 3D remains in public beta. The security of the production data has not been verified.

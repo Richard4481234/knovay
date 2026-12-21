@@ -11,12 +11,12 @@
 import { runVectorJob } from './vector-jobs.js';
 
 let current = null;          // { id, it, lastProgress }
-const cancelled = new Set(); // ids asked to stop, so a late start for one is dropped too
+// Each worker receives jobs in order. A queued slice verifies current.id
+// before continuing, so cancelled IDs need no lifetime history.
 
 self.onmessage = (e) => {
   const d = e.data || {};
   if (d.cancel !== undefined) {
-    cancelled.add(d.cancel);
     if (current && current.id === d.cancel) {
       const { id } = current;
       current = null;
@@ -27,7 +27,6 @@ self.onmessage = (e) => {
   }
   const { id, job } = d;
   if (id === undefined) return;
-  cancelled.delete(id);
   try {
     current = { id, it: runVectorJob(job), lastProgress: performance.now() };
   } catch (err) {
@@ -44,7 +43,7 @@ function step(id) {
   const sliceStart = performance.now();
   try {
     for (;;) {
-      if (!current || current.id !== id || cancelled.has(id)) return; // dropped while running
+      if (!current || current.id !== id) return; // dropped while running
       const s = c.it.next();
       if (s.done) { current = null; self.postMessage({ id, result: s.value }); return; }
       const now = performance.now();

@@ -207,7 +207,7 @@
       doc.addEventListener('kv:late-success', function (e) { if (e.detail.collection === 'feedback' && ov.parentNode) sent(); }, { once: true });
       sendBtn.addEventListener('click', function () {
         if (sending) return;
-        var payload = { message: msg.value, email: email.value, site: 'Knovay', page: location.href, ua: navigator.userAgent };
+        var payload = { message: msg.value, email: email.value, site: 'Knovay', page: location.pathname === '/study/' ? location.origin + location.pathname : location.href, ua: navigator.userAgent };
         var v = validateFeedback(payload);
         email.removeAttribute('aria-invalid'); msg.removeAttribute('aria-invalid');
         if (!v.ok) { status.className = 'kv-status'; status.textContent = v.errors[0].text; var bad = v.errors[0].field === 'email' ? email : msg; bad.setAttribute('aria-invalid', 'true'); bad.focus(); return; }

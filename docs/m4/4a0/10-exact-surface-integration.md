@@ -38,8 +38,7 @@ over is the same expression with u². Run through the existing `parseRegion` + `
 | cone, F = (x², y², z²) | **exact, π/2** | 6 ms | π/2 |
 | cone, F = (xy, yz, zx) | **exact, −π/4** | 2 ms | −π/4 |
 
-Both agree exactly with the independent reference. For comparison, the adaptive cubature currently spends
-**207 seconds** on the first of these and still reports it unresolved.
+Both agree exactly with the independent reference. The first case took **4.9 seconds at the default budget** of 1.5 million evaluations and **207.9 seconds at 20 times that budget**. Both runs reported it unresolved.
 
 The boundary behaves as it should. Outside the family, nothing is claimed: `exp(r)` falls back to a numerical
 estimate, and `1/r` comes back unresolved rather than guessed.

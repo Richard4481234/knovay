@@ -264,7 +264,7 @@ async function checkPageInner(p, ctx, { canvas = false } = {}) {
   const shown = shownOf(p, w, doc);
   const first = await until(shown, 30000);
   r.firstPictureMs = first == null ? null : r0(L.loadMs + first);
-  await idle(doc, 60000, 450);
+  r.loadTimedOut = (await idle(doc, 60000, 450)) == null;
   r.loadTasks = taskLog.since(tStart);
   const v = viewOf(w);
   const geometry = watchGeometry(v);
@@ -319,18 +319,19 @@ async function checkPageInner(p, ctx, { canvas = false } = {}) {
     const tt = performance.now();
     for (const c of chips) { c.click(); await sleep(40); }
     const settled = await idle(doc);
+    const settledMs = settled == null ? null : r0(performance.now() - t);
     const rapid = snapshot(doc);
     chips[chips.length - 1].click();
-    await idle(doc);
+    const replay = await idle(doc);
     const slow = snapshot(doc);
     r.rapid = {
-      settledMs: settled == null ? null : r0(performance.now() - t),
-      showsLast: rapid.hash === slow.hash && rapid.result === slow.result,
+      settledMs, timedOut: settled == null || replay == null,
+      showsLast: settled != null && replay != null && rapid.hash === slow.hash && rapid.result === slow.result,
       tasks: taskLog.since(tt),
     };
   }
 
-  if (p.cancel) r.cancel = await cancelCheck(doc);
+  if (p.cancel) r.cancel = await cancelCheck(doc, p.id);
 
   await sleep(300);
   r.fit = overflowOf(doc);
@@ -392,16 +393,21 @@ export function meshComplexity(v, seen) {
 }
 
 /** A long calculation, cancelled: it must stop at once and never report back. */
-export async function cancelCheck(doc) {
-  const f = doc.querySelector('#c3-x');
+export async function cancelCheck(doc, page) {
+  const volume = page === 'C1';
+  const f = doc.querySelector(volume ? '#c3-f' : '#c3-x');
   const cancelBtn = doc.querySelector('#c3-cancel');
   const statusEl = doc.querySelector('#c3-status');
-  if (!f || !cancelBtn || !statusEl) return { status: 'n/a', note: 'this page has no cancellable calculation in the expected shape' };
-  f.value = 'sin(60*u)*cos(60*v)';
+  if (!f || !cancelBtn || !statusEl || !doc.querySelector('#c3-int')) {
+    return { status: 'fail', note: 'required cancellation controls are missing' };
+  }
+  f.value = volume ? 'sin(150*x*y+0.35)*cos(170*y+0.25)' : 'sin(60*u)*cos(60*v)';
   f.dispatchEvent(new Event('change', { bubbles: true }));
-  const started = await until(() => busy(doc), 5000);
-  if (started == null) return { status: 'n/a', note: 'the calculation finished before it could be cancelled' };
-  await sleep(400);
+  const started = await until(() => busy(doc) && !cancelBtn.hidden && !cancelBtn.disabled, 5000);
+  if (started == null || !busy(doc)) return { status: 'not valid', note: 'no running calculation to cancel' };
+  // Give the runner a turn to start the request. Never click a hidden button on a completed job.
+  await sleep(60);
+  if (!busy(doc) || cancelBtn.hidden || cancelBtn.disabled) return { status: 'not valid', note: 'finished before Cancel' };
   const t = performance.now();
   cancelBtn.click();
   const stop = await until(() => !busy(doc) && /Cancelled/.test(statusEl.textContent), 3000);

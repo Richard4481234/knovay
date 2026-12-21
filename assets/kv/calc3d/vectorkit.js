@@ -144,9 +144,19 @@ export function vectorJobs({ status, cancel, onDone }) {
     get spawns() { return runner.spawns; },
     get terminations() { return runner.terminations; },
     get sent() { return runner.sent; },
-    cancel() { req++; runner.cancel(); busy(false); stale(false); },
+    cancel() { req++; runner.cancel(); busy(false); setText(status, ''); },
   };
   // Read by the browser tests, as window.kvView3d is (explorer.js). It changes nothing on its own.
   if (typeof window !== 'undefined') window.kvJobs = api;
   return api;
+}
+
+// The scene can remain visible during an edit. Its previous numbers, comparisons,
+// breakdowns and descriptions cannot be carried over to the new field.
+export function clearVectorResults(view, ids, primary, message) {
+  for (const id of ids) setText(document.getElementById('c3-' + id), '');
+  document.getElementById('c3-pieces')?.replaceChildren();
+  setText(document.getElementById('c3-' + primary), message);
+  setText(document.getElementById('c3-notes'), 'Any previous drawing is for earlier settings. No new result is available.');
+  view?.describe();
 }

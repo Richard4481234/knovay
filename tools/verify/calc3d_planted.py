@@ -174,6 +174,16 @@ def mutations():
     def m_green_polynomial_refused(d):          # a polynomial field reported as breaking the hypotheses
         g = only(d, 'green', lambda g: g['name'] == 'rotation over the unit disc'); g['trouble'] = 'trouble'; d['green'] = [g]
 
+    def m_green_ring_refused(d):
+        g = only(d, 'green', lambda g: g['name'] == 'the vortex over a ring')
+        g['trouble'] = 'trouble'
+        d['green'] = [g]
+
+    def m_green_exterior_pole_bad_area(d):
+        g = only(d, 'green', lambda g: g['name'] == 'a singularity outside D')
+        g['curlArea'] = dict(g['curlArea'], value=99)
+        d['green'] = [g]
+
     def m_green_flux_for_circulation(d):        # the two boundary integrals swapped
         g = only(d, 'green', lambda g: g['name'] == 'a polynomial over a rectangle')
         g['circulation'], g['flux'] = g['flux'], g['circulation']; d['green'] = [g]

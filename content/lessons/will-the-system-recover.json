@@ -1,0 +1,401 @@
+{
+  "id": "will-the-system-recover",
+  "title": "Will the system recover?",
+  "summary": "Disturb a spring, change its damping and use eigenvalues to distinguish return to equilibrium from persistent motion or growth.",
+  "subject": "differential-equations",
+  "lab": "calculo-ode",
+  "level": "Advanced",
+  "minutes": 20,
+  "sim": "oderecovery",
+  "related": [
+    "calculo/systems-phase-portraits",
+    "calculo/second-order-equations"
+  ],
+  "prerequisites": [
+    "Know the meaning of velocity and how to read the real part of a complex root.",
+    "Solve a quadratic equation with real or complex roots."
+  ],
+  "objectives": [
+    "Read the motion of a point in the position–velocity plane.",
+    "Classify a center, a sink and a source.",
+    "Use the largest eigenvalue real part to predict recovery."
+  ],
+  "misconceptions": [
+    {
+      "belief": "A bounded trajectory always approaches the origin.",
+      "correction": "A center keeps circling and can remain a fixed distance from zero."
+    },
+    {
+      "belief": "Repeated eigenvalues always cause instability.",
+      "correction": "A negative repeated root can give a decaying transient proportional to t exp(−t)."
+    },
+    {
+      "belief": "A trajectory close to zero after eight seconds proves stability.",
+      "correction": "Stability concerns every sufficiently small perturbation over all future times. Inspect both eigenvalues."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "title": "Release a displaced spring",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Use x′ = v and v′ = −x − cv. The horizontal coordinate is position. The vertical coordinate is velocity. Release the mass from rest. The zero state means the mass is at the center and at rest."
+        },
+        {
+          "type": "text",
+          "text": "A small displacement might die away, persist or grow. Compare the distance from the origin at release and eight seconds later."
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "kind": "predict",
+      "title": "Predict the motion",
+      "blocks": [
+        {
+          "type": "predict",
+          "id": "center",
+          "kind": "choice",
+          "prompt": "When c = 0, what happens to a nonzero initial displacement?",
+          "options": [
+            "It approaches the origin.",
+            "It traces a closed orbit.",
+            "It grows without bound."
+          ]
+        },
+        {
+          "type": "predict",
+          "id": "damp",
+          "kind": "choice",
+          "prompt": "What happens to the real parts when c changes from zero to 1?",
+          "options": [
+            "Both become negative.",
+            "Both become positive.",
+            "Both remain zero."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explore",
+      "kind": "explore",
+      "title": "Compare two stable systems",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Begin with a center. Change the initial displacement while the damping stays zero, then turn on damping."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "damping": 0,
+              "offset": 2
+            },
+            "lock": []
+          }
+        },
+        {
+          "type": "task",
+          "id": "circle",
+          "text": "Set c = 0 and the starting position to 3.",
+          "when": {
+            "all": [
+              {
+                "expr": "damping",
+                "op": "=",
+                "value": 0
+              },
+              {
+                "expr": "offset",
+                "op": "=",
+                "value": 3
+              }
+            ]
+          },
+          "done": "The distance stays 3. This is Lyapunov stability without attraction."
+        },
+        {
+          "type": "task",
+          "id": "spiral",
+          "text": "Set c = 1.",
+          "when": {
+            "expr": "damping",
+            "op": "=",
+            "value": 1
+          },
+          "done": "Both real parts are −0.5. The spiral contracts."
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Cross the repeated root",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The characteristic equation is λ² + cλ + 1 = 0. At c = 2 the two roots coincide. Negative damping injects energy."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "damping": 1,
+              "offset": 2
+            },
+            "lock": []
+          }
+        },
+        {
+          "type": "task",
+          "id": "critical",
+          "text": "Set c = 2 to make the discriminant zero.",
+          "when": {
+            "expr": "damping",
+            "op": "=",
+            "value": 2
+          },
+          "done": "The repeated root is −1. Both modes decay."
+        },
+        {
+          "type": "task",
+          "id": "source",
+          "text": "Use negative damping and observe the sign of the largest real part.",
+          "when": {
+            "expr": "real",
+            "op": ">",
+            "value": 0
+          },
+          "done": "A positive real part makes the origin unstable."
+        },
+        {
+          "type": "record",
+          "id": "trials",
+          "min": 2,
+          "text": "Record at least two damping settings from the same initial displacement.",
+          "columns": [
+            {
+              "key": "damping",
+              "label": "Damping",
+              "expr": "damping",
+              "digits": 6
+            },
+            {
+              "key": "real",
+              "label": "Largest real part",
+              "expr": "real",
+              "digits": 6
+            },
+            {
+              "key": "initial",
+              "label": "At release",
+              "expr": "initial",
+              "digits": 6
+            },
+            {
+              "key": "end",
+              "label": "After 8 s",
+              "expr": "end",
+              "digits": 6
+            }
+          ]
+        },
+        {
+          "type": "task",
+          "id": "evidence",
+          "text": "Record two different settings in the table.",
+          "when": {
+            "records": "trials",
+            "min": 2,
+            "distinct": "damping"
+          },
+          "done": "You have measurements to compare."
+        }
+      ]
+    },
+    {
+      "id": "observe",
+      "kind": "observe",
+      "title": "Which systems actually recover?",
+      "blocks": [
+        {
+          "type": "reveal",
+          "prediction": "center",
+          "after": [
+            "circle"
+          ],
+          "text": "The zero-damping orbit is closed. The state remains close to the origin for a small enough disturbance but does not converge to it."
+        },
+        {
+          "type": "reveal",
+          "prediction": "damp",
+          "after": [
+            "spiral",
+            "critical",
+            "source",
+            "evidence"
+          ],
+          "text": "Positive damping in this model gives negative real parts, even when the roots coincide. Negative damping gives positive real parts."
+        },
+        {
+          "type": "text",
+          "text": "A finite trace suggests a pattern. The eigenvalues describe what happens in the long run."
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "kind": "explain",
+      "title": "Stability and attraction",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Lyapunov stability means sufficiently small initial disturbances stay small for all later times. Asymptotic stability also requires nearby states to approach the origin."
+        },
+        {
+          "type": "text",
+          "text": "For this spring, the energy (x² + v²)/2 changes at rate −cv². A zero real part in a different system deserves more care. The zero matrix and a nilpotent shear have different behavior. Compare them in E8."
+        },
+        {
+          "type": "callout",
+          "kind": "proof",
+          "text": "For positive damping, the roots have negative sum and positive product. Two real roots must both be negative, and a complex conjugate pair has negative real part. Even the repeated root has a decaying exponential that dominates the linear factor."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Connect roots to trajectories",
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "real-part",
+            "kind": "number",
+            "prompt": "For c = 1 the roots are complex. What is their common real part?",
+            "answer": "-0.5",
+            "tol": {
+              "abs": 0.0001
+            },
+            "solution": "The two real parts sum to the trace −1 and are equal.",
+            "type": "computation"
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "recover",
+            "kind": "choice",
+            "prompt": "Which setting gives a center?",
+            "correct": 1,
+            "options": [
+              "c = 1",
+              "c = 0",
+              "c = −1"
+            ],
+            "solution": "At c = 0, the eigenvalues are ±i and energy is conserved.",
+            "type": "concept",
+            "feedback": [
+              "Positive damping produces inward spirals here.",
+              "Without damping the total energy stays constant.",
+              "Negative damping adds energy and the orbit spirals outward."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "kind": "mastery",
+      "title": "Check your understanding",
+      "blocks": [
+        {
+          "type": "mastery",
+          "id": "mastery-oderecovery",
+          "text": "Answer at least three of four questions correctly. You can retry with a fresh selection.",
+          "items": 4,
+          "pass": 3,
+          "pool": [
+            {
+              "id": "bounded",
+              "kind": "choice",
+              "prompt": "What describes a center?",
+              "correct": 2,
+              "options": [
+                "Asymptotically stable",
+                "Unstable",
+                "Lyapunov stable without attraction"
+              ],
+              "type": "concept"
+            },
+            {
+              "id": "roots",
+              "kind": "choice",
+              "prompt": "A system has roots −1 and −3. What happens?",
+              "correct": 1,
+              "options": [
+                "All nonzero states grow.",
+                "Every state approaches zero.",
+                "The orbits are closed."
+              ],
+              "type": "concept"
+            },
+            {
+              "id": "repeated",
+              "kind": "choice",
+              "prompt": "At c = 2, what is the repeated root?",
+              "correct": 0,
+              "options": [
+                "−1",
+                "0",
+                "1"
+              ],
+              "type": "concept"
+            },
+            {
+              "id": "trace",
+              "kind": "number",
+              "prompt": "For c = {c}, find the trace of the spring matrix.",
+              "answer": "-c",
+              "tol": {
+                "abs": 0.0001
+              },
+              "params": {
+                "c": {
+                  "int": [
+                    1,
+                    5
+                  ]
+                }
+              },
+              "type": "computation"
+            },
+            {
+              "id": "disc",
+              "kind": "number",
+              "prompt": "For c = {c}, find the discriminant of λ² + cλ + 1.",
+              "answer": "c^2-4",
+              "tol": {
+                "abs": 0.0001
+              },
+              "params": {
+                "c": {
+                  "int": [
+                    1,
+                    4
+                  ]
+                }
+              },
+              "type": "computation"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

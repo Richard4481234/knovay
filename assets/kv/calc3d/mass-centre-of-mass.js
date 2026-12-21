@@ -39,15 +39,17 @@ const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDon
 } });
 
 function recompute(byLearner) {
+  if ($('#c3-f').getAttribute('aria-invalid') === 'true') { jobs.invalid(); return; }
   lastByLearner = byLearner; shown++;   // a completion still on its way is for older inputs
   if (!F) return;
   const own = SYSTEMS[sys].integrand, stray = ALL.filter((v) => !own.includes(v) && !S.freeOf(F.expr, v));
   setText($('#c3-f-msg'), stray.length ? `With these coordinates the density may use ${own.map(sym).join(', ')}; not ${stray.map(sym).join(', ')}.` : '');
-  if (stray.length) return;
+  if (stray.length) { jobs.invalid(); return; }
   const p = parseRegion({ system: sys, order: ORD[sys], bounds });
   form.mark(p.error ? p.field : null);
   setText($('#c3-r-msg'), p.error || '');
-  region = p.error ? null : p.region; res = {}; centre = centroid = null;
+  region = p.error ? null : p.region; res = {};
+  if (!region) jobs.invalid(); centre = centroid = null;
   setText($('#c3-r-notes'), region ? 'Checking the region…' : '');   // the check runs with the integrals, off the page
   readouts();
   if (region) {
@@ -150,7 +152,7 @@ $('#c3-sys').addEventListener('change', () => {
   recompute(true);
 });
 chips($('#c3-presets'), PRESETS, (p) => { preset = p; fromPreset = true; sys = p.sys; $('#c3-sys').value = sys; bounds = JSON.parse(JSON.stringify(p.b)); form = boundsForm($('#c3-bounds'), { order: ORD[sys], bounds, onChange: onBounds }); input.set(p.f, false); announce(`${p.name}. ${p.note}`); });
-const input = expressionInput($('#c3-f'), { variables: ALL, msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G, { byLearner }) => { F = G; if (byLearner) fromPreset = false; recompute(byLearner); } });
+const input = expressionInput($('#c3-f'), { onInvalid: () => { shown++; jobs.invalid(); }, variables: ALL, msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G, { byLearner }) => { F = G; if (byLearner) fromPreset = false; recompute(byLearner); } });
 linkButton($('#c3-link'), $('#c3-link-status'));
 
 // ---------------------------------------------------------------- investigations

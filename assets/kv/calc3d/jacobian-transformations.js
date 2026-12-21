@@ -73,7 +73,7 @@ function recompute(byLearner) {
   lastByLearner = byLearner;
   const T = readT(), d = readD();
   setText($('#c3-D-msg'), d.error || '');
-  if (!T || d.error) { jobs.cancel(); stage = 0; return; }
+  if (!T || d.error) { clearAll(); return; }
   Tx = T.X; Ty = T.Y; D = d; J = T.d; detF = T.det;
   tx = S.compileFloat(Tx); ty = S.compileFloat(Ty); detf = S.compileFloat(detF);
   info = {}; res = {};
@@ -97,7 +97,7 @@ function recompute(byLearner) {
   writeHash({ x: $('#c3-x').value, y: $('#c3-y').value, d: D.texts, p: [$('#c3-pu').value, $('#c3-pv').value], h: H, f: $('#c3-f').value });
   runCheck();
 }
-function clearAll() { jobs.cancel(); stage = 0; for (const id of ['#c3-J', '#c3-det', '#c3-sq', '#c3-sign', '#c3-inj', '#c3-once', '#c3-lin']) setText($(id), ''); for (const id of ['#c3-absint', '#c3-sgnint', '#c3-fint', '#c3-direct']) showResult($(id), null); $('#c3-dom').innerHTML = ''; $('#c3-img').innerHTML = ''; }
+function clearAll() { jobs.invalid(); stage = 0; for (const id of ['#c3-J', '#c3-det', '#c3-sq', '#c3-sign', '#c3-inj', '#c3-once', '#c3-lin']) setText($(id), ''); for (const id of ['#c3-absint', '#c3-sgnint', '#c3-fint', '#c3-direct']) showResult($(id), null); $('#c3-dom').innerHTML = ''; $('#c3-img').innerHTML = ''; }
 
 // ---------------------------------------------------------------- the sign of det J on D, decided with enclosures
 function signOfDet() {
@@ -163,7 +163,7 @@ function linear() {
 // ---------------------------------------------------------------- integrals over D, in the worker
 function runJobs() {
   // f(T(u, v)) |det J| as an integrand in u and v, written with x and y for the worker's Cartesian system
-  let F; try { F = S.fromText($('#c3-f').value, ['x', 'y']); setText($('#c3-f-msg'), ''); } catch (e) { setText($('#c3-f-msg'), e.message); return; }
+  let F; try { F = S.fromText($('#c3-f').value, ['x', 'y']); setText($('#c3-f-msg'), ''); } catch (e) { setText($('#c3-f-msg'), e.message); jobs.invalid(); stage = 0; return; }
   // |det J| is replaced by ±det J only where its sign is proved (then the integral can be exact); otherwise |det J| stays
   const proved = info.signInfo && (info.sign === 'positive' || info.sign === 'negative' || info.sign === 'zero' || info.signInfo.proved);
   const absDet = proved && (info.sign === 'positive' || info.sign === 'singular+' || info.sign === 'zero') ? detF.expr : proved && (info.sign === 'negative' || info.sign === 'singular-') ? S.neg(detF.expr) : S.fn('abs', detF.expr);

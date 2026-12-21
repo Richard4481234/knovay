@@ -42,10 +42,10 @@ export function jobRunner(url, runHere, {
   // measured at nine workers started for ten quick changes before this was added. A short job is waited out
   // instead, which is both cheaper and simpler.
   graceMs = 500,
-  // However long interaction goes on, a worker is replaced at most this often. Grace alone was not enough:
-  // during sustained rapid changes each job outlived it and seven workers were started for ten changes. With
-  // this floor the cost of interaction is bounded no matter how long someone drags a slider, and a single
-  // supersede - the case that mattered - still terminates immediately.
+  // Prefer an 800 ms gap while edits continue. A quiet period must not
+  // strand a final request behind that throttle or the young-worker grace.
+  // Leave room inside 500 ms for the event loop and worker creation.
+  maxWaitMs = 375,
   minTerminateGapMs = 800,
 } = {}) {
   let worker = null;
@@ -60,34 +60,68 @@ export function jobRunner(url, runHere, {
   let sent = 0;
   let lastTerminate = -Infinity;
   let lastRequestAt = -Infinity;
+  let local = null, localTimer = 0;
   const now = () => (typeof performance !== 'undefined' ? performance : Date).now();
   const state = (s, r) => { try { onState(s, r); } catch (e) { /* a page's own handler must not break the runner */ } };
 
-  const slice = (it, r) => {
-    const t0 = now();
-    try {
-      for (;;) {
-        if (r.id !== latest) { state('cancelled', r); return; }
-        const s = it.next();
-        if (s.done) { state('completed', r); onDone(s.value, { ...r, here: true }); return; }
-        if (now() - t0 > 40) { onProgress(s.value, r); setTimeout(() => slice(it, r), 0); return; }
+  // The no-worker path is busy from scheduling until completion. All timers
+  // belong to one request, including the continuation of a sliced generator.
+  function stopLocal() {
+    clearTimeout(localTimer);
+    const previous = local;
+    local = null;
+    if (previous) state('cancelled', previous);
+  }
+
+  function here(r) {
+    local = r;
+    let it;
+    const current = () => local === r && r.id === latest;
+    function step() {
+      if (!current()) return;
+      try {
+        if (!it) {
+          state('calculating', r);
+          if (!current()) return;
+          const out = runHere(r.job);
+          if (!out || typeof out.next !== 'function') { finish(out); return; }
+          it = out;
+        }
+        const start = now();
+        while (current()) {
+          const s = it.next();
+          if (!current()) return;
+          if (s.done) { finish(s.value); return; }
+          if (now() - start >= 40) {
+            onProgress(s.value, r);
+            if (current()) localTimer = setTimeout(step, 0);
+            return;
+          }
+        }
+      } catch (e) {
+        if (!current()) return;
+        local = null;
+        state('failed', r);
+        if (r.id === latest) onError(String(e?.message || e), r);
       }
-    } catch (e) { if (r.id === latest) { state('failed', r); onError(String((e && e.message) || e), r); } }
-  };
-
-  const here = (r) => setTimeout(() => {
-    if (r.id !== latest) { state('cancelled', r); return; }
-    state('calculating', r);
-    let out;
-    try { out = runHere(r.job); } catch (e) {
-      if (r.id === latest) { state('failed', r); onError(String((e && e.message) || e), r); }
-      return;
     }
-    if (out && typeof out.next === 'function') { slice(out, r); return; }
-    if (r.id === latest) { state('completed', r); onDone(out, { ...r, here: true }); }
-  }, 0);
+    function finish(value) {
+      if (!current()) return;
+      local = null;
+      state('completed', r);
+      if (r.id === latest) onDone(value, { ...r, here: true });
+    }
+    localTimer = setTimeout(step, 0);
+  }
 
-  const send = (r) => { inflight = r; sent += 1; r.startedAt = now(); state('calculating', r); worker.postMessage({ id: r.id, job: r.job }); };
+  function send(r) {
+    inflight = r;
+    r.startedAt = now();
+    state('calculating', r);
+    if (inflight !== r) return;
+    try { worker.postMessage({ id: r.id, job: r.job }); sent += 1; }
+    catch { fallback(); }
+  }
 
   /**
    * Drop this worker without letting anything from it reach the page afterwards. Its handlers are detached
@@ -105,34 +139,44 @@ export function jobRunner(url, runHere, {
     lastTerminate = now();
   };
 
+  function fallback() {
+    dead = true;
+    killWorker();
+    clearTimeout(coalesceTimer);
+    clearTimeout(detachTimer);
+    const r = pending || inflight;
+    const obsolete = pending && inflight;
+    pending = inflight = null;
+    if (obsolete) state('cancelled', obsolete);
+    if (r && r.id === latest) here(r);
+  }
+
   const spawn = () => {
     try { worker = new Worker(url, { type: 'module' }); spawns += 1; } catch (e) { dead = true; worker = null; return; }
+    const owner = worker;
     worker.onmessage = (e) => {
-      const d = e.data;
-      if (d && d.progress !== undefined) {
-        if (inflight && d.id === inflight.id && d.id === latest) onProgress(d.progress, inflight);
+      const d = e.data, r = inflight;
+      // Validate ownership before touching the active request or its deadline.
+      // A late completion after a cancellation acknowledgement belongs to neither.
+      if (owner !== worker || !r || !d || d.id !== r.id) return;
+      if (d.progress !== undefined) {
+        if (r.id === latest) onProgress(d.progress, r);
         return;
       }
-      const r = inflight;
       inflight = null;
       clearTimeout(detachTimer);
-      // It ended by itself — finished, or heard the request to stop — so there is nothing to terminate and the
-      // next request can start at once, on the same worker. This is the path a supersede normally takes.
-      if (pending) startPending();
-      if (!d || !r) return;
-      if (d.cancelled) { state('cancelled', r); return; }
-      if (d.id !== r.id || d.id !== latest) { state('cancelled', r); return; }
-      if (d.error) { state('failed', r); onError(d.error, r); } else { state('completed', r); onDone(d.result, r); }
+      if (d.cancelled || r.id !== latest) {
+        state('cancelled', r);
+        if (pending) startPending();
+        return;
+      }
+      state(d.error ? 'failed' : 'completed', r);
+      if (r.id !== latest) return;
+      if (d.error) onError(d.error, r); else onDone(d.result, r);
     };
     worker.onerror = (e) => {
-      if (e && e.preventDefault) e.preventDefault();
-      dead = true;
-      worker = null;
-      clearTimeout(detachTimer);
-      const r = pending || inflight;
-      pending = null;
-      inflight = null;
-      if (r) here(r);
+      e?.preventDefault?.();
+      if (owner === worker) fallback();
     };
   };
 
@@ -158,9 +202,11 @@ export function jobRunner(url, runHere, {
     clearTimeout(detachTimer);
     // Give the worker detachMs to answer; and never terminate a job younger than graceMs, because a short one
     // will finish by itself sooner than a replacement worker could start.
-    const age = now() - (inflight.startedAt || now());
+    const age = now() - inflight.startedAt;
     const sinceTerminate = now() - lastTerminate;
-    const wait = Math.max(detachMs, graceMs - age, minTerminateGapMs - sinceTerminate);
+    const preferred = Math.max(detachMs, graceMs - age, minTerminateGapMs - sinceTerminate);
+    const remaining = Math.max(0, maxWaitMs - (now() - lastRequestAt));
+    const wait = Math.min(preferred, remaining);
     detachTimer = setTimeout(() => {
       if (!inflight) { startPending(); return; } // it stopped on its own
       const abandoned = inflight;
@@ -179,6 +225,8 @@ export function jobRunner(url, runHere, {
   return {
     request(job) {
       const r = { job, id: ++latest };
+      stopLocal();
+      if (pending) state('cancelled', pending);
       lastRequestAt = now();
       pending = r;
       state('pending', r);
@@ -196,13 +244,16 @@ export function jobRunner(url, runHere, {
       latest += 1;
       clearTimeout(coalesceTimer);
       clearTimeout(detachTimer);
-      const stopped = inflight || pending;
+      const stopped = inflight;
+      const queued = pending;
       pending = null;
+      stopLocal();
       if (inflight && worker) killWorker();
       inflight = null;
       if (stopped) state('cancelled', stopped);
+      if (queued) state('cancelled', queued);
     },
-    get busy() { return !!inflight || !!pending; },
+    get busy() { return !!inflight || !!pending || !!local; },
     get latest() { return latest; },
     get usingWorker() { return !dead; },
     // For the regression tests: that rapid interaction neither churns through workers nor computes every
@@ -212,10 +263,7 @@ export function jobRunner(url, runHere, {
     get terminations() { return terminations; },
     get sent() { return sent; },
     dispose() {
-      clearTimeout(coalesceTimer);
-      clearTimeout(detachTimer);
-      pending = null;
-      inflight = null;
+      this.cancel();
       killWorker();
     },
   };

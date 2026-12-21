@@ -123,3 +123,63 @@ export function byHandQuestions() {
 
 // ---------------------------------------------------------------- targets
 export const TARGET = { firstPictureMs: 2500, settledMs: 4000, fps: 30, restoreMs: 2000, cancelMs: 300, tapMs: 400 };
+
+// Grade a measured row independently of the table, summary and download format.
+// Time limits refer to the event they measure, not to total elapsed test time.
+export function grade(r) {
+  const failed = [];
+  const result = (status) => ({ status, failed });
+  if (!r) return result(STATUS.untested);
+  if (r.hiddenMs > 300 || r.reset?.status === 'not valid') return result(STATUS.invalid);
+  if (r.error) { failed.push(r.error); return result(STATUS.failed); }
+  if (!Number.isFinite(r.firstPictureMs) || r.firstPictureMs > TARGET.firstPictureMs) failed.push('first picture');
+  if (r.turn?.smooth != null && r.turn.smooth < TARGET.fps) failed.push('frame rate');
+  if (r.fit?.fits === false) failed.push('fits the screen');
+  if (r.loadTimedOut || r.calcMaxMs > TARGET.settledMs || r.examples?.some((e) => e.calcMs == null)) failed.push('example timing');
+  if (r.tapMedianMs > TARGET.tapMs) failed.push('tap response');
+  if (r.activity?.found === false) failed.push('activity missing');
+  const slowOrFailed = (v, limit) => v && (['slow', 'fail'].includes(v.status) || v.ms > limit);
+  if (slowOrFailed(r.cancel, TARGET.cancelMs) || r.cancel?.stayedCancelled === false) failed.push('cancel');
+  if (slowOrFailed(r.reset, TARGET.restoreMs)) failed.push('graphics reset');
+  if (r.rapid && (r.rapid.showsLast !== true || r.rapid.timedOut || r.rapid.settledMs == null
+    || r.rapid.settledMs > TARGET.settledMs)) failed.push('rapid taps');
+  if (r.errors?.length) failed.push('script errors');
+  if (failed.length) return result(STATUS.failed);
+  const required = !r.canvas && ROUTE.some((p) => p.id === r.page && p.cancel);
+  if (required && (r.cancel?.status !== 'pass' || !Number.isFinite(r.cancel.ms) || r.cancel.stayedCancelled !== true)) {
+    return result(STATUS.invalid);
+  }
+  return result(STATUS.passed);
+}
+
+// Preserve the full evidence for every attempt in a flat chronological list.
+// In particular an invalid retry cannot displace the last usable measurement.
+export function retain(old, next) {
+  if (!old) return next;
+  const keep = isValid(grade(old)) && !isValid(grade(next));
+  const { previous = [], ...row } = old;
+  const archived = keep ? next : row;
+  return { ...(keep ? row : next), previous: [...previous, { ...archived, state: grade(archived).status }] };
+}
+
+// The old 3D kit once used the 3C key. Only page-specific evidence can
+// disambiguate that key. A common answer alone belongs to neither kit yet.
+export function legacyAnswers(key, form, rows) {
+  const values = {};
+  const origin = new Set();
+  for (const p of ROUTE) {
+    const id = `page-${p.id}`;
+    if (id in form || `${id}-note` in form || rows.some((r) => r.page === p.id)) origin.add(p.milestone);
+  }
+  const common = key === 'kv-device-check-3d1' ? '3D'
+    : key === 'kv-device-check-3c1' && origin.size === 1 ? [...origin][0] : null;
+  for (const q of byHandQuestions()) {
+    if (q.kind === 'common' && q.milestone !== common) continue;
+    const name = q.kind === 'page' ? q.id : q.id.slice(3);
+    if (['Works', 'Problem', 'Not tried'].includes(form[name])) values[q.id] = form[name];
+    if (typeof form[`${name}-note`] === 'string' && form[`${name}-note`].trim()) {
+      values[`${q.id}-note`] = form[`${name}-note`];
+    }
+  }
+  return values;
+}

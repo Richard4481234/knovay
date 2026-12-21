@@ -253,6 +253,31 @@
       ]
     },
     {
+      "slug": "differential-equations",
+      "color": "#0E8A67",
+      "name": "Differential Equations",
+      "group": "Mathematics",
+      "status": "available",
+      "intro": "What can a rate of change tell you about the future? Start with slopes, compare approximate and exact solutions, then follow a system in the phase plane.",
+      "rules": [
+        {
+          "product": "calculo",
+          "type": "simulation",
+          "section": "First-order equations"
+        },
+        {
+          "product": "calculo",
+          "type": "simulation",
+          "section": "Approximation and motion"
+        },
+        {
+          "product": "calculo",
+          "type": "simulation",
+          "section": "Transforms and systems"
+        }
+      ]
+    },
+    {
       "slug": "mechanics",
       "color": "#5B47D6",
       "name": "Mechanics",

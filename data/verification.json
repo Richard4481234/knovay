@@ -1,6 +1,6 @@
 {
- "ranOn": "2026-12-11",
- "node": "v22.23.5",
+ "ranOn": "2026-12-20",
+ "node": "v24.16.0",
  "passed": 21,
  "failed": 0,
  "results": [
@@ -32,7 +32,7 @@
    "sim": "Orbital mechanics",
    "name": "circular orbit (v = v_c) keeps its radius for 10 orbits",
    "ok": true,
-   "detail": "radius stays within -2.11e-11–0.1350 units of 200 (softening shifts it slightly)"
+   "detail": "radius stays within -2.70e-12–0.1350 units of 200 (softening shifts it slightly)"
   },
   {
    "sim": "Orbital mechanics",

@@ -106,7 +106,7 @@ that shape. Run through the unmodified `parseRegion` + `integrate`:
 | cone, F = (x², y², z²) | **exact, π/2** | 6 ms | π/2 |
 | cone, F = (xy, yz, zx) | **exact, −π/4** | 2 ms | −π/4 |
 
-Against 207 seconds of cubature that still reports unresolved. Outside the family nothing is claimed: `exp(r)`
+The first numerical example stayed unresolved after 4.9 seconds at the default budget and 207.9 seconds at 20 times that budget. Outside the family nothing is claimed: `exp(r)`
 falls back to an estimate, `1/r` comes back unresolved.
 
 Deferred because it needs an exact entry point that does not borrow a coordinate system's Jacobian, and

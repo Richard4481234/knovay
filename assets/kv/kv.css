@@ -24,11 +24,11 @@
   --kv-link: #1F5FAE; --kv-link-hover: #12305A;
   /* Products (fill colours, and darker text variants that pass 4.5:1 on white) */
   --kv-geo: #1F6FB2; --kv-geo-ink: #1A5D96; --kv-geo-tint: #EAF2FA;
-  --kv-phys: #6C46D6; --kv-phys-ink: #5634B8; --kv-phys-tint: #F1ECFC;
+  --kv-phys: #AC6000; --kv-phys-ink: #904A00; --kv-phys-tint: #FFF2DC;
   --kv-calc: #0E8A67; --kv-calc-ink: #0A6E52; --kv-calc-tint: #EAF6F1;
-  --kv-lin: #5A7A0A; --kv-lin-ink: #4A6610; --kv-lin-tint: #F2F6E6;
+  --kv-lin: #007879; --kv-lin-ink: #00686C; --kv-lin-tint: #E0F6F4;
   --kv-games: #A63D3D; --kv-games-ink: #932F2F; --kv-games-tint: #FBEDED;
-  --kv-uil: #8A6500; --kv-uil-ink: #735400; --kv-uil-tint: #FFF6D6;
+  --kv-uil: #514BA6; --kv-uil-ink: #413A91; --kv-uil-tint: #EEEDFF;
   /* Feedback */
   --kv-ok: #1C6B43; --kv-ok-tint: #EAF6EF; --kv-err: #A8341A; --kv-err-tint: #FDECEA;
   /* Type */
@@ -63,8 +63,8 @@ html[data-dark] {
   --kv-line: #2A3850; --kv-line-strong: #3E4F6B;
   --kv-grid: #18243A; --kv-grid-major: #22314B;
   --kv-link: #8DB8F2; --kv-link-hover: #C9D9F0;
-  --kv-geo-ink: #8CC4F0; --kv-phys-ink: #B9A3F5; --kv-calc-ink: #6FD3B0; --kv-games-ink: #F29C9C; --kv-uil-ink: #E8C266; --kv-lin-ink: #B5D46A;
-  --kv-gold-ink: #E8C266;
+  --kv-geo-ink: #8CC4F0; --kv-phys-ink: #FFBE70; --kv-calc-ink: #6FD3B0; --kv-games-ink: #F29C9C; --kv-uil-ink: #B9B8FF; --kv-lin-ink: #78E0D9;
+  --kv-gold-ink: #B9B8FF;
   --kv-ok: #8ADBB2; --kv-ok-tint: #18261E; --kv-err: #E59380; --kv-err-tint: #2A1210;
   --kv-shadow-pop: 0 18px 48px -18px rgba(0, 0, 0, .8), 0 2px 6px rgba(0, 0, 0, .4);
 }
@@ -418,7 +418,7 @@ textarea.kv-input { min-height: 120px; resize: vertical; }
 .kv-ad { margin: var(--kv-s6) 0 0; clear: both; }
 .kv-ad:has(ins[data-ad-status="filled"])::before { content: "Advertisement"; display: block; font: 12px Arial, Helvetica, sans-serif; color: #767676; letter-spacing: .04em; margin: 0 0 6px; }
 .kv-ad ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
-html[data-dark] .kv-results mark, html[data-dark] .kv-card mark { background: #E8C266; color: #0B1F3A; }
+html[data-dark] .kv-results mark, html[data-dark] .kv-card mark { background: #B9B8FF; color: #0B1F3A; }
 
 /* Small screens: cards become compact rows (figure beside text) so long lists stay scannable,
    and filter groups scroll sideways instead of stacking. */
@@ -460,6 +460,7 @@ html[data-dark] .kv-results mark, html[data-dark] .kv-card mark { background: #E
 .kv-labs-list svg { width: 30px; height: 30px; flex: none; }
 .kv-labs-list b { display: block; color: var(--kv-ink); font-weight: 700; }
 .kv-labs-list small { display: block; color: var(--kv-text-3); font-size: var(--kv-fs-xs); font-weight: 400; }
+@media (min-width:901px) { .kv-labs-list { max-height: calc(100dvh - 92px); overflow-y: auto; } }
 @media (max-width: 900px) {
   .kv-header--platform .kv-nav { background: var(--kv-navy-900); border-bottom: 1px solid #24395C; max-height: calc(100vh - 60px); overflow-y: auto; }
   .kv-header--platform .kv-nav > a { border-bottom-color: #24395C; }
@@ -494,3 +495,27 @@ html[data-dark] .kv-tile-fig { background: color-mix(in srgb, var(--sc) 16%, #EE
 .kv-coming b { color: var(--kv-text-2); }
 @media (max-width: 640px) { .kv-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .kv-tile-name { font-size: var(--kv-fs-sm); padding: 8px 10px 0; } .kv-tile-count { padding: 2px 10px 10px; } }
 
+/* Study destinations, with a second keyboard-accessible target above the stretched card link. */
+.kv-mobile-paths { display:none; }
+@media (max-width:900px) { .kv-nav.is-open .kv-mobile-paths { display:block; } }
+@media (min-width:901px) and (max-width:1100px) {
+  .kv-header--platform .kv-nav a,.kv-header--platform .kv-labsmenu-btn { padding-inline:6px; font-size:.95rem; }
+  .kv-header--platform .kv-wrap { gap:8px; }
+}
+.ks-ways { display:flex; gap:10px 18px; flex-wrap:wrap; margin:16px 0 24px; }
+.ks-ways a, .ks-open { font-weight:650; }
+.ks-study-link { position:relative; z-index:1; padding:8px; font-size:.925rem; font-weight:700; margin-left:auto; }
+[data-ks-theme=geoproof] { --tone:#205aa5; }
+[data-ks-theme=physica] { --tone:#985000; }
+[data-ks-theme=calculo] { --tone:#08684f; }
+[data-ks-theme="3d"] { --tone:#6642af; }
+[data-ks-theme=linear-algebra] { --tone:#00686c; }
+html.ks-embedded :is(.kv-header,.kv-footer,.kv-skip,.ks-open,.la-page>.kv-pagehead,.la-page>.kv-section[aria-labelledby=la-rel-h]) { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .kv-card-fig img { transition:transform .24s ease; }
+  .kv-card:is(:hover,:focus-within) .kv-card-fig img { transform:scale(1.04); }
+}
+
+.kv-card:has(a[href*="/calculo-3d/"]),.kv-labpanel[data-lab="calculo-3d"] { --pcolor:#6841ae; --tint:#f3edff; }
+.kv-labpanel[data-lab="calculo-ode"] { --pcolor:#08684f; --tint:#e7f7f0; }
+[data-dark] .kv-card:has(a[href*="/calculo-3d/"]) { --pcolor:#ccb6ff; }

@@ -65,6 +65,9 @@ for (const [id, slug] of [['D6', 'surface-integrals'], ['D7', 'stokes-theorem'],
     await ready(page);
     await settled(page);
 
+    const secondary = id === 'D6' ? ['other', 'flip', 'area', 'integrand'] : ['right', 'cmp', 'hyp', 'pieces'];
+    const readSecondary = () => page.evaluate((ids) => ids.map((key) => document.getElementById('c3-' + key).textContent.trim()), secondary);
+    expect((await readSecondary()).some(Boolean)).toBe(true);
     await startHeavy(page);
     await busy(page);
 
@@ -81,11 +84,42 @@ for (const [id, slug] of [['D6', 'surface-integrals'], ['D7', 'stokes-theorem'],
     const readouts = await page.evaluate(() => ['#c3-int', '#c3-left', '#c3-right', '#c3-area', '#c3-A', '#c3-B']
       .map((s) => ({ s, text: (document.querySelector(s) || {}).textContent }))
       .filter((r) => r.text != null));
+    expect(await readSecondary()).toEqual(secondary.map(() => ''));
+    await expect(page.locator('#c3-notes')).toContainText('earlier settings');
     expect(readouts.length, 'this page shows no readout the check knows about').toBeGreaterThan(0);
     expect(readouts.some((r) => /Cancelled/.test(r.text)),
       `no readout says the calculation was cancelled: ${readouts.map((r) => `${r.s}="${r.text.trim().slice(0, 30)}"`).join(', ')}`)
       .toBe(true);
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-c3-busy'))).toBe(false);
+  });
+}
+
+for (const [id, slug] of [['D6', 'surface-integrals'], ['D7', 'stokes-theorem'], ['D8', 'divergence-theorem']]) {
+  test(`${id}: invalid edits block late answers and recovery uses the current input`, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.goto(url(slug));
+    await ready(page);
+    await settled(page);
+    const main = page.locator(id === 'D6' ? '#c3-int' : '#c3-left');
+    const input = id === 'D6' ? '#c3-x' : '#c3-P';
+    const secondary = id === 'D6' ? '#c3-other' : '#c3-cmp';
+    const original = await page.locator(input).inputValue();
+    await page.evaluate(({ input, heavy }) => {
+      const box = document.querySelector(input);
+      for (const value of [heavy, 'x+']) {
+        box.value = value;
+        box.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }, { input, heavy: id === 'D6' ? HEAVY : HEAVY_FIELD[0] });
+    await expect(main).toHaveText('Check the input.');
+    await expect(page.locator(secondary)).toBeEmpty();
+    await expect(page.locator('html')).not.toHaveAttribute('data-c3-busy', /.*/);
+    await expect(page.locator('#c3-notes')).not.toContainText('x+');
+    await page.locator(input).fill(original);
+    await page.locator(input).dispatchEvent('change');
+    await settled(page);
+    await expect(page.locator(secondary)).not.toBeEmpty();
+    await expect(main).not.toHaveText('Check the input.');
   });
 }
 

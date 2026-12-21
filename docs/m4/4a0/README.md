@@ -1,12 +1,8 @@
 # Milestone 4A.0 — hardening
 
-The first package of Milestone 4A. Its purpose is to pay the testing debt carried since 3C, not to add
-mathematics. **Nothing here has been merged or deployed**; production serves Knovay 2.5 (`a78f208`), unchanged.
+This package addresses testing gaps from 3C and 3D. **The corrections await review.** Nothing in this package has been merged or deployed.
 
-**Start with [`12-report.md`](12-report.md)**, the report on the final hardening, then
-[`13-first-device-run.md`](13-first-device-run.md), the first real run of the dashboard. `08-report.md` is the
-earlier report on the first half of the package; it is kept as the record of what was reviewed, and
-`12-report.md` supersedes it wherever the two differ.
+**Start with [14-corrections-and-retest.md](14-corrections-and-retest.md)** for the fixes and their local test results. The [earlier hardening report](12-report.md) and [first device run](13-first-device-run.md) preserve the evidence available before these corrections.
 
 | File | What it holds |
 |---|---|
@@ -21,19 +17,14 @@ earlier report on the first half of the package; it is kept as the record of wha
 | [09-milestone-4a-spec.md](09-milestone-4a-spec.md) | The 4A specification as authorized. **Dormant** until 4A.1 is authorized separately |
 | [10-exact-surface-integration.md](10-exact-surface-integration.md) | The exact engine can already integrate the cone's flux: demonstrated, and deferred |
 | [11-what-each-check-measures.md](11-what-each-check-measures.md) | Which checks read drawn pixels, which read geometry or state, and what only a person can judge |
-| [12-report.md](12-report.md) | **The current report**: the calculation-lifecycle fix (29.7 s to 1.2 s), its tests, and everything above in summary |
+| [12-report.md](12-report.md) | The earlier hardening report, including the calculation lifecycle change and its tests |
 | [13-first-device-run.md](13-first-device-run.md) | 19 December: the dashboard's first run, on a Windows computer: 17 passed, and one failure that was the check's fault |
+| [14-corrections-and-retest.md](14-corrections-and-retest.md) | Dashboard and explorer fixes, independent mathematical checks, local retest and open work |
 
 There is no `03`: the visual and performance checks were first planned as two documents and written as one.
 
 ## Where it stands
 
-401 unit tests pass, and so does the browser suite: 917 tests, across three viewports. A local run shows one
-fewer unless `npm run test:sdk-setup` has been run first, because one test needs the real Firebase SDK. The
-mathematics verifies exactly as it did at the 2.5 release: 5,865 exact and 890 floating-point comparisons,
-0 failures, 63 of 63 planted errors caught.
+The latest local runs are recorded in [14-corrections-and-retest.md](14-corrections-and-retest.md). The earlier CI results apply to the earlier branch. A full CI run of these corrections is still outstanding.
 
-The automated half of this package was reviewed and approved on 18 December. The final hardening that review
-asked for is done and reported in `12-report.md`, and awaits review. **The human-testing gate is still open**:
-no phone or tablet has been measured, and the 38 by-hand questions, 51 worksheet steps and 8 screen-reader items
-are unanswered. Nothing has been recorded as verified that was not.
+The [human checks](07-human-testing-status.md) remain open. There is one laptop record, no physical phone or tablet run, and no completed human worksheet or screen-reader review. The production Firestore rules still need a separate review. Calculo 3D remains in public beta.

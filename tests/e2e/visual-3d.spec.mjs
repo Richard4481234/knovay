@@ -110,9 +110,10 @@ for (const [id, slug] of [['D6', 'surface-integrals'], ['D8', 'divergence-theore
     await ready(page);
     await settled(page);
 
-    const colours = await page.evaluate(() => new Promise((resolve) => {
+    await page.evaluate(() => {
       const v = window.kvView3d;
       const seen = [];
+      window.__surfaceColours = seen;
       const orig = v.set.bind(v);
       v.set = (oid, obj, opts) => {
         if (obj && obj.colors && obj.colors.length && obj.kind === 'triangles') {
@@ -125,10 +126,14 @@ for (const [id, slug] of [['D6', 'surface-integrals'], ['D8', 'divergence-theore
         }
         return orig(oid, obj, opts);
       };
-      const chip = document.querySelectorAll('#c3-presets .la-chip')[0];
-      if (chip) chip.click();
-      setTimeout(() => resolve(seen), 3000);
-    }));
+      const chip = document.querySelector('#c3-presets .la-chip');
+      if (!chip) throw new Error('missing surface preset');
+      chip.click();
+      if (!document.documentElement.hasAttribute('data-c3-busy')) throw new Error('surface did not start');
+    });
+    // Inspect after the chosen computation finishes. A completed empty or flat mesh still fails.
+    await settled(page);
+    const colours = await page.evaluate(() => window.__surfaceColours);
 
     expect(colours.length, 'no coloured triangle mesh was built').toBeGreaterThan(0);
     const biggest = colours.sort((a, b) => b.vertices - a.vertices)[0];

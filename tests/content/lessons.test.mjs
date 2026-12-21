@@ -18,6 +18,7 @@ import { order2State } from '../../assets/kv/learn/sims/order2.js';
 import { unwrapState } from '../../assets/kv/learn/sims/unwrap.js';
 import { fluidState } from '../../assets/kv/learn/sims/fluid.js';
 import { pathsState } from '../../assets/kv/learn/sims/paths.js';
+import { growth, steps, recovery } from '../../assets/kv/ode/lesson-models.js';
 import { boundaryState } from '../../assets/kv/learn/sims/boundary.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -26,7 +27,7 @@ const dir = path.join(ROOT, 'content/lessons');
 const lessons = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
 const questionsOf = (l) => l.stages.flatMap((s) => s.blocks.flatMap((b) => (b.type === 'question' ? [b.question] : b.type === 'mastery' ? b.pool : [])));
 
-test('the lessons are the eight from 2A to 2C plus the Milestone 2D activities, and each validates', () => {
+test('the lesson catalog and differential equations activities are complete and valid', () => {
   const ids0 = lessons.map((l) => l.id);
   for (const id of ['a-new-coordinate-system', 'discover-an-eigenvector', 'does-order-matter', 'matrices-as-transformations', 'projectile-motion', 'pythagorean-theorem', 'riemann-sums', 'where-does-the-dimension-go']) assert.ok(ids0.includes(id), `${id} is still there`);
   const M2D = ['how-close-can-you-get', 'undo-the-tilt', 'which-directions-matter-most', 'when-volume-disappears'];
@@ -35,8 +36,10 @@ test('the lessons are the eight from 2A to 2C plus the Milestone 2D activities, 
   // Milestone 3C: two more, for C2 and C3
   // Milestone 3D: two more, for the vector calculus explorers
   const M3A = ['read-the-mountain', 'ride-the-helix', 'walk-uphill-fastest', 'is-it-a-saddle', 'best-box-on-a-budget', 'turn-the-order-around', 'unwrap-the-disc', 'where-does-the-fluid-go', 'does-the-path-matter', 'the-boundary-tells-the-story'];
-  assert.equal(ids0.length, 8 + ids0.filter((id) => M2D.includes(id) || M3A.includes(id)).length, 'no other lessons');
-  for (const l of lessons) assert.equal(!!l.lab, M3A.includes(l.id), `${l.id}: only the Calculo 3D activities belong to a lab`);
+  const M4A = ['predict-the-future', 'why-smaller-steps-matter', 'will-the-system-recover'];
+  assert.equal(ids0.length, 8 + M2D.length + M3A.length + M4A.length);
+  for (const id of [...M2D, ...M3A, ...M4A]) assert.ok(ids0.includes(id), id);
+  for (const l of lessons) assert.equal(l.lab || '', M3A.includes(l.id) ? 'calculo-3d' : M4A.includes(l.id) ? 'calculo-ode' : '', l.id);
   const ids = new Set(reg.items.map((i) => i.id));
   const labIds = (l) => (l.lab ? JSON.parse(fs.readFileSync(path.join(ROOT, `content/${l.lab}/lab.json`), 'utf8')).explorers.map((e) => `calculo/${e.slug}`) : []);
   for (const l of lessons) { const r = validateLesson(l, { registryIds: new Set([...ids, ...labIds(l)]) }); assert.ok(r.ok, `${l.id}:\n${r.errors.join('\n')}`); }
@@ -101,6 +104,9 @@ function stateFor(sim, v) {
   if (sim === 'unwrap') return { ...unwrapState(v), changes: 0 };
   if (sim === 'fluid') return { ...fluidState(v), changes: 0 };
   if (sim === 'paths') return { ...pathsState(v), changes: 0 };
+  if (sim === 'odegrowth') return { ...growth(v), changes: 0 };
+  if (sim === 'odesteps') return { ...steps(v), changes: 0 };
+  if (sim === 'oderecovery') return { ...recovery(v), changes: 0 };
   if (sim === 'boundary') return { ...boundaryState(v), changes: 0 };
   const r = riemann(v.fn, v.n, v.method); return { fn: v.fn, method: v.method, n: r.n, approx: r.approx, exact: r.exact, error: r.error, absError: r.absError, ratio: errorRatio(v.fn, r.n, v.method), changes: 0 };
 }
@@ -119,6 +125,7 @@ test('no experiment task is already complete when its simulation is set up (each
     uphill: { px: 1, py: 0.5, theta: 0, showGrad: false }, saddle: { surf: 'cubic', k: 1, which: 'right', verdict: 'none' }, box: { x: 1, y: 3, S: 12 },
     order2: { order: 'yx', lo: '0', hi: '1', s: 0.5 }, unwrap: { R: 1, n: 6, rule: 'inner', k: 3 },
     fluid: { a: 0, b: 1, cx: 0.6, cy: 0.4, h: 0.6 }, paths: { field: 'vortex', path: 'short', r: 1, theta: 2 },
+    odegrowth: { start: 1, rate: 1 }, odesteps: { level: 0, rate: 5 }, oderecovery: { damping: 0, offset: 2 },
     boundary: { k: 0.8, field: 'spin', mode: 'cap' } };
   for (const l of lessons) for (const s of l.stages) {
     let v = { ...defaults[l.sim] };
@@ -130,13 +137,15 @@ test('no experiment task is already complete when its simulation is set up (each
 });
 test('every simulation control a lesson sets exists, and the lesson pages are generated with the lesson data', () => {
   for (const l of lessons) {
-    // release candidate: Calculo 3D is public, so its activities are public lessons under learn/ like the others
     const html = fs.readFileSync(path.join(ROOT, `learn/${l.id}/index.html`), 'utf8');
+    assert.doesNotMatch(html, /name="robots" content="noindex/);
+    assert.equal(fs.existsSync(path.join(ROOT, `dev/learn/${l.id}/index.html`)), false);
+    if (l.lab === 'calculo-ode') assert.ok(html.includes('/assets/kv/ode/activity.js?v='));
     assert.ok(html.includes('id="kl-lesson"') && html.includes('type="module"'), l.id);
     for (const s of l.stages) assert.ok(html.includes(`id="${s.id}-h"`), `${l.id}: stage ${s.id}`);
     assert.doesNotMatch(html.replace(/<script type="application\/(ld\+)?json"[\s\S]*?<\/script>/g, ''), /<script>(?!\/\*kv-dark\*\/)/, `${l.id}: no inline scripts besides the theme snippet`);
     assert.ok(Object.keys(SIMS).includes(l.sim));
   }
   const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
-  for (const l of lessons) assert.equal(sitemap.includes(`https://knovay.com/learn/${l.id}/`), true, `sitemap lists ${l.id} (every lab is public in the release candidate)`);
+  for (const l of lessons) assert.equal(sitemap.includes(`https://knovay.com/learn/${l.id}/`), true, `publication status of ${l.id}`);
 });

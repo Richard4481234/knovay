@@ -6,7 +6,7 @@ import { sig, isNumber } from '../calc/result.js';
 import { field } from '../calc/vector.js';
 import { surface } from '../calc/surfint.js';
 import { SOLIDS, troubleOn, boxesOf } from '../calc/stokes.js';
-import { vectorJobs } from './vectorkit.js';
+import { vectorJobs, clearVectorResults } from './vectorkit.js';
 import { paramSurface, arrows, arrowLines, hex, ramp } from '../view3d/meshes.js';
 import { $, explorerView, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
 
@@ -39,6 +39,17 @@ function paramControls() {
   }
 }
 
+function clearResult(message) {
+  res = null;
+  clearVectorResults(view, ['right', 'cmp', 'hyp'], 'left', message);
+}
+
+function invalidInput() {
+  jobs.cancel();
+  setText($('#c3-div'), '');
+  clearResult('Check the input.');
+}
+
 function recompute({ byLearner = false } = {}) {
   try {
     fld = field(Fsrcs, ['x', 'y', 'z']);
@@ -47,9 +58,10 @@ function recompute({ byLearner = false } = {}) {
   } catch (e) {
     setText($('#c3-f-msg'), e.message);
     for (const id of ['#c3-P', '#c3-Q', '#c3-R']) $(id).setAttribute('aria-invalid', 'true');
-    return;
+    return invalidInput();
   }
   setText($('#c3-div'), S.pretty(fld.div.expr));
+  clearResult('Calculating…');
   learnerAsked = byLearner;
   jobs.run([{ key: 'main', kind: 'divergence', solid: key, values: { ...values }, F: Fsrcs.slice() }]);
   writeHash({ f: Fsrcs.join('|'), s: key, p: solid().params.map((p) => `${p.key}:${values[p.key]}`).join(',') });
@@ -58,8 +70,11 @@ function recompute({ byLearner = false } = {}) {
 // what came back from the worker. Each piece carries its own parameterization and its integrand sampled on a grid,
 // so the page can draw and colour without computing anything.
 function received(by, { cancelled, failed }) {
-  if (cancelled || failed || !by.main) { if (cancelled) setText($('#c3-left'), 'Cancelled.'); return; }
-  if (by.main.error) { setText($('#c3-f-msg'), by.main.error); return; }
+  if (cancelled) return clearResult('Cancelled.');
+  if (failed || !by.main || by.main.error) {
+    if (by.main?.error) setText($('#c3-f-msg'), by.main.error);
+    return clearResult('No result. The calculation failed.');
+  }
   res = by.main;
   for (const p of res.pieces) { try { p.srf = surface(p.srcs); } catch (e) { p.srf = null; } }
   show(); draw();
@@ -162,7 +177,7 @@ function fit(points) {
 }
 
 function describe() {
-  if (!res) return 'Nothing is drawn yet.';
+  if (!res) return $('#c3-notes').textContent || 'No current calculation.';
   return `${solid().name}, its boundary in ${res.pieces.length} piece${res.pieces.length === 1 ? '' : 's'}, each coloured by what it contributes to the flux of (${Fsrcs.join(', ')}) out of the solid, with the outward normals drawn. ${$('#c3-notes').textContent}`;
 }
 
@@ -177,7 +192,6 @@ chips($('#c3-presets'), PRESETS, (p) => {
   $('#c3-solid').value = key; paramControls();
   recompute({ byLearner: false });
   announce(`${p.name}. ${p.note}`);
-  setText($('#c3-notes'), `${$('#c3-notes').textContent} ${p.note}`);
 });
 $('#c3-solid').addEventListener('change', (e) => {
   key = SOLIDS[e.target.value] ? e.target.value : 'ball';

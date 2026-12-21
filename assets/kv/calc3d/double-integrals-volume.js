@@ -119,10 +119,11 @@ function colTable() {
 // ---------------------------------------------------------------- recomputing
 const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { if (st.cancelled || st.failed) { integral = null; showResult($('#c3-int'), null); setText($('#c3-int'), st.cancelled ? 'Cancelled.' : 'The calculation failed.'); return; } integral = by.I; showResult($('#c3-int'), integral, { name: 'Double integral' }); compare(); convergence(); runCheck(); if (view) view.describe(); } });
 async function recompute(byLearner) {
+  if ($('#c3-f').getAttribute('aria-invalid') === 'true') { jobs.invalid(); return; }
   lastByLearner = byLearner;
   const r = readRect();
   setText($('#c3-r-msg'), r.error || '');
-  if (r.error || !F) return;
+  if (r.error || !F) { jobs.invalid(); return; }
   rect = r;
   sum = riemann(m, n, rule);
   setText($('#c3-sum'), sumText(sum)); $('#c3-sum').dataset.kind = sum.bad ? 'undefined' : sum.exact ? 'exact' : 'approx';
@@ -184,7 +185,7 @@ chips($('#c3-presets'), PRESETS, (p) => {
   input.set(p.f, false);
   announce(`${p.name}. The integral is ${p.note}.`);
 });
-const input = expressionInput($('#c3-f'), { variables: ['x', 'y'], msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G, { byLearner }) => {
+const input = expressionInput($('#c3-f'), { onInvalid: () => { jobs.invalid(); }, variables: ['x', 'y'], msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G, { byLearner }) => {
   F = G; f = S.compileFloat(G);
   const pp = P.fromSym(G.expr, { x: P.Poly.variable(['x', 'y'], 'x'), y: P.Poly.variable(['x', 'y'], 'y') }, ['x', 'y']); fPoly = pp.poly || null;
   if (byLearner) fromPreset = false;

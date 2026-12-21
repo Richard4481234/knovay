@@ -41,6 +41,7 @@ thead th{background:var(--card)}
 .wide{overflow-x:auto}
 
 .state{font-weight:600;white-space:nowrap}
+.measurement-note{display:inline-block;max-width:22ch;white-space:normal;font-weight:600;color:var(--invalid)}
 .state.passed{color:var(--pass)} .state.failed{color:var(--fail)} .state.invalid{color:var(--invalid)}
 .state.untested{color:var(--untested)} .state.skipped{color:var(--skipped)}
 
@@ -88,13 +89,14 @@ body.checking #frame-box.running #frame{height:170px}
 
 <h1>Knovay testing dashboard</h1>
 <p class="lede">Everything still outstanding from Milestones 3C and 3D, in one place. It remembers what you have
-already answered, and it will not ask you to repeat a test that has already given a valid result.</p>
+already answered, and “Run what is outstanding” retries missing, invalid or failed benchmarks, including selected Canvas checks.</p>
 
 <div class="note-box">
 <p><b>Nothing here is sent anywhere.</b> Every answer stays in this browser until you export it and send it to me
 yourself. Nothing is written to any database.</p>
 </div>
 
+<p id="save-warning" role="alert" class="note-box warn" hidden></p>
 <h2>1. This device</h2>
 <p class="lede">Recorded with the results, so the measurements can be read in context.</p>
 <div class="wide"><table><tbody id="device"></tbody></table></div>
@@ -115,6 +117,7 @@ smoothly it turns, how long its examples take, whether it fits the screen, wheth
 view, and a page that is not being drawn cannot be measured. Anything measured during such a period is marked
 <span class="state invalid">invalid</span> rather than reported as a result.</p>
 </div>
+<p>Each renderer counts separately. Timing goals are 2.5 seconds for the first picture, 4 seconds for an example or rapid changes, 400 ms for median tap response, 300 ms for Cancel, 2 seconds for graphics recovery and at least 30 frames per second. An incomplete cancellation check needs a retry.</p>
 <form id="sheet" autocomplete="off">
 <p><label for="device-name"><b>What is this device?</b> For example “my iPhone 12”, “school Chromebook”,
 “Samsung tablet”.</label>
@@ -138,14 +141,14 @@ view, and a page that is not being drawn cannot be measured. Anything measured d
 <h2>4. Questions only you can answer</h2>
 <p class="lede">The automatic checks measure timing and layout. These are the things no script can judge. Leave
 anything you did not try as <b>Not tried</b> — an honest gap is more useful than a guess.</p>
-<form id="byhand" autocomplete="off"><div id="questions"></div></form>
+<form id="byhand" autocomplete="off"><div id="questions"></div>
 
 <h2>5. Mathematical review</h2>
 <p class="lede">Open each page, do what the first column says, and check what it shows against the second. The
 working is hidden behind “Show the working” so you can judge the page first; open it only after you have decided,
 or when something disagrees.</p>
 <div id="worksheet"></div>
-<div id="closing"></div>
+<div id="closing"></div></form>
 
 <h2>6. Screen reader</h2>
 <p class="lede">A representative pass, not a full audit. If you cannot do this, leave it untested and say so —
@@ -153,8 +156,7 @@ it will be reported as outstanding rather than quietly dropped.</p>
 <form id="sr" autocomplete="off"><div id="sr-items"></div></form>
 
 <h2>7. Send it to me</h2>
-<p class="lede">Both forms carry the same information. The JSON is what I read; the plain text is readable on its
-own if anything goes wrong with it.</p>
+<p class="lede">Both exports include your answers. Save the JSON to keep the full measurement history. The plain text summarizes the current results.</p>
 <div class="row">
   <button type="button" id="save-json">Save the JSON</button>
   <button type="button" id="save-text" class="secondary">Save the plain text</button>

@@ -6,7 +6,7 @@ import { sig, isNumber } from '../calc/result.js';
 import { field } from '../calc/vector.js';
 import { surface, SURFACES } from '../calc/surfint.js';
 import { troubleOn, boxesOf } from '../calc/stokes.js';
-import { vectorJobs } from './vectorkit.js';
+import { vectorJobs, clearVectorResults } from './vectorkit.js';
 import { paramSurface, arrows, arrowLines, polylines, tubes, hex, ramp } from '../view3d/meshes.js';
 import { $, explorerView, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
 
@@ -32,6 +32,17 @@ let Fsrcs = ['-y', 'x', '0'], key = 'hemisphere', reversed = false;
 let fld = null, srf = null, bounds = null, view = null, check = null, fromPreset = true, res = null, seen = [];
 let jobs = null, learnerAsked = false;
 
+function clearResult(message) {
+  res = null;
+  clearVectorResults(view, ['right', 'cmp', 'hyp'], 'left', message);
+}
+
+function invalidInput() {
+  jobs.cancel();
+  setText($('#c3-curl'), '');
+  clearResult('Check the input.');
+}
+
 function recompute({ byLearner = false } = {}) {
   try {
     fld = field(Fsrcs, ['x', 'y', 'z']);
@@ -40,12 +51,13 @@ function recompute({ byLearner = false } = {}) {
   } catch (e) {
     setText($('#c3-f-msg'), e.message);
     for (const id of ['#c3-P', '#c3-Q', '#c3-R']) $(id).setAttribute('aria-invalid', 'true');
-    return;
+    return invalidInput();
   }
   const d = SURFACES[key];
   srf = surface(d.srcs);
   bounds = { u: d.u, v: d.v };
   setText($('#c3-curl'), `(${fld.curl.map((E) => S.pretty(E.expr)).join(', ')})`);
+  clearResult('Calculating…');
   learnerAsked = byLearner;
   jobs.run([{ key: 'main', kind: 'stokes', srcs: d.srcs, bounds, F: Fsrcs.slice(), reversed, n: 40 }]);
   writeHash({ f: Fsrcs.join('|'), s: key, v: reversed ? '1' : undefined });
@@ -59,8 +71,11 @@ const line = (r) => (r == null ? '—' : r.kind === 'exact' ? `${r.text}${/[π�
 
 // what came back from the worker
 function received(by, { cancelled, failed }) {
-  if (cancelled || failed || !by.main) { if (cancelled) setText($('#c3-left'), 'Cancelled.'); return; }
-  if (by.main.error) { setText($('#c3-f-msg'), by.main.error); return; }
+  if (cancelled) return clearResult('Cancelled.');
+  if (failed || !by.main || by.main.error) {
+    if (by.main?.error) setText($('#c3-f-msg'), by.main.error);
+    return clearResult('No result. The calculation failed.');
+  }
   res = by.main;
   show(); draw();
   if (learnerAsked) remember();
@@ -178,6 +193,7 @@ function fit(R) {
 }
 
 function describe() {
+  if (!res) return $('#c3-notes').textContent || 'No current calculation.';
   if (!srf) return 'Nothing is drawn yet.';
   return `${SURFS.find((s) => s.key === key).name}, coloured by the flux of the curl of (${Fsrcs.join(', ')}) through each piece. ${$('#c3-notes').textContent}`;
 }
@@ -202,7 +218,7 @@ const sameBoundarySeen = () => {
 
 jobs = vectorJobs({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: received });
 view = await explorerView($('#c3-view'), { bounds: { x: [-1.6, 1.6], y: [-1.6, 1.6], z: [-1.6, 1.6] }, label: 'A surface, its boundary and the field', describe });
-view.on('backend', () => { if (srf) draw(); });
+view.on('backend', () => { if (srf && res) draw(); });
 
 $('#c3-surface').innerHTML = SURFS.map((s) => `<option value="${s.key}">${esc(s.name)}</option>`).join('');
 chips($('#c3-presets'), FIELDS.map((f) => ({ name: f.name, F: f.F, note: f.note })), (p) => {
@@ -210,7 +226,6 @@ chips($('#c3-presets'), FIELDS.map((f) => ({ name: f.name, F: f.F, note: f.note 
   $('#c3-P').value = Fsrcs[0]; $('#c3-Q').value = Fsrcs[1]; $('#c3-R').value = Fsrcs[2];
   recompute({ byLearner: false });
   announce(`${p.name}. ${p.note}`);
-  setText($('#c3-notes'), `${$('#c3-notes').textContent} ${p.note}`);
 });
 $('#c3-surface').addEventListener('change', (e) => {
   key = SURFS.some((s) => s.key === e.target.value) ? e.target.value : 'hemisphere';

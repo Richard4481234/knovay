@@ -12,7 +12,8 @@ import { test, expect } from './fixtures.mjs';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
-const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+// Load the scanner only in its tests. A full run still requires the same dependency.
+const axeSource = () => fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 test.use({ launchOptions: { args: ['--disable-background-networking', '--no-proxy-server', '--enable-unsafe-swiftshader'] } });
 
 const HEAVY = 'sin(60*u)*cos(60*v)';
@@ -90,7 +91,7 @@ test.describe('the readouts stay readable while they are marked', () => {
         // reduced motion: the mark's colour change is then immediate, so the scan sees the colours that stay
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
         await open3d(page, slug);
-        await page.addScriptTag({ content: AXE });
+        await page.addScriptTag({ content: axeSource() });
         await setSurface(page, HEAVY);
         await busy(page);
         const marked = () => page.evaluate(() => !!document.querySelector('.c3-readouts[data-c3-stale]'));
@@ -123,7 +124,7 @@ test.describe('the readouts stay readable while they are marked', () => {
           return all.length;
         });
         expect(lists, `${slug} has no readouts to mark`).toBeGreaterThan(0);
-        await page.addScriptTag({ content: AXE });
+        await page.addScriptTag({ content: axeSource() });
         const found = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations
           .filter((x) => x.impact === 'serious' || x.impact === 'critical')
           .map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => `${n.target.join(' ')} (${(n.any[0] && n.any[0].data && n.any[0].data.contrastRatio) || '?'}:1)`).join(' | ')}`));

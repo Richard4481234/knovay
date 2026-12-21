@@ -16,12 +16,13 @@
 // window.KV_DEVICE_CHECK_COPY (see device-check.js). It prints the list of files, which must stay under 256.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 
 const ROOT = path.resolve(process.argv[2] || '.'), OUT = path.resolve(process.argv[3] || '/tmp/device-check-artifact');
 // the device check comes from this checkout; the pages from the built site
 const KIT = ['3b', '3c', '3d', '4a0'].includes(process.env.KIT) ? process.env.KIT : '3b';
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DC = path.resolve(HERE, KIT === '3b' ? '../../dev/device-test' : `../../dev/device-test/${KIT}`);
 const SCRIPT = KIT === '3b' ? 'device-check.js' : KIT === '4a0' ? 'dashboard.js' : `device-check-${KIT}.js`;
 const COUNT = { '3b': 8, '3c': 7, '3d': 11, '4a0': 18 }[KIT];
@@ -109,10 +110,10 @@ if (KIT === '4a0') {
   swap('<title>Knovay testing dashboard — everything outstanding from 3C and 3D</title>',
     '<title>Knovay testing dashboard</title>\n<meta name="claude:search" content="One page for the testing still outstanding on Knovay\u2019s Calculo 3D lab: it measures eighteen multiple-integral and vector-calculus pages on a real phone, tablet or computer, asks the thirty-eight questions only a person can answer, carries the mathematical review worksheet and a screen-reader checklist, and exports the results as text or JSON.">');
   swap('<script type="module" src="./dashboard.js"></script>',
-    `<script>window.KV_DEVICE_CHECK_COPY = { lab: 'calculo-3d/', learn: 'learn/', config: '${process.env.KV_LABEL || '4A.0 hardening'} ${commit}, a copy on claude.ai' };</script>
+    `<script>window.KV_DEVICE_CHECK_COPY = { lab: 'calculo-3d/', learn: 'learn/', config: '${process.env.KV_LABEL || '4A.0 hardening'} ${commit}, local test copy' };</script>
 <script type="module" src="./dashboard.js"></script>`);
-  swap('<p><b>Nothing here is sent anywhere.</b>', `<p><b>This is a copy running inside claude.ai.</b> It holds the eighteen pages of both testing routes as they are
-in the build it was made from (commit <code>${commit}</code>). Because the pages run inside this claude.ai page, times
+  swap('<p><b>Nothing here is sent anywhere.</b>', `<p><b>This is a test copy.</b> It holds the eighteen pages of both testing routes as they are
+in the build it was made from (commit <code>${commit}</code>). Because these pages run in a test copy, times
 and behaviour can differ a little from the real site; the site\u2019s own fonts and its feedback button are left out,
 so the pages use this device\u2019s fonts instead.</p>
 <p><b>Nothing here is sent anywhere.</b>`);

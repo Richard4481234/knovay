@@ -104,10 +104,18 @@ test('the evaluator decides 10⁻¹⁴√2 and 1/(10⁻¹⁴x), and still declin
 
 test('jobs: without workers the newest request wins and older results are never delivered', async () => {
   const got = [];
-  const J = jobRunner('unused.js', (job) => job.n * 2, { onDone: (r) => got.push(r) });
+  let resolve;
+  const done = new Promise((r) => { resolve = r; });
+  const J = jobRunner('unused.js', (job) => job.n * 2, { onDone: (r) => { got.push(r); resolve(); } });
   J.request({ n: 1 }); J.request({ n: 2 }); J.request({ n: 3 });
-  await new Promise((r) => setTimeout(r, 20));
-  assert.deepEqual(got, [6]);
+  let timeout;
+  try {
+    await Promise.race([done, new Promise((_, reject) => {
+      timeout = setTimeout(() => reject(new Error('the fallback never completed')), 2000);
+    })]);
+    assert.deepEqual(got, [6]);
+    assert.equal(J.busy, false);
+  } finally { clearTimeout(timeout); J.dispose(); }
 });
 
 test('runOptJob returns plain data for both pages (what the worker sends)', () => {

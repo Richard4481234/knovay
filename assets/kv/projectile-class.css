@@ -1,0 +1,44 @@
+/* One-column print layout for the complementary-angle activity. */
+#ks-teacher .pc-page { font-variant-numeric:tabular-nums; line-height:1.38; }
+.pc-brand,.pc-name,.pc-choice { display:flex; flex-wrap:wrap; align-items:center; gap:9px 18px; }
+.pc-brand { border-bottom:2px solid currentColor; padding-bottom:8px; line-height:1.2; }
+.pc-brand strong { font:700 1.35em Georgia,serif; }
+.pc-brand :is(b,span) { font-size:.78em; letter-spacing:.09em; text-transform:uppercase; font-weight:bold; }
+.pc-brand b { margin-left:auto; }
+.pc-page h2 { margin:16px 0 5px; }
+.pc-page h3 { color:var(--tone); }
+.pc-page p { margin:6px 0; }
+.pc-meta,.pc-name,.pc-foot,.pc-rule { color:var(--kv-text-2); font-size:.92em; }
+.pc-name { margin-top:14px; align-items:baseline; }
+.pc-name i { flex:3; }
+.pc-name i:last-child { flex:1; }
+.pc-rule,.pc-name i { border-bottom:1px solid var(--kv-line-strong); }
+.pc-rule { height:1.95em; padding-top:.25em; }
+.pc-page table { table-layout:fixed; margin-top:10px; }
+.pc-page :is(td,th) { text-align:center; padding:6px 3px; }
+.pc-page th { font-weight:650; }
+.pc-page thead { background:var(--kv-paper-2); }
+.pc-choice { gap:5px 26px; font-weight:550; }
+.pc-question { font-weight:600; }
+.pc-foot { border-top:1px solid var(--kv-line-strong); padding-top:9px; margin-top:18px; }
+@media(max-width:550px) {
+  .pc-page table { font-size:.82rem; }
+  .pc-page :is(th,td) { padding:6px 1px; }
+}
+@media print {
+  #ks-teacher .pc-page { color:#17283b; font:11pt/1.27 'Source Sans 3',Arial,sans-serif; font-variant-numeric:tabular-nums; }
+  #ks-teacher .pc-brand { color:#11365b; border-bottom:2pt solid #11365b; padding-bottom:6pt; gap:12pt; }
+  #ks-teacher .pc-page h2 { font:600 24pt/1.2 'Source Serif 4',Georgia,serif; margin:10pt 0 3pt; color:#0c2544; }
+  #ks-teacher .pc-page h3 { color:#124c73; font-size:12.2pt; margin:11pt 0 3pt; }
+  #ks-teacher .pc-page p { margin:3pt 0 5pt; }
+  #ks-teacher .pc-page :is(.pc-meta,.pc-name,.pc-rule,.pc-foot) { color:#3f5264; }
+  #ks-teacher .pc-name { margin-top:10pt; }
+  #ks-teacher .pc-page :is(.pc-name i,.pc-rule,.pc-foot,td,th) { border-color:#8194a5; }
+  #ks-teacher .pc-page table { font-size:10.5pt; margin:6pt 0; }
+  #ks-teacher .pc-page :is(td,th) { padding:5pt 2pt; line-height:1.2; text-align:center; }
+  #ks-teacher .pc-page thead { color:#132e49; background:#eaf1f6; }
+  #ks-teacher .pc-foot { margin-top:13pt; padding-top:7pt; font-size:9.5pt; }
+  #ks-teacher .pc-rule { height:23pt; }
+  #ks-teacher .pc-choice { gap:26pt; }
+  #ks-teacher .pc-page strong { font-weight:700; }
+}

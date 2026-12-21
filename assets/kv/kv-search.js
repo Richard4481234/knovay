@@ -186,6 +186,22 @@
       return ranges;
     }
 
+    // Ranking depends only on the indexed document and the parsed query.
+    // Reuse it for refinements, backspacing, and the partial-match pass.
+    // Keep filters, result objects and highlights out of this per-index cache.
+    var recentScores = new Map();
+    function scoresFor(parsed, prefixLast) {
+      var key = JSON.stringify([parsed.phrase, parsed.groups, prefixLast]);
+      var scores = recentScores.get(key);
+      if (scores) recentScores.delete(key);
+      else scores = new Array(docs.length);
+      if (key.length <= 2048) {
+        recentScores.set(key, scores);
+        if (recentScores.size > 16) recentScores.delete(recentScores.keys().next().value);
+      }
+      return scores;
+    }
+
     function search(query, o) {
       o = o || {};
       var filters = o.filters || null, limit = o.limit || 50, prefixLast = o.prefix !== false;
@@ -199,10 +215,15 @@
         out.results = all.slice(0, limit).map(function (d) { return { item: d.item, score: 0, hl: { title: [], description: [] } }; });
         return out;
       }
+      var scores = scoresFor(p, prefixLast);
+      function score(d) {
+        if (scores[d.idx] === undefined) scores[d.idx] = scoreDoc(d, groups, p.phrase, prefixLast);
+        return scores[d.idx];
+      }
       var scored = [];
       docs.forEach(function (d) {
         if (!passes(d.item, filters)) return;
-        var s = scoreDoc(d, groups, p.phrase, prefixLast);
+        var s = score(d);
         if (s && s.matched === groups.length) scored.push({ d: d, s: s.score });
       });
       if (!scored.length && groups.length > 1) {
@@ -210,7 +231,7 @@
         var need = Math.ceil(groups.length / 2);
         docs.forEach(function (d) {
           if (!passes(d.item, filters)) return;
-          var s = scoreDoc(d, groups, p.phrase, prefixLast);
+          var s = score(d);
           if (s && s.matched >= need) scored.push({ d: d, s: s.score * s.matched / groups.length });
         });
       }

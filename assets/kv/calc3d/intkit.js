@@ -87,7 +87,15 @@ export function integrals({ status, cancel, onDone }) {
   });
   if (cancel) cancel.addEventListener('click', () => { req++; runner.cancel(); busy(false); const t = 'Cancelled. Nothing was computed for these settings; change a setting or choose an example to start again.'; setText(status, t); announce(t); onDone({}, { cancelled: true }); });
   return {
+    // Supersede the previous job even when parsing fails before a new job can start.
+    invalid() {
+      req++; runner.cancel(); busy(false);
+      document.documentElement.setAttribute('data-c3-invalid-results', '');
+      setText(status, 'Check the inputs above. Results are hidden until the entries are valid.');
+      setText(document.getElementById('c3-live'), '');
+    },
     run(items) {
+      document.documentElement.removeAttribute('data-c3-invalid-results');
       req++; started = performance.now(); busy(true); setText(status, 'Calculating…'); runner.request({ items });
       clearTimeout(slowTimer);
       slowTimer = setTimeout(() => { if (document.documentElement.hasAttribute('data-c3-busy')) announce('Still calculating. The Cancel button stops the calculation.'); }, 1500);

@@ -1,0 +1,78 @@
+# GeoProof
+geoproof/pythagorean-theorem|Keep the short sides at 3 and 4. How does the largest angle change when the third side moves past 5?
+geoproof/law-of-cosines|Keep two side lengths fixed. How does the square of the opposite side compare with the sum of their squares as the included angle crosses 90°?
+geoproof/triangle-inequality|Can a triangle have sides 3, 4 and 7? Find the entire interval of possible third sides.
+geoproof/angle-bisector|Move the vertex until one adjacent side is twice the other. How is the opposite side divided?
+geoproof/viviani|Move the point from the center toward a vertex. Which sum of distances stays fixed, and how does it compare to the altitude?
+geoproof/ceva|Choose two cevians. Where must the third meet the opposite side for all three to meet at one point?
+geoproof/nine-point-circle|Make the triangle obtuse. Which of the nine points move outside it, and do they still share a circle?
+geoproof/menelaus|Slide the transversal. Which ratios change together, and why does the sign depend on the segment convention?
+geoproof/centroid-medians|Can a centroid lie outside its triangle? Compare the two pieces of each median in a very narrow triangle.
+geoproof/basic-proportionality|Move the parallel segment halfway toward the vertex. What happens to its length and the smaller area?
+geoproof/napoleon|Start with a scalene triangle. What symmetry appears among the centers of the three equilateral triangles?
+geoproof/morley|Make one angle very small. Compare the sides of the triangle formed by adjacent angle trisectors.
+geoproof/euler-line|When can the three centers coincide? Compare the two distances from the centroid as you approach that case.
+geoproof/simson-line|Move the point around the circle. Where is the line of feet when the point reaches a vertex?
+geoproof/heron|Find two triangles with the same perimeter and different areas. Which factor tends to zero as the triangle flattens?
+geoproof/incircle|Can a triangle be obtuse and still touch its incircle on all three side segments? Explain using angle bisectors.
+geoproof/circumcircle|Find a triangle whose circumcenter is on a side. What angle is opposite that side?
+geoproof/orthocenter|Move a vertex across the right-angle case. Trace where the altitudes meet before and after.
+geoproof/midsegment|How could you recover a missing side from the segment joining the other two midpoints?
+geoproof/exterior-angle|Keep the exterior angle fixed. Can the two remote interior angles both increase?
+geoproof/triangle-angle-sum|Make one angle 100° or larger. What restriction does that put on the other two together?
+geoproof/isosceles|What happens to each base angle if the vertex angle increases by 20° while the two legs stay equal?
+geoproof/perp-bisector|Find two different points equidistant from both endpoints. What line must contain them?
+geoproof/distance-midpoint|Find two segments with the same midpoint and different slopes. Can they also have equal length?
+geoproof/aa-similarity|Make a second triangle twice as large in side length. Which quantities double and which quadruple?
+geoproof/stewart|Place the cevian at the midpoint. What simpler median relation follows from the two equal segments?
+geoproof/geometric-mean|If the two hypotenuse segments have lengths 1 and 9, what is the altitude to the hypotenuse?
+geoproof/triangle-area-sine|Compare the areas for included angles 30° and 150° with the same two neighboring side lengths.
+geoproof/area-inradius|Split the triangle at the incenter. How can three smaller areas explain the product of inradius and semiperimeter?
+geoproof/law-of-sines-circumradius|What happens to the ratio of a side to the sine of its opposite angle when the side becomes a diameter?
+geoproof/area-circumradius|If all three sides double, what must happen to the circumradius for the area formula to stay consistent?
+geoproof/right-median|Move the right angle around its semicircle. Why does the median to the hypotenuse stay the same length?
+geoproof/sas-similarity|Try matching two pairs of side ratios. What role does the angle between them play?
+geoproof/carnot-theorem|Make the triangle obtuse. Which distance in the relation must be treated as signed?
+geoproof/euler-inequality|Find the smallest ratio of circumradius to inradius you can. What shape gives equality?
+geoproof/inscribed-angle|Slide the vertex along one arc and then across a chord endpoint. Which angles are equal and which are supplementary?
+geoproof/power-of-a-point|Follow the point from outside to inside. What happens to its signed power on the circle?
+geoproof/ptolemy|What familiar identity do you recover when the cyclic quadrilateral becomes a rectangle?
+geoproof/tangent-chord-angle|Choose a diameter for the chord. What angle must the tangent make with it?
+geoproof/secants-angle|Bring the two intercepted arc measures closer together. How does the exterior angle respond?
+geoproof/pitot|Choose three side lengths of a tangential quadrilateral. What length is forced for the fourth?
+geoproof/brahmagupta|Make the cyclic quadrilateral a rectangle. How does the area expression simplify?
+geoproof/tangent-radius|If the point of tangency moves, which angle remains fixed? Explain using the shortest distance to a line.
+geoproof/equal-tangents|Move the external point toward the circle. What happens to both tangent segment lengths?
+geoproof/arc-sector|Double the radius at a fixed central angle. Compare the scale factors for arc length and sector area.
+geoproof/cyclic-quadrilateral|Can two opposite angles both be obtuse? Find the value paired with 112°.
+geoproof/intersecting-chords-angle|Identify the two arcs that determine one interior angle. How would you make that angle a right angle?
+geoproof/chord-bisector|Move the chord closer to the center. How does the half-chord form a right triangle with the radius?
+geoproof/equal-chords|Can equal chords be different distances from the center of the same circle?
+geoproof/tangent-tangent-angle|How large is the angle between the two tangents when the minor arc between contact points measures 120°?
+geoproof/polygon-angle-sum|What changes in the interior angle sum when one vertex is added? Explain with a triangulation.
+geoproof/polygon-exterior-angle-sum|Compare a triangle and a hexagon. Why does one circuit still give one full turn?
+geoproof/parallel-transversal|Which angle pairs stay equal as a transversal rotates? When are all eight angles equal?
+geoproof/vertical-angles|When one angle increases by 15°, what happens to the other three angles?
+geoproof/angle-bisector-locus|How can distances to the two sides determine whether a point lies on the internal bisector?
+geoproof/comp-supp-angles|Find an angle whose supplement is three times its complement.
+geoproof/angles-around-point|Choose one unknown angle. Can you recover it from all the others after moving two rays?
+geoproof/star-angle-sum|Change the shape of the star. What sum do you get from the five tip angles?
+geoproof/british-flag|Move the interior point to a corner. Which squared lengths now explain the rectangle identity?
+geoproof/varignon|What fraction of the original convex quadrilateral’s area lies in its midpoint parallelogram?
+geoproof/parallelogram-law|Keep the side lengths fixed. Can both diagonals increase together?
+geoproof/trapezoid-midsegment|If the two bases measure 6 and 14, what length should the midsegment have? Does the height matter?
+geoproof/parallelogram-diagonals|Can the diagonals bisect each other without having equal length?
+geoproof/rhombus-diagonals|Use the half-diagonals to recover a side. Which angle makes that calculation possible?
+geoproof/shoelace|Reverse the order of a triangle’s vertices on paper. Which part of the area calculation changes sign?
+geoproof/regular-polygon-area|Hold the circumradius fixed. What area should the regular polygon approach as you add sides?
+geoproof/picks|Find two different lattice polygons with the same area. How can a boundary point trade off against an interior point?
+geoproof/reflection|Where can a point sit so that a reflection leaves it fixed? Check the segment joining another point to its image.
+geoproof/rotation|Find two different rotation angles that give the same image. What is their difference?
+geoproof/translation|Compare the displacement of two vertices. Which quantities describe the entire transformation?
+geoproof/dilation|Double the scale factor. Which measurements change by two and which by four?
+geoproof/two-reflections|How far apart should two intersecting mirror lines be in angle to produce a quarter turn?
+geoproof/glide-reflection|Apply the same glide reflection twice on paper. What transformation is left?
+geoproof/space-diagonal|Compare the space diagonal of a cube with a face diagonal. What is their length ratio?
+geoproof/euler-polyhedra|What happens to vertices, edges and faces when you split one face with a diagonal?
+geoproof/platonic-solids|Which two regular solids swap vertex and face counts while keeping the same edge count?
+geoproof/archimedes-ratio|Compare the sphere with its circumscribed cylinder. Does their volume ratio depend on the radius?

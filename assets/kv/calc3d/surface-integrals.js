@@ -8,7 +8,7 @@ import { surface, SURFACES } from '../calc/surfint.js';
 import { field as makeField } from '../calc/vector.js';
 import { paramSurface, arrows, arrowLines, hex, ramp } from '../view3d/meshes.js';
 import { $, explorerView, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
-import { vectorJobs } from './vectorkit.js';
+import { vectorJobs, clearVectorResults } from './vectorkit.js';
 
 const PRESETS = [
   { name: 'Out of a sphere', kind: 'flux', F: ['x', 'y', 'z'], s: 'sphere', note: 'The field points straight out everywhere, so every patch contributes as much as it can: exactly 4π, which is three times the volume inside.' },
@@ -36,6 +36,18 @@ const negate = (r) => (!isNumber(r) ? r
 const numberOf = (t) => { try { return S.toFloat(S.fromText(String(t), []).expr, {}); } catch (e) { return NaN; } };
 const range = () => ({ u: [numberOf(bounds.u[0]), numberOf(bounds.u[1])], v: [numberOf(bounds.v[0]), numberOf(bounds.v[1])] });
 
+function clearResult(message) {
+  result = other = flipped = areaResult = samples = null;
+  integrandText = '';
+  setText($('#c3-int-name'), kind === 'flux' ? 'Flux' : 'Scalar surface integral');
+  clearVectorResults(view, ['other', 'flip', 'area', 'integrand'], 'int', message);
+}
+
+function invalidInput() {
+  jobs.cancel();
+  clearResult('Check the input.');
+}
+
 function readAll({ byLearner = false } = {}) {
   try {
     srf = surface([$('#c3-x').value, $('#c3-y').value, $('#c3-z').value]);
@@ -45,15 +57,16 @@ function readAll({ byLearner = false } = {}) {
   } catch (e) {
     srf = null; setText($('#c3-s-msg'), e.message);
     for (const id of ['#c3-x', '#c3-y', '#c3-z']) $(id).setAttribute('aria-invalid', 'true');
-    return;
+    return invalidInput();
   }
   bounds = { u: [$('#c3-u0').value.trim(), $('#c3-u1').value.trim()], v: [$('#c3-v0').value.trim(), $('#c3-v1').value.trim()] };
   const R = range();
-  if (![R.u[0], R.u[1], R.v[0], R.v[1]].every(Number.isFinite) || R.u[0] >= R.u[1] || R.v[0] >= R.v[1]) { setText($('#c3-s-msg'), 'The parameter bounds must be numbers, each lower bound below its upper one.'); return; }
+  if (![R.u[0], R.u[1], R.v[0], R.v[1]].every(Number.isFinite) || R.u[0] >= R.u[1] || R.v[0] >= R.v[1]) { setText($('#c3-s-msg'), 'The parameter bounds must be numbers, each lower bound below its upper one.'); return invalidInput(); }
   try {
     if (kind === 'flux') { fld = makeField(Fsrcs, ['x', 'y', 'z']); fexpr = null; } else { fexpr = S.fromText(fsrc, ['x', 'y', 'z']); fld = null; }
     setText($('#c3-f-msg'), '');
-  } catch (e) { setText($('#c3-f-msg'), e.message); return; }
+  } catch (e) { setText($('#c3-f-msg'), e.message); return invalidInput(); }
+  clearResult('Calculating…');
   learnerAsked = byLearner;
   jobs.run([
     { key: 'main', kind, srcs, bounds, F: Fsrcs.slice(), f: fsrc, reversed, n: 40 },
@@ -70,8 +83,11 @@ const line = (r) => (r == null ? '—' : r.kind === 'exact' ? `${r.text} (exact)
 
 // what came back from the worker, and what the page then shows
 function received(by, { cancelled, failed }) {
-  if (cancelled || failed || !by.main) { if (cancelled) setText($('#c3-int'), 'Cancelled.'); return; }
-  if (by.main.error) { setText($('#c3-f-msg'), by.main.error); return; }
+  if (cancelled) return clearResult('Cancelled.');
+  if (failed || !by.main || by.main.error) {
+    if (by.main?.error) setText($('#c3-f-msg'), by.main.error);
+    return clearResult('No result. The calculation failed.');
+  }
   result = by.main.result; areaResult = by.main.area; samples = by.main.samples; integrandText = by.main.integrand;
   flipped = kind === 'flux' ? negate(result) : result;
   other = by.norm ? by.norm.result : null;
@@ -164,6 +180,7 @@ function fitView(R) {
 }
 
 function describe() {
+  if (!samples) return $('#c3-notes').textContent || 'No current calculation.';
   if (!srf) return 'The surface could not be read, so nothing is drawn.';
   return `The surface r(u, v) = (${srf.comps.map((c) => S.pretty(c.expr)).join(', ')}), coloured by what each piece contributes to ${kind === 'flux' ? 'the flux of the field through it' : 'the integral of the function over it'}. ${kind === 'flux' ? 'Orange arrows are the field at points of the surface, and grey arrows the chosen normals.' : ''} ${$('#c3-notes').textContent}`;
 }
@@ -179,7 +196,7 @@ function fillInputs() {
 
 jobs = vectorJobs({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: received });
 view = await explorerView($('#c3-view'), { bounds: { x: [-2, 2], y: [-2, 2], z: [-2, 2] }, label: 'A surface with a field crossing it', describe });
-view.on('backend', () => { if (srf) draw(); });
+view.on('backend', () => { if (srf && samples) draw(); });
 
 chips($('#c3-presets'), PRESETS, (p) => {
   fromPreset = true; kind = p.kind; reversed = false;
@@ -188,7 +205,6 @@ chips($('#c3-presets'), PRESETS, (p) => {
   srcs = d.srcs.slice(); bounds = { u: d.u.slice(), v: d.v.slice() };
   fillInputs(); readAll({ byLearner: false });
   announce(`${p.name}. ${p.note}`);
-  setText($('#c3-notes'), `${$('#c3-notes').textContent} ${p.note}`);
 });
 $('#c3-kind').addEventListener('change', (e) => { kind = e.target.value === 'scalar' ? 'scalar' : 'flux'; fromPreset = false; fillInputs(); readAll({ byLearner: true }); });
 for (const [id, set] of [['#c3-P', (v) => { Fsrcs[0] = v; }], ['#c3-Q', (v) => { Fsrcs[1] = v; }], ['#c3-R', (v) => { Fsrcs[2] = v; }], ['#c3-f', (v) => { fsrc = v; }]]) {

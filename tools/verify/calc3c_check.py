@@ -75,6 +75,10 @@ class Timeout(Exception):
 
 
 def with_timeout(seconds, fn, *args):
+    # As in calc3d_check, keep the symbolic reference on Windows. Without an
+    # alarm signal the outer test runner owns the timeout.
+    if not hasattr(signal, 'SIGALRM'):
+        return fn(*args)
     def handler(signum, frame):
         raise Timeout()
     old = signal.signal(signal.SIGALRM, handler)

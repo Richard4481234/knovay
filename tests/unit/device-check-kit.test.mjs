@@ -11,7 +11,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  coveredMs, isValid, worstOf, STATUS, urlOf, byHandQuestions,
+  coveredMs, isValid, worstOf, STATUS, urlOf, byHandQuestions, grade, retain, legacyAnswers,
   ROUTE, ROUTE_3C, ROUTE_3D, COMMON_3C, COMMON_3D,
 } from '../../dev/device-test/lib/engine.js';
 
@@ -238,4 +238,45 @@ test('every route page marked flat really has no 3D view, and every other one ha
         ? `${p.id} is marked flat but its source draws a 3D view`
         : `${p.id} is treated as a 3D explorer but its source draws no 3D view, so the check would wait for a frame that never comes`);
   }
+});
+
+test('timing and completion affect a verdict, even when the final pictures match', () => {
+  const base = { page: 'D1', firstPictureMs: 50 };
+  for (const x of [{ calcMaxMs: 32450 }, { cancel: { status: 'slow', ms: 2200 } },
+    { reset: { status: 'slow', ms: 7700 } }, { rapid: { settledMs: null, showsLast: true } },
+    { rapid: { settledMs: 125, showsLast: true, timedOut: true } }, { tapMedianMs: 500 },
+    { examples: [{ calcMs: null }] }, { loadTimedOut: true }]) {
+    assert.equal(grade({ ...base, ...x }).status, 'failed', JSON.stringify(x));
+  }
+  assert.equal(grade({ ...base, hiddenMs: 500, error: 'hidden' }).status, 'invalid');
+  for (const page of ['C1', 'D6']) {
+    const required = { ...base, page };
+    assert.equal(grade(required).status, 'invalid');
+    assert.equal(grade({ ...required, cancel: { status: 'n/a' } }).status, 'invalid');
+    assert.equal(grade({ ...required, cancel: { status: 'pass', ms: 15, stayedCancelled: true } }).status, 'passed');
+    assert.equal(grade({ ...required, canvas: true }).status, 'passed');
+  }
+});
+
+test('a retry preserves the complete original and all intervening invalid attempts', () => {
+  const original = { page: 'C1', firstPictureMs: 413, cancel: { status: 'fail', ms: 801 }, reset: { ms: 274 }, calcMaxMs: 875 };
+  const again = retain(original, { page: 'C1', hiddenMs: 401, error: 'out of sight' });
+  assert.equal(again.cancel.ms, 801);
+  const last = retain(again, { page: 'C1', firstPictureMs: 77, cancel: { status: 'pass', ms: 2, stayedCancelled: true } });
+  assert.equal(grade(last).status, 'passed');
+  assert.deepEqual(last.previous.find((r) => r.state === 'failed'), { ...original, state: 'failed' });
+  assert.equal(last.previous.find((r) => r.state === 'invalid').error, 'out of sight');
+  assert.ok(last.previous.every((r) => !r.previous));
+});
+
+test('shared legacy keys require evidence of which kit supplied the common answers', () => {
+  const key = 'kv-device-check-3c1';
+  const form = { touch: 'Works', 'touch-note': 'kept' };
+  assert.deepEqual(legacyAnswers(key, form, []), {});
+  for (const [page, lab] of [['C1', '3C'], ['D1', '3D'], ['A1', '3D']]) {
+    const q = `page-${page}`;
+    assert.deepEqual(legacyAnswers(key, { ...form, [q]: 'Problem' }, []),
+      { [q]: 'Problem', [`${lab}-touch`]: 'Works', [`${lab}-touch-note`]: 'kept' });
+  }
+  assert.deepEqual(legacyAnswers(key, form, [{ page: 'C1' }, { page: 'D1' }]), {});
 });

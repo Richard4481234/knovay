@@ -1,7 +1,7 @@
 // Turns a (validated) lesson definition into HTML. Used by tools/build.mjs to write the page, so the whole lesson
 // is readable without JavaScript, and by the runtime for the parts that change (new practice numbers, mastery items).
 // Text is escaped; the only markup is $math$, **bold**, *italic* and [links](https://…knovay.com/…).
-import { STAGE_LABELS } from './schema.js';
+import { STAGE_LABELS } from './schema.js?v=40075fd7c3';
 import { SIMS } from './sims/manifest.js';
 import { drawParams, fill } from './check.js';
 

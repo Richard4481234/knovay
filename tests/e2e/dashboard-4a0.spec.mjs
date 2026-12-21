@@ -165,6 +165,19 @@ test('running what is outstanding measures a page and records a real state', asy
     .not.toHaveText('untested');
 });
 
+test('a hidden tab keeps an invalid grade separate from the visible reason',async({page})=>{
+  await page.goto(PAGE);
+  await page.evaluate(()=>{
+    const r={page:'D3',canvas:false,firstPictureMs:120,hiddenMs:1500,fit:{fits:true},measuredAt:'2026-01-01T00:00:00Z'};
+    localStorage.setItem('kv-knovay-4a0',JSON.stringify({results:[r],answers:{},sr:{},imported:[]}));
+  });
+  await page.reload();
+  const row=page.locator('#results tr',{has:page.locator('[data-one="D3"][data-canvas="false"]')}).first();
+  await expect(row.locator('td .state')).toHaveText('invalid');
+  await expect(row.locator('.measurement-note')).toContainText('1.5 s');
+  await expect(row.locator('th .state')).toHaveCount(0);
+});
+
 test('a valid measurement is never replaced by an invalid one', async ({ page }) => {
   await page.goto(PAGE);
   const kept = await page.evaluate(() => {
@@ -178,4 +191,95 @@ test('a valid measurement is never replaced by an invalid one', async ({ page })
   // the recorded pass survives a reload and is shown as a pass, not re-measured away
   await expect(page.locator('#results tr', { hasText: 'D1' }).first().locator('.state').first())
     .toHaveText('passed');
+});
+
+async function getExports(page) {
+  return page.evaluate(() => {
+    const files = {};
+    const original = window.KV_DEVICE_CHECK_COPY;
+    window.KV_DEVICE_CHECK_COPY = { save: ({ filename, data }) => { files[filename.split('.').pop()] = data; } };
+    document.querySelector('#save-json').click();
+    document.querySelector('#save-text').click();
+    window.KV_DEVICE_CHECK_COPY = original;
+    return { report: JSON.parse(files.json), text: files.txt };
+  });
+}
+
+test('all worksheet answers, notes and closing answers survive storage and both exports', async ({ page }) => {
+  await page.goto(PAGE);
+  const entries = page.locator('#worksheet input[value=Problem]');
+  await expect(entries).toHaveCount(51);
+  await entries.first().check();
+  await page.locator('#worksheet input[type=text]').first().fill('worksheet note');
+  await page.reload();
+  await expect(entries.first()).toBeChecked();
+  await expect(page.locator('#worksheet input:checked')).toHaveCount(1);
+  await entries.evaluateAll((nodes) => nodes.forEach((n) => n.click()));
+  for (let i = 0; i < 4; i += 1) await page.locator('#closing input').nth(i).fill(`closing-${i}`);
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(page.locator('#tally .failed')).toHaveText('51');
+    const { report: r, text } = await getExports(page);
+    const steps = r.worksheet.flatMap((p) => p.steps);
+    expect(steps.filter((s) => s.answer === 'Problem' && s.state === 'failed')).toHaveLength(51);
+    expect(steps[0].note).toBe('worksheet note');
+    expect(text).toContain('worksheet note');
+    expect(text.match(/\[Problem/g)).toHaveLength(51);
+    expect(r.closingQuestions.map((q) => q.answer)).toEqual(['closing-0', 'closing-1', 'closing-2', 'closing-3']);
+    expect(text).toContain('closing-3');
+    expect(r.tally.passed).toBe(0);
+  }
+});
+
+test('Canvas failures and invalid attempts count separately and retry only outstanding variants', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.waitForSelector('#tally li');
+  await page.evaluate(async () => {
+    const { ROUTE } = await import('/dev/device-test/lib/engine.js');
+    const results = ROUTE.map((p) => ({ page: p.id, firstPictureMs: 100, cancel: p.cancel
+      ? { status: 'pass', ms: 1, stayedCancelled: true } : null }));
+    results.push({ page: 'C1', canvas: true, firstPictureMs: 5000 },
+      { page: 'C2', canvas: true, hiddenMs: 600, error: 'hidden' });
+    localStorage.setItem('kv-knovay-4a0', JSON.stringify({ results, answers: {} }));
+  });
+  await page.reload();
+  await expect(page.locator('#tally .failed')).toHaveText('1');
+  await expect(page.locator('#tally .invalid')).toHaveText('1');
+  await expect(page.locator('#results tr', { hasText: 'C2 (Canvas)' }).locator('.state')).toHaveText('invalid');
+  const { report } = await getExports(page);
+  expect(report.tally.passed).toBe(18);
+  expect(report.benchmarks.filter((b) => b.canvas).map((b) => b.state)).toEqual(['failed', 'invalid']);
+  const first = page.waitForRequest((r) => r.isNavigationRequest() && r.url().includes('renderer=canvas'));
+  await page.locator('#run-outstanding').click();
+  expect((await first).url()).toContain('double-integrals-volume');
+  await page.locator('#stop').click();
+});
+
+test('the shared 3C key cannot fill a 3D answer and the dashboard imports the original note', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.evaluate(() => localStorage.setItem('kv-device-check-3c1',
+    JSON.stringify({ results: [], form: { 'page-C1': 'Problem', 'page-C1-note': 'my note', touch: 'Works' } })));
+  await page.goto('/dev/device-test/3d/');
+  await expect(page.locator('#checks input[name=touch]')).toHaveCount(3);
+  await expect(page.locator('#checks input[name=touch]:checked')).toHaveCount(0);
+  await page.goto(PAGE);
+  await expect(page.locator('input[name="3C-touch"]:checked')).toHaveValue('Works');
+  await expect(page.locator('input[name="3D-touch"]:checked')).toHaveCount(0);
+  await expect(page.locator('input[name="page-C1-note"]')).toHaveValue('my note');
+});
+
+test('C1 measures a real cancellation and archives the earlier failure', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'full worker probe in desktop Chrome');
+  test.setTimeout(150000);
+  await page.goto(PAGE);
+  await page.evaluate(() => localStorage.setItem('kv-knovay-4a0', JSON.stringify({ answers: {},
+    results: [{ page: 'C1', firstPictureMs: 100, cancel: { status: 'fail', ms: 801 } }] })));
+  await page.reload();
+  await page.locator('#with-canvas').uncheck();
+  await page.locator('[data-one="C1"]').first().click();
+  await expect(page.locator('#status')).toContainText('Done:', { timeout: 125000 });
+  const { report } = await getExports(page);
+  const m = report.benchmarks[0].measurement;
+  expect(m.cancel).toMatchObject({ status: 'pass', stayedCancelled: true });
+  expect(m.previous[0].cancel.ms).toBe(801);
 });

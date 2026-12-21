@@ -150,10 +150,16 @@ test('an older job finishing after a newer one started is dropped', async () => 
     r.request({ n: 1 });
     await gotJob(made);
     r.request({ n: 2 });
-    await tick(20);
-    made[0].say({ id: 1, result: 'stale' }); // the old job answers late
+    await until(() => made[0].jobs.some((j) => j.id === 2));
+    made[0].say({ id: 1, result: 'stale' });
+    made[0].say({ id: 1, error: 'late error' });
+    made[0].say({ id: 1, cancelled: true }); // the old job answers late
     await tick(5);
-    assert.deepEqual(done, [], 'the superseded job\'s answer must not be shown');
+    assert.deepEqual(done, [], 'the superseded answer must not be shown');
+    assert.equal(r.busy, true);
+    made[0].finish('current');
+    assert.deepEqual(done, [['current', 2]]);
+    assert.equal(r.busy, false);
   });
 });
 
@@ -297,9 +303,10 @@ test('when a worker cannot be made, the work runs on the page instead', async ()
     const done = [];
     const r = jobRunner('x', (job) => `here:${job.n}`, { onDone: (v) => done.push(v), coalesceMs: 5 });
     r.request({ n: 7 });
-    await tick(30);
+    await until(() => done.length > 0);
     assert.deepEqual(done, ['here:7']);
     assert.equal(r.usingWorker, false);
+    r.dispose();
   });
 });
 
@@ -433,4 +440,52 @@ test('every worker reached through jobRunner ignores a stop request rather than 
     assert.match(src, /cancel\s*!==\s*undefined/,
       `${w} is used through jobRunner but does not guard against the stop request jobs.js sends`);
   }
+});
+
+test('the final request has a deadline even just after a forced replacement', async () => {
+  const { W, made } = stubWorker({ mode: 'deaf' });
+  await withWorker(W, async () => {
+    const done = [];
+    const r = jobRunner('x', null, { onDone: (v) => done.push(v), coalesceMs: 5,
+      detachMs: 15, graceMs: 0, minTerminateGapMs: 2000, maxWaitMs: 90 });
+    r.request('old');
+    await gotJob(made);
+    r.request('replace');
+    await until(() => r.sent === 2);
+    r.request('final');
+    await until(() => r.sent === 3, { timeout: 500 });
+    made[2].finish(42);
+    assert.deepEqual(done, [42]);
+    r.dispose();
+  });
+});
+
+test('disposing between fallback scheduling and execution suppresses the callback', async () => {
+  const events = [], done = [];
+  class Broken { constructor() { throw new Error('unsupported'); } }
+  await withWorker(Broken, async () => {
+    const r = jobRunner('x', () => 123, { onDone: (v) => done.push(v), onState: (s) => events.push(s) });
+    r.request('test');
+    await tick(0);
+    assert.equal(r.usingWorker, false);
+    assert.equal(r.busy, true);
+    r.dispose();
+    await tick(30);
+    assert.equal(r.busy, false);
+    assert.deepEqual(events, ['pending', 'cancelled']);
+    assert.deepEqual(done, []);
+  });
+});
+
+test('a failed post disposes the broken worker and completes through the fallback', async () => {
+  const { W, made } = stubWorker();
+  W.prototype.postMessage = () => { throw new Error('post failed'); };
+  await withWorker(W, async () => {
+    const done = [];
+    const r = jobRunner('x', (n) => n * 2, { onDone: (v) => done.push(v) });
+    r.request(14);
+    await until(() => !r.busy);
+    assert.equal(made[0].terminated, true);
+    assert.deepEqual(done, [28]);
+  });
 });

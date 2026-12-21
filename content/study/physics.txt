@@ -1,0 +1,67 @@
+physica/projectile|Under uniform gravity with no drag, compare 30° and 60° at the same speed. Does an elevated launch change the result?
+physica/newton-first-law|Can an object move while the net force is zero? Compare its motion before and after the push stops.
+physica/newton-second-law|Find two different force and mass pairs that give the same nonzero acceleration.
+physica/newton-third-law|How can two objects experience equal and opposite forces but have different acceleration magnitudes?
+physica/atwood|Keep the difference between the masses fixed and increase them both. How does the acceleration change?
+physica/double-pendulum|Start with two nearly identical initial angles. How long do the two motions look similar?
+physica/standing-wave|How many interior nodes do you predict for the third harmonic of a string with both ends fixed?
+physica/projectile-drag|Turn on drag. How does the best angle for range compare with the ideal level-ground value of 45°?
+physica/doppler|Which wavefronts get closer together when the source moves toward the observer?
+physica/beats|Find two frequencies that produce three beats per second. Can another pair produce the same beat rate?
+physica/pendulum|What happens to the small-angle period if the pendulum length quadruples?
+physica/spring|At what point in an undamped oscillation is speed greatest? Compare the force at that point.
+physica/energy-conservation|Release the ball from rest. Compare speeds at two points of equal height on opposite sides of the valley.
+physica/circular-motion|Double the speed on the same circle. How must the centripetal acceleration change?
+physica/rolling|On the same ramp, which rolling shape reaches the bottom first? Compare the fraction of energy stored in rotation.
+physica/angular-momentum|Reduce the moment of inertia with no external torque. Which quantity stays fixed and which changes?
+physica/orbital|How does speed change between the nearest and farthest points of an elliptical orbit?
+physica/gravitation|Double the separation of the masses. Compare the scale factors for force and gravitational potential energy.
+physica/kepler-laws|If the semimajor axis grows by a factor of four around the same star, how does the period change?
+physica/collision|Find an isolated collision that conserves momentum but loses kinetic energy.
+physica/torque-lever|How can a weaker force balance a stronger force? Compare the perpendicular lever arms.
+physica/driven-oscillator|Find the frequency of peak response. How does damping affect the height and width of that peak?
+physica/friction-incline|Raise the slope until sliding begins. What would a larger static friction coefficient change?
+physica/center-of-mass|Trace the center of mass. Which features of the individual motions disappear from this path?
+physica/kinetic-theory|What microscopic events produce pressure on a wall? Predict how heating affects them at fixed volume.
+physica/heat-conduction|Keep the temperature difference fixed. How does doubling the length of a uniform conductor affect the steady heat current?
+physica/carnot|At fixed hot reservoir temperature, which change to the cold reservoir increases ideal efficiency?
+physica/entropy|Watch particles mix. Can a brief fluctuation make one side more crowded again?
+physica/first-law|Compare two paths with the same initial and final states. Which energy change must agree?
+physica/maxwell-boltzmann|Heat the same gas. Which way does the most probable speed move and what happens to the peak height?
+physica/gas-laws|At fixed temperature and gas amount, halve the volume. How should the absolute pressure change?
+physica/blackbody|Double the absolute temperature. How does the wavelength of peak emission change?
+physica/phase-change|Where can energy enter without a temperature rise? Describe what changes there instead.
+physica/coulomb|For equal positive charges, find a point where the electric field vanishes. Would reversing one charge preserve that point?
+physica/magnetic-force|Which direction of velocity produces zero magnetic force in a nonzero field?
+physica/circuit|Use the same battery and two equal resistors. Which arrangement produces the larger total current?
+physica/em-wave|Identify the directions of the electric field, magnetic field and propagation. Which pairs are perpendicular?
+physica/faraday|How can you reverse the induced current without changing the magnet’s strength?
+physica/rlc|Find the series resonance. What relation holds between the inductive and capacitive reactances?
+physica/rc|Double the resistance with capacitance fixed. How long does charging to the same voltage fraction now take?
+physica/motor-generator|Follow the energy from input to output. How does its direction of conversion change between modes?
+physica/capacitor|For parallel plates at fixed voltage, what happens to stored charge as you separate the plates?
+physica/transformer|What turns ratio would double the secondary voltage in an ideal transformer? What happens to the loaded current ratio?
+physica/lc-oscillator|When the ideal capacitor is discharged, where is the energy and how large is the current?
+physica/reflection|Rotate the mirror a small angle while holding the incident ray fixed. How far does the reflected ray rotate?
+physica/refraction|From the higher-index material, find the angle where the transmitted ray just grazes the boundary.
+physica/mirror|Move an object across the focal point of a concave mirror. How does the image orientation change?
+physica/lens|Where should an object sit to give a real image of equal size through a converging thin lens?
+physica/double-slit|Keep the wavelength and screen distance fixed. What happens to the central fringe spacing as you increase slit separation?
+physica/single-slit|Narrow the slit. Does the bright central band get wider or narrower?
+physica/dispersion|Which visible color bends more strongly in the prism? Relate the ordering to refractive index.
+physica/polarization|At what relative angle does an ideal analyzer transmit half of an already polarized beam?
+physica/diffraction-grating|Increase the number of lines per unit length. What happens to the first-order diffraction angle?
+physica/thin-film|What happens to the reflected color when film thickness changes? Look for a repeating interference condition for one wavelength.
+physica/photoelectric|Keep the frequency below threshold. Can increased intensity alone eject electrons in this model?
+physica/bohr-model|Compare two downward transitions ending on the same level. Which produces the shorter wavelength?
+physica/special-relativity|How fast must a clock move for its time dilation factor to reach two?
+physica/quantum-well|For an infinite square well, how do the energy levels change when the width doubles?
+physica/black-hole|Double the mass. How do the horizon radius and photon sphere radius compare with their previous values?
+physica/radioactive-decay|After three half-lives, what fraction is expected to remain? Why might a small sample differ?
+physica/buoyancy|Find the fraction submerged for a floating object half as dense as the surrounding fluid.
+physica/bernoulli|Compare two sections of a horizontal pipe. What happens to speed and static pressure at a constriction?
+physica/pascal|Quadruple the output piston area. How do the force and travel distance change in an ideal hydraulic press?
+physica/viscosity-turbulence|With geometry, density and speed fixed, how does greater viscosity affect the Reynolds number?
+physica/stokes-drag|In the slow-flow limit, what happens to terminal speed when a small sphere’s radius doubles?
+physica/poiseuille|Double the pipe radius at the same pressure drop. What flow ratio does the laminar model predict?
+physica/surface-tension|What changes when the length of a contact line doubles at fixed surface tension and contact angle?

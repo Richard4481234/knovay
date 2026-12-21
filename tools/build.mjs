@@ -11,6 +11,7 @@
 //   - learn/index.html, learn/<lesson>/index.html  (guided lessons from content/lessons/*.json, Milestone 2A)
 // Usage: node tools/build.mjs [--check]   (--check validates and fails on errors without writing files)
 import fs from 'node:fs';
+import { studyData, studyPages, coursePaths, lessonsIntro } from './study.mjs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -166,7 +167,13 @@ export const PRODUCT_MARK = {
 const LA_DATA = JSON.parse(read('content/linear-algebra/lab.json')), LA_MENU = LA_DATA.menuName || LA_DATA.name;
 const LAB_KEYS = { GeoProof: 'geoproof', Physica: 'physica', Calculo: 'calculo', [LA_MENU]: 'linear-algebra', 'UIL Practice': 'uil', 'Math Games': 'games' };
 const LAB_SUB = { GeoProof: 'Geometry explorers', Physica: 'Physics experiments', Calculo: 'Calculus labs', [LA_MENU]: 'Linear algebra laboratory', 'UIL Practice': 'UIL contest practice', 'Math Games': 'Puzzles and games' };
-export const subjectStyle = (s) => (s && s.color ? ` style="--sc:${s.color}"` : '');
+export const subjectStyle = (s) => {
+  if (!s || !s.color) return '';
+  const colors = {geometry:'#205aa5',trigonometry:'#205aa5',calculus:'#08684f','linear-algebra':'#00686c',
+    'multivariable-calculus':'#6642af','differential-equations':'#08684f','academic-competitions':'#514ba6'};
+  const color = colors[s.slug] || (s.group === 'Physics' ? '#985000' : '#a63d3d');
+  return ` style="--sc:${color}"`;
+};
 const CHEVRON = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LAB_LINKS = [['GeoProof', 'https://geoproof.knovay.com/'], ['Physica', 'https://physica.knovay.com/'], ['Calculo', 'https://calculo.knovay.com/'], [LA_MENU, 'https://knovay.com/linear-algebra/'], ['UIL Practice', 'https://uil.knovay.com/'], ['Math Games', 'https://knovay.com/games/']];
 
@@ -174,11 +181,17 @@ export function headerHTML(current) {
   // Proposal C: one compact navy bar for every knovay.com page. The five labs sit in a "Labs" menu (and in the
   // homepage's lab panels), so there is no second row of navigation and the brand appears once.
   // Lab pages keep their own slim navy "Knovay labs" strip (shared/kv-strip/), with the same labs in the same order.
-  const nav = [['explore', '/explore/', 'Explore'], ['subjects', '/subjects/', 'Subjects'], ['paths', '/#paths', 'Guided paths'], ['teachers', '/#teachers', 'Teachers']];
+  const menu = LAB_LINKS.flatMap(([n, url]) => {
+    const product = LAB_KEYS[n];
+    const children = LABS.filter(l => isPublic(l) && l.product === product && l.pages.panel);
+    return [[n, url, PRODUCT_MARK[product], LAB_SUB[n]], ...children.map(l =>
+      [l.name, SITE + l.path, l.pages.panel.icon ? read(l.pages.panel.icon).trim() : PRODUCT_MARK[product], l.pages.panel.kind])];
+  });
+  const nav = [['explore', '/explore/', 'Explore'], ['subjects', '/subjects/', 'Subjects'], ['courses', '/courses/', 'Courses'], ['learn', '/learn/', 'Learn'], ['teachers', '/teachers/', 'Teachers']];
   const link = ([k, u, n]) => `<a href="${u}"${k === current ? ' aria-current="page"' : ''}>${n}</a>`;
   return `<header class="kv-header kv-header--platform"><div class="kv-wrap">
 <a class="kv-brand" href="/" aria-label="Knovay home">${LOGO_REV}<b>Knovay</b></a>
-<nav class="kv-nav" id="kv-nav" aria-label="Main">${nav.map(link).join('')}<div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs${CHEVRON}</button><ul class="kv-labs-list" id="kv-labs-list" hidden>${LAB_LINKS.map(([n, u]) => `<li><a href="${u}">${PRODUCT_MARK[LAB_KEYS[n]]}<span><b>${n}</b><small>${LAB_SUB[n]}</small></span></a></li>`).join('')}</ul></div>${link(['about', '/about/', 'About'])}<a class="kv-show-xs" href="/settings/">Settings</a></nav>
+<nav class="kv-nav" id="kv-nav" aria-label="Main">${nav.map(link).join('')}<div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs${CHEVRON}</button><ul class="kv-labs-list" id="kv-labs-list" hidden>${menu.map(([n, u, icon, caption]) => `<li><a href="${u}">${icon}<span><b>${esc(n)}</b><small>${esc(caption)}</small></span></a></li>`).join('')}</ul></div>${link(['about', '/about/', 'About'])}<a class="kv-show-xs" href="/settings/">Settings</a><a class="kv-mobile-paths" href="/#paths">Guided paths</a></nav>
 <div class="kv-tools">
 <a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open>${ICON.search}<span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
 <button class="kv-iconbtn" type="button" data-kv-theme title="Color theme">${ICON.theme}<span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
@@ -193,10 +206,13 @@ export function footerHTML(reg, year) {
 <div class="kv-about"><b>${LOGO_REV}Knovay</b><p>An independent educational platform building free, interactive tools for learning mathematics and science.</p></div>
 <nav aria-labelledby="kv-f-labs"><h2 id="kv-f-labs">Labs</h2><ul>${LAB_LINKS.map(([n, u]) => `<li><a href="${u}">${n}</a></li>`).join('')}<li><a href="/explore/">Search all labs</a></li></ul></nav>
 <nav aria-labelledby="kv-f-subj"><h2 id="kv-f-subj">Subjects</h2><ul>${avail.slice(0, 6).map((s) => `<li><a href="/subjects/${s.slug}/">${esc(s.name)}</a></li>`).join('')}<li><a href="/subjects/">All subjects</a></li></ul></nav>
-<nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/#teachers">For teachers</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
+<nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/teachers/">For teachers</a></li><li><a href="/learn/">Guided lessons</a></li><li><a href="/notebook/">My notebook</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
 </div><div class="kv-legal">&copy; ${year} Knovay. Free to use, no account needed.</div></div></footer>`;
 }
 
+function studyLink(it) {
+  return it.type === 'simulation' ? '<a class="ks-study-link" href="/study/?lab=' + esc(it.id) + '&amp;mode=learn" aria-label="Study ' + esc(it.title) + '">Study ↗</a>' : '';
+}
 function chips(it, reg) {
   const out = [];
   const subj = reg.subjects.find((s) => s.slug === it.subjects[0]);
@@ -206,7 +222,7 @@ function chips(it, reg) {
   return out.join('');
 }
 export function cardHTML(it, reg, h = 'h3') {
-  return `<li class="kv-card" data-product="${it.product}"><div class="kv-card-fig"><img src="${it.thumbnail}" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><${h}><a href="${esc(it.url)}">${esc(it.title)}</a></${h}><p>${esc(it.description)}</p><div class="kv-card-meta"><span class="kv-card-product">${esc(it.productName)}</span>${chips(it, reg)}</div></div></li>`;
+  return `<li class="kv-card" data-product="${it.product}"><div class="kv-card-fig"><img src="${it.thumbnail}" alt="" loading="lazy" decoding="async" width="320" height="160"></div><div class="kv-card-body"><${h}><a href="${esc(it.url)}">${esc(it.title)}</a></${h}><p>${esc(it.description)}</p><div class="kv-card-meta"><span class="kv-card-product">${esc(it.productName)}</span>${chips(it, reg)}${studyLink(it)}</div></div></li>`;
 }
 
 function subjectNoun(reg, slug) {
@@ -245,7 +261,7 @@ function subLabPanels(reg, p, labs, lessons) {
     const acts = lessons.filter((x) => x.lab === l.dir).length, word = P.activityWord || ['guided activity', 'guided activities'];
     const ex = (P.examples || []).map((slug) => l.explorers.find((e) => e.slug === slug)).filter(Boolean);
     const mark = P.icon ? read(P.icon).trim() : PRODUCT_MARK[p];
-    return `<li class="kv-labpanel kv-labpanel--sub" data-lab="${l.dir}"><a class="kv-labpanel-main" href="${url}">${mark}<p class="kv-labpanel-kind">${esc(P.kind)}${l.stage ? ` <span class="kv-labpanel-stage">${esc(l.stage)}</span>` : ''}</p><h3>${esc(l.name)}</h3><span class="kv-labpanel-count">${plural(n, l.noun || ['explorer', 'explorers'])}${acts ? ` and ${plural(acts, word)}` : ''}</span><p>${esc(l.intro)}</p></a><ul class="kv-labpanel-ex" aria-label="Examples from ${esc(l.name)}">${ex.map((e) => `<li><a href="${url}${e.slug}/">${esc(e.title)}</a></li>`).join('')}</ul></li>`;
+    return `<li class="kv-labpanel kv-labpanel--sub" data-lab="${l.dir}"><a class="kv-labpanel-main" href="${url}">${mark}<p class="kv-labpanel-kind">${esc(P.kind)}${l.stage ? ` <span class="kv-labpanel-stage">${esc(l.stage)}</span>` : ''}</p><h3>${esc(l.name)}</h3><span class="kv-labpanel-count">${plural(n, l.noun || ['explorer', 'explorers'])}${acts ? ` and ${plural(acts, word)}` : ''}</span><p>${esc(P.intro || l.intro)}</p></a><ul class="kv-labpanel-ex" aria-label="Examples from ${esc(l.name)}">${ex.map((e) => `<li><a href="${url}${e.slug}/">${esc(e.title)}</a></li>`).join('')}</ul></li>`;
   });
 }
 export function labPanelsHTML(reg, cur, labs = LABS, lessons = LESSONS) {
@@ -371,6 +387,8 @@ const crumbsHTML = (trail) => `<nav class="kv-crumbs" aria-label="Breadcrumb"><o
 function subjectPage(reg, s, year) {
   const info = subjectNoun(reg, s.slug);
   const url = `${SITE}/subjects/${s.slug}/`;
+  const lab = LABS.find(l => isPublic(l) && l.pages.subject === s.slug && l.pages.course);
+  const routes = lab ? `<nav class="ks-ways" aria-label="Study this subject"><a href="${lab.path}">Start the ${lab.pathway.length}-step pathway</a><a href="/courses/${lab.pages.course}/">Course and applications</a></nav>` : '';
   const topics = [];
   for (const it of info.items) { let t = topics.find((x) => x.name === (it.topic || 'More')); if (!t) topics.push(t = { name: it.topic || 'More', items: [] }); t.items.push(it); }
   const extras = reg.items.filter((i) => i.subjects.includes(s.slug) && !COUNTABLE.has(i.type) && i.type !== 'lesson');
@@ -378,7 +396,7 @@ function subjectPage(reg, s, year) {
   const related = reg.subjects.filter((x) => x.group === s.group && x.slug !== s.slug && x.status === 'available');
   const trail = [['Knovay', `${SITE}/`], ['Subjects', `${SITE}/subjects/`], [s.name, url]];
   const kind = s.group === 'Physics' ? 'physics simulations' : s.slug === 'academic-competitions' ? 'UIL contest categories to practice' : products.length === 1 && products[0] === 'games' ? 'math games' : `interactive ${reg.products[products[0]].noun[1]}`;
-  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>${esc(s.name)}</h1><p>${esc(s.intro)}</p><p class="kv-muted">${esc(info.text)} from ${products.map((p) => `<a href="${reg.products[p].home}">${esc(reg.products[p].name)}</a>`).join(' and ')}.</p></div></div>
+  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>${esc(s.name)}</h1><p>${esc(s.intro)}</p><p class="kv-muted">${esc(info.text)} from ${products.map((p) => `<a href="${reg.products[p].home}">${esc(reg.products[p].name)}</a>`).join(' and ')}.</p>${routes}</div></div>
 <div class="kv-section"><div class="kv-wrap">
 ${topics.map((t) => {
     const heading = topics.length === 1 ? `All ${info.text}` : t.name;   // a lone topic usually repeats the subject name
@@ -398,7 +416,7 @@ function slugify(s) { return String(s).toLowerCase().replace(/&/g, 'and').replac
 function subjectsIndexPage(reg, year) {
   const url = `${SITE}/subjects/`;
   const trail = [['Knovay', `${SITE}/`], ['Subjects', url]];
-  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Subjects</h1><p>Every Knovay simulation, game and contest, sorted by what it teaches. ${reg.counts.total.toLocaleString('en-US')} resources in ${reg.subjects.filter((s) => s.status === 'available').length} subjects${reg.subjects.some((s) => s.status !== 'available') ? ', with more subjects planned' : ''}.</p></div></div>
+  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Subjects</h1><a href="/courses/">Browse by course instead →</a><p>Every Knovay simulation, game and contest, sorted by what it teaches. ${reg.counts.total.toLocaleString('en-US')} resources in ${reg.subjects.filter((s) => s.status === 'available').length} subjects${reg.subjects.some((s) => s.status !== 'available') ? ', with more subjects planned' : ''}.</p></div></div>
 <div class="kv-section"><div class="kv-wrap">${subjectIndexHTML(reg, 'h2')}</div></div>`;
   return pageShell({ reg, year, title: 'Subjects: math, physics and competition practice | Knovay', description: `Browse ${reg.counts.total} free interactive math and science resources by subject: geometry, calculus, mechanics, optics, electricity and magnetism, probability and UIL contest practice.`, canonical: url, current: 'subjects', body, jsonld: [crumbsLD(trail)] });
 }
@@ -408,8 +426,11 @@ function explorePage(reg, year) {
   const trail = [['Knovay', `${SITE}/`], ['Explore', url]];
   const avail = reg.subjects.filter((s) => s.status === 'available');
   const byGroup = Object.entries(TYPE_GROUP_LABEL);
-  const items = reg.items;
-  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Explore Knovay</h1><p>Search and filter all ${reg.counts.total.toLocaleString('en-US')} simulations, games and contest categories across every Knovay lab.</p></div></div>
+  const first = ['physica/projectile','geoproof/pythagorean-theorem','calculo/derivative-tangent','linear-algebra/matrix-transformations','calculo/gradient-directional'];
+  const rank = i => first.includes(i.id) ? first.indexOf(i.id) : first.length;
+  const items = [...reg.items].sort((a,b) => rank(a) - rank(b));
+  const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Explore Knovay</h1><p>Search ${reg.items.length} resources, including ${reg.counts.total} simulations, games and contest categories plus ${reg.items.length-reg.counts.total} lessons and supporting pages.</p>
+<nav class="ks-ways" aria-label="Find a starting point"><a href="/collections/">Collections</a><a href="/courses/">Browse by course</a><a href="/learn/#shorts">Five-minute investigations</a><a href="/notebook/">My notebook</a></nav></div></div>
 <div class="kv-section"><div class="kv-wrap">
 <form class="kv-explore-form" action="/explore/" method="get" role="search" data-kv-explore>
 <div class="kv-search" style="max-width:720px;margin-bottom:24px"><label class="kv-visually-hidden" for="kv-q">Search Knovay</label><div class="kv-search-box">${ICON.search}<input id="kv-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Try “Pythagorean theorem”, “electric field” or “Number Sense”"><button class="kv-btn kv-btn--primary" type="submit">Search</button></div></div>
@@ -431,7 +452,7 @@ function explorePage(reg, year) {
 }
 
 function sitemap(reg, date, site) {
-  const urls = ['/', '/explore/', '/subjects/', ...reg.subjects.filter((s) => s.status === 'available').map((s) => `/subjects/${s.slug}/`), '/games/', ...(LESSONS.length ? ['/learn/', ...LESSONS.map((l) => `/learn/${l.id}/`)] : []), ...LABS.filter(isPublic).flatMap((lab) => [lab.path, ...lab.explorers.map((e) => `${lab.path}${e.slug}/`)]), ...(site.aboutPublished ? ['/about/'] : []), '/about/technology/', '/privacy.html'];
+  const urls = ['/', '/explore/', '/subjects/', '/collections/', '/classroom/', '/teachers/', '/courses/', ...coursePaths, ...reg.subjects.filter((s) => s.status === 'available').map((s) => `/subjects/${s.slug}/`), '/games/', ...(LESSONS.length ? ['/learn/', ...LESSONS.map((l) => `/learn/${l.id}/`)] : []), ...LABS.filter(isPublic).flatMap((lab) => [lab.path, ...lab.explorers.map((e) => `${lab.path}${e.slug}/`)]), ...(site.aboutPublished ? ['/about/'] : []), '/about/technology/', '/privacy.html'];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${date}</lastmod></url>`).join('\n')}\n</urlset>\n`;
 }
 
@@ -477,7 +498,7 @@ function homeRegions(reg, year, cur) {
     // the heading names as many labs as the registry has products (Knovay 2.2: "Six labs, one platform")
     'labs-heading': `${numberWord(PRODUCT_ORDER.filter((p) => reg.products[p]).length)} labs, one platform`,
     'la-routes': laRoutesHTML(),
-    'labs-total': `${c.total.toLocaleString('en-US')} resources in all: ${sims} simulations, ${c.byProduct.games || 0} math games and ${c.byProduct.uil || 0} UIL contest categories, plus ${reg.items.length - c.total} supporting pages such as quizzes, guided paths and the daily challenge. Counted from the labs each time the site is built.`,
+    'labs-total': `${c.total.toLocaleString('en-US')} activities include ${sims} simulations, ${c.byProduct.games || 0} math games and ${c.byProduct.uil || 0} UIL contest categories. With ${reg.items.length - c.total} lessons and supporting pages, Explore lists ${reg.items.length} resources.`,
     flagships: flagshipsHTML(reg, cur),
     subjects: subjectIndexHTML(reg),
     paths: pathsHTML(reg, cur),
@@ -558,7 +579,7 @@ function aboutPages(reg, year, cur) {
 
 // ---------------------------------------------------------------- guided lessons (Milestone 2A)
 // content/lessons/*.json are data, validated by assets/kv/learn/schema.js; an invalid lesson stops the build.
-const LESSON_ACCENT = { geometry: 'geoproof', mechanics: 'physica', calculus: 'calculo', 'linear-algebra': 'linear', 'multivariable-calculus': 'calculo' };
+const LESSON_ACCENT = { geometry: 'geoproof', mechanics: 'physica', calculus: 'calculo', 'linear-algebra': 'linear', 'multivariable-calculus': 'calculo', 'differential-equations': 'calculo' };
 let LESSONS = [], DEV_LESSONS = [];
 // A lesson that names a development lab ("lab": "<content dir>", Milestone 3A) is that lab's guided activity: it is
 // built under dev/learn/<id>/ like the lab's own pages (noindex, never in the registry, search, sitemap, lesson index
@@ -590,27 +611,30 @@ function devLessonPages(reg, year) {
     const trail = [['Knovay', `${SITE}/`], [lab.name, home], [l.title.replace(/\$/g, ''), url]];
     const related = (l.related || []).map((id) => lab.explorers.find((e) => `${lab.product}/${e.slug}` === id)).filter(Boolean).map((e) => ({ url: `${outUrl(lab)}${e.slug}/`, title: e.title, productName: lab.name }));
     const body = `<div class="kl-page" data-accent="${LESSON_ACCENT[l.subject]}">${DEV_NOTE(lab).replace('<p class="la-devnote"', '<div class="kv-wrap"><p class="la-devnote"').replace(/<\/p>$/, '</p></div>')}${lessonHTML(l, { crumbs: crumbsHTML(trail), related })}</div>`;
-    return [`dev/learn/${l.id}/index.html`, pageShell({ reg, year, title: `${l.title.replace(/\$/g, '')}: a guided activity | ${lab.name} | Knovay`, description: l.summary.replace(/\$/g, '').slice(0, 300), canonical: url, current: 'subjects', body, styles: ['assets/kv/learn/learn.css', ...lessonStyles(l.sim)], modules: ['assets/kv/learn/runtime.js'], preloadFonts: lessonStyles(l.sim).length > 0, noindex: true, jsonld: [] })];
+    return [`dev/learn/${l.id}/index.html`, pageShell({ reg, year, title: `${l.title.replace(/\$/g, '')}: a guided activity | ${lab.name} | Knovay`, description: l.summary.replace(/\$/g, '').slice(0, 300), canonical: url, current: 'subjects', body, styles: ['assets/kv/learn/learn.css', ...lessonStyles(l.sim)], modules: [lab.pages.activityModule || 'assets/kv/learn/runtime.js'], preloadFonts: lessonStyles(l.sim).length > 0, noindex: true, jsonld: [] })];
   });
 }
 const lessonsFor = (subject) => LESSONS.filter((l) => l.subject === subject);
-function learnPages(reg, year) {
+function learnPages(reg, year, study) {
   const out = [];
   const indexUrl = `${SITE}/learn/`;
   for (const l of LESSONS) {
     const url = `${SITE}/learn/${l.id}/`;
-    const trail = [['Knovay', `${SITE}/`], ['Lessons', indexUrl], [l.title.replace(/\$/g, ''), url]];
+    const lab = LABS.find(x => x.dir === l.lab);
+    const parent = lab?.pages.activityModule ? [lab.name, SITE + lab.path] : ['Lessons', indexUrl];
+    const trail = [['Knovay', `${SITE}/`], parent, [l.title.replace(/\$/g, ''), url]];
     const related = (l.related || []).map((id) => reg.items.find((i) => i.id === id)).filter(Boolean);
     const body = `<div class="kl-page" data-accent="${LESSON_ACCENT[l.subject]}">${lessonHTML(l, { crumbs: crumbsHTML(trail), related })}</div>`;
-    out.push([`learn/${l.id}/index.html`, pageShell({ reg, year, title: `${l.title.replace(/\$/g, '')}: a guided lesson | Knovay`, description: l.summary.replace(/\$/g, '').slice(0, 300), canonical: url, current: 'subjects', body, styles: ['assets/kv/learn/learn.css', ...lessonStyles(l.sim)], modules: ['assets/kv/learn/runtime.js'], preloadFonts: lessonStyles(l.sim).length > 0,   // Linearia's guided activities are Linearia pages (Milestone 2D: fixes a font-swap layout shift)
+    out.push([`learn/${l.id}/index.html`, pageShell({ reg, year, title: `${l.title.replace(/\$/g, '')}: a guided lesson | Knovay`, description: l.summary.replace(/\$/g, '').slice(0, 300), canonical: url, current: 'learn', body, styles: ['assets/kv/learn/learn.css', ...lessonStyles(l.sim)], modules: [lab?.pages.activityModule || 'assets/kv/learn/runtime.js'], preloadFonts: lessonStyles(l.sim).length > 0,   // Linearia's guided activities are Linearia pages (Milestone 2D: fixes a font-swap layout shift)
      
       jsonld: [crumbsLD(trail), { '@context': 'https://schema.org', '@type': 'LearningResource', name: l.title.replace(/\$/g, ''), description: l.summary.replace(/\$/g, ''), url, learningResourceType: 'Guided lesson', educationalLevel: l.level, timeRequired: `PT${l.minutes}M`, isAccessibleForFree: true, teaches: l.objectives.map((o) => o.replace(/\$/g, '')), inLanguage: 'en' }] })]);
   }
   const trail = [['Knovay', `${SITE}/`], ['Lessons', indexUrl]];
   const cards = LESSONS.map((l) => `<li class="kl-card kl-page" data-accent="${LESSON_ACCENT[l.subject]}" data-lesson="${l.id}"><p class="kl-card-meta">${esc(reg.subjects.find((x) => x.slug === l.subject).name)}, ${esc(l.level.toLowerCase())}, about ${l.minutes} minutes</p><h2><a href="/learn/${l.id}/">${lessonInline(l.title)}</a></h2><p>${lessonInline(l.summary)}</p><p class="kl-card-status" aria-live="off"></p><p class="kl-card-bookmark" hidden>Bookmarked</p></li>`).join('');
-  const catalog = LESSONS.map((l) => ({ id: l.id, title: l.title.replace(/\$/g, ''), url: `/learn/${l.id}/`, stages: l.stages.map((s) => s.id) }));
+  const catalog = LESSONS.map((l) => ({ id: l.id, lab: l.lab, title: l.title.replace(/\$/g, ''), url: `/learn/${l.id}/`, stages: l.stages.map((s) => s.id) }));
   const body = `<div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}<h1>Guided lessons</h1><p class="kv-lede">Each lesson turns a Knovay simulation into a short investigation: predict, experiment, find the pattern, see why it holds, then practise. No account needed.</p><p id="kl-resume" hidden><a class="kv-btn kv-btn--primary" href="/learn/">Resume</a></p></div></div>
 <div class="kv-section"><div class="kv-wrap">
+${lessonsIntro(study,esc)}
 <ul class="kl-cards">${cards}</ul>
 <section class="kl-tools" id="kl-tools" aria-labelledby="kl-tools-h" hidden><h2 id="kl-tools-h">Your progress</h2>
 <p>Progress is kept only in this browser. Nothing is sent to Knovay. Download it to keep a copy or to move it to another device.</p>
@@ -623,7 +647,7 @@ function learnPages(reg, year) {
 <p id="kl-progress-status" role="status" aria-live="polite"></p></section>
 </div></div>
 <script type="application/json" id="kl-catalog">${JSON.stringify(catalog).replace(/</g, '\\u003c')}</script>`;
-  out.push(['learn/index.html', pageShell({ reg, year, title: 'Guided lessons: learn by experimenting | Knovay', description: 'Guided lessons that turn Knovay simulations into short investigations: predict, experiment, explain and practise. Free, no account, progress saved in your browser.', canonical: indexUrl, current: 'subjects', body, styles: ['assets/kv/learn/learn.css'], modules: ['assets/kv/learn/index.js'], jsonld: [crumbsLD(trail)] })]);
+  out.push(['learn/index.html', pageShell({ reg, year, title: 'Guided lessons: learn by experimenting | Knovay', description: 'Guided lessons that turn Knovay simulations into short investigations: predict, experiment, explain and practise. Free, no account, progress saved in your browser.', canonical: indexUrl, current: 'learn', body, styles: ['assets/kv/learn/learn.css', 'assets/kv/study.css'], modules: ['assets/kv/learn/index.js'], jsonld: [crumbsLD(trail)] })]);
   return out;
 }
 
@@ -651,9 +675,17 @@ function loadLabs(cur) {
     lab.dir = dir; lab.pages = lab.pages || {};
     if (!['public', 'development'].includes(lab.pages.visibility || 'public')) errors.push(`${f}: pages.visibility must be "public" or "development"`);
     if (!cur.products[lab.product]) errors.push(`${f}: product "${lab.product}" is not in data/curation.json`);
-    if (!/^\/[a-z0-9-]+\/$/.test(lab.path || '')) errors.push(`${f}: path must look like /name/`);
+    // Only a lab's own product may precede its slug, in either build.
+    const route = /^\/(?:([a-z0-9][a-z0-9-]*)\/)?([a-z0-9][a-z0-9-]*)\/$/.exec(lab.path || '');
+    if (!route || (route[1] && route[1] !== lab.product)) errors.push(`${f}: expected /name/ or /${lab.product}/name/`);
+    if (lab.pages.course && !coursePaths.includes(`/courses/${lab.pages.course}/`)) errors.push(`${f}: missing course`);
     if (labs.some((l) => l.path === lab.path)) errors.push(`${f}: path ${lab.path} is used by another lab`);
     const seen = new Set();
+    if (lab.pages.feature) {
+      const { explorer, image } = lab.pages.feature;
+      if (!lab.explorers.some(e => e.slug === explorer) || !/^[a-z0-9-]+\.svg$/.test(image) ||
+          !fs.existsSync(path.join(ROOT, lab.pages.thumbs, image))) errors.push(`${f}: invalid featured explorer or illustration`);
+    }
     for (const e of lab.explorers || []) {
       if (!/^[a-z0-9][a-z0-9-]*$/.test(e.slug || '')) errors.push(`${f}: bad slug ${e.slug}`);
       if (seen.has(e.slug)) errors.push(`${f}: duplicate slug ${e.slug}`); seen.add(e.slug);
@@ -665,6 +697,14 @@ function loadLabs(cur) {
     }
     for (const p of lab.pathway || []) if (!(lab.explorers || []).some((e) => e.slug === p.explorer)) errors.push(`${f}: pathway step "${p.title}" names a missing explorer ${p.explorer}`);
     labs.push(lab);
+  }
+  const outputs = new Set();
+  for (const lab of labs) {
+    for (const path of [lab.path, ...(lab.explorers || []).map(e => lab.path + e.slug + '/')]) {
+      const url = (isPublic(lab) ? '' : '/dev') + path;
+      if (outputs.has(url)) errors.push(`${lab.dir}: duplicate page ${url}`);
+      outputs.add(url);
+    }
   }
   // Linearia first (its order in the menus and the sitemap predates this list), then the others by path.
   labs.sort((a, b) => (a.product === 'linear-algebra' ? -1 : b.product === 'linear-algebra' ? 1 : a.path < b.path ? -1 : 1));
@@ -727,7 +767,7 @@ function labPages(reg, year) {
 function labPagesFor(lab, reg, year) {
   const out = [], P = lab.pages, pub = isPublic(lab), base = outUrl(lab), home = `${SITE}${base}`;
   const items = pub ? lab.explorers.map((e) => reg.items.find((i) => i.id === `${lab.product}/${e.slug}`)) : [];
-  const lessons = pub ? LESSONS.filter((l) => l.subject === P.subject) : DEV_LESSONS.filter((l) => l.lab === lab.dir);
+  const lessons = pub ? LESSONS.filter((l) => l.lab ? l.lab === lab.dir : l.subject === P.subject) : DEV_LESSONS.filter((l) => l.lab === lab.dir);
   const dev = pub ? '' : DEV_NOTE(lab);
   for (const e of lab.explorers) {
     const url = `${home}${e.slug}/`;
@@ -736,7 +776,7 @@ function labPagesFor(lab, reg, year) {
     const relLessons = lessons.filter((l) => (l.related || []).includes(`${lab.product}/${e.slug}`));
     const pathNav = pathwayNav(lab, e.slug);
     const others = pub ? `<ul class="kv-cards">${related.map((it) => cardHTML(it, reg)).join('')}</ul>` : `<ul class="la-devlist">${lab.explorers.filter((x) => x.slug !== e.slug).map((x) => `<li><a href="${base}${x.slug}/">${esc(x.title)}</a></li>`).join('')}</ul>`;
-    const body = `<div class="la-page" data-explorer="${e.slug}" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}${dev}<p class="la-eyebrow">${esc(lab.name)}, ${esc(e.level.toLowerCase())}</p><h1>${esc(e.title)}</h1><p class="kv-lede">${esc(e.lede)}</p></div></div>
+    const body = `<div class="la-page" data-explorer="${e.slug}" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}${dev}<p class="la-eyebrow">${esc(lab.name)}, ${esc(e.level.toLowerCase())}</p><h1>${esc(e.title)}</h1><p class="kv-lede">${esc(e.lede)}</p>${pub ? '<a class="ks-open" href="/study/?lab=' + lab.product + '/' + e.slug + '&amp;mode=learn">Study &amp; compare ↗</a>' : ''}</div></div>
 ${read(`content/${labDir(lab)}/${e.slug}.html`).trim()}
 <section class="kv-section" aria-labelledby="la-rel-h"><div class="kv-wrap"><h2 id="la-rel-h">Keep going</h2>
 ${pathNav}${relLessons.length ? `<p>Guided ${P.lessonWord || 'lesson'}: ${relLessons.map((l) => `<a href="${lessonHref(l)}">${lessonInline(l.title)}</a>`).join(', ')}.</p>` : ''}${others}
@@ -760,8 +800,11 @@ ${pathNav}${relLessons.length ? `<p>Guided ${P.lessonWord || 'lesson'}: ${relLes
 <p class="la-resume" id="la-resume" hidden></p>
 <div class="la-quick-grid">${groups.map((g) => `<section class="la-qgroup" aria-labelledby="la-q-${slugify(g.name)}"><h3 id="la-q-${slugify(g.name)}">${esc(g.name)}</h3><p class="la-qblurb">${esc(g.blurb)}</p><ul>${g.list.map((e) => `<li><a href="${base}${e.slug}/" data-slug="${e.slug}">${esc(e.title)}</a>${e.flagship ? ' <span class="la-badge">Flagship</span>' : ''}${e.application ? ' <span class="la-badge la-badge-app">Application</span>' : ''}</li>`).join('')}</ul></section>`).join('')}</div></section>` : '';
   const cards = lab.explorers.map((e) => `<li class="la-card${e.flagship ? ' la-flag' : ''}">${thumbOf(lab, e.slug) ? `<div class="la-card-fig"><img src="${thumbOf(lab, e.slug)}" alt="" width="320" height="160" loading="lazy" decoding="async"></div>` : ''}<div class="la-card-body"><p class="la-card-meta">${esc(e.section)}, ${esc(e.level.toLowerCase())}${e.flagship ? '. Start here' : ''}</p><h3><a href="${base}${e.slug}/">${esc(e.title)}</a></h3><p>${esc(e.description)}</p></div></li>`).join('');
+  const courseLinks = pub && P.course ? `<nav class="ks-ways" aria-label="More ways to explore"><a href="/courses/${P.course}/">Course and applications</a><a href="/explore/?subject=${P.subject}">Browse the catalog</a></nav>` : '';
   const subjectLinks = P.subject && pub ? `\n<p><a href="/subjects/${P.subject}/">${esc(P.about)} on Knovay</a>, or <a href="/explore/?subject=${P.subject}">search the subject</a>.</p>` : '';
-  const body = `<div class="la-page" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${crumbsHTML(trail)}${dev}<p class="la-eyebrow">${esc(lab.subtitle)}, from ${esc(lab.parent)}${lab.stage ? ` <span class="la-badge la-stage">${esc(lab.stage)}</span>` : ''}</p><h1 class="la-brand">${esc(lab.name)}</h1><p class="la-tagline">${esc(lab.tagline)}</p><p class="kv-lede la-hub-intro">${esc(lab.intro)}</p>${betaFacts}</div></div>
+  const feature = P.feature;
+  const visual = feature ? `<a class="ode-feature" href="${base}${feature.explorer}/"><img src="/${P.thumbs}${feature.image}" width="480" height="260" alt="${esc(feature.alt)}"><span>${esc(feature.label)}</span></a>` : '';
+  const body = `<div class="la-page" data-product="${lab.product}"><div class="kv-pagehead"><div class="kv-wrap">${feature ? '<div>' : ''}${crumbsHTML(trail)}${dev}<p class="la-eyebrow">${esc(lab.subtitle)}, from ${esc(lab.parent)}${lab.stage ? ` <span class="la-badge la-stage">${esc(lab.stage)}</span>` : ''}</p><h1 class="la-brand">${esc(lab.name)}</h1><p class="la-tagline">${esc(lab.tagline)}</p><p class="kv-lede la-hub-intro">${esc(lab.intro)}</p>${betaFacts}${courseLinks}${feature ? '</div>' : ''}${visual}</div></div>
 <div class="kv-section"><div class="kv-wrap">
 ${quick}
 ${pathwayHTML(lab, lessons)}
@@ -810,6 +853,7 @@ function main() {
   if (A.errors.length) { A.errors.forEach((e) => console.error('error:', e)); console.error(`${A.errors.length} error(s); nothing written.`); process.exit(1); }
   const registry = A.registry;
   LABS = A.labs; LESSONS = A.lessons; DEV_LESSONS = A.devLessons || [];
+  const study = studyData(registry, LESSONS);
   const pubLabs = LABS.filter(isPublic), devLabs = LABS.filter((l) => !isPublic(l));
   console.log(`registry ok: ${registry.items.length} items, ${registry.counts.total} counted, ${A.warnings.length} warning(s); lab explorers: ${pubLabs.reduce((n, l) => n + l.explorers.length, 0)}; lessons ok: ${LESSONS.length}${devLabs.length ? `; development labs (not published): ${devLabs.map((l) => `${l.dir} (${l.explorers.length})`).join(', ')}` : ''}${DEV_LESSONS.length ? `; development activities: ${DEV_LESSONS.length}` : ''}`);
   if (CHECK_ONLY) return;
@@ -824,7 +868,8 @@ function main() {
   if (writeIfChanged('explore/index.html', explorePage(registry, year))) out.push('explore/');
   if (writeIfChanged('sitemap.xml', sitemap(registry, date, cur.site || {}))) out.push('sitemap.xml');
   for (const [rel, html] of aboutPages(registry, year, cur)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
-  for (const [rel, html] of learnPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
+  for (const [rel, html] of studyPages(registry, year, study, pageShell, esc, LABS.filter(isPublic), LESSONS)) if (writeIfChanged(rel, html)) out.push(rel);
+  for (const [rel, html] of learnPages(registry, year, study)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   for (const [rel, html] of labPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   for (const [rel, html] of devLessonPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   const { html, missing } = fillRegions(read('index.html'), homeRegions(registry, year, cur));

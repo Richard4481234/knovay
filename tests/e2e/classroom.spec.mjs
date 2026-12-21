@@ -1,0 +1,52 @@
+import { test, expect } from './fixtures.mjs';
+
+test('an assigned pair survives notebook edits, reset restores the assignment and links omit answers',async({page,errors})=>{
+  await page.goto('/classroom/');
+  await expect(page.locator('#cx-list .ks-unit')).toHaveCount(20);
+  await page.goto('/classroom/?lab=physica/projectile#a=22,35,4&b=23,57,8&task=Why%3F');
+  await page.locator('#cx-prediction input').first().check();
+  await page.locator('#cx-prediction button').click();
+  await expect(page.locator('#cx-v0-0')).toHaveValue('22');
+  await page.locator('#cx-v0-0').press('ArrowRight');
+  await page.locator('#cx-notes').fill('My private note');
+  await page.locator('#cx-pin').click();
+  await page.locator('#cx-copy').click();
+  const url=new URL(await page.locator('#cx-teacherurl').inputValue());
+  expect([...new URLSearchParams(url.hash.slice(1))]).toEqual([['a','23,35,4'],['b','23,57,8'],['task','Why?']]);
+  await page.locator('#cx-v0-0').press('ArrowRight');
+  await expect(page.locator('#cx-teacherurl')).toBeHidden();
+  await page.goto('/notebook/');
+  await page.locator('a[href*="physica/projectile&resume=1"]').click();
+  await expect(page.locator('#cx-notes')).toHaveValue('My private note');
+  await expect(page.locator('#cx-v0-0')).toHaveValue('24');
+  await page.locator('#cx-reset').click();
+  await expect(page.locator('#cx-v0-0')).toHaveValue('22');
+  await expect(page.locator('#cx-v1-2')).toHaveValue('8');
+  await page.goto(url.href);
+  await page.locator('#cx-skip').click();
+  await expect(page.locator('#cx-notes')).toHaveValue('');
+  await expect(page.locator('#cx-v0-0')).toHaveValue('23');
+  await expect(page.locator('#cx-saveinfo')).toContainText('earlier entry');
+  expect(errors).toEqual([]);
+});
+
+test('teacher setup, bounded input validation, zero step and separate print views',async({page,errors})=>{
+  await page.goto('/teachers/');
+  await page.locator('#pick').selectOption('calculo/derivative-tangent');
+  await page.locator('#task').fill('Explain <b>h</b>.');
+  await page.locator('#paired-lab').click();
+  await expect(page.locator('#cx-task span')).toHaveText('Explain <b>h</b>.');
+  await page.goto('/classroom/?lab=calculo/derivative-tangent#a=1,0&b=2.25,3&task=Check');
+  await expect(page.locator('#cx-saveinfo')).toContainText('Invalid parameters');
+  await page.locator('#cx-skip').click();
+  await expect(page.locator('#cx-results tbody tr').nth(1).locator('td').first()).toHaveText('Undefined');
+  await expect(page.locator('#cx-v1-1')).toHaveValue('0.1');
+  await page.evaluate(()=>{window.print=()=>{};});
+  await page.locator('#cx-sheet').click();
+  await expect(page.locator('#cx-paper')).not.toContainText('Undefined');
+  await page.locator('#cx-key').click();
+  await expect(page.locator('#cx-paper')).toContainText('Undefined');
+  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('#cx-paper')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

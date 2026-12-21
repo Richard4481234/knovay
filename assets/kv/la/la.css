@@ -537,3 +537,43 @@ html:not(.la-ready) .la-reserve { min-height: var(--la-reserve); }
 .la-beta-facts li { position: relative; padding-left: 14px; }
 .la-beta-facts li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: var(--kv-lin, #5A7A0A); }
 .la-badge-app { background: var(--kv-paper-2, #EEF2F6); color: var(--kv-text, #1D2433); }
+
+/* Shared explorer controls. Keep colour in the drawing independent of the page theme. */
+.la-page[data-explorer] {
+  --lab-active: #4a6610;
+  --lab-outline: var(--kv-lin-ink);
+}
+.la-page[data-explorer][data-product="calculo"] {
+  --lab-active: #096c56;
+  --lab-outline: var(--kv-calc-ink);
+}
+.la-page[data-explorer] .la-chip {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 9px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.la-page[data-explorer] .la-chip[aria-pressed="true"] {
+  background: var(--lab-active);
+  border-color: var(--lab-active);
+  color: #fff;
+}
+.la-page[data-explorer] .la-chip:focus-visible {
+  outline: 3px solid var(--lab-outline);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.la-page[data-explorer] .la-presets { min-width: 0; border-radius: 12px; }
+.la-page[data-explorer] .la-expand { min-height: 38px; border-radius: 8px; }
+@media (pointer: coarse), (max-width: 640px) {
+  .la-page[data-explorer] :is(.la-chip, .la-expand, .la-btn-sm) { min-height: 44px; }
+  .la-page[data-explorer] .la-presets { padding-inline: 12px; }
+  .la-page[data-explorer] :is(.la-preset-row, .c3-chips) { gap: 8px; }
+}
+@media (max-height: 720px) and (min-width: 961px) {
+  /* A tall sticky drawing can make the bottom camera controls unreachable on short screens. */
+  .la-page[data-explorer] .la-stagecol { position: static; }
+}

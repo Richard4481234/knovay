@@ -30,15 +30,17 @@ const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDon
 const same = (a, b) => JSON.stringify(a).replace(/\s/g, '') === JSON.stringify(b).replace(/\s/g, '');
 
 function recompute(byLearner) {
+  if ($('#c3-f').getAttribute('aria-invalid') === 'true') { jobs.invalid(); return; }
   lastByLearner = byLearner;
   if (!F) return;
   const own = SYSTEMS[sys].integrand, stray = ALL.filter((v) => !own.includes(v) && !S.freeOf(F.expr, v));
   setText($('#c3-f-msg'), stray.length ? `In ${sys} coordinates the integrand may use ${own.map((v) => ({ theta: 'θ', rho: 'ρ', phi: 'φ' }[v] || v)).join(', ')}; not ${stray.map((v) => ({ theta: 'θ', rho: 'ρ', phi: 'φ' }[v] || v)).join(', ')}.` : '');
-  if (stray.length) return;
+  if (stray.length) { jobs.invalid(); return; }
   const p = parseRegion({ system: sys, order: ORD[sys], bounds });
   form.mark(p.error ? p.field : null);
   setText($('#c3-r-msg'), p.error || '');
   region = p.error ? null : p.region; res = {};
+  if (!region) jobs.invalid();
   setText($('#c3-r-notes'), region ? 'Checking the region…' : '');   // the check runs with the integrals, off the page
   readouts();
   if (region) {
@@ -148,7 +150,7 @@ chips($('#c3-presets'), PRESETS, (p) => {
   bounds = JSON.parse(JSON.stringify(p.b)); form = boundsForm($('#c3-bounds'), { order: ORD[sys], bounds, onChange: onBounds });
   input.set(p.f, false); announce(`${p.name}. ${p.note}`);
 });
-const input = expressionInput($('#c3-f'), { variables: ALL, msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G, { byLearner }) => {
+const input = expressionInput($('#c3-f'), { onInvalid: () => { jobs.invalid(); }, variables: ALL, msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G, { byLearner }) => {
   F = G; if (byLearner) fromPreset = false; recompute(byLearner);
 } });
 linkButton($('#c3-link'), $('#c3-link-status'));

@@ -8,7 +8,7 @@ causes: a solid's total flux is unresolved whenever one of its faces is, so each
 ## Correction to the previous version of this report
 
 The earlier version said there is "no budget at which this resolves". That overstated what was measured. What
-was measured is that the default budget, and 4, 10 and 20 times it, all fail to confirm, taking up to 208
+was measured is that the default budget and approximately 2.67, 6.67 and 20 times it, all fail to confirm, taking up to 208
 seconds. Whether some larger finite budget would succeed was **not** established, and nothing here establishes
 it. The claim is withdrawn and replaced by the measurements below.
 

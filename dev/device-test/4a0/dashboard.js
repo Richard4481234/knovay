@@ -11,7 +11,7 @@
 //   - Nothing is ever filled in on the tester's behalf. An unanswered question exports as untested.
 
 import {
-  ROUTE, ROUTE_3C, ROUTE_3D, byHandQuestions, urlOf, isValid, worstOf, STATUS, STATUS_ORDER, TARGET,
+  ROUTE, byHandQuestions, urlOf, grade, retain, legacyAnswers, STATUS, STATUS_ORDER,
 } from '../lib/engine.js';
 import { checkPage, makeWatcher, makeTaskLog } from '../lib/runner.js';
 
@@ -103,13 +103,31 @@ const LEGACY = ['kv-device-check-3d1', 'kv-device-check-3c1', 'kv-device-check-3
 
 const state = { results: [], answers: {}, sr: {}, worksheet: {}, imported: [] };
 
+let storageReadable = true;
+function warnStorage() {
+  const el = $('#save-warning');
+  el.hidden = false;
+  el.textContent = 'Changes could not be saved in this browser. Export the JSON before leaving or reloading.';
+}
+function answersNow() {
+  const data = Object.fromEntries(new FormData($('#byhand')));
+  // A temporary missing worksheet must never erase a saved review.
+  if (!WORKSHEET.pages.length) {
+    for (const [k, v] of Object.entries(state.answers)) if (/^(ws-|closing-)/.test(k)) data[k] = v;
+  }
+  return data;
+}
 function save() {
+  if (!ready) return;
+  state.answers = answersNow();
+  state.includeCanvas = wantsCanvas();
+  state.sr = Object.fromEntries(new FormData($('#sr')));
+  state.device = Object.fromEntries(new FormData($('#sheet')));
+  if (!storageReadable) return;
   try {
-    state.answers = Object.fromEntries(new FormData($('#byhand')));
-    state.sr = Object.fromEntries(new FormData($('#sr')));
-    state.device = Object.fromEntries(new FormData($('#sheet')));
     localStorage.setItem(KEY, JSON.stringify(state));
-  } catch (e) { /* storage may be unavailable */ }
+    $('#save-warning').hidden = true;
+  } catch { warnStorage(); }
 }
 
 function restoreForm(form, values) {
@@ -123,45 +141,39 @@ function restoreForm(form, values) {
 
 /** Read anything an earlier kit saved on this device, so no measurement already taken is lost. */
 function importLegacy() {
+  state.imported = [];
   for (const key of LEGACY) {
-    let d = null;
-    try { d = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { d = null; }
-    if (!d) continue;
-    const taken = (d.results || []).filter((r) => !state.results.some((s) => s.page === r.page && !!s.canvas === !!r.canvas));
-    if (taken.length) state.results.push(...taken.map((r) => ({ ...r, from: key })));
-    if (d.form) state.imported.push({ key, answers: Object.keys(d.form).length, results: taken.length });
+    let d;
+    try { d = JSON.parse(localStorage.getItem(key) || 'null'); } catch { continue; }
+    if (!d || key === 'kv-device-check-3b1') continue;
+    const rows = Array.isArray(d.results) ? d.results : [];
+    const taken = rows.filter((r) => ROUTE.some((p) => p.id === r.page)
+      && !state.results.some((s) => s.page === r.page && !!s.canvas === !!r.canvas));
+    state.results.push(...taken.map((r) => ({ ...r, from: key })));
+    const values = legacyAnswers(key, d.form || {}, rows);
+    const fields = Object.keys(values).filter((k) => !(k in state.answers));
+    for (const k of fields) state.answers[k] = values[k];
+    state.imported.push({ key, fields, answers: fields.length, results: taken.length });
   }
+  state.importVersion = 1;
 }
 
 function load() {
-  let d = null;
-  try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
-  if (d) Object.assign(state, d);
-  if (!state.results.length) importLegacy();
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d) {
+      if (!Array.isArray(d.results) || ('answers' in d && (!d.answers || typeof d.answers !== 'object'))) throw Error('invalid storage');
+      Object.assign(state, d);
+    }
+  } catch {
+    storageReadable = false;
+    warnStorage();
+  }
+  if (!state.importVersion) importLegacy();
+  if (state.includeCanvas === false) $('#with-canvas').checked = false;
 }
 
-// ---------------------------------------------------------------- judging a result
-/**
- * Turn a measurement into one of the five states.
- * A measurement taken while the tab could not be drawn is invalid: not a pass, and never a failure, because the
- * page was never given the chance to do the thing being measured.
- */
-export function stateOf(r) {
-  if (!r) return STATUS.untested;
-  if (r.hiddenMs > 300) return STATUS.invalid;
-  if (r.error) return STATUS.failed;
-  const bad = [];
-  if (r.firstPictureMs == null || r.firstPictureMs > TARGET.firstPictureMs) bad.push('first picture');
-  if (r.turn && r.turn.smooth != null && r.turn.smooth < TARGET.fps) bad.push('frame rate');
-  if (r.fit && r.fit.fits === false) bad.push('fits the screen');
-  if (r.cancel && r.cancel.status === 'fail') bad.push('cancel');
-  if (r.reset && r.reset.status === 'fail') bad.push('graphics reset');
-  if (r.reset && r.reset.status === 'not valid') return STATUS.invalid;
-  if (r.rapid && r.rapid.showsLast === false) bad.push('rapid taps');
-  if (r.errors && r.errors.length) bad.push('script errors');
-  r.failed = bad;
-  return bad.length ? STATUS.failed : STATUS.passed;
-}
+export const stateOf = (row) => grade(row).status;
 
 const answerState = (v) => (v === 'Works' ? STATUS.passed : v === 'Problem' ? STATUS.failed : STATUS.untested);
 
@@ -181,31 +193,35 @@ async function findBase() {
 
 // ---------------------------------------------------------------- the benchmark table
 const resultFor = (id, canvas) => state.results.find((r) => r.page === id && !!r.canvas === !!canvas);
+const wantsCanvas = () => $('#with-canvas').checked;
+const canDraw = (p, primary) => p.kind === 'explorer' && !p.flat && primary?.hasView === true;
+// Show an existing Canvas result even when the user disables further Canvas runs.
+const variants = (p) => (p.kind === 'explorer' && !p.flat && (resultFor(p.id, true) || (wantsCanvas() && canDraw(p, resultFor(p.id, false)))))
+  ? [false, true] : [false];
 
 function renderResults() {
   const rows = [];
   for (const p of ROUTE) {
-    for (const canvas of [false, true]) {
+    for (const canvas of variants(p)) {
       const r = resultFor(p.id, canvas);
-      if (canvas && !r) continue; // the Canvas pass is optional
-      const st = stateOf(r);
+      const { status: st, failed } = grade(r);
       const label = `${p.id}${canvas ? ' (Canvas)' : ''}`;
       if (!r) {
         rows.push(`<tr><th scope="row">${esc(label)}</th><td class="state untested">untested</td>`
           + `<td colspan="7" class="state untested">not measured on this device</td>`
-          + `<td><button type="button" class="tiny secondary" data-one="${esc(p.id)}">Run it</button></td></tr>`);
+          + `<td><button type="button" class="tiny secondary" data-one="${esc(p.id)}" data-canvas="${canvas}">Run it</button></td></tr>`);
         continue;
       }
       if (r.error) {
-        rows.push(`<tr><th scope="row">${esc(label)}</th><td class="state failed">failed</td>`
+        rows.push(`<tr><th scope="row">${esc(label)}</th><td class="state ${st}">${st}</td>`
           + `<td colspan="7">${esc(r.error)}</td>`
-          + `<td><button type="button" class="tiny secondary" data-one="${esc(p.id)}">Again</button></td></tr>`);
+          + `<td><button type="button" class="tiny secondary" data-one="${esc(p.id)}" data-canvas="${canvas}">Again</button></td></tr>`);
         continue;
       }
       const hid = r.hiddenMs > 300
-        ? `<br><span class="state invalid">measured while this tab was hidden or out of view for ${(r.hiddenMs / 1000).toFixed(1)} s</span>` : '';
+        ? `<br><span class="measurement-note">measured while this tab was hidden or out of view for ${(r.hiddenMs / 1000).toFixed(1)} s</span>` : '';
       rows.push(`<tr><th scope="row">${esc(label)}${hid}</th>`
-        + `<td class="state ${st}">${st}</td>`
+        + `<td><span class="state ${st}">${st}</span>${failed.length ? `<br>${esc(failed.join(', '))}` : ''}</td>`
         + `<td>${esc(r.drawnWith || '—')}</td>`
         + `<td>${esc(ms(r.firstPictureMs))}</td>`
         + `<td>${r.turn ? esc(`${r.turn.smooth} fps`) : '—'}</td>`
@@ -213,7 +229,7 @@ function renderResults() {
         + `<td>${r.fit ? (r.fit.fits ? 'yes' : esc(`no: ${r.fit.width} > ${r.fit.window}`)) : '—'}</td>`
         + `<td>${r.cancel ? esc(`${r.cancel.status}${r.cancel.ms != null ? `, ${r.cancel.ms} ms` : ''}`) : '—'}</td>`
         + `<td>${r.reset ? esc(`${r.reset.status}${r.reset.ms ? `, ${r.reset.ms} ms` : ''}`) : '—'}</td>`
-        + `<td><button type="button" class="tiny secondary" data-one="${esc(p.id)}">Again</button></td></tr>`);
+        + `<td><button type="button" class="tiny secondary" data-one="${esc(p.id)}" data-canvas="${canvas}">Again</button></td></tr>`);
     }
   }
   $('#results').innerHTML = rows.join('');
@@ -224,7 +240,7 @@ function tally() {
   const counts = Object.fromEntries(STATUS_ORDER.map((s) => [s, 0]));
   const add = (s) => { counts[s] += 1; };
 
-  for (const p of ROUTE) add(stateOf(resultFor(p.id, false)));
+  for (const p of ROUTE) for (const canvas of variants(p)) add(stateOf(resultFor(p.id, canvas)));
   const answers = new FormData($('#byhand'));
   for (const q of byHandQuestions()) add(answerState(answers.get(q.id)));
   const srAnswers = new FormData($('#sr'));
@@ -236,6 +252,11 @@ function tally() {
   $('#tally').innerHTML = STATUS_ORDER
     .map((s) => `<li><b class="state ${s}">${counts[s]}</b><span>${s}</span></li>`).join('');
 
+  for (const [i, heading] of [...document.querySelectorAll('#questions h3 .lede')].entries()) {
+    const subset = byHandQuestions().filter((q) => q.milestone === ['3C', '3D'][i]);
+    const open = subset.filter((q) => answerState(answers.get(q.id)) === STATUS.untested).length;
+    heading.textContent = `(${subset.length} questions, ${open} still open)`;
+  }
   const outstanding = counts.untested + counts.invalid + counts.failed;
   const total = STATUS_ORDER.reduce((n, s) => n + counts[s], 0);
   $('#stand').textContent = outstanding === 0
@@ -243,17 +264,45 @@ function tally() {
     : `${counts.untested} of ${total} checks have never been done on this device`
       + `${counts.invalid ? `, ${counts.invalid} were measured in conditions that make them meaningless` : ''}`
       + `${counts.failed ? `, and ${counts.failed} found a problem` : ''}.`;
+  const closing = [...document.querySelectorAll('#closing input')];
+  const open = closing.filter((el) => !el.value.trim()).length;
+  if (open) $('#stand').textContent = (outstanding ? $('#stand').textContent + ' ' : 'All scored checks passed. ')
+    + `${open} closing question${open === 1 ? ' remains' : 's remain'} unanswered.`;
+  if (!WORKSHEET.pages.length) $('#stand').textContent = 'Review incomplete. Worksheet could not load. Export existing answers before reloading.';
   return counts;
 }
 
 // ---------------------------------------------------------------- running
 let stopping = false;
 
-async function run(pages, { canvasToo }) {
+let ready = false, running = false;
+async function run(jobs, { canvasToo = false, retry = false } = {}) {
+  if (!ready || running) return;
+  running = true;
+  $('#with-canvas').disabled = true;
+  let watcher;
+  try {
+    await measure(jobs, canvasToo, retry, (w) => { watcher = w; });
+  } catch (e) {
+    $('#status').textContent = `Check interrupted. ${e.message} Your earlier results are still available.`;
+  } finally {
+    watcher?.stop();
+    $('#frame').src = 'about:blank';
+    $('#frame-box').hidden = true;
+    $('#frame-box').classList.remove('running');
+    $('#stop').hidden = true;
+    document.body.classList.remove('checking');
+    $('#with-canvas').disabled = false;
+    running = false;
+  }
+}
+
+async function measure(jobs, canvasToo, retry, watch) {
   BASE = BASE || await findBase();
   if (!BASE) { $('#status').textContent = 'The Calculo 3D pages could not be found from here.'; return; }
   const frameEl = $('#frame');
   const watcher = makeWatcher({ frameEl, boxEl: $('#frame-box') });
+  watch(watcher);
   const ctx = { frameEl, watcher, taskLog, base: BASE, copy: !!BASE.copy };
 
   document.body.classList.add('checking');
@@ -266,8 +315,6 @@ async function run(pages, { canvasToo }) {
   // for certain only after it has been measured once, so the pass is added then, not guessed at from the route:
   // the first device run wasted a measurement on C6, which has no 3D view, and reported the result as a
   // failure.
-  const jobs = [];
-  for (const p of pages) jobs.push({ p, canvas: false });
 
   let done = 0;
   for (const job of jobs) {
@@ -276,22 +323,16 @@ async function run(pages, { canvasToo }) {
     const r = await checkPage(job.p, ctx, { canvas: job.canvas });
     record(r);
     done += 1;
-    if (canvasToo && !job.canvas && r.hasView && job.p.kind === 'explorer') {
+    if (canvasToo && !job.canvas && canDraw(job.p, r)
+      && (!retry || needsAttempt(resultFor(job.p.id, true)))) {
       jobs.push({ p: job.p, canvas: true });
     }
     renderResults(); tally(); save();
   }
 
-  frameEl.src = 'about:blank';
-  $('#frame-box').hidden = true;
-  $('#frame-box').classList.remove('running');
-  $('#stop').hidden = true;
-  document.body.classList.remove('checking');
-  watcher.stop();
-
-  const invalid = state.results.filter((r) => r.hiddenMs > 300).map((r) => `${r.page}${r.canvas ? ' (Canvas)' : ''}`);
+  const invalid = state.results.filter((r) => stateOf(r) === STATUS.invalid).map((r) => `${r.page}${r.canvas ? ' (Canvas)' : ''}`);
   $('#status').textContent = `${stopping ? 'Stopped' : 'Done'}: ${done} of ${jobs.length} measured.`
-    + (invalid.length ? ` ${invalid.join(', ')} were measured while this tab was hidden or out of view and are marked invalid; run those again with the tab in front.` : '');
+    + (invalid.length ? ` ${invalid.join(', ')} need another run. Check the Cancel and graphics results and keep this tab in front.` : '');
 }
 
 /**
@@ -302,33 +343,41 @@ async function run(pages, { canvasToo }) {
 function record(r) {
   const i = state.results.findIndex((s) => s.page === r.page && !!s.canvas === !!r.canvas);
   if (i < 0) { state.results.push(r); return; }
-  const old = state.results[i];
-  const oldValid = isValid({ status: stateOf(old) });
-  const newValid = isValid({ status: stateOf(r) });
-  if (oldValid && !newValid) {
-    state.results[i] = { ...old, supersededAttempt: { at: r.measuredAt, hiddenMs: r.hiddenMs, note: 'a later run was not valid; the earlier measurement is kept' } };
+  state.results[i] = retain(state.results[i], r);
+}
+const needsAttempt = (r) => ![STATUS.passed, STATUS.skipped].includes(stateOf(r));
+const primaryJob = (p) => ({ p, canvas: false });
+function outstandingJobs() {
+  const jobs = [];
+  for (const p of ROUTE) {
+    const primary = resultFor(p.id, false);
+    if (needsAttempt(primary)) jobs.push(primaryJob(p));
+    else if (wantsCanvas() && variants(p).includes(true) && needsAttempt(resultFor(p.id, true))) {
+      jobs.push({ p, canvas: true });
+    }
+  }
+  return jobs;
+}
+
+$('#with-canvas').addEventListener('change', () => { renderResults(); tally(); save(); });
+$('#run-outstanding').addEventListener('click', () => {
+  const jobs = outstandingJobs();
+  if (!jobs.length) {
+    $('#status').textContent = wantsCanvas() ? 'All selected benchmarks passed.' : 'Primary benchmarks passed. Canvas retries are off.';
     return;
   }
-  state.results[i] = { ...r, previous: old.previous ? [...old.previous, stripped(old)] : [stripped(old)] };
-}
-const stripped = (r) => ({ measuredAt: r.measuredAt, firstPictureMs: r.firstPictureMs, turn: r.turn, hiddenMs: r.hiddenMs, state: stateOf(r) });
-
-function outstandingPages() {
-  return ROUTE.filter((p) => !isValid({ status: stateOf(resultFor(p.id, false)) }));
-}
-
-$('#run-outstanding').addEventListener('click', async () => {
-  const pages = outstandingPages();
-  if (!pages.length) { $('#status').textContent = 'Every page already has a valid result on this device. Use “Run everything again” if you want fresh numbers.'; return; }
-  await run(pages, { canvasToo: $('#with-canvas').checked });
+  run(jobs, { canvasToo: wantsCanvas(), retry: true });
 });
-$('#run-all').addEventListener('click', () => run(ROUTE, { canvasToo: $('#with-canvas').checked }));
+$('#run-all').addEventListener('click', () => run(ROUTE.map(primaryJob), { canvasToo: wantsCanvas() }));
 $('#stop').addEventListener('click', () => { stopping = true; $('#stop').disabled = true; setTimeout(() => { $('#stop').disabled = false; }, 2000); });
 $('#results').addEventListener('click', (e) => {
   const b = e.target.closest('[data-one]');
   if (!b) return;
   const p = ROUTE.find((q) => q.id === b.dataset.one);
-  if (p) run([p], { canvasToo: $('#with-canvas').checked });
+  if (p) {
+    const canvas = b.dataset.canvas === 'true';
+    run([{ p, canvas }], { canvasToo: !canvas && wantsCanvas() });
+  }
 });
 
 // ---------------------------------------------------------------- by-hand questions
@@ -392,7 +441,7 @@ function renderSR() {
 
 // ---------------------------------------------------------------- export
 function report() {
-  const answers = Object.fromEntries(new FormData($('#byhand')));
+  const answers = answersNow();
   const srAnswers = Object.fromEntries(new FormData($('#sr')));
   const counts = tally();
   return {
@@ -409,12 +458,11 @@ function report() {
       untested: 'never done on this device',
       skipped: 'not applicable on this device',
     },
-    benchmarks: ROUTE.flatMap((p) => [false, true]
+    benchmarks: ROUTE.flatMap((p) => variants(p)
       .map((canvas) => ({ p, canvas, r: resultFor(p.id, canvas) }))
-      .filter((x) => x.r || !x.canvas)
       .map(({ p, canvas, r }) => ({
         page: p.id, title: p.title, milestone: p.milestone, canvas,
-        state: stateOf(r), measurement: r || null,
+        state: stateOf(r), measurement: r ? { ...r, failed: grade(r).failed } : null,
       }))),
     byHand: byHandQuestions().map((q) => ({
       id: q.id, milestone: q.milestone, question: q.text,
@@ -435,7 +483,11 @@ function report() {
       id: i.id, item: i.text, answer: srAnswers[i.id] || null, state: answerState(srAnswers[i.id]),
       note: srAnswers[`${i.id}-note`] || null,
     })),
+    // Preserve historical misrouted Canvas rows without treating a flat drawing as a 3D test.
+    archivedMeasurements: state.results.filter((r) => r.canvas && ROUTE.some((p) => p.id === r.page && (p.flat || p.kind !== 'explorer'))),
     importedFrom: state.imported,
+    worksheetLoaded: WORKSHEET.pages.length > 0,
+    ...(!WORKSHEET.pages.length && { savedWorksheet: Object.fromEntries(Object.entries(answers).filter(([k]) => /^(ws-|closing-)/.test(k))) }),
     caveats: [
       'Nothing in this report was filled in on the tester\'s behalf. Anything marked untested was never done.',
       'A result marked invalid is not a pass and not a failure: the page was not in a state where the thing being measured could happen.',
@@ -456,6 +508,8 @@ function asText(R) {
     const r = b.measurement;
     L.push(`  ${b.page}${b.canvas ? ' (Canvas)' : ''}: ${b.state.toUpperCase()}`
       + (r ? ` — first picture ${ms(r.firstPictureMs)}${r.turn ? `, ${r.turn.smooth} fps` : ''}${r.fit && !r.fit.fits ? `, DOES NOT FIT (${r.fit.width} > ${r.fit.window})` : ''}${r.failed && r.failed.length ? `, problems: ${r.failed.join(', ')}` : ''}` : ''));
+    if (r?.cancel) L.push(`      Cancel ${r.cancel.status} ${r.cancel.note || ms(r.cancel.ms)}`);
+    if (r?.reset) L.push(`      Reset ${r.reset.status} ${r.reset.note || ms(r.reset.ms)}`);
     if (r && r.hiddenMs > 300) L.push(`      measured while the tab was hidden or out of view for ${(r.hiddenMs / 1000).toFixed(1)} s: not valid`);
     if (r && r.errors && r.errors.length) for (const e of r.errors) L.push(`      script error: ${e}`);
   }
@@ -464,6 +518,7 @@ function asText(R) {
   for (const q of R.byHand) L.push(`  [${(q.answer || 'Not tried').padEnd(9)}] ${q.id}: ${q.question}${q.note ? ` — ${q.note}` : ''}`);
   L.push('');
   L.push('MATHEMATICAL REVIEW');
+  if (!R.worksheetLoaded) L.push('Worksheet unavailable. Saved fields follow.', JSON.stringify(R.savedWorksheet));
   for (const p of R.worksheet) {
     L.push(`  ${p.page} ${p.title}`);
     for (const s of p.steps) L.push(`    [${(s.answer || 'Not tried').padEnd(9)}] ${s.do} -> ${s.expect}${s.note ? ` — ${s.note}` : ''}`);
@@ -528,9 +583,11 @@ for (const form of ['#byhand', '#sr', '#sheet']) {
   restoreForm($('#sr'), state.sr);
   restoreForm($('#sheet'), state.device);
   if (!WORKSHEET.pages.length) $('#worksheet').innerHTML = '<p class="note-box warn">The worksheet data did not load, so this section is empty. The worksheets themselves are in <code>docs/m3/3c/07</code> and <code>docs/m3/3d/16</code>.</p>';
+  ready = true;
   tally();
   if (state.imported.length) {
     const n = state.imported.reduce((s, i) => s + i.results, 0);
-    if (n) $('#status').textContent = `Brought forward ${n} measurement${n === 1 ? '' : 's'} saved by an earlier kit on this device.`;
+    const fields = state.imported.reduce((s, i) => s + i.answers, 0);
+    $('#status').textContent = `Earlier kits supplied ${n} measurements and ${fields} identifiable answer or note fields. Unattributed answers stay in their original kit.`;
   }
 }());

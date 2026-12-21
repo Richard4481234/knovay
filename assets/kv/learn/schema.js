@@ -52,7 +52,7 @@ export function validateLesson(def, { registryIds = null, extraLinks = null } = 
   // a lab's own activity (Milestone 3A): its progress is kept in that lab's store, apart from kv-learn
   if (def.lab != null) id('lesson.lab', def.lab);
   text('lesson.title', def.title, 80); text('lesson.summary', def.summary, 300);
-  if (!['geometry', 'mechanics', 'calculus', 'linear-algebra', 'multivariable-calculus'].includes(def.subject)) err('lesson.subject', 'must be a subject that has lessons (geometry, mechanics, calculus, linear-algebra or multivariable-calculus)');
+  if (!['geometry', 'mechanics', 'calculus', 'linear-algebra', 'multivariable-calculus', 'differential-equations'].includes(def.subject)) err('lesson.subject', 'must be a subject that has lessons (geometry, mechanics, calculus, linear-algebra or multivariable-calculus)');
   if (!['Introductory', 'Intermediate', 'Advanced'].includes(def.level)) err('lesson.level', 'must be Introductory, Intermediate or Advanced');
   if (!Number.isInteger(def.minutes) || def.minutes < 5 || def.minutes > 90) err('lesson.minutes', 'must be a whole number of minutes, 5 to 90');
   const sim = Object.prototype.hasOwnProperty.call(SIMS, def.sim) ? SIMS[def.sim] : null;

@@ -3,7 +3,7 @@
 import * as S from '../calc/sym.js';
 import { sig, isNumber } from '../calc/result.js';
 import { surface, at as atPoint, singularAt, SURFACES } from '../calc/surfint.js';
-import { vectorJobs } from './vectorkit.js';
+import { vectorJobs, clearVectorResults } from './vectorkit.js';
 import { paramSurface, arrows, arrowLines, polylines, patch as patchMesh, hex } from '../view3d/meshes.js';
 import { $, explorerView, setText, setupInvestigations, announce, readHash, writeHash, linkButton, chips } from './explorer.js';
 import { planeFrame, pathOf } from './intkit.js';
@@ -29,6 +29,13 @@ const numberOf = (t) => { try { return S.toFloat(S.fromText(String(t), []).expr,
 const nums = () => [numberOf(pt.u), numberOf(pt.v)];
 const range = () => ({ u: [numberOf(bounds.u[0]), numberOf(bounds.u[1])], v: [numberOf(bounds.v[0]), numberOf(bounds.v[1])] });
 
+function invalidSurface() {
+  jobs.cancel();
+  srf = info = areaResult = patchMeasured = null;
+  clearVectorResults(view, ['s-read', 'point', 'ru', 'rv', 'cross', 'stretch', 'patch', 'sing', 'uv-d'], 'area', 'Check the surface and bounds.');
+  $('#c3-uv').replaceChildren();
+}
+
 function read({ byLearner = false } = {}) {
   try {
     srf = surface([$('#c3-x').value, $('#c3-y').value, $('#c3-z').value]);
@@ -38,13 +45,13 @@ function read({ byLearner = false } = {}) {
   } catch (e) {
     srf = null; setText($('#c3-s-msg'), e.message);
     for (const id of ['#c3-x', '#c3-y', '#c3-z']) $(id).setAttribute('aria-invalid', 'true');
-    return;
+    return invalidSurface();
   }
   bounds = { u: [$('#c3-u0').value.trim(), $('#c3-u1').value.trim()], v: [$('#c3-v0').value.trim(), $('#c3-v1').value.trim()] };
   const R = range();
   if (![R.u[0], R.u[1], R.v[0], R.v[1]].every(Number.isFinite) || R.u[0] >= R.u[1] || R.v[0] >= R.v[1]) {
     setText($('#c3-s-msg'), 'The parameter bounds must be numbers, each lower bound below its upper one.');
-    return;
+    return invalidSurface();
   }
   setText($('#c3-s-read'), `Read as r(u, v) = (${srf.comps.map((c) => S.pretty(c.expr)).join(', ')}).`);
   fitView();
@@ -89,12 +96,13 @@ function readouts() {
     : `Could not be decided: ${s.how}.`);
   measurePatch();
   setText($('#c3-area'), '\u222c 1 dS over this rectangle of parameters is being worked out\u2026');
+  areaResult = null;
   jobs.run([{ key: 'area', kind: 'scalar', srcs, bounds, f: '1', n: 8 }]);
 }
 
 // the area comes back from the worker: it carries a square root, and on a phone it is long enough to be felt
 function areaReceived(by, { cancelled, failed }) {
-  if (cancelled || failed || !by.area) { if (cancelled) setText($('#c3-area'), 'Cancelled.'); return; }
+  if (cancelled || failed || !by.area) { setText($('#c3-area'), cancelled ? 'Cancelled.' : 'Area calculation failed.'); return; }
   if (by.area.error) { setText($('#c3-area'), `not computed: ${by.area.error}`); return; }
   areaResult = by.area.result;
   setText($('#c3-area'), `∬ 1 dS over this rectangle of parameters = ${areaResult.kind === 'exact' ? `${areaResult.text} (exact)` : isNumber(areaResult) ? `≈ ${sig(areaResult.value, 7)}${areaResult.error && Number.isFinite(areaResult.error.value) ? ` (estimate, error about ${sig(areaResult.error.value, 2)})` : ' (estimate)'}` : `not computed: ${areaResult.reason || areaResult.kind}`}. That is what this parameterization covers, counting anything covered twice twice over.`);
@@ -193,7 +201,7 @@ function drawUV() {
 }
 
 function describe() {
-  if (!srf) return 'The surface could not be read, so nothing is drawn.';
+  if (!srf) return $('#c3-notes').textContent || 'No current surface.';
   return `The surface r(u, v) = (${srf.comps.map((c) => S.pretty(c.expr)).join(', ')}), with its parameter grid. At the chosen point the two tangent vectors r_u and r_v are drawn in blue and their cross product in orange, pointing to the side the parameterization chooses. The orange patch is the image of a small rectangle of parameters. ${$('#c3-notes').textContent}`;
 }
 
@@ -219,7 +227,9 @@ for (const [id, key] of [['#c3-pu', 'u'], ['#c3-pv', 'v']]) {
     const t = $(id).value.trim();
     if (!Number.isFinite(numberOf(t))) { setText($('#c3-p-msg'), 'The point needs numbers (pi/3, 0.5, 1 are all fine).'); $(id).setAttribute('aria-invalid', 'true'); return; }
     $(id).removeAttribute('aria-invalid'); setText($('#c3-p-msg'), '');
-    pt[key] = t; fromPreset = false; readouts(); draw();
+    pt[key] = t; fromPreset = false;
+    if (!srf) return;
+    readouts(); draw();
     writeHash({ r: srcs.join('|'), b: [bounds.u[0], bounds.u[1], bounds.v[0], bounds.v[1]].join(','), p: `${pt.u},${pt.v}`, h: String(hStep) });
     check && check({}, true);
   });
