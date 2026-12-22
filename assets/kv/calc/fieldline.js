@@ -32,6 +32,16 @@ export const STOP = {
   cancelled: 'the calculation was stopped',
 };
 
+// Shared classical RK4 stages. A flow supplies an arc-length direction,
+// a time-domain IVP supplies (1, f). Each caller owns its step policy.
+export function rk4Step(unit, p, h) {
+  const k1 = unit(p); if (!k1 || !k1.dir) return k1 && !k1.dir ? 'rest' : null;
+  const k2 = unit(add(p, k1.dir, h / 2)); if (!k2 || !k2.dir) return k2 && !k2.dir ? 'rest' : null;
+  const k3 = unit(add(p, k2.dir, h / 2)); if (!k3 || !k3.dir) return k3 && !k3.dir ? 'rest' : null;
+  const k4 = unit(add(p, k3.dir, h)); if (!k4 || !k4.dir) return k4 && !k4.dir ? 'rest' : null;
+  return p.map((c, i) => c + (h / 6) * (k1.dir[i] + 2 * k2.dir[i] + 2 * k3.dir[i] + k4.dir[i]));
+}
+
 // flowLine(fld, start, options) → { points, stop, reason, length, steps, direction }
 // options: direction 1 (with the field) or −1 (against it); box as { x: [lo, hi], … } for the variables of fld;
 // maxSteps, maxLength, step (first step), minStep, maxStep, atol and rtol (the error allowed in a step, absolute
@@ -55,14 +65,7 @@ export function flowLine(fld, start, {
   if (!first.dir) return { points, stop: 'rest', reason: STOP.rest, length: 0, steps: 0, direction, fieldLength: first.L };
   if (out(p0)) return { points, stop: 'box', reason: STOP.box, length: 0, steps: 0, direction };
 
-  // one Runge–Kutta step of size h from p; null if the field is undefined or at rest anywhere it is needed
-  const rk4 = (p, h) => {
-    const k1 = unit(p); if (!k1 || !k1.dir) return k1 && !k1.dir ? 'rest' : null;
-    const k2 = unit(add(p, k1.dir, h / 2)); if (!k2 || !k2.dir) return k2 && !k2.dir ? 'rest' : null;
-    const k3 = unit(add(p, k2.dir, h / 2)); if (!k3 || !k3.dir) return k3 && !k3.dir ? 'rest' : null;
-    const k4 = unit(add(p, k3.dir, h)); if (!k4 || !k4.dir) return k4 && !k4.dir ? 'rest' : null;
-    return p.map((c, i) => c + (h / 6) * (k1.dir[i] + 2 * k2.dir[i] + 2 * k3.dir[i] + k4.dir[i]));
-  };
+  const rk4 = (p, h) => rk4Step(unit, p, h);
   // the box a step spans, widened a little, as the domain decider wants it
   const spanned = (a, b) => fld.variables.map((_, i) => {
     const lo = Math.min(a[i], b[i]), hi = Math.max(a[i], b[i]), pad = Math.max(1e-9, (hi - lo) * 0.02);

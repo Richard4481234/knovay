@@ -19,6 +19,10 @@ import json, sys, math
 from fractions import Fraction as Fr
 import numpy as np
 
+# Redirected Windows streams otherwise use a code page that can lose math symbols.
+if sys.platform == 'win32' and not sys.stdout.isatty() and hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
 EPS = 2.0 ** -52
 
 def F(s): return Fr(str(s).replace('−', '-'))
@@ -77,7 +81,8 @@ def skip(area, kind, reason):
     s['skipped'] += 1
     s.setdefault('skipReasons', {}).setdefault(reason, 0); s['skipReasons'][reason] += 1
 
-data = json.load(open(sys.argv[1]))
+with open(sys.argv[1], encoding='utf-8') as source:
+    data = json.load(source)
 
 # ---------------------------------------------------------------- square-free parts (exact)
 partial = 0

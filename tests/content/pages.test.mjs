@@ -106,7 +106,9 @@ test('content counts on pages come from the registry, not hand-typed numbers', (
   const h = read('index.html');
   assert.ok(h.includes(`>${reg.counts.byProduct.geoproof} explorers<`), 'GeoProof count on its lab panel');
   assert.ok(h.includes(`<li><b>${reg.counts.byTypeGroup.simulation}</b> simulations</li>`), 'simulation count in the hero');
-  assert.ok(h.includes(`${reg.counts.total.toLocaleString('en-US')} resources in all`), 'total under the labs heading');
+  assert.ok(h.includes(`${reg.counts.total.toLocaleString('en-US')} activities include`), 'core count under the labs heading');
+  assert.ok(h.includes(`Explore lists ${reg.items.length} resources`), 'complete catalog count');
+  assert.ok(h.includes(`With ${reg.items.length - reg.counts.total} lessons and supporting pages`));
   // the heading names as many labs as there are products, generated (Knovay 2.2: "Six labs, one platform")
   const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
   assert.ok(h.includes(`<!--kv:labs-heading-->${words[Object.keys(reg.counts.byProduct).length]} labs, one platform<!--/kv:labs-heading-->`), 'the labs heading is generated from the products');

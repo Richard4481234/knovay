@@ -7,24 +7,26 @@ const setRange = (page, sel, v) => page.locator(sel).evaluate((el, val) => { el.
 test('homepage renders the essentials with no script errors', async ({ page, errors }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/Knovay/);
-  await expect(page.locator('h1')).toHaveText(/Don't just learn it\.\s*Experience it\./);
+  await expect(page.locator('h1')).toHaveText(/What happens if\s*you change one thing\?/);
   const avail = registry.subjects.filter((s) => s.status === 'available');
   await expect(page.locator('#subjects .kv-tile')).toHaveCount(avail.length);
   const planned = registry.subjects.filter((s) => s.status !== 'available');
   if (planned.length) await expect(page.locator('#subjects .kv-coming')).toContainText(planned.map((s) => s.name).join(' and '));
   else await expect(page.locator('#subjects .kv-coming')).toHaveCount(0);   // release candidate: no subject is planned
   await expect(page.locator('#featured .kv-flagship')).toHaveCount(curation.flagships.length);
-  // one panel per lab (product), and (3B.1) a card for Calculo 3D, a lab inside Calculo, right after Calculo's
+  // one panel per lab (product), and (3B.1) cards for both labs inside Calculo
   await expect(page.locator('#labs .kv-labpanel:not(.kv-labpanel--sub)')).toHaveCount(6);
-  await expect(page.locator('#labs .kv-labpanel--sub')).toHaveCount(1);
+  await expect(page.locator('#labs .kv-labpanel--sub')).toHaveCount(2);
   await expect(page.locator('#labs .kv-labpanel[data-product="calculo"] + .kv-labpanel--sub[data-lab="calculo-3d"]')).toHaveCount(1);
-  await expect(page.locator('#labs .kv-labpanel--sub .kv-labpanel-main')).toHaveAttribute('href', 'https://knovay.com/calculo-3d/');
+  await expect(page.locator('#labs [data-lab="calculo-ode"] .kv-labpanel-main')).toHaveAttribute('href', 'https://knovay.com/calculo/differential-equations/');
+  await expect(page.locator('#labs [data-lab="calculo-3d"] .kv-labpanel-main')).toHaveAttribute('href', 'https://knovay.com/calculo-3d/');
   // each panel counts what lives at its own address (Calculo 3D is product calculo but at knovay.com/calculo-3d/)
   for (const p of Object.keys(registry.counts.byProduct)) {
     const n = registry.items.filter((i) => i.product === p && ['simulation', 'game', 'practice'].includes(i.type) && registry.products[p] && i.url.startsWith(registry.products[p].home)).length;
     await expect(page.locator(`#labs .kv-labpanel[data-product="${p}"] .kv-labpanel-count`)).toContainText(String(n));
   }
-  await expect(page.locator('#labs .kv-section-head p')).toContainText(`${registry.counts.total} resources in all`);
+  await expect(page.locator('#labs .kv-section-head p')).toContainText(`${registry.counts.total} activities include`);
+  await expect(page.locator('#labs .kv-section-head p')).toContainText(`Explore lists ${registry.items.length} resources`);
   await expect(page.locator('.kv-hero-stats')).toContainText(`${registry.counts.byTypeGroup.simulation} simulations`);
   await expect(page.locator('#paths .kv-path')).toHaveCount(registry.paths.length);
   await expect(page.locator('#paths .kv-path').first()).toContainText('Helps to know first');
@@ -137,6 +139,7 @@ test.describe('without JavaScript', () => {
 });
 
 test('geometry lab: dragging a corner changes the angles but never the 180° total', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // Keep the pointer target fixed while measuring it.
   await page.goto('/');
   const sum = page.locator('#geo-sum');
   const before = await sum.textContent();
@@ -149,6 +152,29 @@ test('geometry lab: dragging a corner changes the angles but never the 180° tot
   expect(after).not.toBe(before);
   expect(sumOf(after)).toBe(180);
   await expect(page.locator('#geo-live')).toContainText('total 180 degrees');
+});
+
+test('corner C keeps a keyboard edit made during the opening demo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const t = new Date('2026-12-21T16:00:00Z');
+  await page.clock.install({ time: t });
+  await page.clock.pauseAt(new Date(t.getTime() + 2000));
+  await page.goto('/');
+  const c = page.locator('#geo-stage .geo-vtx').nth(2);
+  await c.evaluate(n => n.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const initial = await c.getAttribute('cx');
+  await expect.poll(async () => {
+    await page.clock.runFor(160);
+    return c.getAttribute('cx');
+  }).not.toBe(initial);
+  const demo = await c.getAttribute('cx');
+  await c.focus();
+  await page.keyboard.press('ArrowRight');
+  const edited = await c.getAttribute('cx');
+  expect(Number(edited)).toBeGreaterThan(Number(demo));
+  await page.clock.runFor(3000);
+  expect(await c.getAttribute('cx')).toBe(edited);
+  expect(sumOf(await page.locator('#geo-sum').textContent())).toBe(180);
 });
 
 test('geometry lab works from the keyboard', async ({ page }) => {
@@ -178,7 +204,11 @@ test('calculus lab: sums approach the exact area and the error is shown honestly
 });
 
 test('physics lab: complementary launch angles land at the same range', async ({ page }) => {
+  // The demo reads the preference at startup. The immediate landing assertion
+  // below is meaningful only if this browser actually emulates reduced motion.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
   await page.locator('#tab-phys').click();
   const range = async () => (await page.locator('#phys-readout').textContent()).match(/=\s*([\d.]+) m/)[1];
   await setRange(page, '#phys-a', 30); const r30 = await range();

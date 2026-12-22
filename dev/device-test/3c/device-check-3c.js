@@ -370,6 +370,10 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify({ results, form
 function restore() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d) return;
+    // Pre-4A.0 builds of the 3D kit used this key. Never attribute their answers to 3C.
+    const ids = [...(d.results || []).map((r) => r.page), ...Object.keys(d.form || {})
+      .filter((k) => k.startsWith('page-')).map((k) => k.split('-')[1])];
+    if (!ids.length || !ids.every((id) => ROUTE.some((p) => p.id === id))) return;
     if (!results.length) { results.push(...(d.results || [])); render(); }
     for (const [k, v] of Object.entries(d.form || {})) { const el = document.querySelector(`[name="${k}"][value="${CSS.escape(v)}"]`) || document.querySelector(`[name="${k}"]:not([type=radio])`); if (el) { if (el.type === 'radio') el.checked = true; else el.value = v; } }
   } catch (e) { /* nothing saved */ }

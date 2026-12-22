@@ -22,7 +22,7 @@
     var key = tab.id.replace('tab-', '');
     Array.prototype.forEach.call(doc.querySelectorAll('#lab-cap [data-cap]'), function (c) { c.hidden = c.getAttribute('data-cap') !== key; });
     var lab = $('#lab'); if (lab) lab.setAttribute('data-product', tab.getAttribute('data-product'));
-    if (key === 'phys' && phys.autoplay) phys.autoplay();
+    // Wait for a prediction or an explicit launch.
     if (!shown[key]) { shown[key] = true; if (key === 'calc') calc.render(); if (key === 'phys') phys.render(); }
     if (focus) tab.focus();
   }
@@ -71,25 +71,28 @@
       P = q; render();
     }
     function toSvg(e) { var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
-    var dragging = -1;
+    var dragging = -1, demoStopped = false;
     Array.prototype.forEach.call(vtx, function (c, i) {
-      c.addEventListener('pointerdown', function (e) { dragging = i; c.style.cursor = 'grabbing'; c.setPointerCapture(e.pointerId); e.preventDefault(); });
+      function stopDemo() { demoStopped = true; }
+      c.addEventListener('focus', stopDemo);
+      c.addEventListener('pointerenter', stopDemo);
+      c.addEventListener('pointerdown', function (e) { stopDemo(); dragging = i; c.style.cursor = 'grabbing'; c.setPointerCapture(e.pointerId); e.preventDefault(); });
       c.addEventListener('pointermove', function (e) { if (dragging !== i) return; var p = toSvg(e); moveTo(i, p.x, p.y); });
       function end() { if (dragging === i) { dragging = -1; c.style.cursor = ''; announce(); } }
-      c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+      c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end); c.addEventListener('lostpointercapture', end);
       c.addEventListener('keydown', function (e) {
         var s = e.shiftKey ? 18 : 6, d = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
-        if (!d) return; e.preventDefault(); moveTo(i, P[i].x + d[0], P[i].y + d[1]);
+        if (!d) return; stopDemo(); e.preventDefault(); moveTo(i, P[i].x + d[0], P[i].y + d[1]);
       });
       c.addEventListener('keyup', function (e) { if (/^Arrow/.test(e.key)) announce(); });
     });
     render();
     // One-time demonstration that the corners move: corner C glides out and back while the sum stays 180°.
     function nudge() {
-      if (reduce || dragging >= 0) return;
+      if (reduce || demoStopped) return;
       var start = { x: P[2].x, y: P[2].y }, t0 = null, D = 1800;
       function step(ts) {
-        if (dragging >= 0) return;
+        if (demoStopped) return;
         if (t0 === null) t0 = ts;
         var k = Math.min(1, (ts - t0) / D), s = Math.sin(Math.PI * k);
         P[2] = { x: start.x + 90 * s, y: start.y + 26 * s }; render();
@@ -152,10 +155,26 @@
     var svg = $('#phys-stage'); if (!svg) return { render: function () {} };
     var G = 9.81, X0 = 44, Y0 = 268, S = 5.0; // pixels per metre, same on both axes
     var vIn = $('#phys-v'), aIn = $('#phys-a'), vOut = $('#phys-v-out'), aOut = $('#phys-a-out'), out = $('#phys-readout'), go = $('#phys-go');
-    var gAxes = el('g', {}, svg), path = el('path', { fill: 'none', stroke: '#6C46D6', 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
+    var gAxes = el('g', {}, svg), path = el('path', { fill: 'none', stroke: '#985000', 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
     var apex = el('circle', { r: 5, fill: '#F2B632', stroke: '#12305A', 'stroke-width': 1.5 }, svg);
-    var ball = el('circle', { r: 8, fill: '#6C46D6', stroke: '#fff', 'stroke-width': 2, cx: X0, cy: Y0 }, svg);
+    var ball = el('circle', { r: 8, fill: '#985000', stroke: '#fff', 'stroke-width': 2, cx: X0, cy: Y0 }, svg);
     var raf = 0;
+    var physLink = $('#lab-cap a[data-cap="phys"]'), baseLink = physLink.href;
+    var answer = $('#phys-answer'), buttons = $('#phys-predict');
+    function clearGuess() {
+      answer.textContent = '';
+      buttons.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    }
+    buttons.addEventListener('click', function (event) {
+      var b = event.target.closest('button'); if (!b) return;
+      clearGuess(); b.setAttribute('aria-pressed', 'true');
+      var v = Number(vIn.value), r = M.projectile(v, 30, G);
+      answer.textContent = (b.dataset.guess === 'tie' ? 'Yes! ' : 'Try both shots. ') +
+        'Both travel ' + M.fmt(r.range, 1) + ' m. The steeper shot stays in the air longer.';
+      aIn.value = b.dataset.guess === '60' ? 60 : 30;
+      launch();
+    });
+    vIn.addEventListener('input', clearGuess);
     function px(x) { return X0 + x * S; } function py(y) { return Y0 - y * S; }
     function axes() {
       gAxes.innerHTML = '';
@@ -168,6 +187,8 @@
       cancelAnimationFrame(raf);
       axes();
       var v = +vIn.value, a = +aIn.value, R = M.projectile(v, a, G);
+      physLink.href = baseLink + '#launch=' + [v,a,0,G,'ball'].join(',');
+      $('#phys-compare').href = '/study/?lab=physica/projectile&compare=1#left=' + [v,30,0,G,'ball'].join(',') + '&right=' + [v,60,0,G,'ball'].join(',');
       vOut.textContent = v + ' m/s'; aOut.textContent = a + '°';
       var d = ''; for (var k = 0; k <= 80; k++) { var p = M.projectilePoint(v, a, G, R.time * k / 80); d += (k ? 'L' : 'M') + px(p.x).toFixed(1) + ' ' + py(Math.max(0, p.y)).toFixed(1); }
       path.setAttribute('d', d);
@@ -191,8 +212,7 @@
       raf = requestAnimationFrame(step);
     }
     vIn.addEventListener('input', render); aIn.addEventListener('input', render); go.addEventListener('click', launch);
-    var played = false;
-    return { render: render, autoplay: function () { if (!played && !reduce) { played = true; setTimeout(launch, 400); } } };
+    return { render: render };
   })();
 
 
@@ -206,7 +226,7 @@
         var k = e.target.getAttribute('data-demo');
         if (k === 'geo' && geo) setTimeout(geo.nudge, 700);
         if (k === 'calc') calc.refine();
-        if (k === 'phys') phys.autoplay();
+
       });
     }, { threshold: 0.6 });
     Array.prototype.forEach.call(doc.querySelectorAll('[data-demo]'), function (n) { io.observe(n); });

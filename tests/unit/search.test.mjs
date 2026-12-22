@@ -137,3 +137,15 @@ test('the linear algebra lab and the guided lessons are found, simulations befor
   assert.equal(first('diagonalization'), 'linear-algebra/change-of-basis');
   assert.equal(first('linearia'), first('linear algebra'), 'the name finds the lab');
 });
+
+test('query reuse preserves filters, limits, prefix semantics and fresh highlights', () => {
+  const index = S.create(reg);
+  for (const [q, opts] of [['triangle', { filters: { subject: 'physics' } }], ['triangle', { limit: 3 }],
+    ['triangle', {}], ['tri', { prefix: false }], ['tri', { prefix: true }], ['tri', { prefix: false }],
+    ['circle xylophone', {}], ['triangle', { filters: { product: 'geoproof' } }]]) {
+    const result = index.search(q, opts);
+    assert.deepEqual(result, S.create(reg).search(q, opts));
+    if (result.results.length) result.results[0].hl.title.push([999, 1000]);
+    assert.deepEqual(index.search(q, opts), S.create(reg).search(q, opts));
+  }
+});

@@ -39,7 +39,7 @@ export const pretty = (node) => S.pretty(node);
 // ---------------------------------------------------------------- inputs
 // A typed expression: parsed on every change (debounced), errors beside it, the reading shown back, and the domain
 // conditions listed. onChange(F, { byLearner }) runs only for a valid expression.
-export function expressionInput(input, { variables, onChange, msg, readAs, conditions }) {
+export function expressionInput(input, { variables, onChange, onInvalid, msg, readAs, conditions }) {
   let timer = null, last = null, ran = null;
   // The browser also fires 'change' when the field loses focus after typing, for instance when the learner clicks
   // Cancel: the same text is not read again, so a cancelled calculation is not started again by that click (3C).
@@ -52,7 +52,13 @@ export function expressionInput(input, { variables, onChange, msg, readAs, condi
       if (readAs) readAs.textContent = `Read as ${S.pretty(F.expr)}`;
       if (conditions) conditions.textContent = F.conditions.length ? `Defined where ${F.conditions.map(S.describeCondition).join('; ')}.` : 'Defined everywhere.';
       last = F; onChange(F, { byLearner });
-    } catch (e) { input.setAttribute('aria-invalid', 'true'); if (msg) msg.textContent = e.message; }
+    } catch (e) {
+      input.setAttribute('aria-invalid', 'true');
+      if (readAs) readAs.textContent = '';
+      if (conditions) conditions.textContent = '';
+      if (msg) msg.textContent = e.message + (last && !onInvalid ? ' The view still uses the last valid expression.' : '');
+      if (onInvalid) onInvalid();
+    }
   };
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { if (fresh()) run(true); }, 300); });
   input.addEventListener('change', () => { clearTimeout(timer); if (fresh()) run(true); });

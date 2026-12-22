@@ -17,6 +17,10 @@ class Checker:
         self.failures = []
         self.skips = Counter()
         self.notes = []
+        # 4A.0: an unresolved case used to be counted and its detail thrown away, so the report could say that
+        # two divergence faces were unresolved but not which two. "Report unresolved cases honestly" means
+        # saying which ones; a count alone cannot be investigated or tracked between runs.
+        self.unresolved_cases = []
 
     def exact(self, area, ok, detail=''):
         self.counts[('exact', area)] += 1
@@ -46,6 +50,7 @@ class Checker:
             'check': self.name, 'exact_checks': exact, 'float_checks': flt, 'heuristic_checks': heur, 'unresolved': unres, 'failures': len(self.failures),
             'by_area': {f'{k} {a}': v for (k, a), v in sorted(self.counts.items())},
             'skipped': {f'{a}: {r}': v for (a, r), v in sorted(self.skips.items())},
+            'unresolved_cases': self.unresolved_cases,
             'first_failures': self.failures[:20], 'notes': self.notes,
         }
 
@@ -59,6 +64,10 @@ class Checker:
             print('  skipped (with reasons):')
             for k, v in s['skipped'].items():
                 print(f'    {k}: {v}')
+        if s['unresolved_cases']:
+            print('  unresolved (the engine declined to decide; each one named):')
+            for u in s['unresolved_cases']:
+                print(f"    {u['area']}: {u['detail']}")
         for n in self.notes:
             print('  note:', n)
         for f in s['first_failures']:

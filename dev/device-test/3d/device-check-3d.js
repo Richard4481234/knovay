@@ -423,11 +423,18 @@ function closeTry(focus) {
   if (btn) { btn.textContent = 'Open it here'; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus(); }
 }
 $('#route').addEventListener('click', (e) => { const b = e.target.closest('[data-try]'); if (b) tryHere(b); });
-const KEY = 'kv-device-check-3c1';
+// 4A.0: this kit was copied from the 3C kit and kept its storage key, so running one silently overwrote the
+// other's saved results. Only accept fallback data identified as 3D by its pages.
+const KEY = 'kv-device-check-3d1';
+const LEGACY_KEY = 'kv-device-check-3c1';
 function save() { try { localStorage.setItem(KEY, JSON.stringify({ results, form: Object.fromEntries(new FormData($('#sheet'))) })); } catch (e) { /* storage may be unavailable */ } }
 function restore() {
   try {
-    const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d) return;
+    const own = localStorage.getItem(KEY);
+    const d = JSON.parse(own || localStorage.getItem(LEGACY_KEY) || 'null'); if (!d) return;
+    const ids = [...(d.results || []).map((r) => r.page), ...Object.keys(d.form || {})
+      .filter((k) => k.startsWith('page-')).map((k) => k.split('-')[1])];
+    if (!own && (!ids.length || !ids.every((id) => ROUTE.some((p) => p.id === id)))) return;
     if (!results.length) { results.push(...(d.results || [])); render(); }
     for (const [k, v] of Object.entries(d.form || {})) { const el = document.querySelector(`[name="${k}"][value="${CSS.escape(v)}"]`) || document.querySelector(`[name="${k}"]:not([type=radio])`); if (el) { if (el.type === 'radio') el.checked = true; else el.value = v; } }
   } catch (e) { /* nothing saved */ }

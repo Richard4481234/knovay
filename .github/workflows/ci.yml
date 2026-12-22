@@ -6,7 +6,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: ['knovay-2.0/**', 'knovay-2.1/**', 'knovay-3/**']
+    branches: ['knovay-2.0/**', 'knovay-2.1/**', 'knovay-3/**', 'knovay-4/**']
   workflow_dispatch:
 
 permissions:
@@ -133,7 +133,9 @@ jobs:
     # failure and if any planted error is not caught. Skipped comparisons are reported with their reasons.
     name: Calculo 3D mathematical verification (SymPy, mpmath)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 45, not 30: this job took 16.5 minutes on one run and 28.5 on the next (19 December 2026), every step slower
+    # by the same factor on a slower runner. At 30 a correct branch would have failed for running out of time.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }

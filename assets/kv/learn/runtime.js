@@ -2,7 +2,7 @@
 // (tools/build.mjs renders it); this script reads the lesson's JSON definition from the page, checks it again,
 // mounts the simulation, and wires up predictions, experiment tasks, observation tables, practice questions,
 // the mastery check, bookmarks and progress. Lesson data is never executed: formulas go through expr.js.
-import { validateLesson, STAGE_LABELS } from './schema.js';
+import { validateLesson, STAGE_LABELS } from './schema.js?v=40075fd7c3';
 import { compile } from './expr.js';
 import { checkNumber, checkChoice, drawParams, rng, fmt, fill } from './check.js';
 import { createProgress, browserStorage } from './progress.js';
@@ -14,7 +14,7 @@ const SIM_MODULES = { fluid: () => import('./sims/fluid.js'), paths: () => impor
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-export async function start() {
+export async function start({ recordReady, readable } = {}) {
   const dataEl = $('#kl-lesson'); if (!dataEl) return;
   let lesson;
   try { lesson = JSON.parse(dataEl.textContent); } catch (e) { return fail('The lesson data could not be read.'); }
@@ -27,7 +27,7 @@ export async function start() {
 
   const { storage, persistent } = browserStorage();
   // a lab's own activity (Milestone 3A) keeps its progress in that lab's store, never in kv-learn
-  const P = lesson.lab ? (await import('./labstore.js')).lessonProgress(lesson.lab, storage) : createProgress(storage);
+  const P = lesson.lab ? (await import('./labstore.js?v=9053bd7937')).lessonProgress(lesson.lab, storage) : createProgress(storage);
   const L = lesson.id;
   const note = $('.kl-progress-note');
   const notices = [];
@@ -94,6 +94,7 @@ export async function start() {
     if (c.choice) return st[c.choice] === c.equals;
     if (c.records) {
       const r = rows(c.records);
+      if (recordReady && !recordReady(lesson, r)) return false;
       if (!c.distinct) return r.length >= c.min;
       return new Set(r.map((row) => (typeof row[c.distinct] === 'number' ? row[c.distinct].toFixed(4) : row[c.distinct]))).size >= c.min;
     }
@@ -103,7 +104,11 @@ export async function start() {
   /* ---------------------------------------------------------------- tasks, reveals, stage completion */
   const taskDefs = {};
   lesson.stages.forEach((s) => s.blocks.forEach((b) => { if (b.type === 'task') taskDefs[b.id] = { ...b, stage: s.id }; }));
-  const done = (act) => !!((P.lesson(L) || { activities: {} }).activities[act]);
+  const done = (act) => {
+    if (!P.lesson(L)?.activities[act]) return false;
+    const condition = taskDefs[act]?.when;
+    return !(recordReady && condition?.records) || holds(condition);
+  };
   function showTask(el, isDone, announce) {
     el.classList.toggle('is-done', isDone);
     $('.kl-task-status', el).textContent = isDone ? 'Done' : 'Not done yet';
@@ -140,8 +145,11 @@ export async function start() {
     const l = P.lesson(L) || { predictions: {}, activities: {}, records: {}, mastery: null };
     return blocksOf(sid).every((b) => {
       if (b.type === 'predict') return l.predictions[b.id] != null;
-      if (b.type === 'task') return !!l.activities[b.id];
-      if (b.type === 'record') return (l.records[b.id] || []).length >= (b.min || 1);
+      if (b.type === 'task') return done(b.id);
+      if (b.type === 'record') {
+        const rows = l.records[b.id] || [];
+        return rows.length >= (b.min || 1) && (!recordReady || recordReady(lesson, rows));
+      }
       if (b.type === 'question') return !!l.activities[`q-${b.question.id}`];
       if (b.type === 'mastery') return !!(l.mastery && l.mastery.passed);
       return true;
@@ -153,7 +161,7 @@ export async function start() {
     for (const s of lesson.stages) {
       if (interactive(s.id) && stageComplete(s.id) && !l.stages[s.id]) P.completeStage(L, s.id);
       const a = $(`[data-stage-link="${s.id}"]`); if (!a) continue;
-      const ok = !!(P.lesson(L) || { stages: {} }).stages[s.id];
+      const ok = !!P.lesson(L)?.stages[s.id] && (!recordReady || !interactive(s.id) || stageComplete(s.id));
       a.classList.toggle('is-complete', ok);
       $('.kl-step-done', a).textContent = ok ? '(completed)' : '';
     }
@@ -163,7 +171,8 @@ export async function start() {
   function show(id, { focus = true, push = true } = {}) {
     const target = stages.find((s) => s.dataset.stage === id) || stages[0];
     const leaving = stages.find((s) => !s.hidden && s !== target);
-    if (leaving && !interactive(leaving.dataset.stage)) P.completeStage(L, leaving.dataset.stage);   // reading stages count once you move on
+    if (leaving && !interactive(leaving.dataset.stage) &&
+        (!readable || readable(lesson, leaving.dataset.stage, P.lesson(L)))) P.completeStage(L, leaving.dataset.stage);
     stages.forEach((s) => { s.hidden = s !== target; });
     $$('[data-stage-link]').forEach((a) => { if (a.dataset.stageLink === target.dataset.stage) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
     placeSim(target);
@@ -197,7 +206,9 @@ export async function start() {
   const recordDefs = {}; lesson.stages.forEach((s) => s.blocks.forEach((b) => { if (b.type === 'record') recordDefs[b.id] = b; }));
   function cellText(col, v) {
     if (typeof v === 'string') { const ctl = SIMS[lesson.sim].controls[col.choice]; return ctl ? labelFor(col.choice, v) : v; }
-    return typeof v === 'number' ? v.toFixed(col.digits != null ? col.digits : 2) : '–';
+    if (typeof v !== 'number') return '–';
+    const displayed = v.toFixed(col.digits ?? 2);
+    return v !== 0 && Number(displayed) === 0 ? v.toExponential(3) : displayed;
   }
   function labelFor(key, v) { const m = { left: 'Left', right: 'Right', mid: 'Midpoint', trap: 'Trapezoid' }; return key === 'method' ? m[v] || v : v; }
   function renderRecords() {
@@ -215,7 +226,8 @@ export async function start() {
     const id = el.dataset.record, def = recordDefs[id], fb = $('.kl-feedback', el);
     $('.kl-record-btn', el).addEventListener('click', () => {
       const st = sim.get(), row = {};
-      for (const c of def.columns) row[c.key] = c.choice ? st[c.choice] : +compile(c.expr).evaluate(numScope(st)).toFixed(c.digits != null ? c.digits : 6);
+      // Precision belongs to the displayed cell. Keep the measurement for later comparisons.
+      for (const c of def.columns) row[c.key] = c.choice ? st[c.choice] : compile(c.expr).evaluate(numScope(st));
       P.record(L, id, row); renderRecords();
       const n = rows(id).length;
       fb.textContent = `Recorded. ${n} measurement${n === 1 ? '' : 's'} in the table${def.min && n < def.min ? `; record at least ${def.min}` : ''}.`;
@@ -333,6 +345,18 @@ export async function start() {
   } else show(lesson.stages[0].id, { focus: false });
   updateResume();
   if (prior && prior.stage && !resume.innerHTML.includes('Resume')) updateResume();
+  if (P.refresh) {
+    const refreshFromStorage = () => {
+      P.refresh();
+      renderRecords();
+      refreshTasks(sim.get(), false, false);
+      updateResume();
+    };
+    window.addEventListener('storage', e => {
+      if (e.key === null || e.key === 'kv-learn:lessons:' + lesson.lab) refreshFromStorage();
+    });
+    window.addEventListener('pageshow', e => { if (e.persisted) refreshFromStorage(); });
+  }
   return { lesson, progress: P, sim };
 }
 

@@ -19,12 +19,141 @@ import { KEY as LEARN_KEY, memoryStorage, createProgress } from './progress.js';
 // released in Knovay 2.2): it is given a view of the storage in which its key "kv-learn" (and the ":unreadable" copy
 // beside it) is renamed to the lab's key. Every other key passes through unchanged.
 export const LESSON_PREFIX = 'kv-learn:lessons:';
+// Import and erase can update several stores. Wait for their queued Web Lock
+// writes before the Learn page reads them back through new store instances.
+const pending = new Set();
+export async function settleLabWrites() {
+  await Promise.all([...pending]);
+}
 export function keyedStorage(storage, key) {
   if (!key.startsWith(LESSON_PREFIX) || !ID.test(key.slice(LESSON_PREFIX.length))) throw new Error('bad lesson store key ' + key);
   const map = (k) => (k === LEARN_KEY ? key : k === LEARN_KEY + ':unreadable' ? key + ':unreadable' : k);
   return { getItem: (k) => storage.getItem(map(k)), setItem: (k, v) => storage.setItem(map(k), v), removeItem: (k) => storage.removeItem(map(k)) };
 }
-export const lessonProgress = (lab, storage) => createProgress(keyedStorage(storage, LESSON_PREFIX + lab));
+// Rebase each operation on the latest saved bytes, even before the browser
+// delivers a storage event. A reset or deletion is authoritative. Remember
+// successful writes only, so a quota failure keeps the in-memory edits.
+function liveStore(storage, key, build) {
+  let last, store, operation, locks;
+  try { if (storage === window.localStorage) locks = navigator.locks; }
+  catch { /* non-browser or storage disabled */ }
+  const listeners = new Set();
+  const notify = data => listeners.forEach(f => f(data));
+  // Reflect edits synchronously in this tab. Serialize persistence across
+  // tabs and replay only the current operations if a competing save won.
+  let batch = null;
+  const recordAt = (api,[id,table,index]) => JSON.stringify(api.lesson(id)?.records[table]?.[index]);
+  function commit(text) {
+    if (text === null) storage.removeItem(key);
+    else storage.setItem(key, text);
+    last = text;
+  }
+  function flush(expected) {
+    if (batch !== expected) return;
+    batch = null;
+    window.removeEventListener('pagehide', expected.leave);
+    let changed = false;
+    try {
+      let text = storage.getItem(key);
+      if (text === last) text = expected.text;
+      else {
+        const latest = build({
+          getItem: k => k === key ? text : storage.getItem(k),
+          setItem(k, v) { if (k === key) text = v; else storage.setItem(k, v); },
+          removeItem(k) { if (k === key) text = null; else storage.removeItem(k); }
+        });
+        for (const {name,args,row} of expected.changes) {
+          if (name === 'removeRecord' && row !== recordAt(latest,args)) continue;
+          latest[name](...args);
+        }
+        changed = true;
+      }
+      commit(text);
+    } catch {
+      // Keep the working copy if the browser rejects persistence.
+      locks = null;
+      return;
+    }
+    if (changed) { load(); notify(store.data()); }
+  }
+  function write(text) {
+    if (!locks || !operation) return commit(text);
+    if (!batch) {
+      const next = { changes: [] };
+      batch = next;
+      next.leave = () => flush(next);
+      window.addEventListener('pagehide', next.leave, {once:true});
+      const saved = locks.request(key, async () => {
+        // A lock grant can reach a renderer before its localStorage mirror
+        // catches up. Yield on both sides of the write, including while we
+        // still own the lock. Input stays synchronous and edits coalesce.
+        await new Promise(resolve => setTimeout(resolve, 16));
+        flush(next);
+        await new Promise(resolve => setTimeout(resolve, 16));
+      }).catch(() => { locks = null; flush(next); });
+      pending.add(saved);
+      saved.then(() => pending.delete(saved), () => pending.delete(saved));
+    }
+    batch.changes.push(operation);
+    batch.text = text;
+  }
+  const view = {
+    getItem(k) {
+      const text = storage.getItem(k);
+      if (k === key) last = text;
+      return text;
+    },
+    setItem(k, text) {
+      if (k === key) write(text); else storage.setItem(k, text);
+    },
+    removeItem(k) {
+      if (k === key) write(null); else storage.removeItem(k);
+    }
+  };
+  function load() {
+    store = build(view);
+    store.onChange(notify);
+  }
+  function refresh() {
+    if (batch) return false;
+    try { if (storage.getItem(key) === last) return false; }
+    catch { return false; }
+    load();
+    return true;
+  }
+  load();
+  const api = { ...store };
+  for (const name of Object.keys(store)) {
+    if (typeof store[name] === 'function') api[name] = (...args) => {
+      refresh();
+      const parent = operation;
+      operation = {name,args};
+      if (name === 'removeRecord') operation.row = recordAt(store,args);
+      try { return store[name](...args); }
+      finally { operation = parent; }
+    };
+  }
+  api.onChange = f => { listeners.add(f); return () => listeners.delete(f); };
+  api.refresh = () => { if (refresh()) notify(store.data()); };
+  return api;
+}
+
+export function lessonProgress(lab, storage) {
+  const key = LESSON_PREFIX + lab;
+  return liveStore(storage, key, view => lessonStoreView(keyedStorage(view,key)));
+}
+function lessonStoreView(storage) {
+  const api = createProgress(storage);
+  // Invalidate only provisional evidence, keeping mastery and attempt history.
+  api.clearCompletion = (id, stages, tasks) => {
+    const data = api.data(), l = data.lessons[id];
+    if (!l || !(stages.some(s => l.stages[s]) || tasks.some(t => l.activities[t]))) return;
+    for (const s of stages) delete l.stages[s];
+    for (const t of tasks) delete l.activities[t];
+    api.importText(JSON.stringify({ format: FORMAT, version: VERSION, progress: data }), 'replace');
+  };
+  return api;
+}
 
 export const VERSION = 1, PREFIX = 'kv-learn:lab:', FORMAT = 'knovay-learning-progress';
 export const MAX = { explorers: 80, done: 50, textBytes: 500000, labs: 20 };
@@ -45,7 +174,10 @@ export function cleanLab(raw, lab) {
   return out;
 }
 
-export function createLabStore(lab, storage = memoryStorage(), { now = () => Date.now() } = {}) {
+export function createLabStore(lab, storage = memoryStorage(), options = {}) {
+  return liveStore(storage, PREFIX + lab, view => labStore(lab, view, options));
+}
+function labStore(lab, storage, { now = () => Date.now() }) {
   if (!ID.test(lab)) throw new Error('bad lab id ' + lab);
   if (lab === 'linear-algebra') throw new Error('Linearia keeps its explorer progress in kv-learn (progress.js)');
   const key = PREFIX + lab;
@@ -116,7 +248,7 @@ export function exportAll(P, storage, when) {
   const file = JSON.parse(P.exportText(when));
   const labStores = {}, lessonStores = {};
   for (const id of labIds(storage)) { const d = createLabStore(id, storage).data(); if (Object.keys(d.explorers).length) labStores[id] = d; }
-  for (const id of lessonStoreIds(storage)) { const d = lessonStore(id, storage).data(); if (Object.keys(d.lessons).length) lessonStores[id] = d; }
+  for (const id of lessonStoreIds(storage)) { const d = lessonStore(id, storage).data(); if (Object.keys(d.lessons).length || d.bookmarks.length) lessonStores[id] = d; }
   if (Object.keys(labStores).length) file.labStores = labStores;
   if (Object.keys(lessonStores).length) file.lessonStores = lessonStores;
   return JSON.stringify(file, null, 1);

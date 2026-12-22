@@ -5,6 +5,7 @@
 //   node tools/perf/device-check-artifact.mjs <built site with /calculo-3d/ published> <output folder>
 //   KIT=3c node tools/perf/device-check-artifact.mjs …   (3C.1: the seven multiple-integral pages, dev/device-test/3c/)
 //   KIT=3d node tools/perf/device-check-artifact.mjs …   (3D: the eight vector-calculus pages and three activities)
+//   KIT=4a0 node tools/perf/device-check-artifact.mjs …  (4A.0: the testing dashboard, both routes, 18 pages)
 //
 // The copy holds each route page with every file it loads (styles, fonts, pictures, modules, workers), with the
 // site's root-relative addresses made relative, the version queries dropped, and the feedback script left out (it
@@ -15,16 +16,20 @@
 // window.KV_DEVICE_CHECK_COPY (see device-check.js). It prints the list of files, which must stay under 256.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 
 const ROOT = path.resolve(process.argv[2] || '.'), OUT = path.resolve(process.argv[3] || '/tmp/device-check-artifact');
 // the device check comes from this checkout; the pages from the built site
-const KIT = ['3b', '3c', '3d'].includes(process.env.KIT) ? process.env.KIT : '3b';
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const KIT = ['3b', '3c', '3d', '4a0'].includes(process.env.KIT) ? process.env.KIT : '3b';
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DC = path.resolve(HERE, KIT === '3b' ? '../../dev/device-test' : `../../dev/device-test/${KIT}`);
-const SCRIPT = KIT === '3b' ? 'device-check.js' : `device-check-${KIT}.js`;
-const COUNT = { '3b': 8, '3c': 7, '3d': 11 }[KIT], WORD = { '3b': 'eight', '3c': 'seven', '3d': 'eleven' }[KIT];
-const dcJs = fs.readFileSync(path.join(DC, SCRIPT), 'utf8');
+const SCRIPT = KIT === '3b' ? 'device-check.js' : KIT === '4a0' ? 'dashboard.js' : `device-check-${KIT}.js`;
+const COUNT = { '3b': 8, '3c': 7, '3d': 11, '4a0': 18 }[KIT];
+const WORD = { '3b': 'eight', '3c': 'seven', '3d': 'eleven', '4a0': 'eighteen' }[KIT];
+// 4A.0 keeps its route in the shared engine module rather than in the page's own script.
+const LIB = path.resolve(HERE, '../../dev/device-test/lib');
+const dcJs = KIT === '4a0' ? fs.readFileSync(path.join(LIB, 'engine.js'), 'utf8') : fs.readFileSync(path.join(DC, SCRIPT), 'utf8');
 // the route, read from the device check itself
 const PAGES = [...dcJs.matchAll(/slug: '([a-z0-9-]+)', title: '[^']*', kind: '(explorer|activity)'/g)].map((m) => `${m[2] === 'activity' ? 'learn' : 'calculo-3d'}/${m[1]}`);
 if (PAGES.length !== COUNT) throw new Error(`expected the ${COUNT} route pages in ${SCRIPT}, found ${PAGES.length}`);
@@ -101,22 +106,43 @@ let commit = 'unknown';
 try { commit = execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); } catch (e) { /* not a checkout */ }
 let page = fs.readFileSync(path.join(DC, 'index.html'), 'utf8');
 const swap = (a, b) => { if (!page.includes(a)) throw new Error(`device-test/index.html no longer contains: ${a.slice(0, 60)}`); page = page.replace(a, b); };
-if (KIT === '3d') swap('<title>Calculo 3D device check: vector calculus (3D)</title>', '<title>Calculo 3D device test: vector calculus (3D)</title>\n<meta name="claude:search" content="A checklist page for trying the eight vector-calculus explorers and three guided activities of the Calculo 3D release candidate on a real phone, tablet or computer.">');
+if (KIT === '4a0') {
+  swap('<title>Knovay testing dashboard — everything outstanding from 3C and 3D</title>',
+    '<title>Knovay testing dashboard</title>\n<meta name="claude:search" content="One page for the testing still outstanding on Knovay\u2019s Calculo 3D lab: it measures eighteen multiple-integral and vector-calculus pages on a real phone, tablet or computer, asks the thirty-eight questions only a person can answer, carries the mathematical review worksheet and a screen-reader checklist, and exports the results as text or JSON.">');
+  swap('<script type="module" src="./dashboard.js"></script>',
+    `<script>window.KV_DEVICE_CHECK_COPY = { lab: 'calculo-3d/', learn: 'learn/', config: '${process.env.KV_LABEL || '4A.0 hardening'} ${commit}, local test copy' };</script>
+<script type="module" src="./dashboard.js"></script>`);
+  swap('<p><b>Nothing here is sent anywhere.</b>', `<p><b>This is a test copy.</b> It holds the eighteen pages of both testing routes as they are
+in the build it was made from (commit <code>${commit}</code>). Because these pages run in a test copy, times
+and behaviour can differ a little from the real site; the site\u2019s own fonts and its feedback button are left out,
+so the pages use this device\u2019s fonts instead.</p>
+<p><b>Nothing here is sent anywhere.</b>`);
+} else if (KIT === '3d') swap('<title>Calculo 3D device check: vector calculus (3D)</title>', '<title>Calculo 3D device test: vector calculus (3D)</title>\n<meta name="claude:search" content="A checklist page for trying the eight vector-calculus explorers and three guided activities of the Calculo 3D release candidate on a real phone, tablet or computer.">');
 else if (KIT === '3c') swap('<title>Calculo 3D device check: multiple integrals (3C.1)</title>', '<title>Calculo 3D device test: multiple integrals (3C.1)</title>\n<meta name="claude:search" content="A checklist page for trying the seven multiple-integral pages of the Calculo 3D release candidate on a real phone, tablet or computer.">');
 else swap('<title>Calculo 3D device check</title>', `<title>Calculo 3D device test</title>
 <meta name="claude:search" content="A checklist page for trying the Calculo 3D public beta on a real phone, tablet or computer. It describes the device, opens eight multivariable-calculus pages in a frame and times how they draw and respond, then asks the tester to try each page by hand and gives a summary to copy or save. Also called a device test or compatibility check.">`);
-swap('<p class="muted">Nothing on this page is sent anywhere by itself.', `<p class="warn"><b>This is a copy running inside claude.ai.</b> It holds the ${WORD} pages of the testing route as
-they are in the build it was made from (commit <code>${commit}</code>). Because the pages run inside this claude.ai
-page, times and behaviour can differ a little from the real site. The site's
-own fonts and its feedback button are left out of this copy: the pages use this device's fonts instead.</p>
-<p class="muted">Nothing on this page is sent anywhere by itself.`);
-swap('Open each page with its link (it opens in a new tab), try what it says, come back to this tab and answer.',
-  'Open each page with its button (it opens under its item, on this page), try what it says, close it, and answer.');
-swap((KIT === '3b' ? /<p class="muted">The older library comparison[^\n]*\n/ : /<p class="muted">The 3B\.1 check[^\n]*\n/).exec(page)[0], '');
-swap(`<script type="module" src="${SCRIPT}"></script>`, `<script>window.KV_DEVICE_CHECK_COPY = { lab: 'calculo-3d/', learn: 'learn/', config: '${process.env.KV_LABEL || { '3b': 'public beta, release candidate', '3c': '3C.1 release candidate', '3d': 'Milestone 3D release candidate' }[KIT]} ${commit}, a copy on claude.ai' };</script>
-<script type="module" src="${SCRIPT}"></script>`);
+// the 3B/3C/3D kits share one page shape; 4A.0's dashboard has its own, handled above
+if (KIT !== '4a0') {
+  swap('<p class="muted">Nothing on this page is sent anywhere by itself.', `<p class="warn"><b>This is a copy running inside claude.ai.</b> It holds the ${WORD} pages of the testing route as
+  they are in the build it was made from (commit <code>${commit}</code>). Because the pages run inside this claude.ai
+  page, times and behaviour can differ a little from the real site. The site's
+  own fonts and its feedback button are left out of this copy: the pages use this device's fonts instead.</p>
+  <p class="muted">Nothing on this page is sent anywhere by itself.`);
+  swap('Open each page with its link (it opens in a new tab), try what it says, come back to this tab and answer.',
+    'Open each page with its button (it opens under its item, on this page), try what it says, close it, and answer.');
+  swap((KIT === '3b' ? /<p class="muted">The older library comparison[^\n]*\n/ : /<p class="muted">The 3B\.1 check[^\n]*\n/).exec(page)[0], '');
+  swap(`<script type="module" src="${SCRIPT}"></script>`, `<script>window.KV_DEVICE_CHECK_COPY = { lab: 'calculo-3d/', learn: 'learn/', config: '${process.env.KV_LABEL || { '3b': 'public beta, release candidate', '3c': '3C.1 release candidate', '3d': 'Milestone 3D release candidate' }[KIT]} ${commit}, a copy on claude.ai' };</script>
+  <script type="module" src="${SCRIPT}"></script>`);
+}
+
 files.set('index.html', page);
-files.set(SCRIPT, dcJs);
+if (KIT === '4a0') {
+  // the dashboard, its shared engine and the worksheet data. The copy is flat, so the page's own import of
+  // ../lib/ becomes ./lib/; runner.js's import of ./engine.js is already right inside that folder.
+  files.set(SCRIPT, fs.readFileSync(path.join(DC, SCRIPT), 'utf8').replace(/(['"])\.\.\/lib\//g, '$1./lib/'));
+  for (const f of ['engine.js', 'runner.js']) files.set(`lib/${f}`, fs.readFileSync(path.join(LIB, f), 'utf8'));
+  files.set('worksheet.json', fs.readFileSync(path.join(DC, 'worksheet.json'), 'utf8'));
+} else files.set(SCRIPT, dcJs);
 
 fs.rmSync(OUT, { recursive: true, force: true });
 let bytes = 0;

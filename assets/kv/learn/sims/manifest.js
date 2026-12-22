@@ -2,6 +2,102 @@
 // or lock. Lesson files are validated against this list, so a condition can only mention values that exist.
 // type: 'number' | 'choice' (a fixed list of ids) | 'flag'.
 export const SIMS = {
+  odegrowth: {
+    "title": "Two populations, one field",
+    "controls": {
+      "start": {
+        "type": "number",
+        "label": "Starting population",
+        "min": 0,
+        "max": 6,
+        "step": 0.5,
+        "unit": ""
+      },
+      "rate": {
+        "type": "number",
+        "label": "Growth rate",
+        "min": 0.5,
+        "max": 2,
+        "step": 0.5,
+        "unit": ""
+      }
+    },
+    "state": {
+      "start": "number",
+      "rate": "number",
+      "slope": "number",
+      "final": "number",
+      "gap": "number",
+      "changes": "number"
+    }
+  },
+  odesteps: {
+    "title": "Approximate a decaying solution",
+    "controls": {
+      "level": {
+        "type": "number",
+        "label": "Number of halvings",
+        "min": 0,
+        "max": 5,
+        "step": 1,
+        "unit": ""
+      },
+      "rate": {
+        "type": "number",
+        "label": "Decay rate",
+        "min": 2,
+        "max": 8,
+        "step": 1,
+        "unit": ""
+      }
+    },
+    "state": {
+      "level": "number",
+      "rate": "number",
+      "h": "number",
+      "gain": "number",
+      "rkGain": "number",
+      "euler": "number",
+      "rk": "number",
+      "exact": "number",
+      "error": "number",
+      "rkError": "number",
+      "changes": "number"
+    }
+  },
+  oderecovery: {
+    "title": "An oscillator in the phase plane",
+    "controls": {
+      "damping": {
+        "type": "number",
+        "label": "Damping c",
+        "min": -1,
+        "max": 4,
+        "step": 0.5,
+        "unit": ""
+      },
+      "offset": {
+        "type": "number",
+        "label": "Starting position",
+        "min": 0.5,
+        "max": 3,
+        "step": 0.5,
+        "unit": ""
+      }
+    },
+    "state": {
+      "damping": "number",
+      "offset": "number",
+      "trace": "number",
+      "delta": "number",
+      "end": "number",
+      "initial": "number",
+      "real": "number",
+      "stable": "number",
+      "attracts": "number",
+      "changes": "number"
+    }
+  },
   'right-triangle': {
     title: 'Triangle with squares on its sides',
     controls: {

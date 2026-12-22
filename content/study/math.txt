@@ -1,0 +1,74 @@
+calculo/limits-continuity|Can a limit exist while the value at that point is missing or different?
+calculo/epsilon-delta|Shrink the allowed vertical error. Can the same horizontal interval still work? Find a narrower one that does.
+calculo/derivative-tangent|Find a point with negative slope but positive function value. How do nearby secants approach its tangent?
+calculo/chain-rule|If the inner rate is negative and the outer rate at the inner output is negative, what sign is the composite rate?
+calculo/implicit-differentiation|Find a point on a circle where the tangent is vertical. Which denominator in the derivative vanishes?
+calculo/mean-value-theorem|Can more than one interior tangent be parallel to the same secant? Which hypotheses guarantee at least one?
+calculo/lhopital|Identify the indeterminate form before differentiating. Why can’t you use the rule for every quotient?
+calculo/optimization|Compare the two stationary points of x³ − 3x. How does the sign of the slope identify a maximum or minimum?
+calculo/related-rates|Which quantities vary with time? Write their geometric relation before differentiating.
+calculo/newtons-method|What happens if the starting point has nearly zero slope but is far from a root?
+calculo/taylor-series|Compare equal degrees at two distances from the center. Where does the polynomial first lose accuracy?
+calculo/slope-fields|Find two points with the same slope. Does that force them to lie on the same solution curve?
+calculo/area-riemann|Compare left and right sums on an increasing interval. What happens to their gap when the rectangle width halves?
+calculo/accumulation-ftc|Locate an interval where the integrand is negative. Must the accumulated area be negative there too?
+calculo/area-between|Where do the two curves trade places? Explain why a single signed integral can underestimate area.
+calculo/average-value|Find a constant-height rectangle whose area equals the signed integral over the interval.
+calculo/improper-integrals|As the cutoff increases, what evidence would distinguish slow growth from convergence?
+calculo/volume-revolution|Compare cross sections at two radii. Which expression must be squared before subtraction in a washer?
+calculo/shell-method|Move a thin shell farther from the axis while keeping height and thickness fixed. How does its volume change?
+calculo/arc-length|Does replacing one straight chord with two shorter chords increase or decrease the total polygonal length?
+calculo/parametric-polar|Find a point with a horizontal tangent. Which parameter derivative must be nonzero to use the usual slope quotient?
+calculo/polar-area|Double all radii without changing the angular interval. What scale factor should appear in the area?
+calculo/infinite-series|Find a sequence of terms approaching zero whose running sums still grow without bound.
+linear-algebra/matrix-transformations|Find a shear that changes angles while preserving area. Compare the determinant before and after.
+linear-algebra/vectors-span|Move two nonzero vectors toward parallel directions. Exactly when does their span stop filling the plane?
+linear-algebra/row-reduction|Which columns contain pivots? Predict the number of free variables and test a consistent system.
+linear-algebra/fundamental-subspaces|Find a matrix with a nonzero null vector. How does the nullity relate to rank and the number of columns?
+linear-algebra/eigenvalues-eigenvectors|Can a nonzero vector reverse direction and remain an eigenvector? Try a reflection.
+linear-algebra/composition-inverses|Find two transformations whose order changes the image. How is the order reversed when undoing them?
+linear-algebra/change-of-basis|Keep the geometric vector fixed and change the basis. Which coordinates change and which vector stays put?
+linear-algebra/orthogonality-projections|Project onto a line. What is the dot product of the residual with the line direction?
+linear-algebra/gram-schmidt-qr|Make the second input parallel to the first. What happens to the second residual before normalization?
+linear-algebra/least-squares|Move one data point. Can you lower the sum of squared residuals by shifting the fitted line vertically?
+linear-algebra/singular-value-decomposition|Find the input direction of greatest stretch. Compare its image length with the largest singular value.
+linear-algebra/low-rank-approximation|Increase the retained rank one step. Which missing detail returns, and how much does the error decrease?
+linear-algebra/determinants-volume|Swap two columns. Which property of the parallelepiped changes even though its volume is unchanged?
+calculo/coordinates-distance|Compare two points that differ in only one coordinate. What remains of the distance formula?
+calculo/functions-of-two-variables|Can you find two different inputs giving the same height? Trace the points between them at that height.
+calculo/traces-quadrics|Slice the surface parallel to two coordinate planes. What can each trace tell you about the full shape?
+calculo/contour-maps|For equally spaced levels, locate tightly packed contours. In which direction is the climb steepest?
+calculo/space-curves|How can you tell which direction a point travels on a helix as the parameter increases?
+calculo/tangents-arc-length|Compare the length of a curve segment with the distance between its endpoints. When is equality possible?
+calculo/velocity-curvature|Can a particle have constant speed and nonzero acceleration? Inspect a circular path.
+calculo/cylindrical-spherical|Represent a point on the vertical axis. Which angle can change without moving the point?
+calculo/partial-derivatives|Hold one input fixed and inspect the slice. How can the same point have different slopes along the two axes?
+calculo/tangent-planes|Compare the plane with the surface near the point of contact. What happens when you double a small displacement?
+calculo/gradient-directional|Find a direction giving zero rate of change at a point with nonzero gradient. Compare it to the level curve.
+calculo/multivariable-chain-rule|Choose a path tangent to a level curve at one point. What rate does the gradient predict along that path there?
+calculo/hessian-critical-points|Find a critical point with opposite signs of the Hessian eigenvalues. What do the corresponding slices show?
+calculo/extreme-values|Can a boundary point beat every interior critical value? Compare candidates on a closed region.
+calculo/lagrange-multipliers|At a regular constrained extremum, compare the gradient directions. Must the two gradients point the same way?
+calculo/double-integrals-volume|Compare a nonnegative surface to one crossing the base plane. When is a double integral a signed volume?
+calculo/iterated-integrals|Reverse the order of integration. Which region boundaries change roles, and does the value agree?
+calculo/polar-double-integrals|Integrate 1 over a unit disk. Which factor in the polar area element is essential to get π?
+calculo/triple-integrals|Choose a solid and constant integrand 1. What geometric quantity does the result measure?
+calculo/cylindrical-spherical-integrals|Describe a ball using the two coordinate systems. Which limits become constants?
+calculo/jacobian-transformations|Find a map that reverses orientation. How does its signed determinant enter a positive area calculation?
+calculo/mass-centre-of-mass|Double a positive density everywhere. Compare total mass and the coordinates of the center of mass.
+calculo/vector-fields|Compare nearby arrows. Can a field rotate around a point without expanding away from it?
+calculo/line-integrals|Reverse the path. Which changes sign, scalar arc-length integration or work along the path?
+calculo/conservative-fields|Find two paths with common endpoints. Does agreement on these two paths alone prove the field conservative?
+calculo/greens-theorem|Reverse the boundary orientation. Which sign must change when comparing circulation to the area integral?
+calculo/parametric-surfaces|Swap the order of the two tangent vectors. What changes in their cross product and what stays fixed?
+calculo/surface-integrals|Reverse the chosen normal. Compare the sign of flux with the scalar surface area.
+calculo/stokes-theorem|Reverse the surface orientation. Which way must the boundary run to keep the two integrals consistent?
+calculo/divergence-theorem|Try a constant field on a closed surface. How can individual faces have nonzero flux while the total is zero?
+calculo/direction-fields|Choose the example with more than one solution. Where do the curves agree, and where do they first separate?
+calculo/first-order-equations|In exponential growth, compare exp(x/2) with 2*exp(x/2). Which test distinguishes the two functions?
+calculo/exact-equations|Compare the two punctured planes. What does a loop around the missing point reveal that the mixed partials miss?
+calculo/numerical-methods|Keep the equation and endpoint fixed. Halve the step size. How much does the final error change for Euler and RK4?
+calculo/second-order-equations|Compare a lightly damped spring with a critically damped one. How many times does each cross equilibrium?
+calculo/series-solutions|Add terms to a series. Where does the polynomial track the solution closely, and where does the gap persist?
+calculo/laplace-transforms|Keep the signal fixed and vary the transform parameter. Where does the defining integral stop converging?
+calculo/systems-phase-portraits|Compare an inward spiral with an outward spiral. What changes in the real parts of the eigenvalues?

@@ -1,0 +1,413 @@
+{
+  "id": "predict-the-future",
+  "title": "Predict the future",
+  "summary": "Use a field of slopes to predict how a population changes. Test initial conditions above and below a carrying capacity and find both equilibria.",
+  "subject": "differential-equations",
+  "lab": "calculo-ode",
+  "level": "Introductory",
+  "minutes": 20,
+  "sim": "odegrowth",
+  "related": [
+    "calculo/direction-fields",
+    "calculo/first-order-equations"
+  ],
+  "prerequisites": [
+    "Know how to interpret a slope on a graph.",
+    "Interpret a negative rate of change."
+  ],
+  "objectives": [
+    "Use the sign of a derivative to predict motion.",
+    "Locate two equilibria and compare their stability.",
+    "Separate the effect of a starting value from the effect of a rate."
+  ],
+  "misconceptions": [
+    {
+      "belief": "A population with a positive rate parameter always grows.",
+      "correction": "Above the carrying capacity the factor 1 − y/3 is negative."
+    },
+    {
+      "belief": "Starting at zero must eventually give growth.",
+      "correction": "Zero is an equilibrium. A small positive start grows while an exactly zero start stays there."
+    },
+    {
+      "belief": "Doubling the rate doubles the carrying capacity.",
+      "correction": "Changing a positive rate stretches or compresses time. The two zeros of the derivative stay at 0 and 3."
+    }
+  ],
+  "stages": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "title": "A pond with room for three thousand",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "A pond supports about three thousand fish. Measure y in thousands and time in years. Use the model y′ = r y(1 − y/3), where r is positive. A slope tells you what the population does next."
+        },
+        {
+          "type": "text",
+          "text": "Start by predicting what happens even before you see the graph. Then vary one control at a time."
+        }
+      ]
+    },
+    {
+      "id": "predict",
+      "kind": "predict",
+      "title": "Predict both populations",
+      "blocks": [
+        {
+          "type": "predict",
+          "id": "above",
+          "kind": "choice",
+          "prompt": "Start with four thousand fish. What happens immediately?",
+          "options": [
+            "The population grows.",
+            "The population shrinks.",
+            "It stays at four thousand."
+          ]
+        },
+        {
+          "type": "predict",
+          "id": "rate",
+          "kind": "choice",
+          "prompt": "At y(0) = 1, what changes if r doubles?",
+          "options": [
+            "The two equilibria move.",
+            "The initial slope doubles.",
+            "The initial slope stays the same."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "explore",
+      "kind": "explore",
+      "title": "Find the flat solutions",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Keep r at 1. Compare the initial slope and the solid solution when you put the gold starting point on each equilibrium."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "start": 1,
+              "rate": 1
+            },
+            "lock": [
+              "rate"
+            ]
+          }
+        },
+        {
+          "type": "task",
+          "id": "capacity",
+          "text": "Set the start to 3.",
+          "when": {
+            "expr": "start",
+            "op": "=",
+            "value": 3
+          },
+          "done": "The solution stays on the carrying capacity."
+        },
+        {
+          "type": "task",
+          "id": "empty",
+          "text": "Now start at 0.",
+          "when": {
+            "expr": "start",
+            "op": "=",
+            "value": 0
+          },
+          "done": "The empty pond is also stationary."
+        }
+      ]
+    },
+    {
+      "id": "experiment",
+      "kind": "experiment",
+      "title": "Cross the carrying capacity",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Change the starting population to look for a negative slope. Then hold the start at 1 and compare two growth rates."
+        },
+        {
+          "type": "sim",
+          "config": {
+            "set": {
+              "start": 2,
+              "rate": 1
+            },
+            "lock": []
+          }
+        },
+        {
+          "type": "task",
+          "id": "above-cap",
+          "text": "Start above 3 and obtain a negative slope.",
+          "when": {
+            "all": [
+              {
+                "expr": "start",
+                "op": ">",
+                "value": 3
+              },
+              {
+                "expr": "slope",
+                "op": "<",
+                "value": 0
+              }
+            ]
+          },
+          "done": "A population above capacity falls."
+        },
+        {
+          "type": "task",
+          "id": "faster",
+          "text": "Set the start to 1 and the growth rate to 2.",
+          "when": {
+            "all": [
+              {
+                "expr": "start",
+                "op": "=",
+                "value": 1
+              },
+              {
+                "expr": "rate",
+                "op": "=",
+                "value": 2
+              }
+            ]
+          },
+          "done": "Faster growth leaves the carrying capacity unchanged."
+        },
+        {
+          "type": "record",
+          "id": "trials",
+          "min": 2,
+          "text": "Record trials at two rates. Keep the same starting population to make a fair comparison.",
+          "columns": [
+            {
+              "key": "rate",
+              "label": "Rate",
+              "expr": "rate",
+              "digits": 6
+            },
+            {
+              "key": "start",
+              "label": "Start",
+              "expr": "start",
+              "digits": 6
+            },
+            {
+              "key": "slope",
+              "label": "Slope",
+              "expr": "slope",
+              "digits": 6
+            },
+            {
+              "key": "final",
+              "label": "Year 4",
+              "expr": "final",
+              "digits": 6
+            }
+          ]
+        },
+        {
+          "type": "task",
+          "id": "evidence",
+          "text": "Record two different settings in the table.",
+          "when": {
+            "records": "trials",
+            "min": 2,
+            "distinct": "rate"
+          },
+          "done": "You have measurements to compare."
+        }
+      ]
+    },
+    {
+      "id": "observe",
+      "kind": "observe",
+      "title": "Compare with your predictions",
+      "blocks": [
+        {
+          "type": "reveal",
+          "prediction": "above",
+          "after": [
+            "above-cap"
+          ],
+          "text": "When y exceeds 3, the resource factor becomes negative. The solution falls toward 3."
+        },
+        {
+          "type": "reveal",
+          "prediction": "rate",
+          "after": [
+            "faster",
+            "evidence"
+          ],
+          "text": "At y = 1 the initial slope is 2r/3. Both r = 1 and r = 2 give the same equilibrium levels."
+        },
+        {
+          "type": "text",
+          "text": "If a comparison is hidden, return to the experiment and finish its tasks."
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "kind": "explain",
+      "title": "Why two flat curves behave differently",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "At y = 0 and y = 3 the product on the right is zero. A small positive perturbation from zero moves away. A perturbation from 3 in either direction returns toward 3."
+        },
+        {
+          "type": "text",
+          "text": "Dividing by y(1 − y/3) while separating variables can lose both constant solutions. Check the zeros before dividing."
+        },
+        {
+          "type": "callout",
+          "kind": "assumption",
+          "text": "The pond is closed, with a constant carrying capacity of three thousand fish. Migration or a changing food supply would change the model."
+        }
+      ]
+    },
+    {
+      "id": "practice",
+      "kind": "practice",
+      "title": "Use the sign of the slope",
+      "blocks": [
+        {
+          "type": "question",
+          "question": {
+            "id": "sign",
+            "kind": "choice",
+            "prompt": "With r = 1, which start gives a negative slope?",
+            "correct": 2,
+            "options": [
+              "0",
+              "2",
+              "4"
+            ],
+            "solution": "At y = 4, the factor 1 − 4/3 is negative.",
+            "type": "concept",
+            "feedback": [
+              "At zero the entire product vanishes.",
+              "At two both factors are positive.",
+              "Four is above capacity, so the slope is negative."
+            ]
+          }
+        },
+        {
+          "type": "question",
+          "question": {
+            "id": "slope",
+            "kind": "number",
+            "prompt": "At y = 1.5 and r = 2, find y′.",
+            "answer": "1.5",
+            "tol": {
+              "abs": 0.0001
+            },
+            "hints": [
+              "Multiply 2 by 1.5 and then by the remaining fraction of capacity."
+            ],
+            "solution": "2 × 1.5 × (1 − 1.5/3) = 1.5.",
+            "type": "computation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "kind": "mastery",
+      "title": "Check your understanding",
+      "blocks": [
+        {
+          "type": "mastery",
+          "id": "mastery-odegrowth",
+          "text": "Answer at least three of four questions correctly. You can retry with a fresh selection.",
+          "items": 4,
+          "pass": 3,
+          "pool": [
+            {
+              "id": "top",
+              "kind": "choice",
+              "prompt": "Which positive initial value gives a constant solution?",
+              "correct": 1,
+              "options": [
+                "1",
+                "3",
+                "4"
+              ],
+              "type": "concept"
+            },
+            {
+              "id": "limit",
+              "kind": "choice",
+              "prompt": "From y(0) = 0.5 and a positive r, what is the long-term limit?",
+              "correct": 2,
+              "options": [
+                "0",
+                "0.5",
+                "3"
+              ],
+              "type": "concept"
+            },
+            {
+              "id": "zero",
+              "kind": "choice",
+              "prompt": "What happens from the exact starting value zero?",
+              "correct": 0,
+              "options": [
+                "It stays zero.",
+                "It approaches 3.",
+                "It oscillates."
+              ],
+              "type": "concept"
+            },
+            {
+              "id": "slope-rate",
+              "kind": "number",
+              "prompt": "For y = 1.5 and r = {r}, what is the initial slope?",
+              "answer": "0.75*r",
+              "tol": {
+                "abs": 0.0001
+              },
+              "params": {
+                "r": {
+                  "int": [
+                    1,
+                    4
+                  ]
+                }
+              },
+              "type": "computation"
+            },
+            {
+              "id": "over",
+              "kind": "number",
+              "prompt": "For y = 6 and r = {r}, compute y′.",
+              "answer": "-6*r",
+              "tol": {
+                "abs": 0.0001
+              },
+              "params": {
+                "r": {
+                  "int": [
+                    1,
+                    3
+                  ]
+                }
+              },
+              "type": "computation"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

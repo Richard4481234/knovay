@@ -1,0 +1,352 @@
+{
+  "product": "calculo",
+  "name": "Differential Equations",
+  "subtitle": "Calculo",
+  "parent": "Knovay",
+  "tagline": "Will these two curves ever meet?",
+  "path": "/calculo/differential-equations/",
+  "stage": "Public beta",
+  "note": "Approximations are marked ≈. Check the stated interval before extending a solution.",
+  "intro": "One population grows and the other shrinks. Both approach the same limit. Can they ever reach it in finite time?",
+  "pages": {
+    "visibility": "public",
+    "feature": {
+      "explorer": "direction-fields",
+      "image": "growth.svg",
+      "alt": "Two logistic solutions start at 3 and 0.5. Both approach 2 from opposite sides.",
+      "label": "Try the direction field"
+    },
+    "subject": "differential-equations",
+    "about": "Differential equations",
+    "styles": [
+      "assets/kv/la/la.css",
+      "assets/kv/calc3d/calc3d.css",
+      "assets/kv/ode/ode.css"
+    ],
+    "facts": [
+      "{explorers} interactive explorers",
+      "{lessons} guided activities",
+      "Progress stays in this browser"
+    ],
+    "allIntro": "Start with the picture or jump straight to an equation.",
+    "lessonWord": "activity",
+    "lessonSims": [
+      "odegrowth",
+      "odesteps",
+      "oderecovery"
+    ],
+    "hubModule": "assets/kv/ode/pathway.js",
+    "activityModule": "assets/kv/ode/activity.js",
+    "pathwayIntro": "Each step builds on the last. Stop at steps 1, 4 and 8 to test your predictions and check your understanding.",
+    "thumbs": "assets/kv/thumbs/calculo-ode/",
+    "course": "differential-equations",
+    "panel": {
+      "kind": "Ordinary differential equations",
+      "intro": "Start with a slope field, compare numerical methods and explore how damping changes the motion of a spring.",
+      "parentKind": "Single-variable calculus",
+      "icon": "assets/kv/thumbs/calculo-ode/icon.svg",
+      "examples": [
+        "direction-fields",
+        "numerical-methods",
+        "systems-phase-portraits"
+      ]
+    },
+    "numbersNote": "A plotted curve shows a finite window. In the numerical methods explorer, halve the step size and compare the error with the exact solution. A small error at one point does not establish accuracy on the whole interval.",
+    "reviewStatus": "Automated checks compare selected results against independent calculations. They cannot cover every input. Include your equation and initial conditions when reporting a problem."
+  },
+  "explorers": [
+    {
+      "slug": "direction-fields",
+      "title": "Direction fields and solution curves",
+      "section": "First-order equations",
+      "level": "Introductory",
+      "description": "Compare two initial conditions and find out when a slope field allows more than one solution.",
+      "lede": "Drag either point to see how the same equation can produce different curves.",
+      "keywords": [
+        "ordinary differential equations",
+        "ODE",
+        "ODEs",
+        "diff eq",
+        "slope fields",
+        "initial value problem",
+        "IVP",
+        "uniqueness",
+        "equilibria",
+        "logistic growth"
+      ],
+      "script": "assets/kv/ode/explorer.js",
+      "group": "First-order equations",
+      "flagship": true,
+      "related": [
+        "calculo/slope-fields"
+      ]
+    },
+    {
+      "slug": "first-order-equations",
+      "title": "First-order equations",
+      "section": "First-order equations",
+      "level": "Intermediate",
+      "description": "Solve separable and linear equations, preserve equilibrium solutions and check a formula against both the equation and its starting value.",
+      "lede": "Choose a model, change its parameters and test a proposed solution.",
+      "keywords": [
+        "ordinary differential equations",
+        "ODE",
+        "ODEs",
+        "diff eq",
+        "separation of variables",
+        "separable",
+        "integrating factor",
+        "linear ODE",
+        "exponential growth",
+        "initial condition"
+      ],
+      "script": "assets/kv/ode/explorer.js",
+      "group": "First-order equations"
+    },
+    {
+      "slug": "exact-equations",
+      "title": "Exact differential equations",
+      "section": "First-order equations",
+      "level": "Intermediate",
+      "description": "Construct a potential, follow a level curve and see how a missing point can change the answer.",
+      "lede": "Move the point along a curve. Which quantity stays constant, and where is it defined?",
+      "keywords": [
+        "ordinary differential equations",
+        "ODE",
+        "ODEs",
+        "diff eq",
+        "potential function",
+        "mixed partials",
+        "integrating factor",
+        "punctured plane",
+        "circulation",
+        "exactness"
+      ],
+      "script": "assets/kv/ode/explorer.js",
+      "group": "First-order equations"
+    },
+    {
+      "slug": "numerical-methods",
+      "title": "Numerical ODE methods",
+      "section": "Approximation and motion",
+      "level": "Intermediate",
+      "description": "Compare Euler, improved Euler and RK4 with exact solutions. Measure one-step error, accumulated error and numerical stability.",
+      "lede": "Change the step size and see when a decaying solution starts to grow on the computer.",
+      "keywords": [
+        "ordinary differential equations",
+        "ODE",
+        "ODEs",
+        "diff eq",
+        "Euler's method",
+        "Heun",
+        "Runge Kutta",
+        "RK4",
+        "improved Euler",
+        "step size",
+        "stability"
+      ],
+      "script": "assets/kv/ode/explorer.js",
+      "group": "Approximation and motion"
+    },
+    {
+      "slug": "second-order-equations",
+      "title": "Second-order equations",
+      "section": "Approximation and motion",
+      "level": "Intermediate",
+      "description": "Explore constant-coefficient equations, characteristic roots, free and forced vibrations, damping and resonance.",
+      "lede": "Set a mass in motion. Follow its position and velocity as you change the damping or drive frequency.",
+      "keywords": [
+        "ordinary differential equations",
+        "ODE",
+        "ODEs",
+        "diff eq",
+        "damped oscillator",
+        "resonance",
+        "characteristic equation",
+        "spring",
+        "forced vibrations",
+        "repeated roots"
+      ],
+      "script": "assets/kv/ode/explorer.js",
+      "group": "Approximation and motion"
+    },
+    {
+      "slug": "series-solutions",
+      "title": "Series solutions",
+      "section": "Approximation and motion",
+      "level": "Advanced",
+      "description": "Build a polynomial one coefficient at a time and discover where a series stops representing the solution.",
+      "lede": "Change the expansion center or add terms. How far from the center does the polynomial follow the solution?",
+      "keywords": [
+        "ordinary differential equations",
+        "ODE",
+        "ODEs",
+        "diff eq",
+        "power series",
+        "Taylor series",
+        "radius of convergence",
+        "recurrence",
+        "ordinary point"
+      ],
+      "script": "assets/kv/ode/explorer.js",
+      "group": "Approximation and motion"
+    },
+    {
+      "slug": "laplace-transforms",
+      "title": "Laplace transforms",
+      "section": "Transforms and systems",
+      "level": "Advanced",
+      "description": "Transform a signal, invert a rational expression or solve an initial-value problem. Explore which integrals converge.",
+      "lede": "Explore how the weight e^(−st) changes a signal’s signed area and which values of s give a finite transform.",
+      "keywords": [
+        "ordinary differential equations",
+        "ODE",
+        "ODEs",
+        "diff eq",
+        "inverse Laplace transform",
+        "partial fractions",
+        "region of convergence",
+        "initial value problem",
+        "IVP"
+      ],
+      "script": "assets/kv/ode/explorer.js",
+      "group": "Transforms and systems"
+    },
+    {
+      "slug": "systems-phase-portraits",
+      "title": "Systems and phase portraits",
+      "section": "Transforms and systems",
+      "level": "Advanced",
+      "description": "Change a matrix and trace its flow. Find invariant directions, nullclines, lines of equilibria and the stability of the origin.",
+      "lede": "Where will the point go? Change the starting point or the matrix and follow both coordinates through time.",
+      "keywords": [
+        "ordinary differential equations",
+        "ODE",
+        "ODEs",
+        "diff eq",
+        "phase plane",
+        "phase portrait",
+        "linear systems",
+        "eigenvalues",
+        "equilibrium",
+        "saddle",
+        "spiral",
+        "nullclines",
+        "stability"
+      ],
+      "script": "assets/kv/ode/explorer.js",
+      "flagship": true,
+      "group": "Transforms and systems",
+      "related": [
+        "linear-algebra/eigenvalues-eigenvectors"
+      ]
+    }
+  ],
+  "pathway": [
+    {
+      "explorer": "direction-fields",
+      "title": "Read a field of slopes",
+      "prerequisites": [
+        "Know how to read a slope."
+      ],
+      "objectives": [
+        "Predict growth and locate equilibria.",
+        "Recognize when initial data allow more than one solution."
+      ],
+      "lesson": "predict-the-future"
+    },
+    {
+      "explorer": "first-order-equations",
+      "title": "Test a proposed solution",
+      "prerequisites": [
+        "Know the derivative of an exponential."
+      ],
+      "objectives": [
+        "Use separation or an integrating factor.",
+        "Check the equation, starting value and interval."
+      ]
+    },
+    {
+      "explorer": "exact-equations",
+      "title": "Recover a potential",
+      "prerequisites": [
+        "Review partial derivatives and level curves."
+      ],
+      "objectives": [
+        "Test local exactness.",
+        "Use a loop to rule out a global potential."
+      ]
+    },
+    {
+      "explorer": "numerical-methods",
+      "title": "Choose a numerical step",
+      "prerequisites": [
+        "Read the slope at a point and an absolute error."
+      ],
+      "objectives": [
+        "Compare Euler, improved Euler and RK4.",
+        "Separate stability from accuracy."
+      ],
+      "lesson": "why-smaller-steps-matter"
+    },
+    {
+      "explorer": "second-order-equations",
+      "title": "Follow a spring",
+      "prerequisites": [
+        "Know how to solve a quadratic equation."
+      ],
+      "objectives": [
+        "Predict motion from characteristic roots.",
+        "Compare forced, resonant and damped motion."
+      ]
+    },
+    {
+      "explorer": "series-solutions",
+      "title": "Build a local polynomial",
+      "prerequisites": [
+        "Review power series and derivatives."
+      ],
+      "objectives": [
+        "Find coefficients by matching powers.",
+        "Distinguish a finite approximation from a convergence result."
+      ]
+    },
+    {
+      "explorer": "laplace-transforms",
+      "title": "Transform an initial-value problem",
+      "prerequisites": [
+        "Review improper integrals and partial fractions."
+      ],
+      "objectives": [
+        "Use initial values in derivative rules.",
+        "Locate the region where a transform converges."
+      ]
+    },
+    {
+      "explorer": "systems-phase-portraits",
+      "title": "Decide whether a system recovers",
+      "prerequisites": [
+        "Review two by two matrices and eigenvalues."
+      ],
+      "objectives": [
+        "Read invariant directions and nullclines.",
+        "Classify the origin even for a repeated or zero eigenvalue."
+      ],
+      "lesson": "will-the-system-recover"
+    }
+  ],
+  "groups": [
+    {
+      "name": "First-order equations",
+      "blurb": "Read a slope field, check an initial value and recover a potential."
+    },
+    {
+      "name": "Approximation and motion",
+      "blurb": "Measure step error, vary damping and build a power series."
+    },
+    {
+      "name": "Transforms and systems",
+      "blurb": "Study a signal in the transform domain or follow a trajectory in the phase plane."
+    }
+  ]
+}

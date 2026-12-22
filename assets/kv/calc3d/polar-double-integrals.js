@@ -27,12 +27,14 @@ const form = boundsForm($('#c3-bounds'), { order: ORDER, bounds, onChange: (spec
 const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { res = st.cancelled || st.failed ? {} : by; regionNotes(res.chk); readouts(); runCheck(); } });
 
 function recompute(byLearner) {
+  if ($('#c3-f').getAttribute('aria-invalid') === 'true') { jobs.invalid(); return; }
   lastByLearner = byLearner;
   if (!F) return;
   const p = parseRegion({ system: 'polar', order: ORDER, bounds });
   form.mark(p.error ? p.field : null);
   setText($('#c3-r-msg'), p.error || '');
   region = p.error ? null : p.region; res = {};
+  if (!region) jobs.invalid();
   setText($('#c3-r-notes'), region ? 'Checking the region…' : '');   // the check runs with the integrals, off the page
   readouts();
   if (region) {
@@ -150,7 +152,7 @@ function describe() {
 $('#c3-grid').addEventListener('change', () => { G = +$('#c3-grid').value; cellOptions(); drawMaps(); writeHash({ f: $('#c3-f').value, b: JSON.stringify(bounds), g: G, c: cell }); });
 for (const [id, i] of [['#c3-ring', 0], ['#c3-wedge', 1]]) $(id).addEventListener('change', () => { cell[i] = +$(id).value; cellText(); drawMaps(); announce($('#c3-cell').textContent); writeHash({ f: $('#c3-f').value, b: JSON.stringify(bounds), g: G, c: cell }); });
 chips($('#c3-presets'), PRESETS, (p) => { preset = p; fromPreset = true; bounds = JSON.parse(JSON.stringify(p.b)); form.set({ order: ORDER, bounds }); input.set(p.f, false); announce(`${p.name}. ${p.note}`); });
-const input = expressionInput($('#c3-f'), { variables: VARS, msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (H, { byLearner }) => { F = H; f = S.compileFloat(H); if (byLearner) fromPreset = false; recompute(byLearner); } });
+const input = expressionInput($('#c3-f'), { onInvalid: () => { jobs.invalid(); }, variables: VARS, msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (H, { byLearner }) => { F = H; f = S.compileFloat(H); if (byLearner) fromPreset = false; recompute(byLearner); } });
 linkButton($('#c3-link'), $('#c3-link-status'));
 
 // ---------------------------------------------------------------- investigations

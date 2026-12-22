@@ -6,7 +6,7 @@ const WIDTHS = [320, 360, 390, 430, 768, 1024, 1440, 1920];
 const PAGES = ['/', '/explore/', '/subjects/', '/subjects/mechanics/', '/about/', '/about/technology/'];
 
 test.describe('header', () => {
-  test('the Labs menu opens, lists the six labs, closes on Escape and returns focus', async ({ page }, info) => {
+  test('the Labs menu opens, lists all six products and both Calculo labs, closes on Escape and returns focus', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'the menu is a dropdown on desktop; on small screens the labs are listed in the open menu');
     await page.goto('/');
     const btn = page.locator('.kv-labsmenu-btn');
@@ -14,8 +14,8 @@ test.describe('header', () => {
     await btn.focus(); await page.keyboard.press('Enter');
     await expect(btn).toHaveAttribute('aria-expanded', 'true');
     const list = page.locator('#kv-labs-list');
-    await expect(list.getByRole('link')).toHaveCount(6);   // GeoProof, Physica, Calculo, Linearia, UIL Practice, Math Games
-    for (const n of ['GeoProof', 'Physica', 'Calculo', 'UIL Practice', 'Math Games']) await expect(list).toContainText(n);
+    await expect(list.getByRole('link')).toHaveCount(8);
+    for (const n of ['GeoProof', 'Physica', 'Calculo', 'Calculo 3D', 'Differential Equations', 'UIL Practice', 'Math Games']) await expect(list).toContainText(n);
     await page.keyboard.press('Tab');
     await expect(list.getByRole('link').first()).toBeFocused();
     await page.keyboard.press('Escape');
@@ -37,7 +37,7 @@ test.describe('header', () => {
     await page.goto('/');
     await page.locator('.kv-menubtn').click();
     const nav = page.locator('#kv-nav');
-    for (const n of ['Explore', 'Subjects', 'Guided paths', 'Teachers', 'About', 'GeoProof', 'Physica', 'Calculo', 'UIL Practice', 'Math Games']) await expect(nav.getByRole('link', { name: new RegExp(n) }).first()).toBeVisible();
+    for (const n of ['Explore', 'Subjects', 'Guided paths', 'Teachers', 'About', 'GeoProof', 'Physica', 'Calculo', 'Calculo 3D', 'Differential Equations', 'UIL Practice', 'Math Games']) await expect(nav.getByRole('link', { name: new RegExp(n) }).first()).toBeVisible();
     if (page.viewportSize().width <= 520) await expect(nav.getByRole('link', { name: 'Settings' })).toBeVisible();
   });
 

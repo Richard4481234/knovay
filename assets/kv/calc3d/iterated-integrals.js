@@ -88,6 +88,7 @@ function weakestRegion(list) {
   return { how, sampled };
 }
 async function recompute(byLearner) {
+  if ($('#c3-f').getAttribute('aria-invalid') === 'true') { jobs.invalid(); return; }
   lastByLearner = byLearner; shown++;   // a completion still on its way is for older inputs
   if (!F) return;
   const msgs = [];
@@ -114,7 +115,7 @@ async function recompute(byLearner) {
       items.push({ key: `a${o}:${i}`, spec: { system: 'cartesian2', order: ORDERS[o], bounds: b }, f: '1', opts: { tol: 1e-10, boundBudget: 4000 } });
     });
   }
-  if (items.length) jobs.run(items);
+  if (items.length && !msgs.length) jobs.run(items); else jobs.invalid();
   drawMap(); await nextTask(); slice(); await nextTask(); await draw3d();   // 3C.1: three tasks, not one
   writeHash({ f: $('#c3-f').value, o: ord, yx: JSON.stringify(pieces.yx), xy: JSON.stringify(pieces.xy), k: sliceK });
   runCheck();
@@ -318,7 +319,7 @@ chips($('#c3-presets'), PRESETS, (p) => {
   announce(`${p.name}. ${p.note}`);
 });
 renderPieces();
-const input = expressionInput($('#c3-f'), { variables: ['x', 'y'], msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G, { byLearner }) => {
+const input = expressionInput($('#c3-f'), { onInvalid: () => { shown++; jobs.invalid(); }, variables: ['x', 'y'], msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G, { byLearner }) => {
   F = G; f = S.compileFloat(G);
   const pp = P.fromSym(G.expr, { x: P.Poly.variable(['x', 'y'], 'x'), y: P.Poly.variable(['x', 'y'], 'y') }, ['x', 'y']); fPoly = pp.poly || null;
   if (byLearner) fromPreset = false;

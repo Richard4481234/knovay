@@ -35,12 +35,14 @@ function onBounds(spec, { byLearner }) { bounds = spec.bounds; if (byLearner) { 
 const jobs = integrals({ status: $('#c3-status'), cancel: $('#c3-cancel'), onDone: (by, st) => { res = st.cancelled || st.failed ? {} : by; regionNotes(res.chk); readouts(); runCheck(); } });
 
 function recompute(byLearner) {
+  if ($('#c3-f').getAttribute('aria-invalid') === 'true') { jobs.invalid(); return; }
   lastByLearner = byLearner;
   if (!F) return;
   const p = parseRegion({ system: 'cartesian3', order: orderOf(ord), bounds });
   form.mark(p.error ? p.field : null);
   setText($('#c3-r-msg'), p.error || '');
   region = p.error ? null : p.region; res = {};
+  if (!region) jobs.invalid();
   setText($('#c3-r-notes'), region ? 'Checking the region…' : '');   // the check runs with the integrals, off the page
   readouts();
   const items = [];
@@ -50,7 +52,7 @@ function recompute(byLearner) {
     items.push({ key: 'V', spec: { system: 'cartesian3', order: orderOf(ord), bounds }, f: '1', opts: { tol: 1e-8, boundBudget: 6000 } });
   }
   if (preset && fromPreset) for (const o of Object.keys(preset.orders)) if (o !== ord) items.push({ key: `o:${o}`, spec: { system: 'cartesian3', order: orderOf(o), bounds: preset.orders[o] }, f: $('#c3-f').value, opts: { tol: 1e-8 } });
-  if (items.length) jobs.run(items);
+  if (region && items.length) jobs.run(items);
   $('#c3-orders-box').hidden = !(preset && fromPreset && Object.keys(preset.orders).length > 1);
   draw(); slice();
   writeHash({ f: $('#c3-f').value, o: ord, b: JSON.stringify(bounds), k: sliceK });
@@ -157,7 +159,7 @@ chips($('#c3-presets'), PRESETS, (p) => {
   form = boundsForm($('#c3-bounds'), { order: orderOf(ord), bounds, onChange: onBounds });
   input.set(p.f, false); announce(`${p.name}. ${p.note}`);
 });
-const input = expressionInput($('#c3-f'), { variables: VARS, msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G, { byLearner }) => {
+const input = expressionInput($('#c3-f'), { onInvalid: () => { jobs.invalid(); }, variables: VARS, msg: $('#c3-f-msg'), readAs: $('#c3-f-read'), onChange: (G, { byLearner }) => {
   F = G; const pp = P.fromSym(G.expr, { x: P.Poly.variable(VARS, 'x'), y: P.Poly.variable(VARS, 'y'), z: P.Poly.variable(VARS, 'z') }, VARS); fPoly = pp.poly || null;
   if (byLearner) fromPreset = false;
   recompute(byLearner);

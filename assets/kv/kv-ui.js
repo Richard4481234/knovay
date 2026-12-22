@@ -1,3 +1,13 @@
+if (typeof window !== 'undefined' && window.parent !== window && new URLSearchParams(window.location.search).get('study') === '1') {
+  document.documentElement.classList.add('ks-embedded');
+  document.addEventListener('click', function (event) {
+    const link = event.target.closest('a[href]');
+    if (link && /^https?:$/.test(link.protocol) && (link.origin !== location.origin || link.pathname !== location.pathname)) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+  }, true);
+}
 /* Knovay shared UI: header menu, color theme toggle, and site-wide search
    (a search palette opened from the header, "/" or Ctrl/Cmd+K, and inline search-as-you-type fields).
    Needs kv-search.js. The registry is fetched only when someone starts searching. */

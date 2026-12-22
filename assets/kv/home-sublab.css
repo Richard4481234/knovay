@@ -1,7 +1,8 @@
 /* Inlined into the home page only when a lab inside a product is published (tools/build.mjs). */
 /* Milestone 3B.1: a lab inside a product (Calculo 3D, part of Calculo) has its own card right after its product's, in a
-   deeper shade of the product's colour, with what it covers and its stage above its name. */
-.kv-labpanel--sub { --lp: #075A43; }
+   violet accent, with what it covers and its stage above its name. */
+.kv-labpanel--sub { --lp: #6642AF; }
+.kv-labpanel--sub[data-lab="calculo-ode"] { --lp: #08684f; }
 .kv-labpanel-kind { margin: 0 0 2px !important; font-size: var(--kv-fs-sm); font-weight: 600; opacity: .92; }
 .kv-labpanel-stage { display: inline-block; margin-left: 6px; padding: 0 7px; border: 1px solid var(--lp-line); border-radius: 999px; font-size: .8125rem; font-weight: 700; line-height: 1.5; background: rgba(255, 255, 255, .12); }
 @media (max-width: 560px) {

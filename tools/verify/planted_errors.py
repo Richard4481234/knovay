@@ -67,15 +67,22 @@ def plant_2c(d):
 
 
 def main():
+    if sys.platform == 'win32' and not sys.stdout.isatty() and hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8')
     which, src = sys.argv[1], sys.argv[2]
-    data = json.load(open(src))
+    with open(src, encoding='utf-8') as source:
+        data = json.load(source)
     altered = copy.deepcopy(data)
     planted = (plant_2d if which == '2d' else plant_2c)(altered)
     checker = os.path.join(HERE, 'la2d_check.py' if which == '2d' else 'la2c_check.py')
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, 'planted.json')
-        json.dump(altered, open(path, 'w'))
-        run = subprocess.run([sys.executable, '-I', checker, path], capture_output=True, text=True)
+        with open(path, 'w', encoding='utf-8') as target:
+            json.dump(altered, target)
+        # Isolated Python ignores PYTHONUTF8. Agree on the pipe encoding even on
+        # Windows systems where a redirected child uses a legacy code page.
+        run = subprocess.run([sys.executable, '-I', '-X', 'utf8', checker, path],
+                             capture_output=True, encoding='utf-8')
     out = run.stdout + run.stderr
     fails = [line for line in out.splitlines() if line.startswith('FAIL')]
     missed = []

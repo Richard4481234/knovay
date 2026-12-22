@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Knovay testing dashboard — everything outstanding from 3C and 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --bg:#fbfaf8; --ink:#1b1a18; --dim:#5d5a54; --line:#dcd7cf; --card:#fff;
+  --pass:#1b6b3a; --fail:#a02020; --invalid:#8a5a00; --untested:#5d5a54; --skipped:#6b6b6b;
+  --accent:#1f4f8f;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#17161a; --ink:#ece9e4; --dim:#a9a49c; --line:#38353d; --card:#1f1e23;
+         --pass:#6fcf97; --fail:#ff8e8e; --invalid:#e8b65a; --untested:#a9a49c; --skipped:#9a9a9a; --accent:#8ab4f8; }
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 16px 96px;background:var(--bg);color:var(--ink);
+  font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:26px;line-height:1.25;margin:24px 0 6px}
+h2{font-size:21px;margin:36px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:20px 0 6px}
+p,li{max-width:70ch}
+.lede{color:var(--dim)}
+a{color:var(--accent)}
+code{font-family:ui-monospace,monospace;font-size:.9em}
+
+button{font:inherit;padding:11px 16px;min-height:44px;border-radius:9px;border:1px solid var(--accent);
+  background:var(--accent);color:#fff;cursor:pointer}
+button.secondary{background:transparent;color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+button.tiny{min-height:36px;padding:5px 10px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th[scope=row]{white-space:nowrap}
+thead th{background:var(--card)}
+.wide{overflow-x:auto}
+
+.state{font-weight:600;white-space:nowrap}
+.measurement-note{display:inline-block;max-width:22ch;white-space:normal;font-weight:600;color:var(--invalid)}
+.state.passed{color:var(--pass)} .state.failed{color:var(--fail)} .state.invalid{color:var(--invalid)}
+.state.untested{color:var(--untested)} .state.skipped{color:var(--skipped)}
+
+.tally{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;padding:0;list-style:none}
+.tally li{border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:var(--card);min-width:104px}
+.tally b{display:block;font-size:22px}
+.tally span{font-size:13px;color:var(--dim)}
+
+fieldset.q{border:1px solid var(--line);border-radius:9px;margin:0 0 10px;padding:10px 12px;background:var(--card)}
+/* A legend sits on the fieldset's top border, so a long one that wraps is cut through by it and spills outside
+   the box. Floating it takes it out of that slot and lays it out as an ordinary block, which every question here
+   needs: most of them are a sentence, not a word. */
+fieldset.q legend{float:left;width:100%;padding:0;margin:0 0 8px;font-size:15px}
+fieldset.q legend + *{clear:both}
+fieldset.q label{display:inline-flex;align-items:center;gap:6px;margin-right:14px;min-height:44px}
+fieldset.q .note{display:flex;gap:8px;align-items:center;width:100%;margin-top:4px}
+fieldset.q .note input{flex:1}
+input[type=text]{font:16px/1.4 inherit;padding:9px;border:1px solid var(--line);border-radius:8px;
+  background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+textarea{font-family:ui-monospace,monospace;font-size:12px;width:100%;min-height:220px;padding:10px;
+  border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+
+details{border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:8px 0;background:var(--card)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.working{font-size:14px;white-space:pre-wrap;color:var(--dim);margin:6px 0 0}
+
+.note-box{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;
+  padding:10px 14px;margin:14px 0;background:var(--card)}
+.warn{border-left-color:var(--invalid)}
+
+#frame-box{margin:12px 0}
+#frame{width:100%;height:280px;border:1px solid var(--line);border-radius:8px;background:#fff}
+body.checking #frame-box.running{position:fixed;left:8px;right:8px;bottom:8px;z-index:50;margin:0;
+  background:var(--bg);border-radius:8px;padding:4px}
+body.checking #frame-box.running #frame{height:170px}
+.kv-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:420px){
+  fieldset.q label{margin-right:8px}
+  table{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Knovay testing dashboard</h1>
+<p class="lede">Everything still outstanding from Milestones 3C and 3D, in one place. It remembers what you have
+already answered, and “Run what is outstanding” retries missing, invalid or failed benchmarks, including selected Canvas checks.</p>
+
+<div class="note-box">
+<p><b>Nothing here is sent anywhere.</b> Every answer stays in this browser until you export it and send it to me
+yourself. Nothing is written to any database.</p>
+</div>
+
+<p id="save-warning" role="alert" class="note-box warn" hidden></p>
+<h2>1. This device</h2>
+<p class="lede">Recorded with the results, so the measurements can be read in context.</p>
+<div class="wide"><table><tbody id="device"></tbody></table></div>
+<p id="no-webgl" hidden class="note-box warn">This browser has no WebGL, so Calculo 3D will use its simpler Canvas
+drawing throughout. That is a supported path and worth measuring, but the frame rates below are not what a device
+with working 3D graphics would show.</p>
+
+<h2>2. Where things stand</h2>
+<ul class="tally" id="tally"></ul>
+<p id="stand" class="lede"></p>
+
+<h2>3. Automatic benchmarks</h2>
+<p class="lede">Each page is opened in the frame below and measured: how long it takes to show something, how
+smoothly it turns, how long its examples take, whether it fits the screen, whether Cancel works, and whether the
+3D view recovers from a graphics reset.</p>
+<div class="note-box warn">
+<p><b>Keep this tab in front while it runs.</b> A browser stops drawing a tab that is hidden or scrolled out of
+view, and a page that is not being drawn cannot be measured. Anything measured during such a period is marked
+<span class="state invalid">invalid</span> rather than reported as a result.</p>
+</div>
+<p>Each renderer counts separately. Timing goals are 2.5 seconds for the first picture, 4 seconds for an example or rapid changes, 400 ms for median tap response, 300 ms for Cancel, 2 seconds for graphics recovery and at least 30 frames per second. An incomplete cancellation check needs a retry.</p>
+<form id="sheet" autocomplete="off">
+<p><label for="device-name"><b>What is this device?</b> For example “my iPhone 12”, “school Chromebook”,
+“Samsung tablet”.</label>
+<input type="text" id="device-name" name="device"></p>
+</form>
+<div class="row">
+  <button type="button" id="run-outstanding">Run what is outstanding</button>
+  <button type="button" id="run-all" class="secondary">Run everything again</button>
+  <button type="button" id="stop" class="secondary" hidden>Stop</button>
+</div>
+<p><label><input type="checkbox" id="with-canvas" checked> Also check the simpler Canvas drawing on the 3D pages</label></p>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="frame-box" hidden><iframe id="frame" title="The page being measured"></iframe></div>
+<div class="wide"><table id="results-table">
+  <thead><tr><th scope="col">Page</th><th scope="col">State</th><th scope="col">Drawn with</th>
+  <th scope="col">First picture</th><th scope="col">Turning</th><th scope="col">Slowest example</th>
+  <th scope="col">Fits</th><th scope="col">Cancel</th><th scope="col">Reset</th><th scope="col"></th></tr></thead>
+  <tbody id="results"></tbody>
+</table></div>
+
+<h2>4. Questions only you can answer</h2>
+<p class="lede">The automatic checks measure timing and layout. These are the things no script can judge. Leave
+anything you did not try as <b>Not tried</b> — an honest gap is more useful than a guess.</p>
+<form id="byhand" autocomplete="off"><div id="questions"></div>
+
+<h2>5. Mathematical review</h2>
+<p class="lede">Open each page, do what the first column says, and check what it shows against the second. The
+working is hidden behind “Show the working” so you can judge the page first; open it only after you have decided,
+or when something disagrees.</p>
+<div id="worksheet"></div>
+<div id="closing"></div></form>
+
+<h2>6. Screen reader</h2>
+<p class="lede">A representative pass, not a full audit. If you cannot do this, leave it untested and say so —
+it will be reported as outstanding rather than quietly dropped.</p>
+<form id="sr" autocomplete="off"><div id="sr-items"></div></form>
+
+<h2>7. Send it to me</h2>
+<p class="lede">Both exports include your answers. Save the JSON to keep the full measurement history. The plain text summarizes the current results.</p>
+<div class="row">
+  <button type="button" id="save-json">Save the JSON</button>
+  <button type="button" id="save-text" class="secondary">Save the plain text</button>
+  <button type="button" id="copy" class="secondary">Copy to the clipboard</button>
+</div>
+<p id="copied" role="status" aria-live="polite"></p>
+<label for="out" class="kv-visually-hidden">Results</label>
+<textarea id="out" readonly></textarea>
+
+</div>
+<script type="module" src="./dashboard.js"></script>
+</body>
+</html>
