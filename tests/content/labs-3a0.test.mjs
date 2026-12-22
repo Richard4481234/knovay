@@ -26,6 +26,17 @@ test('Linearia retains the 2.2 content with verified shared asset tokens and the
   const controls = `/${controlsPath}?v=${sha(controlsPath).slice(0, 10)}`;
   const page = (f) => {
     let text = read(f);
+    // Atlas only changes the platform stylesheet and primary navigation.
+    // Verify both before comparing the original Linearia page hashes below.
+    const style = 'assets/kv/atlas.css';
+    const sheet = `<link rel="stylesheet" href="/${style}?v=${sha(style).slice(0,10)}">\n`;
+    assert.equal(text.split(sheet).length, 2, f+' Atlas CSS digest');
+    const subject = '<a href="/subjects/"'+(f.startsWith('learn/')?'':' aria-current="page"')+'>Subjects</a>';
+    const lessons = '<a href="/learn/"'+(f.startsWith('learn/')?' aria-current="page"':'')+'>Learn</a>';
+    const study = '<a href="/courses/">Courses</a>';
+    const nav = '<a href="/">Home</a><a href="/explore/">Explore</a>'+lessons+'<a href="/notebook/">My notebook</a>'+subject+study;
+    assert.equal(text.split(nav).length, 2, f+' Atlas navigation');
+    text = text.replace(sheet,'').replace(nav,'<a href="/explore/">Explore</a>'+subject+study+lessons);
     // Verify the new shared controls exactly, then reverse only these additions before
     // checking the original content hashes. The historic fixtures are unchanged.
     for (const [asset,old] of [['kv.css','ac54bfb40f'],['kv-ui.js','8d193cea1c'],['kv-feedback.js','7c35caf0e8']]) {

@@ -44,9 +44,10 @@ export function studyPages(reg, year, data, shell, esc, labs = [], guided = []) 
   const panel = (label, title, body) => `<section class="ks-section"><p class="ks-tag">${esc(label)}</p><h2>${esc(title)}</h2>${body}</section>`;
   function add(slug, heading, desc, body, current, js, noindex=false) {
     const top = slug === 'study' ? '' : `<div class="kv-pagehead"><div class="kv-wrap"><p class="ks-tag"><a href="${slug.startsWith('courses/') ? '/courses/' : '/learn/'}">${slug.startsWith('courses/') ? 'All courses' : 'Learn'}</a> / Knovay</p><h1>${esc(heading)}</h1><p class="kv-lede">${esc(desc)}</p></div></div>`;
-    let html = shell({reg, year, title:heading + ' | Knovay', description:desc, canonical:'https://knovay.com/'+slug+'/', current, noindex,
+    let html = shell({reg, year, title:heading + ' | Knovay', description:desc, canonical:'https://knovay.com/'+slug+'/', current:slug==='notebook'?'notebook':current, noindex,
       body:top + `<div class="ks ${slug === 'study' ? 'ks-wide' : 'kv-wrap'}" data-ks="${slug}">${body}</div>`,
-      styles:['assets/kv/study.css', ...(slug==='teachers'?['assets/kv/projectile-class.css']:[])], modules:js ? ['assets/kv/'+js+'.js'] : []});
+      styles:['assets/kv/study.css', ...(slug==='teachers'?['assets/kv/projectile-class.css']:[])],
+      scripts:slug==='study' ? ['assets/kv/atlas-pair.js'] : [], modules:js ? ['assets/kv/'+js+'.js'] : []});
     if (slug === 'study') {
       // Only this page embeds other labs. No user-supplied frame URLs.
       html = html.replace("frame-src 'none'", "frame-src 'self' https://geoproof.knovay.com https://physica.knovay.com https://calculo.knovay.com");
@@ -101,7 +102,8 @@ export function studyPages(reg, year, data, shell, esc, labs = [], guided = []) 
   add('study','Study a simulation','Investigate a question, compare two experiments and keep a private notebook using Knovay’s interactive mathematics and physics simulations.',
     `<div id="ks-app"><h1>Study a simulation</h1><p>Choose a simulation from <a href="/courses/">Courses</a> or <a href="/explore/">Explore</a>.</p><noscript>Turn on JavaScript to use the study tools.</noscript></div>${json(data)}`,'learn','study',true);
   add('notebook','My notebook','Revisit saved experiments, your first answers and the next idea to try. These records stay in this browser on this device.',
-    `<div id="ks-app"></div><noscript>Turn on JavaScript to read local notes.</noscript>${json(data.map(({id,title,subject,activity,next}) => ({id,title,subject,check:!!activity,next})))}`,'learn','study',true);
+    `<div id="ks-app"></div><noscript>Turn on JavaScript to read local notes.</noscript>${json(data.map(({id,title,subject,activity,next,theme,thumbnail}) =>
+      ({id,title,subject,check:!!activity,next,theme,thumbnail,question:activity?.[0]})))}`,'learn','study',true);
   add('teachers','For teachers','Plan a five-minute warm-up, print a worksheet or set a challenge. Students can open the activity without an account.',
     `<div class="ks-noprint"><a href="/classroom/">Browse 20 classroom experiments</a></div><div id="ks-teacher"></div><noscript>Turn on JavaScript to customize a worksheet.</noscript>${json(data.map(({id,title,subject,prompt,activity,theme})=>({id,title,subject,prompt,activity,theme})))}
     <div class="ks-noprint">${panel('Ready to teach','Five-minute investigations',list(short))}<p><a href="/courses/">Browse by course</a> · <a href="/#teachers">More classroom tools</a> · <a href="/learn/">Full guided lessons</a></p></div>`,'teachers','teachers');
@@ -110,6 +112,6 @@ export function studyPages(reg, year, data, shell, esc, labs = [], guided = []) 
 
 export function lessonsIntro(data,esc) {
   return `<nav class="ks-ways" aria-label="Learning options"><a href="/classroom/">20 classroom experiments</a><a href="/courses/">By course</a><a href="/notebook/">My notebook</a><a href="/#paths">Geometry paths</a><a href="/linear-algebra/#la-path-h">Linear algebra path</a><a href="/teachers/">For teachers</a></nav>
-  <section class="ks-shorts" id="shorts"><h2>Five-minute investigations</h2><p>Make a prediction, test it in the lab and try a second question.</p><div class="ks-grid">${data.filter(x=>x.activity).map(x=>`<a class="ks-unit" data-ks-theme="${x.theme}" href="/study/?lab=${x.id}&amp;mode=learn"><span><small>${esc(x.subject)}</small><b>${esc(x.activity[0])}</b></span></a>`).join('')}</div></section>
+  <section class="ks-shorts" id="shorts"><h2>Five-minute investigations</h2><p>Make a prediction, test it in the lab and try a second question.</p><div class="ks-grid">${data.filter(x=>x.activity).map(x=>`<a class="ks-unit" data-ks-theme="${x.theme}" href="/study/?lab=${x.id}&amp;mode=learn"><img alt="" loading="lazy" width="105" height="52" src="${esc(x.thumbnail)}"><span><small>${esc(x.subject)}</small><b>${esc(x.activity[0])}</b></span></a>`).join('')}</div></section>
   <h2 id="full-lessons">Full guided lessons</h2>`;
 }

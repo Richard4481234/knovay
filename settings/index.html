@@ -10,11 +10,8 @@
 <link rel="canonical" href="https://knovay.com/settings/">
 <meta name="theme-color" content="#12305A">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxMjMwNUEiLz48ZWxsaXBzZSBjeD0iMzIiIGN5PSIzMiIgcng9IjIzIiByeT0iOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTI1IDMyIDMyKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIvPjxwb2x5Z29uIHBvaW50cz0iMzIsMTkgMzQuNTUsMjkuNDUgNDUsMzIgMzQuNTUsMzQuNTUgMzIsNDUgMjkuNDUsMzQuNTUgMTksMzIgMjkuNDUsMjkuNDUiIGZpbGw9IiNGMkI2MzIiLz48L3N2Zz4=">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* Knovay settings: the home page's navy-and-gold and Source Sans 3, with a dark version so the page shows the look it sets. */
+  @font-face{font-family:"Source Sans 3";src:url("/assets/kv/fonts/source-sans-3-var.woff2") format("woff2");font-weight:200 900;font-display:swap}
   :root{
     color-scheme:light dark;
     --navy-900:#0B1F3A; --navy-800:#12305A; --navy-700:#1B3F72; --gold:#F2B632; --gold-dark:#DFA11B;
@@ -176,6 +173,50 @@
   .waiting{color:var(--text-3);font-size:15px}
   footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14.5px;color:var(--text-3)}
   footer a{color:inherit}
+  /* Settings previews its own light/dark preference immediately. */
+  :root{
+    --head:light-dark(#0b2345,#eff6ff);--text-3:light-dark(#495e77,#becde1);
+    --line:light-dark(#dce4ef,#30415c);--pick:light-dark(#174cae,#89efe6);
+    --link:var(--pick);--quiet:light-dark(#e9f1ff,#173849);
+  }
+  @media screen{
+    body{background:light-dark(#fbfcfe,#0a1324)}
+    .brand b,.band h1,.sec>h2{letter-spacing:-.04em}
+    .brand svg rect{fill:transparent}.brand svg ellipse{stroke:var(--head)}.brand svg circle{fill:#f35b26}
+    .band{
+      margin:24px auto 0;width:min(1116px,100% - 64px);padding:36px 0 40px;border-radius:18px;
+      background:linear-gradient(90deg,#05122c 35%,#05122ce0 52%,transparent 78%),
+        #05122c url("/assets/kv/atlas/planet.webp") right center/59% auto no-repeat;
+    }
+    .band p{max-width:56%;color:#edf4ff}
+    .band .ttl-gear{color:#89efe6}
+    .layout{padding-top:24px;gap:26px}
+    .sec,.sec:first-child{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:26px 30px;margin-bottom:18px}
+    .sec>h2{font-weight:675}
+    .opt,.seg,.btn{border-radius:10px}
+    .toc a.on{color:var(--pick);border-color:var(--pick)}
+  }
+  @media screen and (min-width:861px){
+    .toc ol{border:0}.toc a{border:0;margin:0 0 4px;padding:10px 14px;border-radius:10px}
+    .toc a.on,.toc a:hover{background:var(--quiet)}
+  }
+  @media screen and (max-width:860px){
+    .layout{padding-top:10px;gap:14px}
+    .band{padding:26px 0;background-size:100%,cover;background-position:center,right center}
+    .band p{max-width:70%}
+    .band{background-image:linear-gradient(90deg,#05122c 5%,#05122ce6 48%,#05122c45),url("/assets/kv/atlas/planet-small.webp")}
+    .sec,.sec:first-child{padding:20px 16px}
+  }
+  @media screen and (max-width:640px){
+    .band{width:calc(100% - 36px);margin-top:16px;background-image:linear-gradient(80deg,#05122cf5 25%,#05122c93),url("/assets/kv/atlas/planet-small.webp")}
+    .band p{max-width:none;font-size:16px}
+    .layout main{overflow-wrap:anywhere}
+    .line,.line .t,.seg.small label{min-width:0}
+    .line select{max-width:100%}
+    .seg.small{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+    .seg.small label{font-size:15px;padding:8px 2px}
+    .toc ol{justify-content:space-between;gap:8px;font-size:clamp(14px,4.1vw,17px)}
+  }
 </style>
 </head>
 <body>
@@ -207,7 +248,7 @@
 
 <div class="band"><div class="wrap">
   <h1><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true" focusable="false" class="ttl-gear"><path fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1" stroke-linejoin="round" d="M10.23 4.61 L10.43 1.52 L13.57 1.52 L13.77 4.61 L15.97 5.52 L18.31 3.48 L20.52 5.69 L18.48 8.03 L19.39 10.23 L22.48 10.43 L22.48 13.57 L19.39 13.77 L18.48 15.97 L20.52 18.31 L18.31 20.52 L15.97 18.48 L13.77 19.39 L13.57 22.48 L10.43 22.48 L10.23 19.39 L8.03 18.48 L5.69 20.52 L3.48 18.31 L5.52 15.97 L4.61 13.77 L1.52 13.57 L1.52 10.43 L4.61 10.23 L5.52 8.03 L3.48 5.69 L5.69 3.48 L8.03 5.52 Z M15.7 12 A3.7 3.7 0 1 0 8.3 12 A3.7 3.7 0 1 0 15.7 12 Z"/></svg>Settings</h1>
-  <p>How Knovay looks, your account, what each lab saved in this browser, and your UIL Practice options. Changes save as you make them.</p>
+  <p>Choose a theme and text size, manage your account, or review what each lab saved here. Preferences save automatically.</p>
 </div></div>
 
 <div class="wrap layout">

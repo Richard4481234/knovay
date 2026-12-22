@@ -188,7 +188,7 @@
       axes();
       var v = +vIn.value, a = +aIn.value, R = M.projectile(v, a, G);
       physLink.href = baseLink + '#launch=' + [v,a,0,G,'ball'].join(',');
-      $('#phys-compare').href = '/study/?lab=physica/projectile&compare=1#left=' + [v,30,0,G,'ball'].join(',') + '&right=' + [v,60,0,G,'ball'].join(',');
+      $('#phys-compare').href = '/study/?lab=physica/projectile&mode=explore&compare=1#left=' + [v,30,0,G,'ball'].join(',') + '&right=' + [v,60,0,G,'ball'].join(',');
       vOut.textContent = v + ' m/s'; aOut.textContent = a + '°';
       var d = ''; for (var k = 0; k <= 80; k++) { var p = M.projectilePoint(v, a, G, R.time * k / 80); d += (k ? 'L' : 'M') + px(p.x).toFixed(1) + ' ' + py(Math.max(0, p.y)).toFixed(1); }
       path.setAttribute('d', d);
