@@ -57,7 +57,7 @@ test.describe('resilience', () => {
     await expect(page.locator('.pxa-sw-btn')).toBeVisible();
     await expect(page.locator('.pxa-copy')).toBeVisible();
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(231, 236, 239)');   // the light theme ran
+    expect(bg).toBe('rgb(243, 246, 251)');   // the Physica light theme, --exp-bg in experiment.css
   });
 });
 

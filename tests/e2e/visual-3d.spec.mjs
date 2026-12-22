@@ -323,8 +323,15 @@ for (const [name, slug] of [['conservative-fields', 'conservative-fields'], ['gr
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(url(slug));
       await settled(page);
+      // The full-page reference includes the offscreen "Keep going" illustrations.
+      // Ask Chrome to load them before capture and fail if any image cannot decode.
+      await page.locator('main img').evaluateAll(async images => {
+        await Promise.all(images.map(img => {
+          img.loading = 'eager';
+          return img.decode();
+        }));
+      });
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(400);
       await expect(page.locator('#c3-map, .c3-figure, main').first())
         .toHaveScreenshot(`${name}-${scheme}.png`, { maxDiffPixelRatio: 0.02, animations: 'disabled' });
     });
