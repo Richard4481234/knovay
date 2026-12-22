@@ -79,6 +79,7 @@
   }
   .kv-nav [href="/explore/"] { --at-y:-20px; }
   .kv-nav [href="/learn/"] { --at-y:-40px; }
+  .kv-nav>a[href="/dashboard/"]::before { mask:url("atlas/dashboard.svg") center/20px 20px no-repeat; }
   .kv-nav [href="/notebook/"] { --at-y:-60px; }
   .kv-nav [href="/subjects/"] { --at-y:-80px; }
   .kv-nav [href="/courses/"] { --at-y:-100px; }
@@ -94,7 +95,7 @@
   .kv-header--platform [data-kv-theme]::after { content:"Appearance"; }
   .kv-header--platform .kv-tools a[href="/settings/"]::after { content:"Settings"; }
   .kv-header--platform .kv-wrap::after {
-    content:""; order:4; flex:none; height:clamp(0px,100svh - 688px,175px);
+    content:""; order:4; flex:none; height:clamp(0px,100svh - 735px,175px);
     margin:9px -15px 0; background:url("atlas/flight.webp") right bottom/cover no-repeat;
     mask-image:linear-gradient(transparent,#000 29%);
   }
@@ -103,7 +104,7 @@
     .kv-header--platform .kv-nav { gap:0; margin-bottom:8px; }
     .kv-header--platform .kv-wrap { padding-top:16px; }
     .kv-header--platform .kv-brand { margin-bottom:16px; }
-    .kv-header--platform .kv-wrap::after { height:clamp(0px,100svh - 605px,145px); }
+    .kv-header--platform .kv-wrap::after { height:clamp(0px,100svh - 650px,145px); }
   }
   .kv-section .kv-split { min-width:0; }
 }

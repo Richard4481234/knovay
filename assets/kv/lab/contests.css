@@ -1,0 +1,30 @@
+/* Embedded for the offline contest pages. Keep printouts and test questions in their native typeface. */
+@media screen {
+  :root { --bg:light-dark(#fbfcfe,#0a1324);--ink:light-dark(#0b2345,#eff6ff);--soft:light-dark(#465e7c,#bed0e5);--rule:light-dark(#cedced,#324a69);--tint:light-dark(#edf4ff,#142946); }
+  body .contests { background:#0b2345; }
+  body .contests a { color:#d0dff1; }
+  body .contests a:is(:hover,[aria-current]) { color:white; }
+  body .band.head { background:light-dark(#ffefd7,#142946) radial-gradient(#a766161a 1px,transparent 1px) 0 0/21px 21px; color:var(--ink); border-bottom:1px solid var(--rule); padding-block:clamp(22px,3vw,43px); }
+  body .band.head :is(h1,.score td,.hfind input),body .contest h2,body .tab { font-family:"Segoe UI","Public Sans",sans-serif; letter-spacing:-.032em; font-weight:675; }
+  body .band.head h1 { font-size:clamp(31px,3.6vw,52px); line-height:1.13; }
+  body .band.head .aw-return { display:inline-flex; align-items:center; min-height:36px; margin-bottom:7px; color:light-dark(#814006,#ffcb83); font:650 16px/1.4 "Segoe UI",sans-serif; text-decoration:none; }
+  body .band.head .aw-return:hover { text-decoration:underline; }
+  body .band.head a:not(.aw-return) { color:inherit; }
+  body .band.head .score { border:1px solid #c5d4ea; border-collapse:separate; border-spacing:0; overflow:hidden; border-radius:12px; }
+  body .band.head .score :is(td,th) { border:0; color:#0b2345; background:#fff; padding:7px 10px; }
+  body .band.head .score th { background:#eaf2ff; }
+  body .band.head .hfind input { font-size:17px; font-weight:440; letter-spacing:0; border:1px solid #8b9eb8; }
+  body .band.head .hfind button { background:#174cae; border-color:#174cae; }
+  body .band.head :focus-visible { outline:3px solid light-dark(#174cae,#ffcb83); outline-offset:3px; }
+  body main.band .contest { border:1px solid var(--rule); border-radius:15px; background:light-dark(white,#12223a); padding:18px; }
+  body main.band .contest:hover { border-color:light-dark(#174cae,#9cc7ff); }
+  body main.band .contest h2 { font-size:1.32rem; line-height:1.15; }
+  body main.band .contest .btn { border-radius:9px; }
+  body main.band :is(.sp b,.byr,h2) { font-family:"Segoe UI","Public Sans",sans-serif; letter-spacing:-.025em; font-weight:660; }
+  body main.band .sp:not(.mock) { border:1px solid var(--rule); border-radius:12px; }
+  body main.band .sp:not(.mock):hover { border-color:light-dark(#174cae,#9cc7ff); }
+  body main.band .panel { border-radius:14px; }
+  body .tabs,body .tabs .tab { border-color:var(--rule); }
+  body .tabs .tab { font-size:clamp(17px,2.2vw,24px); }
+  body .tabs .tab[aria-selected=true] { border-bottom-color:var(--bg); box-shadow:inset 0 4px 0 #e89312; }
+}

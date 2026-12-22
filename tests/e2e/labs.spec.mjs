@@ -57,7 +57,12 @@ test.describe('resilience', () => {
     await expect(page.locator('.pxa-sw-btn')).toBeVisible();
     await expect(page.locator('.pxa-copy')).toBeVisible();
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(bg).toBe('rgb(243, 246, 251)');   // the Physica light theme, --exp-bg in experiment.css
+    // CI also runs against Physica main when the matching branch is absent.
+    if(await page.locator('#aw-data').count()){
+      expect(bg).toBe('rgb(251, 252, 254)'); // Atlas paper
+      await expect(page.locator('.aw-focus')).toHaveCSS('color','rgb(11, 35, 69)');
+      await expect(page.locator('.aw-focus')).toHaveCSS('background-color','rgb(255, 255, 255)');
+    }else expect(bg).toBe('rgb(243, 246, 251)'); // --exp-bg before Atlas
   });
 });
 

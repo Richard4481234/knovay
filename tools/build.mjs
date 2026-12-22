@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import { studyData, studyPages, coursePaths, lessonsIntro } from './study.mjs';
 import { atlasSections } from './atlas.mjs';
+import { attachLab } from './atlas-labs.mjs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -189,7 +190,7 @@ export function headerHTML(current) {
   });
   const nav = [
     ['home', '/', 'Home'], ['explore', '/explore/', 'Explore'], ['learn', '/learn/', 'Learn'],
-    ['notebook', '/notebook/', 'My notebook'], ['subjects', '/subjects/', 'Subjects'],
+    ['dashboard', '/dashboard/', 'Dashboard'], ['notebook', '/notebook/', 'My notebook'], ['subjects', '/subjects/', 'Subjects'],
     ['courses', '/courses/', 'Courses'], ['teachers', '/teachers/', 'Teachers']
   ];
   const link = ([k, u, n]) => `<a href="${u}"${k === current ? ' aria-current="page"' : ''}>${n}</a>`;
@@ -878,7 +879,14 @@ function main() {
   for (const [rel, html] of aboutPages(registry, year, cur)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   for (const [rel, html] of studyPages(registry, year, study, pageShell, esc, LABS.filter(isPublic), LESSONS)) if (writeIfChanged(rel, html)) out.push(rel);
   for (const [rel, html] of learnPages(registry, year, study)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
-  for (const [rel, html] of labPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
+  const nativeLabs = new Map(study.filter(i=>new URL(i.url).hostname==='knovay.com')
+    .map(i=>[new URL(i.url).pathname.slice(1)+'index.html',i]));
+  for (const [rel, html] of labPages(registry, year)) {
+    const item = nativeLabs.get(rel);
+    if (writeIfChanged(rel,item ? attachLab(html,item) : html)) out.push(rel.replace(/index\.html$/, ''));
+    nativeLabs.delete(rel);
+  }
+  if (nativeLabs.size) throw Error('Missing Atlas pages ' + [...nativeLabs.keys()].join(', '));
   for (const [rel, html] of devLessonPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   const { html, missing } = fillRegions(read('index.html'), homeRegions(registry, year, cur));
   const REQUIRED = ['csp', 'head', 'header', 'footer', 'scripts', 'jsonld', 'labs', 'labs-heading', 'flagships', 'subjects', 'paths', 'la-routes', 'atlas-sections', 'atlas-count'];

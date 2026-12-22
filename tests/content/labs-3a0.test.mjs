@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 
 import { fileURLToPath } from 'node:url';
+import { labHead } from '../../tools/atlas-labs.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -26,7 +27,17 @@ test('Linearia retains the 2.2 content with verified shared asset tokens and the
   const controls = `/${controlsPath}?v=${sha(controlsPath).slice(0, 10)}`;
   const page = (f) => {
     let text = read(f);
-    // Atlas only changes the platform stylesheet and primary navigation.
+    // Validate the new guide and asset references before comparing the original lab.
+    if (f.startsWith('linear-algebra/') && f!=='linear-algebra/index.html') {
+      const d = JSON.parse(read('study/index.html').match(/id="ks-data">([^<]+)<\/script>/)[1]);
+      const item = d.find(i=>new URL(i.url).pathname==='/' + f.replace(/index\.html$/,''));
+      if (item) {
+        const guide = labHead(item);
+        assert.equal(text.split(guide).length,2,f+' Atlas guide and controls');
+        text=text.replace(guide,'');
+      }
+    }
+    // Atlas also changes the platform stylesheet and primary navigation.
     // Verify both before comparing the original Linearia page hashes below.
     const style = 'assets/kv/atlas.css';
     const sheet = `<link rel="stylesheet" href="/${style}?v=${sha(style).slice(0,10)}">\n`;
@@ -34,7 +45,7 @@ test('Linearia retains the 2.2 content with verified shared asset tokens and the
     const subject = '<a href="/subjects/"'+(f.startsWith('learn/')?'':' aria-current="page"')+'>Subjects</a>';
     const lessons = '<a href="/learn/"'+(f.startsWith('learn/')?' aria-current="page"':'')+'>Learn</a>';
     const study = '<a href="/courses/">Courses</a>';
-    const nav = '<a href="/">Home</a><a href="/explore/">Explore</a>'+lessons+'<a href="/notebook/">My notebook</a>'+subject+study;
+    const nav = '<a href="/">Home</a><a href="/explore/">Explore</a>'+lessons+'<a href="/dashboard/">Dashboard</a><a href="/notebook/">My notebook</a>'+subject+study;
     assert.equal(text.split(nav).length, 2, f+' Atlas navigation');
     text = text.replace(sheet,'').replace(nav,'<a href="/explore/">Explore</a>'+subject+study+lessons);
     // Verify the new shared controls exactly, then reverse only these additions before

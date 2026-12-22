@@ -7,7 +7,7 @@ const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe
 // axe is injected as an inline script, which the pages' Content Security Policy rightly blocks; the policy itself is
 // tested in csp.spec.mjs, so the audit runs with CSP bypassed.
 test.use({ bypassCSP: true });
-const PAGES = ['/', '/explore/', '/explore/?q=electric+field', '/explore/?q=eigenvectors', '/subjects/', '/subjects/geometry/', '/subjects/academic-competitions/', '/about/', '/about/technology/'];
+const PAGES = ['/', '/dashboard/', '/explore/', '/explore/?q=electric+field', '/explore/?q=eigenvectors', '/subjects/', '/subjects/geometry/', '/subjects/academic-competitions/', '/about/', '/about/technology/'];
 
 for (const scheme of ['light', 'dark']) {
   test.describe(`${scheme} theme`, () => {

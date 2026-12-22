@@ -101,6 +101,17 @@ export function studyPages(reg, year, data, shell, esc, labs = [], guided = []) 
   const json = d => `<script type="application/json" id="ks-data">${JSON.stringify(d).replaceAll('<','\\u003c')}</script>`;
   add('study','Study a simulation','Investigate a question, compare two experiments and keep a private notebook using Knovay’s interactive mathematics and physics simulations.',
     `<div id="ks-app"><h1>Study a simulation</h1><p>Choose a simulation from <a href="/courses/">Courses</a> or <a href="/explore/">Explore</a>.</p><noscript>Turn on JavaScript to use the study tools.</noscript></div>${json(data)}`,'learn','study',true);
+  const mapData=data.map(({id,title,url,subject,prompt,thumbnail,next,level,connection,lessons,activity})=>{
+    const native=labs.find(l=>url.startsWith('https://knovay.com'+l.path));
+    return {id,title,subject,prompt,thumbnail,next,level,connection,lessons,check:activity?.[4][4],
+      challenge:activity?.[0],native:native?.dir,path:native&&new URL(url).pathname};
+  });
+  const curriculum=guided.map(({id,title,lab})=>[id,title.replace(/\$/g,''),lab]);
+  out.push(['dashboard/index.html',shell({reg,year,current:'dashboard',noindex:true,
+    title:'My dashboard | Knovay',canonical:'https://knovay.com/dashboard/',
+    description:'Resume a study session, check your progress and follow connections between experiments on this device.',
+    styles:['assets/kv/dashboard.css'],modules:['assets/kv/dashboard.js'],
+    body:`<div class="kv-wrap kd" id="kd-app"><h1>My dashboard</h1><noscript>Enable JavaScript to view local progress and the learning map. <a href="/explore/">Explore all labs</a></noscript></div><script type="application/json" id="kd-lessons">${JSON.stringify(curriculum).replaceAll('<','\\u003c')}</script>${json(mapData)}`})]);
   add('notebook','My notebook','Revisit saved experiments, your first answers and the next idea to try. These records stay in this browser on this device.',
     `<div id="ks-app"></div><noscript>Turn on JavaScript to read local notes.</noscript>${json(data.map(({id,title,subject,activity,next,theme,thumbnail}) =>
       ({id,title,subject,check:!!activity,next,theme,thumbnail,question:activity?.[0]})))}`,'learn','study',true);
