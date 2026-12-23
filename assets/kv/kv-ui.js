@@ -44,6 +44,8 @@ if (typeof window !== 'undefined' && window.parent !== window && new URLSearchPa
 
   /* ---------------- shared rendering helpers ---------------- */
   function mark(text, ranges) {
+    // Character offsets in an English title do not apply to its translation.
+    if (window.KvI18n && window.KvI18n.t(text) !== text) return esc(text);
     if (!ranges || !ranges.length) return esc(text);
     var out = '', at = 0;
     ranges.forEach(function (r) { out += esc(text.slice(at, r[0])) + '<mark>' + esc(text.slice(r[0], r[1])) + '</mark>'; at = r[1]; });
@@ -228,7 +230,14 @@ if (typeof window !== 'undefined' && window.parent !== window && new URLSearchPa
 
   /* ---------------- color theme: same kv_look cookie as knovay.com/settings/ ---------------- */
   var LABEL = { device: 'match device', light: 'light', dark: 'dark' };
-  function look() { var m = doc.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/), v = m ? decodeURIComponent(m[1]).split('-') : [];
+  var temporaryLook;
+  function look() {
+    if (temporaryLook) return temporaryLook;
+    var v = [];
+    try {
+      var m = doc.cookie.match(/(?:^|;\s*)kv_look=([^;]*)/);
+      if (m) v = decodeURIComponent(m[1]).split('-');
+    } catch (e) { /* Blocked cookies or an invalid saved value. */ }
     return { t: ['device', 'light', 'dark'].indexOf(v[0]) >= 0 ? v[0] : 'device', z: ['100', '112', '125'].indexOf(v[1]) >= 0 ? v[1] : '100' }; }
   function applyTheme(t) {
     var q = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
@@ -237,7 +246,10 @@ if (typeof window !== 'undefined' && window.parent !== window && new URLSearchPa
   }
   function saveLook(t, z) {
     var host = location.hostname, dom = host === 'knovay.com' || /\.knovay\.com$/.test(host) ? '; Domain=knovay.com' : '';
-    doc.cookie = 'kv_look=' + t + '-' + z + dom + '; Path=/; Max-Age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    try {
+      doc.cookie = 'kv_look=' + t + '-' + z + dom + '; Path=/; Max-Age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+      if (look().t !== t) temporaryLook = {t:t,z:z};
+    } catch (e) { temporaryLook = {t:t,z:z}; }
   }
   $all('[data-kv-theme]').forEach(function (b) {
     var label = $('[data-kv-theme-label]', b);

@@ -45,6 +45,17 @@ const subset=process.argv.slice(2);
           if(!map.href.endsWith('?lab='+id+'#map')||!study.href.includes('lab='+id))issues.push('wrong link');
           const c=getComputedStyle(focus);
           if(c.color===c.backgroundColor||!focus.offsetWidth||!guide.offsetWidth||!study.offsetWidth)issues.push('invisible tools');
+          const menu=document.getElementById('kv-language');
+          if(!menu?.offsetWidth)issues.push('missing language switch');
+          else {
+            for(const [code,caption] of [['es','Guía'],['zh','指南'],['en','Guide']]){
+              menu.value=code;
+              menu.dispatchEvent(new Event('change',{bubbles:true}));
+              await frame();
+              if(guide.textContent.trim()!==caption)issues.push(code+' toolbar');
+              check(code);
+            }
+          }
           guide.click();
           if(guide.getAttribute('aria-expanded')!=='true'||!panel.offsetHeight||!panel.textContent.trim())issues.push('empty guide');
           check('guide');guide.click();focus.click();await frame();

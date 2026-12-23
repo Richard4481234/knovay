@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import { studyData, studyPages, coursePaths, lessonsIntro } from './study.mjs';
 import { atlasSections } from './atlas.mjs';
 import { attachLab } from './atlas-labs.mjs';
+import { languageHead, standalone, attachLanguage } from './languages.mjs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -370,7 +371,7 @@ ${KV_DARK}
 <meta name="twitter:card" content="summary_large_image">
 ${preloadFonts ? FONT_PRELOADS + '\n' : ''}${headAssets(styles)}
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
-</head>
+${languageHead()}</head>
 <body>
 <a class="kv-skip" href="#main">Skip to content</a>
 ${headerHTML(current)}
@@ -493,7 +494,7 @@ function homeRegions(reg, year, cur) {
     csp: ads ? '' : `<meta http-equiv="Content-Security-Policy" content="${CSP}">`,
     // home.css is inlined: one render-blocking request fewer on the page where first paint matters most
     // (Milestone 1.6 benchmark: +110 ms on a throttled phone with it as a second stylesheet).
-    head: headAssets() + ['home', ...(PRODUCT_ORDER.some(p => reg.products[p] && subLabPanels(reg, p, LABS, LESSONS).length) ? ['home-sublab'] : []), 'atlas-home']
+    head: languageHead()+headAssets() + ['home', ...(PRODUCT_ORDER.some(p => reg.products[p] && subLabPanels(reg, p, LABS, LESSONS).length) ? ['home-sublab'] : []), 'atlas-home']
       .map(name => `\n<style>${read('assets/kv/'+name+'.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim()}</style>`).join('') + (ads ? '\n' + ADSENSE_LOADER : ''),
     header: headerHTML('home'),
     'atlas-sections': atlasSections(reg, esc),
@@ -872,6 +873,7 @@ function main() {
     ? ` "items": [\n${v.map((i) => '  ' + JSON.stringify(i)).join(',\n')}\n ]`
     : ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n';
   if (writeIfChanged('data/registry.json', regJSON)) out.push('data/registry.json');
+  for (const f of standalone.knovay) if(writeIfChanged(f,attachLanguage(read(f)))) out.push(f);
   for (const s of registry.subjects.filter((s) => s.status === 'available')) if (writeIfChanged(`subjects/${s.slug}/index.html`, subjectPage(registry, s, year))) out.push(`subjects/${s.slug}/`);
   if (writeIfChanged('subjects/index.html', subjectsIndexPage(registry, year))) out.push('subjects/');
   if (writeIfChanged('explore/index.html', explorePage(registry, year))) out.push('explore/');

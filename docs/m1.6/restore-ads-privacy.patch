@@ -69,10 +69,10 @@ index da96e59..b39ef8b 100644
 +  <p>Learn more in <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites or apps that use its services</a>.</p>
  
    <h2 id="cookies">Cookies and browser storage</h2>
-   <p>Our own pages use your browser’s local storage (described above) rather than tracking cookies. The one cookie we set is
-      <code>kv_look</code>, and only if you choose a look in <a href="https://knovay.com/settings/">Settings</a>: it holds just your choice of
-      light, dark or device colors and text size (for example <code>dark-112</code>), so every knovay.com site can show it. It lasts a year
-      and isn’t used to identify or follow you. Cookies may be set by Google when you sign in
+   <p>When you choose a language, we save its code in local storage and in the <code>kv_lang</code> cookie.
+      Choosing colors or a text size in <a href="https://knovay.com/settings/">Settings</a> sets the <code>kv_look</code> cookie.
+      These preferences apply across Knovay sites. Both cookies last one year. We do not use them to track you.
+      Cookies may be set by Google when you sign in
 -     with Google. You can block or delete cookies and site data in your browser’s
 +     with Google and by Google and its partners when ads are shown. You can block or delete cookies and site data in your browser’s
       settings; the labs keep working without an account, though your saved progress may be lost.</p>

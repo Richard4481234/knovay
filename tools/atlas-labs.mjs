@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { languageFiles, languageHead, standalone, attachLanguage } from './languages.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const css='assets/kv/lab/workspace.css', js='assets/kv/lab/workspace.js';
@@ -44,8 +45,13 @@ export function sync(check) {
       const title=site==='uil'?/<h1\b/:/<h1 id="hero-h"/;
       if(!title.test(raw)||!raw.includes('</head>'))throw Error('Unexpected hub markup '+file);
       const back=`<a class="aw-return aw-${site}" href="https://knovay.com/dashboard/">Knovay · My dashboard ↗</a>`;
-      write(file,raw.replace('</head>',()=>mark(style)+'</head>').replace(title,m=>mark(back)+m));
+      write(file,raw.replace('</head>',()=>mark(style+languageHead())+'</head>').replace(title,m=>mark(back)+m));
     };
+    for(const asset of languageFiles) write(path.join(dir,asset),fs.readFileSync(path.join(root,asset)));
+    for(const rel of standalone[site]) {
+      const file=path.join(dir,rel);
+      write(file,attachLanguage(fs.readFileSync(file,'utf8')));
+    }
     if(site==='uil'){
       const style='<style>'+fs.readFileSync(path.join(root,'assets/kv/lab/contests.css'),'utf8')+'</style>';
       const files=[dir,...fs.readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('.')).map(d=>path.join(dir,d.name))]
@@ -65,7 +71,7 @@ export function sync(check) {
       const file=path.join(dir,decodeURIComponent(new URL(item.url).pathname));
       const html=fs.readFileSync(file,'utf8');
       if(!html.includes('data-study="'+item.id+'"'))throw Error('Wrong study target '+item.id);
-      write(file,attachLab(html,item));total++;
+      write(file,attachLanguage(attachLab(html,item)));total++;
     }
     console.log(site,group.length);
   }

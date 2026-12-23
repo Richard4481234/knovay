@@ -111,4 +111,5 @@
   form.addEventListener('change', function (e) { if (e.target !== input) run(); });
   form.addEventListener('submit', function (e) { e.preventDefault(); if (input.value.trim()) window.KvRecent.add(input.value); run(); });
   window.addEventListener('popstate', function () { readURL(); run(); });
+  window.addEventListener('kv:languagechange', function () { if(input.value.trim())run(); });
 })();

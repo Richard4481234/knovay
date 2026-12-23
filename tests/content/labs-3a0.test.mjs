@@ -8,6 +8,7 @@ import path from 'node:path';
 
 import { fileURLToPath } from 'node:url';
 import { labHead } from '../../tools/atlas-labs.mjs';
+import { languageHead } from '../../tools/languages.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -27,6 +28,8 @@ test('Linearia retains the 2.2 content with verified shared asset tokens and the
   const controls = `/${controlsPath}?v=${sha(controlsPath).slice(0, 10)}`;
   const page = (f) => {
     let text = read(f);
+    assert.equal(text.split(languageHead()).length,2,f+' verified language assets');
+    text=text.replace(languageHead(),'');
     // Validate the new guide and asset references before comparing the original lab.
     if (f.startsWith('linear-algebra/') && f!=='linear-algebra/index.html') {
       const d = JSON.parse(read('study/index.html').match(/id="ks-data">([^<]+)<\/script>/)[1]);

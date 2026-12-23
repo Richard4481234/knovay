@@ -46,7 +46,7 @@ function paper(d,runs,task,isKey) {
     <p>Inputs in order &nbsp; <b>${d.inputs.map(a=>escape(a[0])).join(' / ')}</b>. Use the controls to reproduce C.</p>
     <table aria-label="Trial results"><thead><tr><th>Run and inputs</th>${d.outputs.map(x=>'<th>'+escape(x)+'</th>').join('')}</tr></thead><tbody>${rows}</tbody></table>
     <p>${escape(d.equation)}</p>
-    <h2>03 &nbsp; Explain</h2><p>${escape(task||'What changed and what stayed constant? Support your claim with two measurements.')}</p>
+    <h2>03 &nbsp; Explain</h2><p${task?' translate="no"':''}>${escape(task||'What changed and what stayed constant? Support your claim with two measurements.')}</p>
     ${isKey?'<p>'+escape(d.explain)+'</p>'+(task?'<p>Check the custom response against the recorded values.</p>':''):rule.repeat(3)}
     <h2>04 &nbsp; Extend</h2><p>${escape(d.stretch)}</p>
     ${isKey?'<p>'+escape(d.solution)+'</p>':rule.repeat(2)}

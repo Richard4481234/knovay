@@ -145,7 +145,7 @@ function study() {
         ${check(4,'exit','03 · Exit question')}
         <button id="next">Try a challenge →</button>
       </section>
-      <section data-screen="challenge"><p class="ks-tag">Challenge</p><h2>${esc(task||i.prompt)}</h2>
+      <section data-screen="challenge"><p class="ks-tag">Challenge</p><h2${task?' translate="no"':''}>${esc(task||i.prompt)}</h2>
         <p id="variation">${esc(a?.[5]||'Use two examples. Which parts of your conclusion follow from the model, and which would need a proof?')}</p>
         <button id="what-if">What if…</button>
         <p>Write down your prediction and test it in the lab. Record evidence in <button class="ks-jump" data-scroll="notes">Notes</button>.</p>
