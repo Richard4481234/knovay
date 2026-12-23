@@ -6,9 +6,9 @@ const fits = async page=>expect(await page.evaluate(()=>document.documentElement
 test('the language switch is reversible, remembers the choice and covers every catalog title',async({page,errors})=>{
   await page.goto('/');
   await expect(menu(page)).toHaveAccessibleName('Language');
-  await expect(menu(page).locator('option')).toHaveText(['English','Español','简体中文']);
+  await expect(menu(page).locator('option')).toHaveText(['English','Español','简体中文','Français','Português (Brasil)','Deutsch','日本語']);
   const initial=await page.locator('h1').textContent();
-  expect(await page.evaluate(strings=>strings.filter(t=>window.KvMessages[t]?.length!==2 || !window.KvMessages[t].every(Boolean)),registry.items.flatMap(i=>[i.title,i.description]))).toEqual([]);
+  expect(await page.evaluate(strings=>strings.filter(t=>window.KvMessages[t]?.length!==6 || !window.KvMessages[t].every(Boolean)),registry.items.flatMap(i=>[i.title,i.description]))).toEqual([]);
   await menu(page).selectOption('es');
   await expect(page.locator('html')).toHaveAttribute('lang','es');
   await expect(page.locator('h1')).toContainText('Matemáticas y física');
@@ -30,11 +30,34 @@ test('the language switch is reversible, remembers the choice and covers every c
 
 test('localized titles are searchable while the original record and URL stay intact',async({page,errors})=>{
   await page.goto('/explore/');
-  for (const [code,query,id] of [['es','pitagoras','geoproof/pythagorean-theorem'],['zh','抛体运动','physica/projectile'],['zh','勾股定理','geoproof/pythagorean-theorem'],['en','projectile motion','physica/projectile']]){
+  for (const [code,query,id] of [['es','pitagoras','geoproof/pythagorean-theorem'],['zh','抛体运动','physica/projectile'],['zh','勾股定理','geoproof/pythagorean-theorem'],
+    ['fr','theoreme de pythagore','geoproof/pythagorean-theorem'],['de','schiefer wurf','physica/projectile'],
+    ['pt','lancamento obliquo','physica/projectile'],['ja','放物運動','physica/projectile'],['ja','三平方の定理','geoproof/pythagorean-theorem'],['en','projectile motion','physica/projectile']]){
     await menu(page).selectOption(code);
     const top=await page.evaluate(async q=>(await window.KvLoadIndex()).search(q).results[0]?.item.id,query);
     expect(top).toBe(id);
   }
+  expect(errors).toEqual([]);
+});
+
+test('additional languages persist across domains and preserve the experiment',async({page,errors})=>{
+  test.skip(!hasProducts,'Requires sibling checkouts');
+  await page.goto('https://physica.knovay.com/projectile_simulator.html');
+  await page.locator('#hNum').fill('8');
+  for(const [code,tag,label,title] of [['fr','fr','Langue','Mouvement d’un projectile'],['de','de','Sprache','Schiefer Wurf'],['ja','ja','言語','放物運動'],['pt','pt-BR','Idioma','Lançamento oblíquo']]){
+    await menu(page).selectOption(code);
+    await expect(menu(page)).toHaveAccessibleName(label);
+    await expect(page.locator('html')).toHaveAttribute('lang',tag);
+    await expect(page.locator('h1').first()).toContainText(title);
+    await expect(page.locator('#hNum')).toHaveValue('8');
+    await fits(page);
+  }
+  await page.goto('/explore/');
+  await expect(menu(page)).toHaveValue('pt');
+  await expect(page.locator('html')).toHaveAttribute('lang','pt-BR');
+  await expect(page.locator('h1')).toContainText('Explorar');
+  await menu(page).selectOption('en');
+  await expect(page.locator('h1')).toContainText('Explore');
   expect(errors).toEqual([]);
 });
 
@@ -96,5 +119,24 @@ test('language switching still works when persistence is unavailable',async({pag
   await expect(page.locator('h1')).toContainText('Matemáticas y física');
   await menu(page).selectOption('zh');
   await expect(page.locator('h1')).toContainText('数学与物理');
+  expect(errors).toEqual([]);
+});
+
+test('filtered GeoProof results and user queries survive a language change',async({page,errors})=>{
+  await page.goto('/explore/?product=geoproof&type=simulation');
+  const status=page.locator('[data-kv-status]');
+  await expect(status).toContainText('77');
+  await menu(page).selectOption('de');
+  await expect(status).toContainText('77');
+  await expect(status).toContainText('Simulationen');
+  await expect(page.locator('#kv-q')).toHaveAttribute('placeholder',/Pythagoras/);
+  const query='ピタゴラス';
+  await page.locator('#kv-q').fill(query);
+  await expect(status).toContainText(query);
+  await expect(page.locator('[data-kv-results] [data-kv-id]').first()).toHaveAttribute('data-kv-id','geoproof/pythagorean-theorem');
+  await menu(page).selectOption('ja');
+  await expect(page.locator('#kv-q')).toHaveValue(query);
+  await expect(status).toContainText('シミュレーション');
+  expect(new URL(page.url()).searchParams.get('product')).toBe('geoproof');
   expect(errors).toEqual([]);
 });

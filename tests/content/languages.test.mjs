@@ -10,7 +10,7 @@ const source=read('assets/kv/i18n/messages.js');
 vm.runInNewContext(source,context);
 const messages=context.window.KvMessages;
 
-test('every resource title, summary and study prompt has a Spanish and Simplified Chinese version',()=>{
+test('every resource, prompt and classroom activity has six translations',()=>{
   const items=JSON.parse(read('data/registry.json')).items;
   const study=JSON.parse(read('study/index.html').match(/id="ks-data">([^<]+)<\/script>/)[1]);
   const activities=study.flatMap(item=>item.activity||[]).flat(2)
@@ -25,9 +25,10 @@ test('every resource title, summary and study prompt has a Spanish and Simplifie
     assert.ok(!seen.has(key),'Repeated key: '+key);
     seen.add(key);
   }
-  for(const [key,pair] of Object.entries(messages)){
-    assert.equal(pair.length,2,key);
-    for(const item of pair)assert.ok(typeof item==='string' && item.trim() && !/<[A-Za-z]/.test(item),key);
+  for(const [key,values] of Object.entries(messages)){
+    assert.equal(values.length,6,key);
+    for(const item of values)assert.ok(typeof item==='string' && item.trim() && !/<[A-Za-z]/.test(item),key);
+    for(const latin of values.slice(2,5))assert.doesNotMatch(latin,/[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}]/u,key);
   }
 });
 test('all main entry points include the same self-hosted, versioned language assets exactly once',()=>{

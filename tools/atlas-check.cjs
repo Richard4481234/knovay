@@ -48,11 +48,11 @@ const subset=process.argv.slice(2);
           const menu=document.getElementById('kv-language');
           if(!menu?.offsetWidth)issues.push('missing language switch');
           else {
-            for(const [code,caption] of [['es','Guía'],['zh','指南'],['en','Guide']]){
+            for(const [code,caption] of [['es','Guía'],['zh','指南'],['fr','Guide'],['pt','Guia'],['de','Anleitung'],['ja','ガイド'],['en','Guide']]){
               menu.value=code;
               menu.dispatchEvent(new Event('change',{bubbles:true}));
               await frame();
-              if(guide.textContent.trim()!==caption)issues.push(code+' toolbar');
+              if(menu.value!==code||document.documentElement.lang.split('-')[0]!==code||guide.textContent.trim()!==caption)issues.push(code+' toolbar');
               check(code);
             }
           }
