@@ -1,0 +1,81 @@
+/* Result actions live beside the game's existing status line. */
+.kg-share-open, .kg-share button, .kg-share a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 14px;
+  cursor: pointer;
+  border-radius: 12px;
+  font: 700 16px/1.2 var(--font);
+  text-align: center;
+  text-decoration: none;
+  border: 1.5px solid var(--dash);
+  background: var(--card);
+  color: var(--graphite);
+}
+.kg-share-open {
+  align-self: flex-start;
+  margin-top: -6px;
+  background: #ffda65;
+  color: #142f54;
+  border: 2px solid #142f54;
+  box-shadow: 0 3px 0 #142f54;
+}
+.dc-results .kg-share-open { margin: 2px 0 16px; }
+.kg-share-open:hover { background: #ffe699; }
+.kg-share-open:active { transform: translateY(2px); box-shadow: 0 1px 0 #142f54; }
+.kg-share-open:focus-visible, .kg-share :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.kg-share {
+  width: min(480px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100% - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 18px 22px 22px;
+  background: var(--card);
+  color: var(--graphite);
+  border: 1px solid var(--grid);
+  border-radius: 24px;
+  box-shadow: 0 16px 64px #081d4359;
+  overscroll-behavior: contain;
+}
+.kg-share::backdrop { background: rgba(6, 23, 48, .62); }
+.kg-share [hidden] { display: none; }
+.kg-share header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.kg-share h2 { margin: 0; font: 800 23px/1.2 var(--font); }
+.kg-share .kg-close { min-width: 44px; min-height: 44px; padding: 0; border-color: transparent; border-radius: 50%; }
+.kg-share svg { flex: none; }
+.kg-share canvas { display: block; width: 100%; height: auto; border-radius: 14px; }
+.kg-share-actions, .kg-share-networks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.kg-share-actions button { flex: 1 1 144px; }
+.kg-share-actions button:first-child, .kg-share-actions .kg-send-image {
+  color: white;
+  background: #2352b2;
+  border-color: #2352b2;
+}
+.kg-share-actions button:first-child:nth-last-child(3) { flex-basis: 100%; }
+.kg-share-networks { padding-top: 16px; border-top: 1px solid var(--grid); }
+.kg-share-networks a { flex: 1 1 auto; padding-inline: 10px; background: var(--paper); border-color: transparent; }
+.kg-share-networks a:hover, .kg-share button:hover { background: var(--ink-soft); border-color: var(--ink); }
+.kg-share-actions button:first-child:hover, .kg-share .kg-send-image:hover { background: #173d8b; }
+.kg-share p { font-size: 15px; font-weight: 600; margin: 12px 0 0; }
+.kg-share p:empty { margin: 0; }
+.kg-share textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  font: 16px/1.4 var(--font);
+  color: var(--graphite);
+  background: var(--paper);
+  border: 1px solid var(--dash);
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 12px;
+}
+@media (max-width: 410px) {
+  .kg-share { padding: 12px 14px 18px; }
+  .kg-share-actions, .kg-share-networks { gap: 8px; }
+  .kg-share-actions button { flex-basis: 118px; padding-inline: 8px; font-size: 15px; }
+  .kg-share-networks a { font-size: 15px; padding-inline: 7px; }
+}
