@@ -48,7 +48,8 @@ test('UIL post-generation check: every Knovay change is in place and the first-p
   test.skip(testInfo.project.name !== 'desktop', 'one run is enough: the check opens its own browser');
   const { execFileSync } = await import('node:child_process');
   const path = await import('node:path');
-  const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+  const { fileURLToPath } = await import('node:url');
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   let out = '', code = 0;
   try { out = execFileSync(process.execPath, [path.join(root, 'tools/uil/postgen.mjs'), path.join(root, '..', 'uil'), '--check'], { encoding: 'utf8', timeout: 60_000 }); }
   catch (e) { out = (e.stdout || '') + (e.stderr || ''); code = e.status; }

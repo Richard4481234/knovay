@@ -11,6 +11,18 @@
 .kv-lang select#kv-language {position:absolute;inset:0;display:block;margin:0;padding:0;border:0;width:100%;max-width:none;height:100%;min-height:0;opacity:0;cursor:pointer;font:16px system-ui,sans-serif}
 .kv-lang-tray {display:flex;justify-content:flex-end;background:#0b1f3a;color:#fff;padding:0 3vw;position:relative;z-index:20}
 .kv-strip .kv-lang {color:white}
+/* Leave the lab links and search in view when the picker joins the strip.
+   The native select keeps its accessible name even in the icon-only layout. */
+@media (max-width:480px){
+  .kv-strip .kv-strip-in:has(.kv-lang) {padding-inline:5px;gap:6px}
+  .kv-strip .kv-strip-in:has(.kv-lang) ul {gap:7px}
+  .kv-strip .kv-lang {min-width:30px;width:30px;padding:0}
+  .kv-strip .kv-lang span {display:none}
+}
+@media (min-width:741px) and (max-width:820px){
+  .kv-strip .kv-strip-in:has(.kv-lang) {padding-inline:16px;gap:12px}
+  .kv-strip .kv-strip-in:has(.kv-lang) ul {gap:16px}
+}
 .aw-return+.kv-lang {margin-left:12px;color:inherit}
 .kv-header--platform .kv-lang {color:var(--at-ink);order:0}
 @media screen and (min-width:1100px){
