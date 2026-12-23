@@ -74,7 +74,7 @@ function refresh() {
   sheet.innerHTML = `<p class="ks-tag">${esc(item.subject)} · ${a ? '5 min' : 'Open investigation'}</p>
     <h2>${esc(a?.[0] || item.title)}</h2>
     <p>${esc(item.prompt)}</p>
-    ${q.value.trim()?'<p><b>Class question</b> '+esc(q.value)+'</p>':''}
+    ${q.value.trim()?'<p><b>Class question</b> <span translate="no">'+esc(q.value)+'</span></p>':''}
     ${projectile && !invalid ? `<p>Start at ${esc(v)} m/s, ${esc(theta)}°, height ${esc(h)} m, gravity ${esc(g)} m/s².</p>`:''}
     <h3>1 · Predict</h3><p>${a ? esc(a[3][0])+'<br>'+choices(a[3]) : 'Write what you expect and why.'}</p><div class="ks-line"></div>
     <h3>2 · Experiment</h3><ol>${steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol>

@@ -3,6 +3,8 @@ import { $, data, find, esc, launchId, launch, link, validMode, share, download,
 const app = $('ks-app');
 const prefix = 'knovay.study.v1:';
 const key = i => prefix+i.id;
+// The same small subject illustration follows an experiment into the notebook.
+const badge = i => `<span class="at-label" aria-hidden="true" data-subject="${esc(i.id.split('/')[0])}"><span class="at-spot"></span></span>`;
 const itemLink = (id, state={}) => `<a href="${esc(link(id,state))}">${esc(find(id).title)}</a>`;
 let warning = '';
 const storageWarning = 'Storage is unavailable. Download a copy before leaving this page.';
@@ -32,7 +34,10 @@ function notebook() {
   const favorites = records.filter(([,r])=>r.visits>1).sort((a,b)=>b[1].visits-a[1].visits).slice(0,3);
   const day = new Date();
   const today = data[Math.floor(Date.UTC(day.getFullYear(),day.getMonth(),day.getDate())/86400000)%data.length];
-  const row = ([i,r]) => `<article class="ks-unit"><div><small>${esc(i.subject)} · ${r.visits} ${r.visits===1?'visit':'visits'}</small>
+  const diagram = i => `<img src="${esc(i.thumbnail)}" width="160" height="80" loading="lazy" alt="">`;
+  const starters = () => [launchId,'geoproof/pythagorean-theorem','calculo/area-riemann'].map(find).filter(Boolean).map(i=>
+    `<a class="ks-unit" href="${esc(link(i.id,{mode:'learn'}))}" data-ks-theme="${esc(i.theme)}">${diagram(i)}<span><small>${esc(i.subject)}</small><b>${esc(i.question||i.title)}</b></span></a>`).join('');
+  const row = ([i,r]) => `<article class="ks-unit at-record" data-ks-theme="${esc(i.theme)}">${diagram(i)}<div><small>${esc(i.subject)} · ${r.visits} ${r.visits===1?'visit':'visits'} · ${esc(new Date(r.seen).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</small>
     <h3>${itemLink(i.id,r)}</h3><small>${summary(r)}</small>
     ${r.measurements.some(Boolean)?'<p>'+esc(r.measurements.join(' → ')+' '+r.unit)+'</p>':''}
     ${r.note?'<p class="ks-note">'+esc(r.note)+'</p>':''}
@@ -45,8 +50,9 @@ function notebook() {
       <div class="ks-grid">${savedPairs.map(({i,record})=>`<a class="ks-unit" href="/classroom/?lab=${i.id}&amp;resume=1"><span><b>${esc(i.title)}</b><small>${Array.isArray(record.log)?record.log.length:0} recorded pairs</small></span></a>`).join('')}</div></section>
     <p>Today's investigation · ${itemLink(today.id,{mode:'challenge'})}</p>
     ${favorites.length ? '<p>Most visited on this device · '+favorites.map(([i,r])=>itemLink(i.id,r)).join(' · ')+'</p>' : ''}
-    ${!last ? '<section class="ks-panel"><h2>Your first investigation</h2><p>Open an experiment in Study, write down an observation and come back here to see it.</p><a class="kv-btn kv-btn--primary" href="/learn/#shorts">Pick a five-minute lab</a></section>' :
-    `<section class="ks-panel"><p class="ks-tag">Continue</p><h2>${itemLink(last[0].id,last[1])}</h2>
+    ${!last ? `<section class="ks-last at-start"><h2>Your first investigation</h2><p>Choose a lab and write an observation in Notes. You can pick up here where you left off.</p>
+      <div class="ks-grid">${starters()}</div><a href="/learn/#shorts">All five-minute investigations →</a></section>` :
+    `<section class="ks-panel ks-last"><div class="at-title">${badge(last[0])}<div><p class="ks-tag">Continue</p><h2>${itemLink(last[0].id,last[1])}</h2></div></div>
       <p>${records.length} explored · ${records.filter(([,r])=>r.done).length} marked complete · ${records.filter(([,r])=>r.saved).length} saved</p>
       ${paired.length?`<p>Across ${paired.length} paired checks, ${paired.filter(([,r])=>r.preRight).length} first predictions and ${paired.filter(([,r])=>r.exitRight).length} exit answers were correct. These are first attempts on different questions.</p>`:''}
       <p>Try next · ${last[0].next.map(id=>itemLink(id)).join(' · ')}</p>
@@ -54,6 +60,7 @@ function notebook() {
       ${group('Saved experiments',records.filter(([,r])=>r.saved))}
       ${group('Recently explored',records.filter(([,r])=>!r.saved))}
       <p>Classroom experiments and the original ideal projectile study restore numerical settings. For other original labs, write individual settings in your notes. Erasing study entries leaves classroom experiments and full lesson progress intact.</p>`}`;
+  app.querySelector('[role="status"]').after(app.querySelector('.ks-last'));
   function remove(ids) {
     if (!confirm('Remove the selected study entries, including notes and responses, from this browser?')) return;
     try { ids.forEach(id=>localStorage.removeItem(prefix+id)); } catch { warning = storageWarning; }
@@ -67,6 +74,11 @@ function notebook() {
 }
 
 function study() {
+  // A local resume never takes precedence over a shared experiment or a task.
+  if (location.search==='?resume=1' && !location.hash) {
+    const last = data.map(i=>[i,read(i)]).filter(([,r])=>r.seen).sort((a,b)=>b[1].seen-a[1].seen)[0];
+    history.replaceState(null,'',last ? link(last[0].id,last[1]) : link(launchId,{mode:'explore',compare:true}));
+  }
   const query = new URLSearchParams(location.search);
   const i = find(query.get('lab'));
   if (!i) {
@@ -89,10 +101,12 @@ function study() {
   const badSetup = projectile && ['left','right'].some(k=>h.has(k)&&!launch(h.get(k)));
   const experiment = new URL(i.url);
   const flights = new Map();
+  let sharedPlot;
   function flightTable() {
     if(!projectile) return;
+    if (sharedPlot) sharedPlot(state,flights);
     const rows=['left','right'].filter(k=>(k==='left'||state.compare)&&flights.has(k));
-    $('flights').innerHTML = rows.length ? '<table><caption>Launch predictions · Each plot has its own scale</caption><thead><tr><th>Run</th><th>Range</th><th>Peak</th><th>Time</th></tr></thead><tbody>'+
+    $('flights').innerHTML = rows.length ? '<table><caption>Launch predictions · The full labs below use independent scales</caption><thead><tr><th>Run</th><th>Range</th><th>Peak</th><th>Time</th></tr></thead><tbody>'+
       rows.map(k=>{
         const [range,height,t]=flights.get(k);
         return `<tr><th>${k==='left'?'A':'B'} · ${state[k].split(',')[1]}°</th><td>${range.toFixed(1)} m</td><td>${height.toFixed(1)} m</td><td>${t.toFixed(2)} s</td></tr>`;
@@ -106,7 +120,7 @@ function study() {
     <p role="status" id="${kind}-result"></p></fieldset>`;
   const steps = a?.[1] || ['Choose one feature to vary. Record your starting setup and predict which result will change.','Change that feature, keeping the others fixed. Compare the two results. Can you explain what stayed the same?'];
   app.innerHTML = `<div class="ks-head">
-    <div><p class="ks-tag">${esc(i.subject)} / ${esc(i.level)}</p><h1>${esc(i.title)}</h1></div>
+    <div class="at-title">${badge(i)}<div><p class="ks-tag">${esc(i.subject)} / ${esc(i.level)}</p><h1>${esc(i.title)}</h1></div></div>
     <nav class="ks-modes" aria-label="Study mode">${['explore','learn','challenge'].map(m=>`<button type="button" data-mode="${m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</nav>
   </div>
   ${task?'<div class="ks-custom"><strong>Question from a shared link</strong><p>'+esc(task)+'</p></div>':''}
@@ -131,7 +145,7 @@ function study() {
         ${check(4,'exit','03 · Exit question')}
         <button id="next">Try a challenge →</button>
       </section>
-      <section data-screen="challenge"><p class="ks-tag">Challenge</p><h2>${esc(task||i.prompt)}</h2>
+      <section data-screen="challenge"><p class="ks-tag">Challenge</p><h2${task?' translate="no"':''}>${esc(task||i.prompt)}</h2>
         <p id="variation">${esc(a?.[5]||'Use two examples. Which parts of your conclusion follow from the model, and which would need a proof?')}</p>
         <button id="what-if">What if…</button>
         <p>Write down your prediction and test it in the lab. Record evidence in <button class="ks-jump" data-scroll="notes">Notes</button>.</p>
@@ -192,7 +206,24 @@ function study() {
     if (projectile) src.hash='launch='+state[side];
     frame.src=src.href;
     panel.append(caption,frame);
-    $('frames').append(panel);
+    if ($('ks-'+side)) $('ks-'+side).replaceWith(panel);
+    else $('frames').append(panel);
+  }
+  if (projectile && window.KvAtlasPair) {
+    const panel=document.createElement('section');
+    panel.className='at-pair';
+    panel.setAttribute('aria-label','Compare trajectories on common axes');
+    $('flights').before(panel);
+    sharedPlot=window.KvAtlasPair.setup(panel,(side,column,value)=>{
+      const fields=state[side].split(',');
+      fields[column]=value;
+      const settings=launch(fields.join(','));
+      if (!settings || settings===state[side]) return;
+      flights.delete(side);
+      state[side]=settings;
+      mount(side);
+      updateURL();
+    });
   }
   if (projectile) window.addEventListener('message',event=>{
     if (event.origin!==experiment.origin || event.data?.type!=='knovay-launch') return;

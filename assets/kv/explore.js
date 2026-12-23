@@ -41,6 +41,18 @@
   }
   function describe(s, n) {
     var bits = [];
+    var ui = window.KvI18n;
+    if (ui && ui.lang !== 'en') {
+      // Translate the count and filter labels independently. A student's
+      // query is literal text, even when it matches a translated label.
+      bits.push(ui.t('Showing ' + n + (n === 1 ? ' resource.' : ' resources.')));
+      if (s.q) bits.push('“' + s.q + '”');
+      if (s.subject) bits.push(ui.t(R.subjectName(s.subject)));
+      if (s.product) bits.push(ui.t(window.KvRegistry.products[s.product].name));
+      if (s.type) bits.push(ui.t(s.type==='practice'?'Contest practice':LABEL[s.type]));
+      if (s.level) bits.push(ui.t(s.level));
+      return bits.join(' · ');
+    }
     if (s.subject) bits.push('in ' + R.subjectName(s.subject));
     if (s.product) bits.push('from ' + window.KvRegistry.products[s.product].name);
     if (s.type) bits.push('(' + LABEL[s.type] + ')');
@@ -83,6 +95,7 @@
       rows = rows.slice().sort(function (a, b) { return rank(a) - rank(b); });
     }
     list.innerHTML = rows.map(card).join('');
+    status.setAttribute('translate','no');
     status.textContent = describe(s, res.total);
     track(s, res);
     var anyFilter = FIELDS.some(function (k) { return s[k]; });
@@ -91,7 +104,10 @@
       html += '<p class="kv-notice kv-notice--planned"><b>' + R.esc(p.label) + ' is planned but not available yet.</b> ' + (res.total ? 'The results below are the closest matches available now.' : 'Nothing on Knovay covers it today.') + '</p>';
     });
     if (!res.total && !res.planned.length) {
-      html += '<div class="kv-notice"><p style="margin:0 0 8px"><b>No matches' + (s.q ? ' for “' + R.esc(s.q) + '”' : '') + (anyFilter ? ' with these filters' : '') + '.</b></p>' +
+      var noMatch = anyFilter ? 'No matches with these filters' : 'No matches';
+      html += '<div class="kv-notice"><p style="margin:0 0 8px"><b>' + (window.KvI18n && window.KvI18n.lang !== 'en'
+        ? R.esc(window.KvI18n.t(noMatch)) + (s.q ? ' <span translate="no">“' + R.esc(s.q) + '”</span>' : '')
+        : 'No matches' + (s.q ? ' for “' + R.esc(s.q) + '”' : '') + (anyFilter ? ' with these filters' : '') + '.') + '</b></p>' +
         '<p style="margin:0">' + (anyFilter ? '<button class="kv-btn kv-btn--quiet" type="button" data-kv-clear style="min-height:36px;margin-right:12px">Clear filters</button>' : '') +
         'Try a shorter or more general word, check the spelling, or <a href="/subjects/">browse by subject</a>.</p></div>';
     }
@@ -111,4 +127,8 @@
   form.addEventListener('change', function (e) { if (e.target !== input) run(); });
   form.addEventListener('submit', function (e) { e.preventDefault(); if (input.value.trim()) window.KvRecent.add(input.value); run(); });
   window.addEventListener('popstate', function () { readURL(); run(); });
+  window.addEventListener('kv:languagechange', function () {
+    if(input.value.trim())run();
+    else if(idx)status.textContent=describe(state(),list.children.length);
+  });
 })();

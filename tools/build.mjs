@@ -12,6 +12,9 @@
 // Usage: node tools/build.mjs [--check]   (--check validates and fails on errors without writing files)
 import fs from 'node:fs';
 import { studyData, studyPages, coursePaths, lessonsIntro } from './study.mjs';
+import { atlasSections } from './atlas.mjs';
+import { attachLab } from './atlas-labs.mjs';
+import { languageHead, standalone, attachLanguage } from './languages.mjs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -178,8 +181,7 @@ const CHEVRON = '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><
 const LAB_LINKS = [['GeoProof', 'https://geoproof.knovay.com/'], ['Physica', 'https://physica.knovay.com/'], ['Calculo', 'https://calculo.knovay.com/'], [LA_MENU, 'https://knovay.com/linear-algebra/'], ['UIL Practice', 'https://uil.knovay.com/'], ['Math Games', 'https://knovay.com/games/']];
 
 export function headerHTML(current) {
-  // Proposal C: one compact navy bar for every knovay.com page. The five labs sit in a "Labs" menu (and in the
-  // homepage's lab panels), so there is no second row of navigation and the brand appears once.
+  // The same landmarks serve the Atlas rail, compact header and phone menu.
   // Lab pages keep their own slim navy "Knovay labs" strip (shared/kv-strip/), with the same labs in the same order.
   const menu = LAB_LINKS.flatMap(([n, url]) => {
     const product = LAB_KEYS[n];
@@ -187,7 +189,11 @@ export function headerHTML(current) {
     return [[n, url, PRODUCT_MARK[product], LAB_SUB[n]], ...children.map(l =>
       [l.name, SITE + l.path, l.pages.panel.icon ? read(l.pages.panel.icon).trim() : PRODUCT_MARK[product], l.pages.panel.kind])];
   });
-  const nav = [['explore', '/explore/', 'Explore'], ['subjects', '/subjects/', 'Subjects'], ['courses', '/courses/', 'Courses'], ['learn', '/learn/', 'Learn'], ['teachers', '/teachers/', 'Teachers']];
+  const nav = [
+    ['home', '/', 'Home'], ['explore', '/explore/', 'Explore'], ['learn', '/learn/', 'Learn'],
+    ['dashboard', '/dashboard/', 'Dashboard'], ['notebook', '/notebook/', 'My notebook'], ['subjects', '/subjects/', 'Subjects'],
+    ['courses', '/courses/', 'Courses'], ['teachers', '/teachers/', 'Teachers']
+  ];
   const link = ([k, u, n]) => `<a href="${u}"${k === current ? ' aria-current="page"' : ''}>${n}</a>`;
   return `<header class="kv-header kv-header--platform"><div class="kv-wrap">
 <a class="kv-brand" href="/" aria-label="Knovay home">${LOGO_REV}<b>Knovay</b></a>
@@ -319,6 +325,7 @@ export const CSP = [
 ].join('; ');
 export function assetUrl(p) { return `/${p}?v=${hashOf(p)}`; }
 export function headAssets(extra = []) {
+  extra = [...extra, 'assets/kv/atlas.css'];
   return `<link rel="stylesheet" href="${assetUrl('assets/kv/kv.css')}">${extra.map((f) => `\n<link rel="stylesheet" href="${assetUrl(f)}">`).join('')}
 <link rel="icon" href="/logo.svg" type="image/svg+xml">`;
 }
@@ -364,7 +371,7 @@ ${KV_DARK}
 <meta name="twitter:card" content="summary_large_image">
 ${preloadFonts ? FONT_PRELOADS + '\n' : ''}${headAssets(styles)}
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
-</head>
+${languageHead()}</head>
 <body>
 <a class="kv-skip" href="#main">Skip to content</a>
 ${headerHTML(current)}
@@ -487,8 +494,11 @@ function homeRegions(reg, year, cur) {
     csp: ads ? '' : `<meta http-equiv="Content-Security-Policy" content="${CSP}">`,
     // home.css is inlined: one render-blocking request fewer on the page where first paint matters most
     // (Milestone 1.6 benchmark: +110 ms on a throttled phone with it as a second stylesheet).
-    head: headAssets() + `\n<style>${read('assets/kv/home.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim()}</style>` + (PRODUCT_ORDER.some((p) => reg.products[p] && subLabPanels(reg, p, LABS, LESSONS).length) ? `\n<style>${read('assets/kv/home-sublab.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim()}</style>` : '') + (ads ? '\n' + ADSENSE_LOADER : ''),
+    head: languageHead()+headAssets() + ['home', ...(PRODUCT_ORDER.some(p => reg.products[p] && subLabPanels(reg, p, LABS, LESSONS).length) ? ['home-sublab'] : []), 'atlas-home']
+      .map(name => `\n<style>${read('assets/kv/'+name+'.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim()}</style>`).join('') + (ads ? '\n' + ADSENSE_LOADER : ''),
     header: headerHTML('home'),
+    'atlas-sections': atlasSections(reg, esc),
+    'atlas-count': String(sims),
     footer: footerHTML(reg, year),
     'hero-stats': `<li><b>${sims}</b> simulations</li><li><b>${c.byProduct.games || 0}</b> math games</li><li><b>${c.byProduct.uil || 0}</b> UIL contest categories</li><li><b>${reg.subjects.filter((s) => s.status === 'available').length}</b> subjects</li>`,
     // the owner's monthly-user figure (curation.site.monthlyUsers): a badge above the headline, and how it was counted under the numbers
@@ -504,7 +514,7 @@ function homeRegions(reg, year, cur) {
     paths: pathsHTML(reg, cur),
     'paths-count': `${reg.paths.length}`,
     ad: ads ? ADSENSE_UNIT : '',
-    scripts: ['kv-math.js', 'kv-search.js', 'kv-ui.js', 'hero-lab.js', 'kv-feedback.js'].map((f) => `<script src="${assetUrl('assets/kv/' + f)}" defer></script>`).join('\n'),
+    scripts: ['kv-math.js', 'kv-search.js', 'kv-ui.js', 'hero-lab.js', 'atlas-home.js', 'kv-feedback.js'].map((f) => `<script src="${assetUrl('assets/kv/' + f)}" defer></script>`).join('\n'),
     jsonld: `<script type="application/ld+json">${JSON.stringify([
       { '@context': 'https://schema.org', '@type': 'Organization', name: 'Knovay', url: `${SITE}/`, logo: `${SITE}/logo.svg`, description: 'An independent educational platform building free, interactive tools for learning mathematics and science.', brand: PRODUCT_ORDER.map((p) => reg.products[p].name) },
       { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Knovay', url: `${SITE}/`, potentialAction: { '@type': 'SearchAction', target: `${SITE}/explore/?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
@@ -863,6 +873,7 @@ function main() {
     ? ` "items": [\n${v.map((i) => '  ' + JSON.stringify(i)).join(',\n')}\n ]`
     : ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n';
   if (writeIfChanged('data/registry.json', regJSON)) out.push('data/registry.json');
+  for (const f of standalone.knovay) if(writeIfChanged(f,attachLanguage(read(f)))) out.push(f);
   for (const s of registry.subjects.filter((s) => s.status === 'available')) if (writeIfChanged(`subjects/${s.slug}/index.html`, subjectPage(registry, s, year))) out.push(`subjects/${s.slug}/`);
   if (writeIfChanged('subjects/index.html', subjectsIndexPage(registry, year))) out.push('subjects/');
   if (writeIfChanged('explore/index.html', explorePage(registry, year))) out.push('explore/');
@@ -870,10 +881,17 @@ function main() {
   for (const [rel, html] of aboutPages(registry, year, cur)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   for (const [rel, html] of studyPages(registry, year, study, pageShell, esc, LABS.filter(isPublic), LESSONS)) if (writeIfChanged(rel, html)) out.push(rel);
   for (const [rel, html] of learnPages(registry, year, study)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
-  for (const [rel, html] of labPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
+  const nativeLabs = new Map(study.filter(i=>new URL(i.url).hostname==='knovay.com')
+    .map(i=>[new URL(i.url).pathname.slice(1)+'index.html',i]));
+  for (const [rel, html] of labPages(registry, year)) {
+    const item = nativeLabs.get(rel);
+    if (writeIfChanged(rel,item ? attachLab(html,item) : html)) out.push(rel.replace(/index\.html$/, ''));
+    nativeLabs.delete(rel);
+  }
+  if (nativeLabs.size) throw Error('Missing Atlas pages ' + [...nativeLabs.keys()].join(', '));
   for (const [rel, html] of devLessonPages(registry, year)) if (writeIfChanged(rel, html)) out.push(rel.replace(/index\.html$/, ''));
   const { html, missing } = fillRegions(read('index.html'), homeRegions(registry, year, cur));
-  const REQUIRED = ['csp', 'head', 'header', 'footer', 'scripts', 'jsonld', 'labs', 'labs-heading', 'flagships', 'subjects', 'paths', 'la-routes'];
+  const REQUIRED = ['csp', 'head', 'header', 'footer', 'scripts', 'jsonld', 'labs', 'labs-heading', 'flagships', 'subjects', 'paths', 'la-routes', 'atlas-sections', 'atlas-count'];
   const missingRequired = missing.filter((m) => REQUIRED.includes(m));
   if (missingRequired.length) { console.error('index.html is missing regions:', missingRequired.join(', ')); process.exit(1); }
   if (writeIfChanged('index.html', html)) out.push('index.html');

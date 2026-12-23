@@ -18,7 +18,7 @@
 // Deterministic scene: every test fixes the camera and uses the page's first example, so nothing depends on
 // timing or on how far a drag went.
 
-import { test, expect } from './fixtures.mjs';
+import { test, expect, desktopReference } from './fixtures.mjs';
 
 test.use({ launchOptions: { args: ['--disable-background-networking', '--no-proxy-server', '--enable-unsafe-swiftshader'] } });
 
@@ -333,7 +333,7 @@ for (const [name, slug] of [['conservative-fields', 'conservative-fields'], ['gr
       });
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator('#c3-map, .c3-figure, main').first())
-        .toHaveScreenshot(`${name}-${scheme}.png`, { maxDiffPixelRatio: 0.02, animations: 'disabled' });
+        .toHaveScreenshot(desktopReference(`${name}-${scheme}.png`), { maxDiffPixelRatio: 0.02, animations: 'disabled' });
     });
   }
 }

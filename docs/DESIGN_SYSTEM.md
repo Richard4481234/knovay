@@ -1,8 +1,20 @@
-# Knovay design system (v1)
+# Knovay design system
+
+## Atlas
+
+Atlas brings the planet artwork, illustrated subject markers and a persistent study workspace to the main Knovay site. The original component tokens still support the lab pages. Use Source Sans 3 for the platform headings and the existing serif for mathematics. Keep illustrations outside interactive plotting areas and provide a text label for every subject. On desktop the sidebar occupies its own column from 1100 CSS pixels up. On smaller screens the menu moves to the top. Embedded experiments, presentations and printouts need the available width.
+
+- `assets/kv/atlas.css` styles the shared shell and student pages. `assets/kv/atlas/` holds local WebP artwork and the navigation icon sheet. Settings uses the same font and artwork with its own immediate preference preview.
+- `tools/atlas.mjs` builds the homepage subjects and experiment links from the registry. Edit the source styles in `assets/kv/atlas-home.css` and run `node tools/build.mjs` to refresh the inline styles, generated pages and asset versions.
+- `assets/kv/atlas-home.js` creates the surface mesh when requested. Home can offer to resume a lab. Study resolves the most recent local record and gives an explicit shared link priority. Notes remain in the original browser storage.
+- `assets/kv/atlas-pair.js` draws the two ideal projectile launches on shared axes from the two embedded Physica reports. A solid line identifies A and a dashed line identifies B. The table gives the corresponding measurements. Editing a control reloads only that side using the existing launch format.
+- Run `node tools/build.mjs --verify` and `npx playwright test tests/e2e/atlas.spec.mjs tests/e2e/study.spec.mjs` with the product checkouts alongside this one. Check both themes and verify page screenshots after intentional design changes.
+
+## Original lab components (v1)
 
 Source: `assets/kv/kv.css`. Every value below is a CSS custom property, so products can adopt the tokens without the components.
 
-## Direction
+### Original direction
 
 Knovay is a lab, so the page should look like a working surface: **graph paper and a figure**. The one bold element on the homepage is a live, captioned figure ("Figure 1") on engineering-grid paper; everything else is quiet. Headings are set in a book serif, the way mathematics is typeset; variables in formulas are serif italic. Structure carries information: numbered markers appear only on guided paths (real sequences), level chips show one, two or three filled bars, and product colour identifies which lab a resource lives in.
 

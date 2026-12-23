@@ -21,9 +21,9 @@
   function normalize(s) {
     s = String(s == null ? '' : s);
     s = s.replace(/[²³¹′⟂⊥πθ∑∫·×−]/g, function (c) { return CHAR_MAP[c]; });
-    if (s.normalize) s = s.normalize('NFKD').replace(/[̀-ͯ]/g, '');
+    if (s.normalize) s = s.normalize('NFKD').replace(/[̀-ͯ]/g, '').normalize('NFC');
     s = s.toLowerCase().replace(/[‘’'`´]/g, '').replace(/&/g, ' and ');
-    return s.replace(/[^a-z0-9]+/g, ' ').trim();
+    return s.replace(/ß/g,'ss').replace(/œ/g,'oe').replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff]+/g, ' ').trim();
   }
   function stem(t) {
     if (t.length > 4 && /ies$/.test(t)) return t.slice(0, -3) + 'y';
@@ -89,7 +89,7 @@
 
     var docs = items.map(function (it, idx) {
       var f = {
-        title: it.title, keywords: (it.keywords || []).join(' '), topic: it.topic || '',
+        title: it.title, keywords: (it.keywords || []).join(' ') + (typeof window !== 'undefined' && window.KvI18n ? ' ' + window.KvI18n.aliases(it.title, it.topic) : ''), topic: it.topic || '',
         subjectNames: (it.subjects || []).map(function (s) { return subjectName[s] || s; }).join(' '),
         product: it.productName || '', description: (it.description || '') + ' ' + (it.summary || '')
       };

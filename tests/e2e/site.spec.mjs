@@ -7,7 +7,8 @@ const setRange = (page, sel, v) => page.locator(sel).evaluate((el, val) => { el.
 test('homepage renders the essentials with no script errors', async ({ page, errors }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/Knovay/);
-  await expect(page.locator('h1')).toHaveText(/What happens if\s*you change one thing\?/);
+  await expect(page.locator('h1')).toHaveText(/Math & physics,\s*in motion\./);
+  await expect(page.getByRole('heading', {name:'What happens if you change one thing?'})).toBeVisible();
   const avail = registry.subjects.filter((s) => s.status === 'available');
   await expect(page.locator('#subjects .kv-tile')).toHaveCount(avail.length);
   const planned = registry.subjects.filter((s) => s.status !== 'available');
@@ -145,6 +146,9 @@ test('geometry lab: dragging a corner changes the angles but never the 180° tot
   const before = await sum.textContent();
   expect(sumOf(before)).toBe(180);
   const c = page.locator('#geo-stage .geo-vtx').nth(2);
+  // The interactive bench follows the illustrated subject cards in Atlas.
+  await c.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+  await expect(c).toBeInViewport();
   const box = await c.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down(); await page.mouse.move(box.x + 120, box.y + 40, { steps: 8 }); await page.mouse.up();

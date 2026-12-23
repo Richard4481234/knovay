@@ -24,7 +24,11 @@
 <meta name="twitter:title" content="Knovay: don't just learn it, experience it">
 <meta name="twitter:description" content="Explore mathematics and science through interactive simulations, visual explanations and hands-on experiments, free in your browser.">
 <meta name="twitter:image" content="https://knovay.com/og-image.png">
-<!--kv:head--><link rel="stylesheet" href="/assets/kv/kv.css?v=457c3e99ad">
+<!--kv:head--><link rel="stylesheet" href="/assets/kv/i18n/language.css?v=2beff6bc72">
+<script defer src="/assets/kv/i18n/messages.js?v=6d99c8b756"></script>
+<script defer src="/assets/kv/i18n/language.js?v=d9709a9c06"></script>
+<link rel="stylesheet" href="/assets/kv/kv.css?v=457c3e99ad">
+<link rel="stylesheet" href="/assets/kv/atlas.css?v=5a25b246f4">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <style>.kv-hero--bench { background-color: var(--kv-navy-900); border-bottom: 0; color: #DCE4EF;
 background-image: linear-gradient(rgba(140, 175, 220, .16) 1px, transparent 1px), linear-gradient(90deg, rgba(140, 175, 220, .16) 1px, transparent 1px),
@@ -259,6 +263,157 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
 @media (max-width: 560px) {
 .kv-labpanel .kv-labpanel-kind { grid-column: 2; margin-top: 0 !important; }
 .kv-labpanel-main:has(.kv-labpanel-kind) svg { grid-row: span 3; }
+}</style>
+<style>.at-browse, .at-bench .kv-wrap {
+max-width:1320px; width:calc(100% - 2 * clamp(26px,3vw,54px)); padding:0;
+}
+.at-hero {
+width:min(1320px,100% - 2 * clamp(26px,3vw,54px)); min-height:0; margin:clamp(24px,2.2vw,40px) auto 0;
+container-type:inline-size; display:flex; flex-direction:column; justify-content:center; align-items:stretch;
+border:0; border-radius:22px; background:#030816; isolation:isolate; overflow:hidden; color:white;
+}
+.at-planet,.at-planet img,.at-planet::after { position:absolute; inset:0; width:100%; height:100%; z-index:-1; object-fit:cover; }
+.at-planet::after { content:""; background:linear-gradient(90deg,#05112c 0,#041333aa 29%,transparent 60%); }
+.at-hero .kv-hero-copy { padding:3.15cqw 0 3.45cqw 4.45cqw; min-height:37.6cqw; width:50%; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; }
+.at-hero .kv-hero-users { margin:0 0 1.3cqw; padding:0; font-size:.95rem; color:#cbdbf1; font-weight:500; background:none; border:0; gap:8px; }
+.at-hero .kv-hero-users b { color:#f7fbff; }
+.at-hero .kv-hero-users svg { width:19px; color:#87ece6; }
+.at-hero #hero-h { font-size:clamp(2.9rem,5.74cqw,4.95rem); font-family:var(--kv-sans); font-weight:630; line-height:1.035; color:#fff; letter-spacing:-.055em; max-width:none; }
+.at-hero #hero-h em { font:italic 400 1.075em/1.03 var(--kv-serif); position:relative; display:inline-block; color:#8ff4ee; letter-spacing:-.046em; }
+.at-hero em svg { position:absolute; bottom:-.065em; height:.135em; left:0; width:100%; }
+.at-hero .kv-hero-copy>p:not(.kv-hero-users) { margin:2cqw 0 0; font-size:clamp(1.04rem,1.62cqw,1.31rem); line-height:1.42; color:#d8e5f8; font-weight:440; max-width:23.6em; text-wrap:pretty; }
+.at-hero .kv-hero-cta { display:flex; flex-wrap:wrap; align-items:stretch; gap:12px; margin-top:2.05cqw; }
+.at-hero .kv-hero-cta .kv-btn { gap:10px; min-height:clamp(45px,4.14cqw,54px); border:1px solid transparent; border-radius:10px; padding:10px clamp(13px,1.65cqw,22px); font:650 clamp(.97rem,1.43cqw,1.14rem)/1.2 var(--kv-sans); }
+.at-hero .kv-btn--accent { color:#071d31; background:#85f3e9; }
+.at-hero .kv-hero-cta .kv-btn { flex:0 1 auto; text-align:center; }
+.at-hero .kv-btn--accent:hover { background:#b1fff6; }
+.at-hero .kv-btn--accent span,.at-head a span { font-size:1.25em; line-height:1; }
+.at-hero .kv-hero-cta .at-try { color:#fff; background:#0c1a33cc; border-color:#8193aa; }
+.at-hero .at-try span { font-size:.78em; }
+.at-hero .at-try:hover { background:#223d60; }
+.at-hero :focus-visible { outline:3px solid #ffce63; outline-offset:3px; }
+#at-switch:not([hidden]) {
+position:absolute; z-index:2; bottom:16px; right:20px; display:flex; align-items:center; justify-content:center; gap:8px;
+min-height:40px; padding:7px 14px; color:#fff; font:570 .94rem/1 var(--kv-sans); cursor:pointer;
+background:#091735dd; border-radius:32px; border:1px solid #c0e4fc70;
+}
+#at-switch svg { color:#8bf7f1; }
+#at-switch:hover { background:#142953; border-color:#83f5f3; }
+.at-hero:has(#at-switch[aria-expanded=true]) .at-planet { opacity:.11; filter:blur(11px); }
+#at-surface:not([hidden]) {
+display:flex; flex-direction:column; position:absolute; inset:6% 3% 70px 51%;
+background:radial-gradient(#8ab8ed3b .8px,transparent .8px); background-size:19px 19px;
+}
+#at-mesh { stroke:#193e97; stroke-width:.8px; stroke-linejoin:round; width:100%; min-height:0; flex:1; }
+.at-phase,.at-function { display:flex; justify-content:space-between; align-items:center; color:#f4fbff; gap:12px; font-size:.94rem; }
+.at-function select { background:#0e2342; color:#fff; border:1px solid #5780a2; color-scheme:dark; min-height:38px; padding:5px 10px; border-radius:8px; cursor:pointer; }
+#at-formula { font:italic 400 .98rem/1.3 var(--kv-serif); text-align:right; }
+.at-phase { border:1px solid #304d72; border-radius:9px; background:#0e223fee; padding:4px 12px; }
+#at-phase { accent-color:#8af4ea; flex:1; min-width:30px; height:30px; margin:0; cursor:ew-resize; }
+#at-angle { color:#a9fff8; min-width:37px; text-align:right; font-variant-numeric:tabular-nums; }
+.at-browse section { margin-top:clamp(28px,2.25vw,42px); }
+.at-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; margin-bottom:17px; }
+.at-head h2,.at-search h2 { font:670 clamp(1.62rem,2.1vw,2.15rem)/1.14 var(--kv-sans); letter-spacing:-.038em; }
+.at-head a,.at-subject-link { display:inline-flex; gap:7px; align-items:center; color:var(--at-link); font-weight:610; text-decoration:none; }
+.at-head a:hover,.at-subject-link:hover { text-decoration:underline; }
+.at-subjects,.at-investigations { display:grid; gap:clamp(10px,1.05vw,17px); grid-template-columns:repeat(6,minmax(0,1fr)); }
+.at-investigations { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.at-subject,.at-quick {
+border-radius:15px; display:flex; overflow:hidden; flex-direction:column; align-items:center; text-align:center;
+background:var(--at-tint); padding:1px 4px 15px; color:#0b2345; border:1px solid #17396212; text-decoration:none;
+transition:transform .18s,box-shadow .18s; isolation:isolate;
+}
+.at-subject:hover,.at-quick:hover { transform:translateY(-3px); border-color:#24588866; box-shadow:0 6px 14px #19355213; color:#0b2345; }
+.at-subject .at-spot { width:min(85%,127px); }
+.at-subject strong,.at-quick strong { font-size:clamp(1.03rem,1.37vw,1.31rem); font-weight:680; letter-spacing:-.024em; line-height:1.2; }
+.at-subject small { color:#41526b; margin-top:4px; font-size:.94rem; line-height:1.32; }
+.at-quick { border-color:var(--at-rule); background:var(--kv-paper); padding:0; align-items:stretch; text-align:left; }
+.at-diagram { background:var(--at-tint); }
+.at-diagram img { width:100%; height:clamp(105px,10vw,155px); object-fit:contain; display:block; mix-blend-mode:multiply; }
+.at-detail { display:grid; gap:4px; padding:15px 20px 18px; color:var(--at-ink); }
+.at-detail small { color:var(--at-soft); font-size:.93rem; }
+.at-bench .kv-wrap { margin-block:46px; display:grid; gap:4%; grid-template-columns:38% minmax(0,1fr); align-items:center; }
+.at-search { min-width:0; }
+.at-search>p { color:var(--at-soft); }
+.at-search .kv-search { margin:20px 0 12px; }
+.at-search .kv-search-box { border:1px solid var(--kv-line-strong); }
+.at-search .kv-search-box button { min-height:40px; padding-inline:13px; }
+.at-search .kv-hero-stats { border-color:var(--at-rule); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.at-search .kv-hero-stats,.at-search .kv-hero-note { color:var(--at-soft); }
+.at-search .kv-hero-stats b { color:var(--at-ink); }
+.at-bench .kv-figure--bench { border:1px solid var(--at-rule); box-shadow:0 4px 20px #22396109; min-width:0; }
+#labs { content-visibility:visible; }
+@container (max-width:990px) {
+.at-hero .kv-hero-copy { width:50%; padding:32px 0 35px 3.6cqw; min-height:350px; }
+.at-hero #hero-h { font-size:5.75cqw; }
+.at-hero .kv-hero-copy>p:not(.kv-hero-users) { font-size:1.02rem; max-width:96%; }
+.at-hero .kv-hero-cta { gap:8px; margin-top:21px; }
+.at-hero .kv-hero-cta .kv-btn { padding-inline:11px; font-size:.96rem; }
+.at-planet img { object-position:33% center; }
+#at-formula { font-size:.88rem; }
+}
+@container (max-width:840px) {
+.at-hero .kv-hero-cta .kv-btn { padding-inline:8px; font-size:.92rem; gap:5px; }
+.at-hero .kv-btn--accent span { display:none; }
+.at-planet img { object-position:27% center; }
+}
+@media (min-width:1100px) and (max-width:1230px), (max-width:960px) {
+.at-bench .kv-wrap { grid-template-columns:minmax(0,1fr); gap:24px; }
+.at-search .kv-hero-stats { grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); }
+}
+@media (max-width:960px) {
+.at-subjects { grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.at-subject .at-spot { width:min(65%,114px); }
+.at-subject strong { font-size:1.15rem; }
+}
+@media (max-width:780px) {
+.at-hero,.at-browse,.at-bench .kv-wrap { width:92%; }
+.at-hero { border-radius:18px; margin-top:16px; background:#020612; }
+.at-hero .kv-hero-copy { width:100%; min-height:0; padding:26px 5.7cqw 0; }
+.at-hero .kv-hero-users { margin-bottom:12px; font-size:.86rem; }
+.at-hero #hero-h { font-size:clamp(2.16rem,11.9cqw,3.68rem); }
+.at-hero .kv-hero-copy>p:not(.kv-hero-users) { margin-top:17px; max-width:25em; font-size:1.05rem; }
+.at-hero .kv-hero-cta { margin-top:17px; }
+.at-hero .kv-hero-cta .kv-btn { padding:9px 12px; font-size:.95rem; min-height:43px; gap:7px; }
+.at-planet { position:relative; height:clamp(204px,66cqw,345px); margin:5px 0 0; mask-image:linear-gradient(transparent,#000 9%,#000 90%,#0006); }
+.at-planet img { object-position:93% center; }
+.at-planet::after,.at-hero:has(#at-switch[aria-expanded=true]) .at-planet { display:none; }
+#at-surface:not([hidden]) { position:relative; inset:auto; height:clamp(265px,75cqw,365px); margin:20px 5.7cqw 64px; }
+#at-switch:not([hidden]) { bottom:11px; right:12px; font-size:.87rem; }
+.at-head h2 { font-size:1.5rem; }
+.at-head a { font-size:.94rem; }
+.at-investigations { grid-template-columns:1fr; }
+.at-quick { flex-direction:row; }
+.at-diagram { width:32%; flex:none; }
+.at-diagram img { height:100%; max-height:117px; }
+.at-detail { align-self:center; padding:14px; }
+}
+@media (max-width:590px) {
+.at-subjects { grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+.at-subject .at-spot { width:min(77%,110px); }
+.at-subject strong { font-size:1.065rem; }
+.at-subject small { font-size:.89rem; }
+.at-subject { padding-bottom:12px; }
+.at-head { margin-bottom:13px; gap:6px; }
+.at-head h2 { font-size:1.41rem; }
+.at-head a { font-size:.9rem; }
+.at-bench .kv-wrap { margin-block:30px; }
+}
+@media (max-width:390px) {
+.at-hero .kv-hero-cta .kv-btn { font-size:.89rem; padding-inline:8px; }
+.at-hero .kv-hero-copy>p:not(.kv-hero-users) { font-size:.99rem; }
+.at-head h2 { font-size:1.3rem; }
+.at-phase,.at-function { gap:6px; }
+#at-formula { font-size:.81rem; }
+.at-function select { padding-inline:5px; }
+}
+@media (max-width:360px) {
+.at-hero .kv-hero-cta .kv-btn { font-size:.835rem; padding-inline:6px; }
+.at-hero .at-try span { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+.at-subject,.at-quick { transition:none; }
+.at-subject:hover,.at-quick:hover { transform:none; }
 }</style><!--/kv:head-->
 <!--kv:jsonld--><script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"Knovay","url":"https://knovay.com/","logo":"https://knovay.com/logo.svg","description":"An independent educational platform building free, interactive tools for learning mathematics and science.","brand":["GeoProof","Physica","Calculo","Linearia","Math Games","UIL Practice"]},{"@context":"https://schema.org","@type":"WebSite","name":"Knovay","url":"https://knovay.com/","potentialAction":{"@type":"SearchAction","target":"https://knovay.com/explore/?q={search_term_string}","query-input":"required name=search_term_string"}}]</script><!--/kv:jsonld-->
 </head>
@@ -266,7 +421,7 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
 <a class="kv-skip" href="#main">Skip to content</a>
 <!--kv:header--><header class="kv-header kv-header--platform"><div class="kv-wrap">
 <a class="kv-brand" href="/" aria-label="Knovay home"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#fff"/><ellipse cx="32" cy="32" rx="23" ry="9" transform="rotate(-25 32 32)" fill="none" stroke="#12305A" stroke-width="2.6"/><polygon points="32,19 34.55,29.45 45,32 34.55,34.55 32,45 29.45,34.55 19,32 29.45,29.45" fill="#F2B632" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="51.95" cy="27.66" r="3.8" fill="#12305A" stroke="#fff" stroke-width="1.6"/></svg><b>Knovay</b></a>
-<nav class="kv-nav" id="kv-nav" aria-label="Main"><a href="/explore/">Explore</a><a href="/subjects/">Subjects</a><a href="/courses/">Courses</a><a href="/learn/">Learn</a><a href="/teachers/">Teachers</a><div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="kv-labs-list" id="kv-labs-list" hidden><li><a href="https://geoproof.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg><span><b>GeoProof</b><small>Geometry explorers</small></span></a></li><li><a href="https://physica.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg><span><b>Physica</b><small>Physics experiments</small></span></a></li><li><a href="https://calculo.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Calculo</b><small>Calculus labs</small></span></a></li><li><a href="https://knovay.com/calculo-3d/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M11 19 C12.5 47 51.5 47 53 19" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="32" cy="19" rx="21" ry="6.5" fill="none" stroke="#fff" stroke-width="3.2"/><ellipse cx="32" cy="31.5" rx="15.8" ry="4.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-opacity=".85"/><path d="M19 40 H45" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="40" r="4.6" fill="#F2B632" stroke="#0E8A67" stroke-width="1.8"/></svg><span><b>Calculo 3D</b><small>Multivariable calculus</small></span></a></li><li><a href="https://knovay.com/calculo/differential-equations/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#08684f"/><g fill="none" stroke="#fff" stroke-linecap="round"><path opacity=".5" stroke-width="2" d="M10 18l8-4m10 4l8-4m10 4l8-4M10 32h8m28 0h8M10 46l8 4m10-4 8 4m10-4 8 4"/><path stroke-width="3.5" d="M9 39C19 39 26 37 32 32S45 23 55 23"/></g><circle cx="32" cy="32" r="5" fill="#f6b83f" stroke="#08684f" stroke-width="1.5"/></svg><span><b>Differential Equations</b><small>Ordinary differential equations</small></span></a></li><li><a href="https://knovay.com/linear-algebra/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span><b>Linearia</b><small>Linear algebra laboratory</small></span></a></li><li><a href="https://uil.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg><span><b>UIL Practice</b><small>UIL contest practice</small></span></a></li><li><a href="https://knovay.com/games/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg><span><b>Math Games</b><small>Puzzles and games</small></span></a></li></ul></div><a href="/about/">About</a><a class="kv-show-xs" href="/settings/">Settings</a><a class="kv-mobile-paths" href="/#paths">Guided paths</a></nav>
+<nav class="kv-nav" id="kv-nav" aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/explore/">Explore</a><a href="/learn/">Learn</a><a href="/dashboard/">Dashboard</a><a href="/notebook/">My notebook</a><a href="/subjects/">Subjects</a><a href="/courses/">Courses</a><a href="/teachers/">Teachers</a><div class="kv-labsmenu"><button type="button" class="kv-labsmenu-btn" aria-expanded="false" aria-controls="kv-labs-list" data-kv-disclosure>Labs<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul class="kv-labs-list" id="kv-labs-list" hidden><li><a href="https://geoproof.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#1F6FB2"/><path d="M16 48 L48 48 L16 16 Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><rect x="16" y="39" width="9" height="9" fill="#F2B632"/></svg><span><b>GeoProof</b><small>Geometry explorers</small></span></a></li><li><a href="https://physica.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#6C46D6"/><path d="M14 13 H50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M32 13 L43 42" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="43" cy="43" r="7.5" fill="#F2B632" stroke="#6C46D6" stroke-width="2"/></svg><span><b>Physica</b><small>Physics experiments</small></span></a></li><li><a href="https://calculo.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M10 47 C22 47 26 19 54 17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13.3 46.8 L38.7 16.1" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/></svg><span><b>Calculo</b><small>Calculus labs</small></span></a></li><li><a href="https://knovay.com/calculo-3d/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#0E8A67"/><path d="M11 19 C12.5 47 51.5 47 53 19" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="32" cy="19" rx="21" ry="6.5" fill="none" stroke="#fff" stroke-width="3.2"/><ellipse cx="32" cy="31.5" rx="15.8" ry="4.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-opacity=".85"/><path d="M19 40 H45" stroke="#F2B632" stroke-width="3.4" stroke-linecap="round"/><circle cx="32" cy="40" r="4.6" fill="#F2B632" stroke="#0E8A67" stroke-width="1.8"/></svg><span><b>Calculo 3D</b><small>Multivariable calculus</small></span></a></li><li><a href="https://knovay.com/calculo/differential-equations/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#08684f"/><g fill="none" stroke="#fff" stroke-linecap="round"><path opacity=".5" stroke-width="2" d="M10 18l8-4m10 4l8-4m10 4l8-4M10 32h8m28 0h8M10 46l8 4m10-4 8 4m10-4 8 4"/><path stroke-width="3.5" d="M9 39C19 39 26 37 32 32S45 23 55 23"/></g><circle cx="32" cy="32" r="5" fill="#f6b83f" stroke="#08684f" stroke-width="1.5"/></svg><span><b>Differential Equations</b><small>Ordinary differential equations</small></span></a></li><li><a href="https://knovay.com/linear-algebra/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#5A7A0A"/><path d="M14 48 L36 40 L50 14 L28 22 Z" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 48 L36 40" stroke="#F2B632" stroke-width="5" stroke-linecap="round"/><path d="M14 48 L28 22" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><span><b>Linearia</b><small>Linear algebra laboratory</small></span></a></li><li><a href="https://uil.knovay.com/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#F7C600"/><path d="M17 47 L41 23 L47 29 L23 53 L15 55 Z" fill="#141518"/><path d="M43.6 20.4 L46.6 17.4 L52.6 23.4 L49.6 26.4 Z" fill="#D1121F"/></svg><span><b>UIL Practice</b><small>UIL contest practice</small></span></a></li><li><a href="https://knovay.com/games/"><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#A63D3D"/><rect x="14" y="14" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="14" width="16" height="16" rx="3.5" fill="#F2B632"/><rect x="14" y="34" width="16" height="16" rx="3.5" fill="#fff"/><rect x="34" y="34" width="16" height="16" rx="3.5" fill="#fff"/></svg><span><b>Math Games</b><small>Puzzles and games</small></span></a></li></ul></div><a href="/about/">About</a><a class="kv-show-xs" href="/settings/">Settings</a><a class="kv-mobile-paths" href="/#paths">Guided paths</a></nav>
 <div class="kv-tools">
 <a class="kv-iconbtn kv-searchbtn" href="/explore/" data-kv-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span class="kv-searchbtn-text">Search Knovay</span><kbd aria-hidden="true">/</kbd><span class="kv-visually-hidden"> (shortcut: slash)</span></a>
 <button class="kv-iconbtn" type="button" data-kv-theme title="Color theme"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="kv-visually-hidden" data-kv-theme-label>Color theme: match device</span></button>
@@ -275,12 +430,39 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
 </div></div></header><!--/kv:header-->
 
 <main id="main">
-  <section class="kv-hero kv-hero--bench" aria-labelledby="hero-h">
+  <section class="kv-hero at-hero" aria-labelledby="hero-h">
+    <div class="kv-hero-copy">
+      <!--kv:hero-badge--><p class="kv-hero-users"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c2 .8 3.2 2.5 3.5 5.1"/></svg><span><b>2,000+</b> monthly active users</span></p><!--/kv:hero-badge-->
+      <h1 id="hero-h">Math &amp; physics,<br> <em>in motion.<svg viewBox="0 0 345 18" preserveAspectRatio="none" aria-hidden="true"><path fill="#ffbd35" d="M2 15Q126-10 319 7L344 12Q183 3 5 18Z"/></svg></em></h1>
+      <p>Launch a projectile, reshape a triangle, or measure the area under a curve. Explore <!--kv:atlas-count-->218<!--/kv:atlas-count--> free simulations.</p>
+      <div class="kv-hero-cta"><a class="kv-btn kv-btn--accent" href="/explore/?type=simulation">Explore Simulations <span aria-hidden="true">→</span></a><a class="kv-btn at-try" href="/study/?lab=physica/projectile&amp;mode=explore&amp;compare=1"><span aria-hidden="true">▶</span> Try a quick lab</a></div>
+    </div>
+    <picture class="at-planet"><source media="(max-width: 700px)" srcset="/assets/kv/atlas/planet-small.webp"><img src="/assets/kv/atlas/planet.webp" alt="" width="1560" height="578" fetchpriority="high"></picture>
+    <button type="button" id="at-switch" aria-expanded="false" aria-controls="at-surface" hidden><svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19"><path d="M3 7 12 2l9 5v10l-9 5-9-5Zm0 0 9 5 9-5m-9 5v10" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span>Try 3D graph</span></button>
+    <div id="at-surface" hidden>
+      <div class="at-function"><select id="at-shape" aria-label="Surface type"><option value="wave">Wave</option><option value="saddle">Saddle</option><option value="ripple">Ripple</option></select><span id="at-formula" aria-live="polite"></span></div>
+      <svg id="at-mesh" viewBox="0 0 590 354" role="img" aria-label="Surface plot" aria-describedby="at-formula"></svg>
+      <label class="at-phase">Phase φ <input type="range" min="0" max="360" step="3" value="45" id="at-phase"><output for="at-phase" id="at-angle">45°</output></label>
+    </div>
+  </section>
+  <!--kv:atlas-sections--><div class="kv-wrap at-browse">
+<section aria-labelledby="at-subject-h"><div class="at-head"><h2 id="at-subject-h">Explore by subject</h2><a href="/explore/">View all resources <span aria-hidden="true">→</span></a></div>
+<div class="at-subjects"><a class="at-subject" data-subject="physica" href="/explore/?product=physica&amp;type=simulation"><span aria-hidden="true" class="at-spot"></span><strong>Physics</strong><small>67 labs</small></a>
+<a class="at-subject" data-subject="geoproof" href="/explore/?product=geoproof&amp;type=simulation"><span aria-hidden="true" class="at-spot"></span><strong>Geometry</strong><small>77 labs</small></a>
+<a class="at-subject" data-subject="calculo" href="/explore/?product=calculo&amp;type=simulation"><span aria-hidden="true" class="at-spot"></span><strong>Calculus</strong><small>61 labs</small></a>
+<a class="at-subject" data-subject="linear-algebra" href="/explore/?product=linear-algebra&amp;type=simulation"><span aria-hidden="true" class="at-spot"></span><strong>Linear algebra</strong><small>13 labs</small></a>
+<a class="at-subject" data-subject="games" href="/explore/?product=games&amp;type=game"><span aria-hidden="true" class="at-spot"></span><strong>Math games</strong><small>37 games</small></a>
+<a class="at-subject" data-subject="uil" href="/explore/?product=uil&amp;type=practice"><span aria-hidden="true" class="at-spot"></span><strong>UIL practice</strong><small>36 categories</small></a></div></section>
+<section aria-labelledby="at-quick-h"><div class="at-head"><h2 id="at-quick-h">Try an experiment</h2><a href="/learn/#shorts">Five-minute investigations <span aria-hidden="true">→</span></a></div>
+<div class="at-investigations"><a class="at-quick" data-subject="physica" href="/study/?lab=physica/projectile&amp;mode=learn"><span class="at-diagram"><img src="/assets/kv/thumbs/physica/projectile.svg" alt="" width="260" height="132" loading="lazy"></span><span class="at-detail"><small>Physics · Guided</small><strong>Projectile Motion</strong></span></a>
+<a class="at-quick" data-subject="geoproof" href="/study/?lab=geoproof/triangle-angle-sum&amp;mode=explore"><span class="at-diagram"><img src="/assets/kv/thumbs/geoproof/triangle-angle-sum.svg" alt="" width="260" height="132" loading="lazy"></span><span class="at-detail"><small>Geometry · Interactive</small><strong>Triangle Angle Sum</strong></span></a>
+<a class="at-quick" data-subject="calculo" href="/study/?lab=calculo/area-riemann&amp;mode=explore"><span class="at-diagram"><img src="/assets/kv/thumbs/calculo/area-riemann.svg" alt="" width="260" height="132" loading="lazy"></span><span class="at-detail"><small>Calculus · Interactive</small><strong>Area Under the Curve</strong></span></a></div></section></div><!--/kv:atlas-sections-->
+
+  <section class="at-bench" aria-labelledby="bench-h">
     <div class="kv-wrap">
-      <div class="kv-hero-copy">
-        <!--kv:hero-badge--><p class="kv-hero-users"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.9c2 .8 3.2 2.5 3.5 5.1"/></svg><span><b>2,000+</b> monthly active users</span></p><!--/kv:hero-badge-->
-        <h1 id="hero-h"><span>What happens if</span> <span>you change one thing?</span></h1>
-        <p class="kv-hero-lede">Launch a projectile. Bend a curve. Move a triangle. Discover the math behind what you see. Free in your browser, no account needed.</p>
+      <div class="at-search">
+        <h2 id="bench-h">What happens if you change one thing?</h2>
+        <p>Drag a vertex, add rectangles, or change the launch angle. The diagram updates as you go.</p>
         <form class="kv-search" action="/explore/" method="get" role="search" data-kv-combobox>
           <label class="kv-visually-hidden" for="hero-q">Search Knovay</label>
           <div class="kv-search-box">
@@ -290,7 +472,7 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
           </div>
           <div class="kv-popup" hidden><ul class="kv-results" id="hero-q-list" role="listbox" aria-label="Search suggestions"></ul></div>
         </form>
-        <div class="kv-btnrow kv-hero-cta"><a class="kv-btn kv-btn--accent" href="/explore/?type=simulation">Explore Simulations</a><a class="kv-btn kv-btn--ghost" href="/subjects/">Browse Subjects</a></div>
+        <a class="at-subject-link" href="/subjects/">Browse Subjects</a>
         <ul class="kv-hero-stats" aria-label="What is on Knovay"><!--kv:hero-stats--><li><b>218</b> simulations</li><li><b>37</b> math games</li><li><b>36</b> UIL contest categories</li><li><b>16</b> subjects</li><!--/kv:hero-stats--></ul><!--kv:hero-users--><p class="kv-hero-note">Monthly active users counted in person, December 2026.</p><!--/kv:hero-users-->
       </div>
 
@@ -345,7 +527,7 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
             <div style="align-self:end"><button class="kv-btn kv-btn--quiet" type="button" id="phys-go" style="min-height:40px">Launch</button></div>
           </div>
           <p class="kv-readout" id="phys-readout" aria-live="polite"></p>
-          <p class="kv-model">Ideal model: launched from ground level under uniform gravity <span class="kv-math"><var>g</var> = 9.81 m/s²</span>, with no air resistance. Both axes use the same scale. <a id="phys-compare" href="/study/?lab=physica/projectile&amp;compare=1">Compare both shots</a> or <a href="https://physica.knovay.com/projectile_drag_simulator.html">try air resistance</a>.</p>
+          <p class="kv-model">Ideal model: launched from ground level under uniform gravity <span class="kv-math"><var>g</var> = 9.81 m/s²</span>, with no air resistance. Both axes use the same scale. <a id="phys-compare" href="/study/?lab=physica/projectile&amp;mode=explore&amp;compare=1">Compare both shots</a> or <a href="https://physica.knovay.com/projectile_drag_simulator.html">try air resistance</a>.</p>
         </div>
 
         <figcaption class="kv-figcaption" id="lab-cap"><span id="lab-cap-title"><b>Figure 1.</b> <span data-cap="geo">Can you make the three angles add to more than 180°?</span><span data-cap="calc" hidden>Riemann sums approach the exact area as the rectangles narrow.</span><span data-cap="phys" hidden>Range and height of an ideal projectile.</span></span>
@@ -508,9 +690,10 @@ html:has(:target) :is(#labs, #featured, #subjects, #paths, #teachers, #about-kno
 <nav aria-labelledby="kv-f-more"><h2 id="kv-f-more">Knovay</h2><ul><li><a href="/about/">About</a></li><li><a href="/about/technology/">How it's built</a></li><li><a href="/teachers/">For teachers</a></li><li><a href="/learn/">Guided lessons</a></li><li><a href="/notebook/">My notebook</a></li><li><a href="/#feedback">Feedback</a></li><li><button class="kv-linkbtn" type="button" data-kv-report>Report an issue</button></li><li><a href="/privacy.html">Privacy policy</a></li><li><a href="/settings/">Settings</a></li></ul></nav>
 </div><div class="kv-legal">&copy; 2026 Knovay. Free to use, no account needed.</div></div></footer><!--/kv:footer-->
 <!--kv:scripts--><script src="/assets/kv/kv-math.js?v=892f69c3f5" defer></script>
-<script src="/assets/kv/kv-search.js?v=8f7e2ffb93" defer></script>
-<script src="/assets/kv/kv-ui.js?v=fe021476e7" defer></script>
-<script src="/assets/kv/hero-lab.js?v=a027687046" defer></script>
+<script src="/assets/kv/kv-search.js?v=9ad69d0da5" defer></script>
+<script src="/assets/kv/kv-ui.js?v=f0d997faae" defer></script>
+<script src="/assets/kv/hero-lab.js?v=43afa350ab" defer></script>
+<script src="/assets/kv/atlas-home.js?v=9aeacb81d8" defer></script>
 <script src="/assets/kv/kv-feedback.js?v=550e98f078" defer></script><!--/kv:scripts-->
 </body>
 </html>

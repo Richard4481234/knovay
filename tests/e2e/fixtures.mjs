@@ -37,4 +37,10 @@ export const test = base.extend({
     await use(errs);
   },
 });
+// Desktop Chrome on Windows wraps some text one line later than the Linux
+// runner. Keep both reviewed renders without increasing pixel tolerances.
+export function desktopReference(filename) {
+  return process.platform === 'win32' && test.info().project.name === 'desktop'
+    ? ['windows', filename] : filename;
+}
 export { expect };

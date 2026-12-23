@@ -6,6 +6,7 @@ test('predict, compare, share and reopen both launch settings without sharing no
   await page.locator('[data-guess=tie]').click();
   await expect(page.locator('#phys-answer')).toContainText('35.3 m');
   await page.locator('#phys-compare').click();
+  await expect(page.locator('#at-traces svg')).toBeVisible();
   await expect(page.locator('#flights tbody tr')).toHaveCount(2);
   await expect(page.locator('#flights tbody tr').first()).toContainText('35.3 m');
   const first=page.frameLocator('#ks-left iframe');
