@@ -5,6 +5,40 @@ name**, given to the multiple-integral expansion on 16 December 2026; the work i
 15 December 2026 under no version name. The 2.2, 2.2.1–2.2.3 and 2.3 names were used at the time of their releases.
 Each entry names the commit that was published and the time GitHub Pages finished deploying it.
 
+## Math Games result sharing
+
+Published commit [`04d7f78`](https://github.com/Richard4481234/knovay/actions/runs/52640439225/job/162900907127).
+GitHub Pages finished deploying on 29 December 2026 at 17:52:36 CST (2026-12-29 23:52:36 UTC).
+
+Players can select **Share result** after a round to preview a scorecard and a link back to that game.
+They can copy the message, save the illustrated PNG, or open a draft in WhatsApp, X or Bluesky.
+Compatible devices also offer native text and image sharing. Knovay creates the image on the player's
+device and leaves puzzle answers, account details and URL query parameters out of the message.
+
+All five [release checks](https://github.com/Richard4481234/knovay/actions/runs/52637223687) passed.
+Local tests covered 37 games and eight daily puzzles in all seven languages, including 315 preview checks.
+On the live [Four in a row](https://knovay.com/games/#/four) page, a seven-move win showed the correct
+player and move count. The three social links carried the same result and game URL. Starting a new game
+cleared the previous result. Verification stopped at the preview. No social post was sent.
+
+## Seven languages across Knovay and the four learning sites
+
+The language menu now offers English, Spanish, Simplified Chinese, French, Brazilian Portuguese, German and Japanese.
+Students can choose a language once and keep it as they move between Knovay, GeoProof, Physica, Calculo and UIL Practice.
+
+The [release checks](https://github.com/Richard4481234/knovay/actions/runs/51255337296) passed before rollout.
+On the live sites, we checked all seven menu options and followed a Spanish session from Knovay through
+Viviani's Theorem, Projectile Motion, Area Under the Curve and UIL Practice, then back to Knovay.
+We restored English and verified the change on all five sites.
+
+| Site | Published commit | Pages deployment finished (CST) | UTC |
+| --- | --- | --- | --- |
+| Knovay | [`bf12f44`](https://github.com/Richard4481234/knovay/actions/runs/51258897170/job/158336317545) | 2026-12-22 23:45:08 | 2026-12-23 05:45:08 |
+| GeoProof | [`6d1c8d5`](https://github.com/Richard4481234/geoproof/actions/runs/51259409827/job/158337803046) | 2026-12-22 23:47:47 | 2026-12-23 05:47:47 |
+| Physica | [`62110f2`](https://github.com/Richard4481234/physica/actions/runs/52636241856/job/162886927517) | 2026-12-29 17:24:47 | 2026-12-29 23:24:47 |
+| Calculo | [`d441aee`](https://github.com/Richard4481234/calculo/actions/runs/52636793309/job/162888681175) | 2026-12-29 17:28:17 | 2026-12-29 23:28:17 |
+| UIL Practice | [`08feab1`](https://github.com/Richard4481234/uil/actions/runs/52637017952/job/162889487925) | 2026-12-29 17:30:00 | 2026-12-29 23:30:00 |
+
 ## Knovay 2.5 — Vector calculus in Calculo 3D (Milestone 3D)
 
 Published commit `a78f208`, deployed 17 December 2026, 00:23 CST (2026-12-17 06:23 UTC).
