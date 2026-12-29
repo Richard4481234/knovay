@@ -2405,6 +2405,7 @@ kbd {
 :where(html[data-dark]) :where(.play){color-scheme:light;--paper:#EDF1EA;--grid:#D7E1D8;--graphite:#2A2D33;--graphite-soft:#5B616A;--pencil-soft:#FFF3C4;--ink-soft:#EEF2FB;--ink-rule:#DCE5F4;--eraser-soft:#FDF0F0;--card:#FFFFFF;--dash:#C2CEC3;color:var(--graphite)}
 :where(html[data-dark]) .play{background-color:#EDF1EA;background-image:linear-gradient(#D7E1D8 1px,transparent 1px),linear-gradient(90deg,#D7E1D8 1px,transparent 1px);background-size:24px 24px;padding:16px;border-radius:14px;box-shadow:0 12px 30px -18px rgba(0,0,0,.8)}
 </style>
+<link rel="stylesheet" href="result-share.css?v=1">
 <!--kv-language--><link rel="stylesheet" href="/assets/kv/i18n/language.css?v=2beff6bc72">
 <script defer src="/assets/kv/i18n/messages.js?v=6d99c8b756"></script>
 <script defer src="/assets/kv/i18n/language.js?v=d9709a9c06"></script>
@@ -2682,12 +2683,15 @@ kbd {
   function makeContext() {
     var listeners = [], intervals = [], timeouts = [], finals = [];
     return {
+      // Sharing is optional. A missing asset must not stop a round.
+      result: function () {},
       on: function (target, type, fn, opts) {
         target.addEventListener(type, fn, opts);
         listeners.push([target, type, fn, opts]);
       },
       onKey: function (fn) {
         var wrapped = function (e) {
+          if (e.target.closest?.('.kg-share, .kg-share-open')) return;
           if (e.ctrlKey || e.metaKey || e.altKey) return;
           var tag = e.target && e.target.tagName;
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -2739,9 +2743,11 @@ kbd {
             '<p class="daily-note">' + handle.note() + '</p>' +
           '</header>' +
           '<div class="game game-' + dgame.id + ' is-daily"></div>';
+        if (KG.attachSharing) KG.attachSharing(ctx, app, dgame, handle);
         dgame.mount(app.querySelector('.game'), ctx, { daily: handle });
       } else {
         document.title = 'Daily challenge | Knovay Math Games';
+        if (KG.attachSharing) KG.attachSharing(ctx, app, { id: 'daily', title: 'Daily challenge' });
         KG.renderDaily(app, ctx);
       }
     } else if (!game) {
@@ -2756,6 +2762,7 @@ kbd {
           '<p class="rules">' + game.rules + '</p>' +
         '</header>' +
         '<div class="game game-' + game.id + '"></div>';
+      if (KG.attachSharing) KG.attachSharing(ctx, app, game);
       game.mount(app.querySelector('.game'), ctx);
     }
     window.scrollTo(0, 0);
@@ -3303,6 +3310,7 @@ kbd {
           '</ul></details>' +
         '</aside>' +
       '</div>';
+    ctx.result(complete ? { solved: [solvedCount(rec), LINEUP.length], time: totalMs(rec), day: day } : null);
 
     var countdown = app.querySelector('.dc-countdown');
     function tick() {
@@ -3473,6 +3481,7 @@ kbd {
     }
 
     function newPuzzle(tier) {
+      ctx.result(null);
       if (daily) tier = daily.spec.tier;
       var hand = daily ? daily.spec.hand.slice() : KG.shuffle(pickHand(tier));
       var tiles = SLOTS.map(function (slot, i) { return makeTile('t' + i, slot, hand[i]); });
@@ -3553,6 +3562,7 @@ kbd {
       timer.stop();
       game.status = 'solved';
       var ms = timer.now();
+      ctx.result({ time: ms, help: game.hinted || game.revealed });
       if (daily) {
         var res = daily.finish({ status: game.revealed ? 'missed' : game.hinted ? 'helped' : 'solved', detail: game.revealed ? 'Looked at the answer' : game.hinted ? 'Solved with a hint' : 'Solved' });
         game.answer = node.e;
@@ -3955,6 +3965,7 @@ kbd {
     var timer = KG.makeTimer(ctx, function (ms) { tick(ms); });
 
     function deal() {
+      ctx.result(null);
       var large = KG.shuffle(LARGE.slice()).slice(0, saved.large);
       var small = KG.shuffle(SMALL.slice()).slice(0, 6 - saved.large);
       var nums = daily ? daily.spec.nums.slice() : large.concat(small);
@@ -4057,6 +4068,7 @@ kbd {
       var diff = Math.abs(closest.v - r.target);
       var pts = points(diff);
       r.answer = closest; r.diff = diff; r.pts = pts;
+      ctx.result({ score: [pts, 10], offBy: diff });
       if (daily) {
         var res = daily.finish({ status: diff === 0 ? 'solved' : 'missed', detail: diff === 0 ? 'Exact' : diff + ' away' });
         if (diff === 0) setMsg('Exactly ' + r.target + '.' + (res ? ' That counts toward today’s challenge.' : ' Your first result from today still counts.'), 'win');
@@ -4265,6 +4277,7 @@ kbd {
     var p, cells = [];
 
     function newPuzzle(n) {
+      ctx.result(null);
       if (daily) n = daily.spec.n;
       var list = PUZZLES[n], idx, tries = 0, key;
       do { idx = daily ? daily.spec.index : Math.floor(Math.random() * list.length); key = n + ':' + idx; tries++; }
@@ -4376,6 +4389,7 @@ kbd {
       p.done = true;
       timer.stop();
       var ms = timer.now(), s = saved[p.n];
+      ctx.result({ time: ms, size: p.n, help: p.hinted });
       if (daily) {
         var res = daily.finish({ status: p.hinted ? 'helped' : 'solved', detail: p.hinted ? 'Solved with help' : 'Solved' });
         setMsg('Solved' + (p.hinted ? ' with help' : '') + '.' + (res ? ' That counts toward today’s challenge.' : ' Your first result from today still counts.'), 'win');
@@ -4712,6 +4726,7 @@ kbd {
 
     var g;
     function start(mode) {
+      ctx.result(null);
       saved.mode = mode;
       var today = dayNumber();
       if (mode === 'daily') {
@@ -4838,6 +4853,7 @@ kbd {
         if (st) k.classList.add(st);
         k.disabled = g.done;
       });
+      if (g.done) ctx.result({ guesses: [lastWon() ? g.guesses.length : null, TRIES], day: g.mode === 'daily' ? g.day : null });
       afterEl.hidden = !g.done;
       nextBtn.hidden = g.mode === 'daily' && !daily;
       if (daily) nextBtn.textContent = daily.nextLabel();
@@ -4970,6 +4986,7 @@ kbd {
     var g, autoHandle = null;
 
     function newGame() {
+      ctx.result(null);
       stopAuto();
       var n = saved.n, pegs = [[], [], []];
       for (var d = n; d >= 1; d--) pegs[0].push(d);
@@ -5020,6 +5037,7 @@ kbd {
       timer.stop();
       var ms = timer.now(), s = saved[g.n];
       if (g.watched) { setMsg('Done. Watched solutions don’t count toward your stats, so try it yourself next.', 'tip'); return; }
+      ctx.result({ moves: g.moves, disks: g.n, time: ms });
       s.solved++;
       if (g.moves === min()) s.perfect++;
       if (s.fastestMs === null || ms < s.fastestMs) s.fastestMs = ms;
@@ -5243,6 +5261,7 @@ kbd {
 
     var g;
     function newPuzzle() {
+      ctx.result(null);
       var k = LEVELS[saved.level], state = 0, picks;
       if (daily) state = daily.spec.state;
       else do {
@@ -5276,6 +5295,7 @@ kbd {
         setMsg(perfect ? 'All off in ' + g.presses + ' presses, the fewest possible.' : 'All off in ' + g.presses + ' presses.' + (g.presses > g.min ? ' It can be done in ' + g.min + '.' : ''), 'win');
       } else if (g.show) setMsg('Press the marked squares, in any order.');
       else setMsg(bits(g.state) + ' light' + (bits(g.state) === 1 ? '' : 's') + ' still on.');
+      if (g.done) ctx.result({ presses: g.presses, help: g.helped });
       render();
     }
 
@@ -5449,6 +5469,7 @@ kbd {
     var g, tiles = {};
 
     function newGame() {
+      ctx.result(null);
       var n = saved.n;
       g = { n: n, a: shuffled(n), moves: 0, started: false, done: false };
       KG.setSeg(root, 'n', n);
@@ -5490,6 +5511,7 @@ kbd {
       g.done = true;
       timer.stop();
       var ms = timer.now(), s = saved[g.n];
+      ctx.result({ moves: g.moves, size: g.n, time: ms });
       s.solved++;
       var record = s.best === null || g.moves < s.best;
       if (record) s.best = g.moves;
@@ -5681,6 +5703,7 @@ kbd {
     var g;
 
     function newGame() {
+      ctx.result(null);
       var deck = KG.shuffle(Array.from({ length: 81 }, function (_, i) { return i; }));
       g = { deck: deck, table: deck.splice(0, 12), sel: [], found: 0, hints: 0, misses: 0, hint: [], done: false, bad: false };
       settle();
@@ -5698,6 +5721,7 @@ kbd {
         g.done = true;
         timer.stop();
         var ms = timer.now();
+        ctx.result({ trios: g.found, time: ms, help: !!g.hints });
         saved.games++;
         saved.found += g.found;
         var record = saved.bestMs === null || ms < saved.bestMs;
@@ -5973,6 +5997,7 @@ kbd {
 
     var g;
     function newGame() {
+      ctx.result(null);
       g = { b: new Array(N * N).fill(0), moves: [], turn: 1, over: 0, line: [], thinking: false, cursor: 7 * N + 7, recorded: false };
       KG.setSeg(root, 'mode', saved.mode);
       KG.setSeg(root, 'level', saved.level);
@@ -6022,6 +6047,7 @@ kbd {
     function record() {
       if (g.recorded) return;
       g.recorded = true;
+      ctx.result({ winner: g.over, player: saved.mode === 'cpu' ? humanColor() : 0, moves: g.moves.length });
       if (saved.mode === 'cpu') {
         var s = saved[saved.level];
         if (g.over === 3) s.draws++;
@@ -6267,6 +6293,7 @@ kbd {
 
     var g;
     function newGame() {
+      ctx.result(null);
       g = { heaps: deal(), turn: saved.first === 'cpu' ? 'cpu' : 'you', sel: null, log: [], over: null, busy: false, cpuSel: null };
       KG.setSeg(root, 'level', saved.level);
       KG.setSeg(root, 'first', saved.first);
@@ -6283,6 +6310,7 @@ kbd {
       g.sel = null; g.cpuSel = null;
       if (g.heaps.every(function (n) { return n === 0; })) {
         g.over = who;
+        ctx.result({ winner: who === 'you' ? 1 : 2, player: 1, moves: g.log.length });
         var s = saved[saved.level];
         if (who === 'you') s.wins++; else s.losses++;
         persist();
@@ -6529,6 +6557,7 @@ kbd {
     function names() { return saved.mode === 'cpu' ? ['You', 'Computer'] : ['Player 1', 'Player 2']; }
 
     function newGame() {
+      ctx.result(null);
       geo = makeGeom(saved.n);
       g = { drawn: new Array(geo.total).fill(0), owner: new Array(geo.R * geo.C).fill(0), turn: 1, score: [0, 0, 0], last: -1, over: false, busy: false, recorded: false };
       KG.setSeg(root, 'mode', saved.mode); KG.setSeg(root, 'level', saved.level); KG.setSeg(root, 'n', saved.n);
@@ -6598,6 +6627,7 @@ kbd {
     function endGame() {
       g.over = true;
       var a = g.score[1], b = g.score[2], nm = names();
+      ctx.result({ winner: a === b ? 3 : a > b ? 1 : 2, player: saved.mode === 'cpu' ? 1 : 0, tally: [a, b] });
       if (saved.mode === 'cpu' && !g.recorded) {
         g.recorded = true;
         var s = saved[saved.level];
@@ -6769,6 +6799,7 @@ kbd {
     var g;
 
     function newGame() {
+      ctx.result(null);
       g = { you: [], cpu: [], turn: saved.first, over: null, line: null, busy: false };
       KG.setSeg(root, 'level', saved.level); KG.setSeg(root, 'first', saved.first);
       setMsg(g.turn === 'you' ? 'Your pick. Aim for three numbers that add up to 15.' : '');
@@ -6786,6 +6817,7 @@ kbd {
       else g.turn = who === 'you' ? 'cpu' : 'you';
     }
     function record() {
+      ctx.result({ winner: g.over === 'draw' ? 3 : g.over === 'you' ? 1 : 2, player: 1, moves: g.you.length + g.cpu.length });
       var s = saved[saved.level];
       if (g.over === 'you') s.wins++; else if (g.over === 'cpu') s.losses++; else s.draws++;
       persist();
@@ -6941,6 +6973,7 @@ kbd {
     var g;
 
     function newGame() {
+      ctx.result(null);
       g = { score: { you: 0, cpu: 0 }, turn: 'you', total: 0, die: 0, over: null, busy: false, log: [], holdAt: 0 };
       KG.setSeg(root, 'level', saved.level); KG.setSeg(root, 'target', saved.target);
       setMsg('Your turn. Roll, or hold to bank your points.');
@@ -6987,6 +7020,7 @@ kbd {
       g.log.push({ who: who, text: (who === 'you' ? 'You' : 'Computer') + ' banked ' + g.total + ' (now ' + g.score[who] + ')' });
       if (g.score[who] >= saved.target) {
         g.over = who;
+        ctx.result({ winner: who === 'you' ? 1 : 2, player: 1, tally: [g.score.you, g.score.cpu] });
         var s = saved[saved.level];
         if (who === 'you') s.wins++; else s.losses++;
         persist();
@@ -7143,6 +7177,7 @@ kbd {
     var g, sim = null;
 
     function newRound() {
+      ctx.result(null);
       var n = saved.n;
       g = { n: n, prize: KG.int(0, n - 1), pick: -1, other: -1, phase: 'pick', final: -1, strategy: null };
       KG.setSeg(root, 'n', n);
@@ -7167,6 +7202,7 @@ kbd {
       g.final = strategy === 'stay' ? g.pick : g.other;
       g.phase = 'done';
       var won = g.final === g.prize, t = saved[g.n][strategy];
+      ctx.result({ outcome: won ? 'won' : 'lost', strategy: strategy === 'stay' ? 'stay' : 'switch' });
       t.plays++; if (won) t.wins++;
       persist();
       setMsg((won ? 'You win the prize by ' : 'No prize this time. You lost by ') + (strategy === 'stay' ? 'staying' : 'switching') + '. It was behind door ' + (g.prize + 1) + '.', won ? 'win' : 'warn');
@@ -7357,6 +7393,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function start(mode) {
+      ctx.result(null);
       if (daily) {
         var dd = KG.dayNumber();
         g = { mode: 'challenge', day: dd, p: makeParams(KG.seeded(dd * 48271 + 911)), results: [], phase: 'ready', answer: null };
@@ -7581,6 +7618,7 @@ kbd {
       g.results.push({ score: score });
       if (daily) {
         var res = daily.finish({ status: score >= 70 ? 'solved' : score >= 40 ? 'helped' : 'missed', detail: STEPS[g.step].name + ', ' + score + ' points' });
+        ctx.result({ score: [score, 100] });
         setMsg(score + ' points. ' + note + (res ? '' : ' Your first result from today still counts.'), score >= 70 ? 'win' : score >= 40 ? '' : 'warn');
         renderChrome();
         return;
@@ -7612,6 +7650,7 @@ kbd {
     function showSummary() {
       g.phase = 'summary';
       var avg = average();
+      ctx.result({ score: [avg, 100], day: g.mode === 'daily' ? g.day : null });
       stage.innerHTML = '<div class="ey-summary"><span class="ey-total">' + avg + '</span><span class="ey-total-label">' + (g.mode === 'daily' ? 'Today’s score' : 'Practice score') + ' out of 100</span>' +
         '<ul>' + STEPS.map(function (s, i) { var sc = g.results[i] ? g.results[i].score : 0; return '<li><span>' + s.name + '</span><span class="ey-bar"><i style="width:' + sc + '%"></i></span><b>' + sc + '</b></li>'; }).join('') + '</ul></div>';
       setMsg(g.mode === 'daily' ? 'That’s today’s round. A new one opens at midnight.' : 'Practice round done.', 'win');
@@ -8044,6 +8083,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function start(mode) {
+      ctx.result(null);
       if (daily) {
         g = { mode: 'challenge', day: KG.dayNumber(), pairs: [{ ref: daily.spec.ref, target: daily.spec.target }], results: [], revealed: false, i: 0 };
         begin();
@@ -8122,6 +8162,7 @@ kbd {
       g.revealed = true;
       g.results.push({ score: sc });
       if (daily) daily.finish({ status: sc >= 70 ? 'solved' : sc >= 40 ? 'helped' : 'missed', detail: c.tgt.short + ', ' + sc + ' points' });
+      if (daily) ctx.result({ score: [sc, 100] });
       if (g.mode === 'daily') { saved.results = g.results.slice(); persist(); }
       var how = ratio > 1.05 ? 'You guessed ' + fmt(g.guess) + ', ' + sig(ratio) + ' times too big.' : ratio < 0.95 ? 'You guessed ' + fmt(g.guess) + ', ' + sig(1 / ratio) + ' times too small.' : 'You guessed ' + fmt(g.guess) + ', spot on.';
       setMsg(sc + ' points. ' + how + ' ' + c.tgt.fact.replace(/&rsquo;/g, '’'), sc >= 70 ? 'win' : sc >= 35 ? '' : 'warn');
@@ -8144,6 +8185,7 @@ kbd {
 
     function summary() {
       g.summary = true;
+      ctx.result({ score: [total(), ROUNDS * 100], day: g.mode === 'daily' ? g.day : null });
       adjustEl.hidden = true;
       promptEl.innerHTML = '';
       stage.innerHTML = '<div class="ey-summary"><span class="ey-total">' + total() + '</span><span class="ey-total-label">' + (g.mode === 'daily' ? 'Today’s score' : 'Practice score') + ' out of 500</span><ul>' +
@@ -8481,6 +8523,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function start(mode) {
+      ctx.result(null);
       stopClock();
       if (daily) {
         g = { mode: 'challenge', day: KG.dayNumber(), round: [{ family: daily.spec.family, seed: daily.spec.seed }], results: [], i: 0 };
@@ -8548,6 +8591,7 @@ kbd {
       g.results.push(res);
       if (g.mode === 'daily') { saved.results = g.results.slice(); persist(); }
       if (daily) daily.finish({ status: !tier ? 'missed' : info.tier >= 3 ? 'solved' : 'helped', detail: tier ? tier.name + ', ' + tier.pts + ' m with ' + info.show : (how === 'time' ? 'Ran out of time' : 'Skipped') });
+      if (daily) ctx.result({ distance: res.pts });
       var deeper = g.q.tiers.deepest.filter(function (s) { return !info || s !== info.show; }).slice(0, 3);
       resultEl.innerHTML = tier
         ? '<span class="dg-badge t-' + tier.id + '">' + tier.name + '</span><span class="dg-gain">+' + tier.pts + ' m with ' + info.show + '</span>'
@@ -8576,6 +8620,7 @@ kbd {
     function summary() {
       stopClock();
       g.summary = true;
+      ctx.result({ distance: depth(), day: g.mode === 'daily' ? g.day : null });
       countEl.textContent = g.mode === 'daily' ? 'Today’s dig' : 'Practice dig';
       qEl.textContent = 'You dug ' + depth() + ' m';
       noteEl.textContent = 'Out of a possible ' + QUESTIONS * 100 + ' m.';
@@ -8724,6 +8769,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function newPuzzle() {
+      ctx.result(null);
       var list = PUZZLES[saved.level], idx, tries = 0;
       do { idx = Math.floor(Math.random() * list.length); tries++; } while (saved.recent.indexOf(saved.level + idx) >= 0 && tries < 30);
       saved.recent.push(saved.level + idx); persist();
@@ -8767,6 +8813,7 @@ kbd {
       for (var i = 0; i < 81; i++) if (p.vals[i] !== p.sol[i]) return;
       p.done = true; timer.stop();
       var ms = timer.now(), s = saved[saved.level];
+      ctx.result({ time: ms, help: p.hinted });
       s.solved++; s.totalMs += ms;
       var record = !p.hinted && (s.fastestMs === null || ms < s.fastestMs);
       if (record) s.fastestMs = ms;
@@ -8938,6 +8985,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function newPuzzle() {
+      ctx.result(null);
       var lv = saved.level, n = lv === 'four' ? 4 : 3, nums, grid = new Array(n * n).fill(0), given = new Array(n * n).fill(false);
       if (lv === 'four') {
         var sol = magic4(Math.random);
@@ -8988,6 +9036,7 @@ kbd {
       var all = lines(g.n).every(function (L) { return L.cells.reduce(function (s, i) { return s + g.grid[i]; }, 0) === g.target; });
       if (!all) { setMsg('Every square is full, but some lines miss ' + g.target + '. Swap a few numbers around.', 'warn'); return; }
       g.done = true; timer.stop();
+      ctx.result({ time: timer.now(), size: g.n });
       saved[saved.level].solved++; persist();
       setMsg('Magic! Every line adds up to ' + g.target + '. Solved in ' + KG.clock(timer.now()) + '.', 'win');
     }
@@ -9129,6 +9178,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function newPuzzle() {
+      ctx.result(null);
       var cfg = SIZES.filter(function (s) { return s.n === saved.n; })[0], n = cfg.n, N = n * n;
       var path = randomPath(n, Math.random), sol = new Array(N);
       path.forEach(function (cell, k) { sol[cell] = k + 1; });
@@ -9183,6 +9233,7 @@ kbd {
       if (!g.vals.every(function (v) { if (seen[v]) return false; seen[v] = 1; return v >= 1 && v <= g.N; })) return;
       g.done = true; timer.stop();
       var ms = timer.now(), s = saved[g.n];
+      ctx.result({ time: ms, size: g.n, help: g.hinted });
       s.solved++;
       if (!g.hinted && (s.fastestMs === null || ms < s.fastestMs)) s.fastestMs = ms;
       persist();
@@ -9326,6 +9377,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function newRound() {
+      ctx.result(null);
       g = { k: 0, level: saved.level, done: false };
       KG.setSeg(root, 'level', saved.level);
       timer.start();
@@ -9379,6 +9431,7 @@ kbd {
         if (record) s.bestMs = ms;
         persist();
         g.done = true;
+        ctx.result({ time: ms, solved: [g.k, ROUND] });
         setMsg(root0.v + ' = ' + pretty(fs) + '. Round done in ' + KG.clock(ms) + '.' + (record && s.rounds > 1 ? ' Your fastest yet.' : ''), 'win');
       }
       renderControls();
@@ -9497,7 +9550,7 @@ kbd {
     var g;
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
-    function newRound() { g = { k: 0, level: saved.level }; KG.setSeg(root, 'level', saved.level); nextEq(); }
+    function newRound() { ctx.result(null); g = { k: 0, level: saved.level }; KG.setSeg(root, 'level', saved.level); nextEq(); }
     function nextEq() {
       var e = make(g.level);
       g.e = e; g.s = { a: e.a, b: e.b, c: e.c, d: e.d }; g.steps = []; g.solved = false;
@@ -9535,6 +9588,7 @@ kbd {
       persist();
       setMsg('x = ' + g.e.x + '. ' + (direct ? 'Check: ' + sideText(g.e.a, g.e.b) + ' = ' + (g.e.a * g.e.x + g.e.b) + ' and ' + sideText(g.e.c, g.e.d) + ' = ' + (g.e.c * g.e.x + g.e.d) + '.' : perfect ? 'Solved in the fewest steps.' : 'Solved in ' + g.steps.length + ' steps. It can be done in ' + g.e.min + '.'), 'win');
       g.k++;
+      if (g.k === ROUND) ctx.result({ solved: [g.k, ROUND] });
     }
 
     function pan(xs, n, cx) {
@@ -9653,6 +9707,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function newRound() {
+      ctx.result(null);
       var pool = saved.level === 'easy' ? EASY : HARD;
       var kinds = KG.shuffle(pool.slice()).concat(KG.shuffle(pool.slice())).slice(0, ROUND);
       g = { items: kinds.map(function (k) { return MAKERS[k](); }), k: 0, right: 0, level: saved.level, answered: false };
@@ -9684,6 +9739,7 @@ kbd {
       ansEl.hidden = true;
       var last = g.k === ROUND - 1;
       if (last) {
+        ctx.result({ correct: [g.right, ROUND] });
         var s = saved[g.level];
         s.rounds++; s.right += g.right; s.asked += ROUND;
         if (g.right > s.best) s.best = g.right;
@@ -9750,6 +9806,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function newGame() {
+      ctx.result(null);
       g = { cells: new Array(16).fill(0), score: 0, over: false, won: false, fresh: -1, merged: {} };
       spawn(); spawn();
       setMsg('Use the arrow keys, swipe, or the buttons below.');
@@ -9793,6 +9850,7 @@ kbd {
       if (g.score > saved.best) saved.best = g.score;
       if (top >= 2048 && !g.won) { g.won = true; saved.wins++; setMsg('You made 2,048! Keep going for a bigger tile.', 'win'); }
       if (!canMove()) { g.over = true; saved.games++; setMsg('No moves left. Final score ' + g.score.toLocaleString('en-US') + ', biggest tile ' + top.toLocaleString('en-US') + '.', 'warn'); }
+      if (g.won || g.over) ctx.result({ score: g.score, tile: top });
       persist();
       render();
     }
@@ -9890,6 +9948,7 @@ kbd {
     }
 
     function newGame() {
+      ctx.result(null);
       var L = LEVELS[saved.level];
       g = { w: L.w, h: L.h, m: L.m, mine: [], open: [], flag: [], count: [], started: false, over: false, flagMode: false };
       var N = L.w * L.h;
@@ -9936,6 +9995,7 @@ kbd {
     function boom(i) {
       if (g.over) return;
       g.over = true; g.hit = i; timer.stop();
+      ctx.result({ outcome: 'lost', time: timer.now() });
       for (var k = 0; k < g.mine.length; k++) if (g.mine[k]) g.open[k] = true;
       var s = saved[saved.level]; s.played++; persist();
       setMsg('Boom. That was a mine. Try again?', 'warn');
@@ -9944,6 +10004,7 @@ kbd {
       for (var k = 0; k < g.mine.length; k++) if (!g.mine[k] && !g.open[k]) return;
       g.over = true; g.won = true; timer.stop();
       var ms = timer.now(), s = saved[saved.level];
+      ctx.result({ outcome: 'won', time: ms });
       s.played++; s.wins++;
       var record = s.fastestMs === null || ms < s.fastestMs;
       if (record) s.fastestMs = ms;
@@ -10065,6 +10126,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function newMap() {
+      ctx.result(null);
       var k = saved.k, map, tries = 0;
       do { map = makeMap(k === 3 ? 13 : 16); tries++; } while (k === 3 && !colorable(map.adj, 3) && tries < 200);
       g = { map: map, k: k, col: new Array(map.regions).fill(0), pick: 1, done: false };
@@ -10084,6 +10146,7 @@ kbd {
       var bad = clashes();
       if (g.col.every(function (c) { return c; }) && !Object.keys(bad).length) {
         g.done = true; timer.stop();
+        ctx.result({ time: timer.now(), colors: new Set(g.col).size });
         if (g.k === 3) saved.three++; else saved.four++;
         persist();
         setMsg('Map colored with ' + new Set(g.col).size + ' colors in ' + KG.clock(timer.now()) + '.', 'win');
@@ -10163,7 +10226,7 @@ kbd {
     var input = $('.bc-input'), listEl = $('.bc-list'), msgEl = $('.msg'), countEl = $('.bc-count'), dgEl = $('.bc-dg'), statsEl = $('.stats dl');
     var g;
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
-    function newGame() { g = { secret: makeSecret(), guesses: [], done: false, marks: new Array(10).fill(0) }; input.value = ''; input.disabled = false; setMsg('Type 4 different digits and press Guess.'); render(); input.focus(); }
+    function newGame() { ctx.result(null); g = { secret: makeSecret(), guesses: [], done: false, marks: new Array(10).fill(0) }; input.value = ''; input.disabled = false; setMsg('Type 4 different digits and press Guess.'); render(); input.focus(); }
     function guess() {
       if (g.done) return;
       var v = input.value.replace(/\D/g, '');
@@ -10174,6 +10237,7 @@ kbd {
       input.value = '';
       if (r.b === 4) {
         g.done = true; input.disabled = true;
+        ctx.result({ guesses: g.guesses.length });
         saved.games++; saved.total += g.guesses.length;
         if (!saved.best || g.guesses.length < saved.best) saved.best = g.guesses.length;
         persist();
@@ -10241,7 +10305,7 @@ kbd {
     var stage = $('.th-stage'), msgEl = $('.msg'), countEl = $('.th-count'), logEl = $('.th-log'), statsEl = $('.stats dl');
     var g;
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
-    function newGame() { g = { tx: KG.int(0, M), ty: KG.int(0, M), digs: [], done: false }; setMsg('Tap any crossing point to dig.'); render(); }
+    function newGame() { ctx.result(null); g = { tx: KG.int(0, M), ty: KG.int(0, M), digs: [], done: false }; setMsg('Tap any crossing point to dig.'); render(); }
     var X = function (x) { return PAD + x * U; }, Y = function (y) { return PAD + (M - y) * U; };
     function dig(x, y) {
       if (g.done || g.digs.some(function (d) { return d.x === x && d.y === y; })) return;
@@ -10249,6 +10313,7 @@ kbd {
       g.digs.push({ x: x, y: y, d2: d2 });
       if (d2 === 0) {
         g.done = true;
+        ctx.result({ digs: g.digs.length });
         saved.games++; saved.total += g.digs.length;
         if (!saved.best || g.digs.length < saved.best) saved.best = g.digs.length;
         persist();
@@ -10340,6 +10405,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function start() {
+      ctx.result(null);
       var max = saved.max;
       g = { mode: saved.mode, max: max, lo: 1, hi: max, log: [], done: false, secret: KG.int(1, max), cpuGuess: null };
       KG.setSeg(root, 'mode', saved.mode); KG.setSeg(root, 'max', max);
@@ -10361,6 +10427,7 @@ kbd {
       input.value = '';
       if (v === g.secret) {
         g.log.push(v + ': yes!'); g.done = true;
+        ctx.result({ guesses: g.log.length });
         var s = saved[g.max]; s.games++; s.total += g.log.length; if (!s.best || g.log.length < s.best) s.best = g.log.length; persist();
         bigEl.textContent = v;
         setMsg('Got it in ' + g.log.length + '! ' + (g.log.length <= par(g.max) ? 'That’s par or better.' : 'Par is ' + par(g.max) + '. Try always guessing the middle of what’s left.'), 'win');
@@ -10391,6 +10458,7 @@ kbd {
     function answer(kind) {
       if (kind === 'yes') {
         g.log.push(g.cpuGuess + ': yes'); g.done = true;
+        ctx.result({ cpuGuesses: g.log.length });
         bigEl.textContent = g.cpuGuess + '!';
         setMsg('Found it in ' + g.log.length + ' guess' + (g.log.length === 1 ? '' : 'es') + '. Halving the range each time never needs more than ' + par(g.max) + '.', 'win');
         controls.innerHTML = '<div class="actions"><button type="button" class="act full primary" data-c="again">Play again</button></div>';
@@ -10494,6 +10562,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function idle() {
+      ctx.result(null);
       g = { running: false, score: 0, level: saved.level };
       KG.setSeg(root, 'level', saved.level);
       qEl.textContent = 'Ready?';
@@ -10504,6 +10573,7 @@ kbd {
       render();
     }
     function begin() {
+      ctx.result(null);
       g = { running: true, score: 0, level: saved.level, left: SECONDS * 1000, last: performance.now(), skips: 0 };
       input.disabled = false; skipBtn.disabled = false; startBtn.parentNode.hidden = true;
       root.querySelectorAll('[data-seg] button').forEach(function (b) { b.disabled = true; });
@@ -10522,6 +10592,7 @@ kbd {
     function end() {
       ctx.clear(tick); tick = null;
       g.running = false;
+      ctx.result({ correct: g.score, time: SECONDS * 1000 });
       input.disabled = true; skipBtn.disabled = true;
       root.querySelectorAll('[data-seg] button').forEach(function (b) { b.disabled = false; });
       var s = saved[g.level], record = g.score > s.best;
@@ -10610,6 +10681,7 @@ kbd {
     var g = { running: false }, tick = null;
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
     function idle() {
+      ctx.result(null);
       g = { running: false, score: 0 };
       KG.setSeg(root, 'mode', saved.mode);
       cards[0].innerHTML = '<span>?</span>'; cards[1].innerHTML = '<span>?</span>';
@@ -10619,6 +10691,7 @@ kbd {
       render();
     }
     function begin() {
+      ctx.result(null);
       g = { running: true, score: 0, wrong: 0, left: SECONDS * 1000, last: performance.now(), mode: saved.mode };
       arena.classList.remove('idle');
       startBtn.parentNode.hidden = true;
@@ -10648,6 +10721,7 @@ kbd {
     }
     function end() {
       ctx.clear(tick); tick = null; g.running = false;
+      ctx.result({ correct: g.score, wrong: g.wrong });
       root.querySelectorAll('[data-seg] button').forEach(function (b) { b.disabled = false; });
       var record = g.score > saved[g.mode];
       if (record) saved[g.mode] = g.score;
@@ -10889,6 +10963,7 @@ kbd {
     }
 
     function fresh() {
+      ctx.result(null);
       world = new World(saved.pace, saved.topic);
       world.fill(VW + 800);
       held = false; buffer = 0; acc = 0; shownGate = null; trail = []; bits = [];
@@ -10920,6 +10995,7 @@ kbd {
     function finish() {
       state = 'over'; busy(false); held = false;
       var m = Math.floor(world.x / T), why = world.dead.why, o = world.dead.o;
+      ctx.result({ distance: m, gates: world.right });
       var key = bestKey(), prev = saved.best[key] | 0, record = prev > 0 && m > prev;
       if (m > prev) saved.best[key] = m;
       saved.runs++; saved.gates += world.right; if (world.right > saved.mostGates) saved.mostGates = world.right;
@@ -11265,6 +11341,7 @@ kbd {
     function human() { return saved.first === 'you' ? 1 : 2; }
     function cpuTurn() { return saved.mode === 'cpu' && !g.over && g.turn !== human(); }
     function newGame() {
+      ctx.result(null);
       g = { b: new Array(W * H).fill(0), moves: [], turn: 1, over: 0, line: null, thinking: false, recorded: false };
       KG.setSeg(root, 'mode', saved.mode); KG.setSeg(root, 'level', saved.level); KG.setSeg(root, 'first', saved.first);
       $('.fr-cpu-only').hidden = saved.mode !== 'cpu';
@@ -11286,6 +11363,7 @@ kbd {
     }
     function record() {
       if (g.recorded) return; g.recorded = true;
+      ctx.result({ winner: g.over, player: saved.mode === 'cpu' ? human() : 0, moves: g.moves.length });
       if (saved.mode === 'cpu') { var s = saved[saved.level]; if (g.over === 3) s.draws++; else if (g.over === human()) s.wins++; else s.losses++; }
       else { if (g.over === 3) saved.pvp.draws++; else if (g.over === 1) saved.pvp.blue++; else saved.pvp.yellow++; }
       persist();
@@ -11482,6 +11560,7 @@ kbd {
       }
     }
     function newGame() {
+      ctx.result(null);
       var z = size();
       g = { pos: new Array(z.rows).fill(z.cols), turn: 1, over: 0, thinking: false, hint: null, bites: 0 };
       KG.setSeg(root, 'mode', saved.mode); KG.setSeg(root, 'size', saved.size); KG.setSeg(root, 'level', saved.level); KG.setSeg(root, 'first', saved.first);
@@ -11499,6 +11578,7 @@ kbd {
       }
       if (!g.over) g.turn = 3 - g.turn;
       if (g.over && saved.mode === 'cpu') { var s = saved[saved.level]; if (g.over === human()) s.wins++; else s.losses++; persist(); }
+      if (g.over) ctx.result({ winner: g.over, player: saved.mode === 'cpu' ? human() : 0, moves: g.bites });
       render();
     }
     function think() {
@@ -11663,6 +11743,7 @@ kbd {
     function cpuTurn() { return saved.mode === 'cpu' && !g.over && g.turn !== human(); }
     function name(p) { return saved.mode === 'cpu' ? (p === human() ? 'You' : 'The computer') : 'Player ' + p; }
     function newGame() {
+      ctx.result(null);
       g = { b: start(), turn: 1, over: 0, thinking: false, flash: [], note: '' };
       KG.setSeg(root, 'mode', saved.mode); KG.setSeg(root, 'level', saved.level); KG.setSeg(root, 'first', saved.first);
       $('.mc-cpu-only').hidden = saved.mode !== 'cpu';
@@ -11677,6 +11758,7 @@ kbd {
       if (r.ended) {
         var a = g.b[S1], z = g.b[S2];
         g.over = a === z ? 3 : a > z ? 1 : 2;
+        ctx.result({ winner: g.over, player: saved.mode === 'cpu' ? human() : 0, tally: [a, z] });
         if (saved.mode === 'cpu') { var s = saved[saved.level]; if (g.over === 3) s.draws++; else if (g.over === human()) s.wins++; else s.losses++; persist(); }
       } else if (!r.again) g.turn = 3 - p;
       render();
@@ -11798,7 +11880,7 @@ kbd {
     for (var k = 1; k <= 9; k++) { var b = document.createElement('button'); b.type = 'button'; b.className = 'sb-tile'; b.dataset.t = k; b.textContent = k; tiles.push(b); tilesEl.appendChild(b); }
     var g;
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
-    function newGame() { g = { mask: FULL, roll: 0, dice: [], sel: 0, over: false, hint: 0, rolls: 0 }; setMsg('Roll to start. With perfect play you’d shut the box ' + (P[FULL] * 100).toFixed(1) + '% of the time.'); render(); }
+    function newGame() { ctx.result(null); g = { mask: FULL, roll: 0, dice: [], sel: 0, over: false, hint: 0, rolls: 0 }; setMsg('Roll to start. With perfect play you’d shut the box ' + (P[FULL] * 100).toFixed(1) + '% of the time.'); render(); }
     function roll() {
       if (g.over || g.roll) return;
       g.dice = oneDie(g.mask) ? [KG.int(1, 6)] : [KG.int(1, 6), KG.int(1, 6)];
@@ -11817,6 +11899,7 @@ kbd {
     function finish() {
       g.over = true;
       var score = SUM[g.mask];
+      ctx.result({ score: score, rolls: g.rolls });
       saved.games++; saved.total += score; if (!score) saved.shut++;
       var record = saved.best === null || score < saved.best;
       if (record) saved.best = score;
@@ -11967,6 +12050,7 @@ kbd {
     function setMsg(t, tone) { msgEl.textContent = t; msgEl.className = 'msg' + (tone ? ' ' + tone : ''); }
 
     function start() {
+      ctx.result(null);
       KG.setSeg(root, 'mode', saved.mode);
       if (saved.mode === 'fake') {
         g = { mode: 'fake', s: [], done: false };
@@ -12002,6 +12086,7 @@ kbd {
         h >= pct(S.hs, 0.05) && h <= pct(S.hs, 0.95)
       ];
       var pass = tests.every(Boolean);
+      ctx.result({ checks: [tests.filter(Boolean).length, tests.length] });
       saved.fakes++; if (pass) saved.passed++; persist();
       g.verdict = { lr: lr, sw: sw, h: h, tests: tests, pass: pass };
       setMsg(pass ? 'That passes for random on all three checks. Nicely done.' : 'That looks made up. Open Show the math to see which checks gave it away.', pass ? 'win' : 'warn');
@@ -12016,6 +12101,7 @@ kbd {
       var fake = g.realIs === 'A' ? g.B : g.A, real = g.realIs === 'A' ? g.A : g.B;
       var tell = 'The real row has a longest streak of ' + longestRun(real) + ' and switches ' + switches(real) + ' times; the fake has a streak of ' + longestRun(fake) + ' and switches ' + switches(fake) + ' times.';
       if (g.round === ROUNDS) {
+        ctx.result({ correct: [g.score, ROUNDS] });
         if (g.score > saved.best) saved.best = g.score;
         setMsg((right ? 'Right! ' : 'Not this time. ') + 'Final score: ' + g.score + ' of ' + ROUNDS + '. ' + tell, right ? 'win' : 'warn');
       } else setMsg((right ? 'Right! Row ' + g.realIs + ' is real. ' : 'No, row ' + g.realIs + ' is the real one. ') + tell, right ? 'win' : 'warn');
@@ -12095,6 +12181,9 @@ kbd {
   });
 })();
 
+</script>
+<script src="result-share.js?v=1"></script>
+<script>
 KG.start();
 
 </script>
